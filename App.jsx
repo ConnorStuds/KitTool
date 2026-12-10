@@ -1782,11 +1782,11 @@ function App() {
                     )}
                   </>
                 )}
-              </section>
+              </details>
 
               <div className="sidebar-divider" />
 
-              <section className="panel-section">
+              <details className="panel-section inspector-accordion">
                 <summary className="inspector-accordion-heading">
                   <h3>GARMENT IMAGE</h3>
                   <span className="accordion-chevron" aria-hidden="true">⌄</span>
@@ -1831,7 +1831,7 @@ function App() {
                     )}
                   </>
                 )}
-              </details>
+              </section>
 
               <div className="sidebar-divider" />
 
