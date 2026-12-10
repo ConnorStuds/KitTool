@@ -523,6 +523,7 @@ function cleanName(value) {
 
 function App() {
   const previewRef = useRef(null);
+  const canvasStageRef = useRef(null);
   const dragRef = useRef(null);
   const warpDragRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -547,6 +548,26 @@ function App() {
   const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
+
+  useEffect(() => {
+    const stage = canvasStageRef.current;
+    if (!stage) return undefined;
+
+    function handlePreviewWheel(event) {
+      event.preventDefault();
+
+      const zoomFactor = Math.exp(-event.deltaY * 0.0012);
+      setPreviewZoom((current) =>
+        Math.min(
+          2.5,
+          Math.max(0.5, Math.round(current * zoomFactor * 100) / 100)
+        )
+      );
+    }
+
+    stage.addEventListener('wheel', handlePreviewWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handlePreviewWheel);
+  }, []);
 
   const activeClub = clubs.find((club) => club.id === activeClubId);
 
@@ -1330,7 +1351,7 @@ function App() {
             <span className="save-dot" />
             LOCAL PROJECT
           </span>
-          <span className="version-label">STUDIO 1.3</span>
+          <span className="version-label">STUDIO 1.4</span>
         </div>
       </header>
 
@@ -1537,7 +1558,7 @@ function App() {
               </div>
             </div>
 
-            <div className="canvas-stage">
+            <div className="canvas-stage" ref={canvasStageRef}>
               <div
                 className="canvas-wrap"
                 style={{
