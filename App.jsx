@@ -1,0 +1,2036 @@
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import './index.css';
+import './App.css';
+
+const DB_NAME = 'ClubKitStudio';
+const DB_VERSION = 2;
+const CANVAS_SIZE = 1200;
+
+const imageCache = new Map();
+const blobImageCache = new WeakMap();
+
+const makeId = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+const defaultPlacement = () => ({
+  garment: { x: 600, y: 620, scale: 1, rotation: 0 },
+  badge: { x: 600, y: 350, size: 110, rotation: 0 },
+  sponsors: [],
+});
+
+// Four manual corners: top-left, top-right, bottom-left, bottom-right.
+function createAutoWarp() {
+  return {
+    enabled: true,
+    columns: 2,
+    rows: 2,
+    points: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ],
+  };
+}
+
+function getValidWarp(warp) {
+  if (
+    !warp ||
+    !Array.isArray(warp.points) ||
+    warp.columns !== 2 ||
+    warp.rows !== 2 ||
+    warp.points.length !== 4
+  ) {
+    return null;
+  }
+
+  return warp;
+}
+
+// Converts previously saved 5x5 (or other rectangular) meshes into
+// the new four-corner format without losing their outer corner positions.
+function normalizeWarp(warp) {
+  if (!warp || !Array.isArray(warp.points)) return warp || null;
+
+  if (
+    warp.columns === 2 &&
+    warp.rows === 2 &&
+    warp.points.length === 4
+  ) {
+    return {
+      ...warp,
+      enabled: warp.enabled !== false,
+      columns: 2,
+      rows: 2,
+    };
+  }
+
+  const columns = Number(warp.columns);
+  const rows = Number(warp.rows);
+
+  if (
+    Number.isInteger(columns) &&
+    Number.isInteger(rows) &&
+    columns >= 2 &&
+    rows >= 2 &&
+    warp.points.length === columns * rows
+  ) {
+    return {
+      enabled: warp.enabled !== false,
+      columns: 2,
+      rows: 2,
+      points: [
+        warp.points[0],
+        warp.points[columns - 1],
+        warp.points[(rows - 1) * columns],
+        warp.points[rows * columns - 1],
+      ],
+    };
+  }
+
+  return createAutoWarp();
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains('clubs')) {
+        db.createObjectStore('clubs', { keyPath: 'id' });
+      }
+
+      if (!db.objectStoreNames.contains('garments')) {
+        db.createObjectStore('garments', { keyPath: 'id' });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getAllRecords(storeName) {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readonly');
+    const request = transaction.objectStore(storeName).getAll();
+
+    request.onsuccess = () => {
+      resolve(request.result || []);
+      db.close();
+    };
+
+    request.onerror = () => {
+      reject(request.error);
+      db.close();
+    };
+  });
+}
+
+async function saveRecord(storeName, record) {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readwrite');
+
+    transaction.objectStore(storeName).put(record);
+
+    transaction.oncomplete = () => {
+      resolve(record);
+      db.close();
+    };
+
+    transaction.onerror = () => {
+      reject(transaction.error);
+      db.close();
+    };
+  });
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(source) {
+  if (!source) {
+    return Promise.reject(new Error('No image was supplied'));
+  }
+
+  const isBlob = source instanceof Blob;
+
+  if (!isBlob && typeof source !== 'string') {
+    return Promise.reject(new Error('Invalid image source'));
+  }
+
+  const cache = isBlob ? blobImageCache : imageCache;
+  const cached = cache.get(source);
+
+  if (cached) {
+    return cached;
+  }
+
+  const imagePromise = new Promise((resolve, reject) => {
+    const image = new Image();
+    let objectUrl = null;
+
+    image.onload = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      resolve(image);
+    };
+
+    image.onerror = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      cache.delete(source);
+      reject(new Error('Could not load image'));
+    };
+
+    if (isBlob) {
+      objectUrl = URL.createObjectURL(source);
+      image.src = objectUrl;
+    } else {
+      image.src = source;
+    }
+  });
+
+  cache.set(source, imagePromise);
+
+  return imagePromise;
+}
+
+function coverImage(context, image, width, height) {
+  const scale = Math.max(
+    width / image.width,
+    height / image.height
+  );
+
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  context.drawImage(
+    image,
+    (width - drawWidth) / 2,
+    (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  );
+}
+
+function containImage(context, image, x, y, width, height) {
+  const scale = Math.min(
+    width / image.width,
+    height / image.height
+  );
+
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  context.drawImage(
+    image,
+    x + (width - drawWidth) / 2,
+    y + (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  );
+}
+
+// Draws one triangular section of an image onto a destination triangle.
+function drawImageTriangle(
+  context,
+  image,
+  sourceA,
+  sourceB,
+  sourceC,
+  destinationA,
+  destinationB,
+  destinationC
+) {
+  const x1 = sourceA.x;
+  const y1 = sourceA.y;
+  const x2 = sourceB.x;
+  const y2 = sourceB.y;
+  const x3 = sourceC.x;
+  const y3 = sourceC.y;
+
+  const dx1 = destinationA.x;
+  const dy1 = destinationA.y;
+  const dx2 = destinationB.x;
+  const dy2 = destinationB.y;
+  const dx3 = destinationC.x;
+  const dy3 = destinationC.y;
+
+  const denominator =
+    x1 * (y2 - y3) +
+    x2 * (y3 - y1) +
+    x3 * (y1 - y2);
+
+  if (Math.abs(denominator) < 0.000001) return;
+
+  const a =
+    (
+      dx1 * (y2 - y3) +
+      dx2 * (y3 - y1) +
+      dx3 * (y1 - y2)
+    ) / denominator;
+
+  const c =
+    (
+      dx1 * (x3 - x2) +
+      dx2 * (x1 - x3) +
+      dx3 * (x2 - x1)
+    ) / denominator;
+
+  const e =
+    (
+      dx1 * (x2 * y3 - x3 * y2) +
+      dx2 * (x3 * y1 - x1 * y3) +
+      dx3 * (x1 * y2 - x2 * y1)
+    ) / denominator;
+
+  const b =
+    (
+      dy1 * (y2 - y3) +
+      dy2 * (y3 - y1) +
+      dy3 * (y1 - y2)
+    ) / denominator;
+
+  const d =
+    (
+      dy1 * (x3 - x2) +
+      dy2 * (x1 - x3) +
+      dy3 * (x2 - x1)
+    ) / denominator;
+
+  const f =
+    (
+      dy1 * (x2 * y3 - x3 * y2) +
+      dy2 * (x3 * y1 - x1 * y3) +
+      dy3 * (x1 * y2 - x2 * y1)
+    ) / denominator;
+
+  context.save();
+
+  context.beginPath();
+  context.moveTo(dx1, dy1);
+  context.lineTo(dx2, dy2);
+  context.lineTo(dx3, dy3);
+  context.closePath();
+  context.clip();
+
+  context.transform(a, b, c, d, e, f);
+  context.drawImage(image, 0, 0);
+
+  context.restore();
+}
+
+// The four-corner quadrilateral is rendered as two triangles.
+function drawWarpedImage(context, image, size, warp) {
+  const validWarp = getValidWarp(warp);
+
+  if (!validWarp) {
+    context.drawImage(
+      image,
+      -size / 2,
+      -size / 2,
+      size,
+      size
+    );
+    return;
+  }
+
+  const [topLeft, topRight, bottomLeft, bottomRight] =
+    validWarp.points;
+
+  const destination = [
+    {
+      x: (topLeft.x - 0.5) * size,
+      y: (topLeft.y - 0.5) * size,
+    },
+    {
+      x: (topRight.x - 0.5) * size,
+      y: (topRight.y - 0.5) * size,
+    },
+    {
+      x: (bottomLeft.x - 0.5) * size,
+      y: (bottomLeft.y - 0.5) * size,
+    },
+    {
+      x: (bottomRight.x - 0.5) * size,
+      y: (bottomRight.y - 0.5) * size,
+    },
+  ];
+
+  const source = [
+    { x: 0, y: 0 },
+    { x: image.width, y: 0 },
+    { x: 0, y: image.height },
+    { x: image.width, y: image.height },
+  ];
+
+  drawImageTriangle(
+    context,
+    image,
+    source[0],
+    source[1],
+    source[2],
+    destination[0],
+    destination[1],
+    destination[2]
+  );
+
+  drawImageTriangle(
+    context,
+    image,
+    source[1],
+    source[3],
+    source[2],
+    destination[1],
+    destination[3],
+    destination[2]
+  );
+}
+
+async function makeComposition(club, garment, variant) {
+  const canvas = document.createElement('canvas');
+  canvas.width = CANVAS_SIZE;
+  canvas.height = CANVAS_SIZE;
+
+  const context = canvas.getContext('2d');
+
+  context.fillStyle = '#eeeeee';
+  context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+  if (club?.background) {
+    try {
+      const background = await loadImage(club.background);
+      coverImage(context, background, CANVAS_SIZE, CANVAS_SIZE);
+    } catch (error) {
+      console.warn('Background image could not be loaded:', error);
+    }
+  }
+
+  const placement = garment?.placement || defaultPlacement();
+
+  if (variant?.image) {
+    try {
+      const garmentImage = await loadImage(variant.image);
+      const garmentPosition =
+        placement.garment || defaultPlacement().garment;
+
+      context.save();
+      context.translate(garmentPosition.x, garmentPosition.y);
+      context.rotate((garmentPosition.rotation || 0) * Math.PI / 180);
+
+      const width = 900 * (garmentPosition.scale || 1);
+      const height = 1050 * (garmentPosition.scale || 1);
+
+      containImage(
+        context,
+        garmentImage,
+        -width / 2,
+        -height / 2,
+        width,
+        height
+      );
+
+      context.restore();
+    } catch (error) {
+      console.warn('Garment image could not be loaded:', error);
+    }
+  }
+
+  if (club?.badge) {
+    try {
+      const badge = await loadImage(club.badge);
+      const badgePosition =
+        placement.badge || defaultPlacement().badge;
+
+      context.save();
+      context.translate(badgePosition.x, badgePosition.y);
+      context.rotate((badgePosition.rotation || 0) * Math.PI / 180);
+
+      const badgeSize = badgePosition.size || 110;
+      const warp = normalizeWarp(badgePosition.warp);
+
+      if (warp?.enabled && getValidWarp(warp)) {
+        drawWarpedImage(context, badge, badgeSize, warp);
+      } else {
+        context.drawImage(
+          badge,
+          -badgeSize / 2,
+          -badgeSize / 2,
+          badgeSize,
+          badgeSize
+        );
+      }
+
+      context.restore();
+    } catch (error) {
+      console.warn('Club badge could not be loaded:', error);
+    }
+  }
+
+  for (const sponsor of club?.sponsors || []) {
+    const sponsorPosition = placement.sponsors?.find(
+      (item) => item.id === sponsor.id
+    );
+
+    if (!sponsorPosition) continue;
+
+    try {
+      const sponsorImage = await loadImage(sponsor.image);
+
+      context.save();
+      context.translate(sponsorPosition.x, sponsorPosition.y);
+      context.rotate((sponsorPosition.rotation || 0) * Math.PI / 180);
+
+      const size = sponsorPosition.size || 190;
+
+      containImage(
+        context,
+        sponsorImage,
+        -size / 2,
+        -size / 2,
+        size,
+        size
+      );
+
+      context.restore();
+    } catch (error) {
+      console.warn('Sponsor image could not be loaded:', error);
+    }
+  }
+
+  return canvas;
+}
+
+function cleanName(value) {
+  return (value || 'product')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function App() {
+  const previewRef = useRef(null);
+  const dragRef = useRef(null);
+  const warpDragRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const previewRequestRef = useRef(0);
+
+  const [clubs, setClubs] = useState([]);
+  const [garments, setGarments] = useState([]);
+
+  const [activeClubId, setActiveClubId] = useState('');
+  const [activeGarmentId, setActiveGarmentId] = useState('');
+  const [activeVariantId, setActiveVariantId] = useState('');
+
+  const [clubName, setClubName] = useState('');
+  const [garmentName, setGarmentName] = useState('');
+
+  const [placementTarget, setPlacementTarget] = useState('garment');
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+
+  const [status, setStatus] = useState('Ready');
+  const [working, setWorking] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
+  const [warpEditMode, setWarpEditMode] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(1);
+
+  const activeClub = clubs.find((club) => club.id === activeClubId);
+
+  const activeGarment = garments.find(
+    (garment) => garment.id === activeGarmentId
+  );
+
+  const activeVariant = activeGarment?.variants?.find(
+    (variant) => variant.id === activeVariantId
+  );
+
+  const placement = activeGarment?.placement || defaultPlacement();
+  const badgePlacement = placement.badge || defaultPlacement().badge;
+  const badgeWarp = getValidWarp(normalizeWarp(badgePlacement.warp));
+
+  const updateClub = useCallback(async (updatedClub) => {
+    setClubs((current) =>
+      current.map((club) =>
+        club.id === updatedClub.id ? updatedClub : club
+      )
+    );
+
+    try {
+      await saveRecord('clubs', updatedClub);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save club changes');
+    }
+  }, []);
+
+  const updateGarment = useCallback((updatedGarment) => {
+    setGarments((current) =>
+      current.map((garment) =>
+        garment.id === updatedGarment.id ? updatedGarment : garment
+      )
+    );
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        const [storedClubs, storedGarments] = await Promise.all([
+          getAllRecords('clubs'),
+          getAllRecords('garments'),
+        ]);
+
+        if (cancelled) return;
+
+        const upgradedClubs = storedClubs.map((club) => ({
+          ...club,
+          sponsors: club.sponsors || [],
+        }));
+
+        const upgradedGarments = storedGarments.map((garment) => {
+          const mergedPlacement = {
+            ...defaultPlacement(),
+            ...(garment.placement || {}),
+            garment: {
+              ...defaultPlacement().garment,
+              ...(garment.placement?.garment || {}),
+            },
+            badge: {
+              ...defaultPlacement().badge,
+              ...(garment.placement?.badge || {}),
+            },
+            sponsors: garment.placement?.sponsors || [],
+          };
+
+          mergedPlacement.badge.warp = normalizeWarp(
+            mergedPlacement.badge.warp
+          );
+
+          return {
+            ...garment,
+            variants: garment.variants || [],
+            placement: mergedPlacement,
+          };
+        });
+
+        setClubs(upgradedClubs);
+        setGarments(upgradedGarments);
+
+        if (upgradedClubs.length) {
+          setActiveClubId(upgradedClubs[0].id);
+        }
+
+        if (upgradedGarments.length) {
+          const firstGarment = upgradedGarments[0];
+
+          setActiveGarmentId(firstGarment.id);
+
+          if (firstGarment.variants?.length) {
+            setActiveVariantId(firstGarment.variants[0].id);
+          }
+        }
+
+        setStatus('Your studio is ready');
+      } catch (error) {
+        console.error(error);
+        setStatus('Could not load your saved studio data');
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeGarment) return;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        await saveRecord('garments', activeGarment);
+      } catch (error) {
+        console.error(error);
+        setStatus('Could not save garment positioning');
+      }
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [activeGarment]);
+
+  // Keep the previous canvas visible until the latest composition is ready.
+  useEffect(() => {
+    let cancelled = false;
+    const requestId = ++previewRequestRef.current;
+
+    async function drawPreview() {
+      const canvas = previewRef.current;
+
+      if (!canvas) return;
+
+      const context = canvas.getContext('2d');
+
+      if (!activeClub && !activeVariant) {
+        context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        context.fillStyle = '#eeeeee';
+        context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+        setPreviewReady(false);
+        return;
+      }
+
+      try {
+        const composition = await makeComposition(
+          activeClub,
+          activeGarment,
+          activeVariant
+        );
+
+        if (
+          cancelled ||
+          requestId !== previewRequestRef.current ||
+          !previewRef.current
+        ) {
+          return;
+        }
+
+        const currentContext = previewRef.current.getContext('2d');
+        currentContext.drawImage(composition, 0, 0);
+
+        setPreviewReady(true);
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error(error);
+        setStatus('Preview could not be generated');
+      }
+    }
+
+    drawPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeClub, activeGarment, activeVariant]);
+
+  async function createClub() {
+    const name = clubName.trim();
+
+    if (!name) {
+      setStatus('Enter a club name first');
+      return;
+    }
+
+    const club = {
+      id: makeId(),
+      name,
+      background: '',
+      badge: '',
+      sponsors: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      await saveRecord('clubs', club);
+      setClubs((current) => [...current, club]);
+      setActiveClubId(club.id);
+      setClubName('');
+      setStatus(`${name} added`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not create club');
+    }
+  }
+
+  async function createGarment() {
+    const name = garmentName.trim();
+
+    if (!name) {
+      setStatus('Enter a garment name first');
+      return;
+    }
+
+    const garment = {
+      id: makeId(),
+      name,
+      variants: [],
+      placement: defaultPlacement(),
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      await saveRecord('garments', garment);
+      setGarments((current) => [...current, garment]);
+      setActiveGarmentId(garment.id);
+      setActiveVariantId('');
+      setGarmentName('');
+      setPlacementTarget('garment');
+      setWarpEditMode(false);
+      setStatus(`${name} added`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not create garment');
+    }
+  }
+
+  async function uploadClubImage(field, file) {
+    if (!activeClub || !file) return;
+
+    try {
+      const image = await fileToDataUrl(file);
+
+      await updateClub({
+        ...activeClub,
+        [field]: image,
+      });
+
+      setStatus(
+        field === 'background' ? 'Background uploaded' : 'Badge uploaded'
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('Image upload failed');
+    }
+  }
+
+  async function addSponsor(file) {
+    if (!activeClub || !file) return;
+
+    try {
+      const image = await fileToDataUrl(file);
+
+      const sponsor = {
+        id: makeId(),
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        image,
+      };
+
+      const updatedClub = {
+        ...activeClub,
+        sponsors: [...(activeClub.sponsors || []), sponsor],
+      };
+
+      const currentPlacement =
+        activeGarment?.placement || defaultPlacement();
+
+      const sponsorPlacement = {
+        id: sponsor.id,
+        x: 600,
+        y: 570 + (updatedClub.sponsors.length - 1) * 100,
+        size: 190,
+        rotation: 0,
+      };
+
+      await updateClub(updatedClub);
+
+      if (activeGarment) {
+        const updatedGarment = {
+          ...activeGarment,
+          placement: {
+            ...currentPlacement,
+            sponsors: [
+              ...(currentPlacement.sponsors || []),
+              sponsorPlacement,
+            ],
+          },
+        };
+
+        updateGarment(updatedGarment);
+        await saveRecord('garments', updatedGarment);
+      }
+
+      setPlacementTarget(`sponsor:${sponsor.id}`);
+      setWarpEditMode(false);
+      setStatus('Sponsor logo added');
+    } catch (error) {
+      console.error(error);
+      setStatus('Sponsor upload failed');
+    }
+  }
+
+  async function removeSponsor(sponsorId) {
+    if (!activeClub) return;
+
+    const updatedClub = {
+      ...activeClub,
+      sponsors: (activeClub.sponsors || []).filter(
+        (sponsor) => sponsor.id !== sponsorId
+      ),
+    };
+
+    await updateClub(updatedClub);
+
+    if (activeGarment) {
+      const updatedGarment = {
+        ...activeGarment,
+        placement: {
+          ...activeGarment.placement,
+          sponsors: (activeGarment.placement?.sponsors || []).filter(
+            (item) => item.id !== sponsorId
+          ),
+        },
+      };
+
+      updateGarment(updatedGarment);
+      await saveRecord('garments', updatedGarment);
+    }
+
+    if (placementTarget === `sponsor:${sponsorId}`) {
+      setPlacementTarget('garment');
+      setWarpEditMode(false);
+    }
+
+    setStatus('Sponsor removed');
+  }
+
+  async function addGarmentVariant(file) {
+    if (!activeGarment || !file) return;
+
+    const variant = {
+      id: makeId(),
+      name: file.name.replace(/\.[^/.]+$/, ''),
+      image: file,
+      createdAt: new Date().toISOString(),
+    };
+
+    const updatedGarment = {
+      ...activeGarment,
+      variants: [...(activeGarment.variants || []), variant],
+    };
+
+    try {
+      await saveRecord('garments', updatedGarment);
+      updateGarment(updatedGarment);
+      setActiveVariantId(variant.id);
+      setStatus('Garment image added');
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save garment image');
+    }
+  }
+
+  function currentTargetPlacement() {
+    if (!activeGarment) return null;
+
+    const current = activeGarment.placement || defaultPlacement();
+
+    if (placementTarget === 'garment') {
+      return current.garment;
+    }
+
+    if (placementTarget === 'badge') {
+      return current.badge;
+    }
+
+    if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      return current.sponsors?.find(
+        (item) => item.id === sponsorId
+      ) || null;
+    }
+
+    return null;
+  }
+
+  function updateTargetPlacement(field, value) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const numericValue = Number(value);
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'garment') {
+      updatedPlacement.garment = {
+        ...current.garment,
+        [field]: numericValue,
+      };
+    } else if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...current.badge,
+        [field]: numericValue,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId
+          ? { ...item, [field]: numericValue }
+          : item
+      );
+    }
+
+    updateGarment({
+      ...activeGarment,
+      placement: updatedPlacement,
+    });
+  }
+
+  function updateTargetPosition(x, y) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'garment') {
+      updatedPlacement.garment = {
+        ...current.garment,
+        x,
+        y,
+      };
+    } else if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...current.badge,
+        x,
+        y,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId
+          ? { ...item, x, y }
+          : item
+      );
+    }
+
+    updateGarment({
+      ...activeGarment,
+      placement: updatedPlacement,
+    });
+  }
+
+  function updateBadgeWarp(updatedWarp) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+
+    updateGarment({
+      ...activeGarment,
+      placement: {
+        ...current,
+        badge: {
+          ...current.badge,
+          warp: updatedWarp,
+        },
+      },
+    });
+  }
+
+  function enableBadgeWarp() {
+    updateBadgeWarp(createAutoWarp());
+    setPlacementTarget('badge');
+    setWarpEditMode(true);
+    setStatus('Four-corner badge warp enabled');
+  }
+
+  function disableBadgeWarp() {
+    if (!badgePlacement.warp) return;
+
+    updateBadgeWarp({
+      ...normalizeWarp(badgePlacement.warp),
+      enabled: false,
+    });
+
+    setWarpEditMode(false);
+    setStatus('Badge warp switched off');
+  }
+
+  function resetBadgeWarp() {
+    updateBadgeWarp(createAutoWarp());
+    setWarpEditMode(true);
+    setStatus('Badge corners reset');
+  }
+
+  function updateWarpPoint(index, x, y) {
+    if (!activeGarment || !badgeWarp) return;
+
+    const updatedPoints = badgeWarp.points.map((point, pointIndex) =>
+      pointIndex === index ? { x, y } : point
+    );
+
+    updateBadgeWarp({
+      ...badgeWarp,
+      points: updatedPoints,
+    });
+  }
+
+  function selectTarget(target) {
+    setPlacementTarget(target);
+    setWarpEditMode(false);
+  }
+
+  function getPointerPosition(event) {
+    const canvas = previewRef.current;
+    if (!canvas) return null;
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * CANVAS_SIZE,
+      y: ((event.clientY - rect.top) / rect.height) * CANVAS_SIZE,
+    };
+  }
+
+  function handlePointerDown(event) {
+    if (!activeGarment || !activeVariant || warpEditMode) return;
+
+    const position = getPointerPosition(event);
+    const target = currentTargetPlacement();
+
+    if (!position || !target) return;
+
+    dragRef.current = {
+      startX: position.x,
+      startY: position.y,
+      originalX: target.x,
+      originalY: target.y,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handlePointerMove(event) {
+    if (!dragRef.current) return;
+
+    const position = getPointerPosition(event);
+    if (!position) return;
+
+    const drag = dragRef.current;
+
+    updateTargetPosition(
+      drag.originalX + position.x - drag.startX,
+      drag.originalY + position.y - drag.startY
+    );
+  }
+
+  function handlePointerUp() {
+    dragRef.current = null;
+  }
+
+  function getWarpCanvasPoints() {
+    if (!badgeWarp) return [];
+
+    const rotation = (badgePlacement.rotation || 0) * Math.PI / 180;
+    const cosine = Math.cos(rotation);
+    const sine = Math.sin(rotation);
+    const size = badgePlacement.size || 110;
+
+    return badgeWarp.points.map((point) => {
+      const localX = (point.x - 0.5) * size;
+      const localY = (point.y - 0.5) * size;
+
+      return {
+        x:
+          badgePlacement.x +
+          localX * cosine -
+          localY * sine,
+        y:
+          badgePlacement.y +
+          localX * sine +
+          localY * cosine,
+      };
+    });
+  }
+
+  function handleWarpPointerDown(event, pointIndex) {
+    event.stopPropagation();
+
+    if (!badgeWarp) return;
+
+    warpDragRef.current = {
+      pointIndex,
+      pointerId: event.pointerId,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleWarpPointerMove(event) {
+    if (!warpDragRef.current || !badgeWarp) return;
+
+    const position = getPointerPosition(event);
+    if (!position) return;
+
+    const { pointIndex } = warpDragRef.current;
+
+    const rotation = (badgePlacement.rotation || 0) * Math.PI / 180;
+    const cosine = Math.cos(rotation);
+    const sine = Math.sin(rotation);
+    const size = badgePlacement.size || 110;
+
+    const worldX = position.x - badgePlacement.x;
+    const worldY = position.y - badgePlacement.y;
+
+    const localX = worldX * cosine + worldY * sine;
+    const localY = -worldX * sine + worldY * cosine;
+
+    const normalizedX = Math.max(
+      -0.25,
+      Math.min(1.25, localX / size + 0.5)
+    );
+
+    const normalizedY = Math.max(
+      -0.25,
+      Math.min(1.25, localY / size + 0.5)
+    );
+
+    updateWarpPoint(pointIndex, normalizedX, normalizedY);
+  }
+
+  function handleWarpPointerUp() {
+    warpDragRef.current = null;
+  }
+
+  function changePreviewZoom(amount) {
+    setPreviewZoom((current) =>
+      Math.min(
+        2.5,
+        Math.max(0.5, Math.round((current + amount) * 100) / 100)
+      )
+    );
+  }
+
+  function resetPreviewZoom() {
+    setPreviewZoom(1);
+  }
+
+  function resetPlacement() {
+    if (!activeGarment) return;
+
+    const updatedGarment = {
+      ...activeGarment,
+      placement: defaultPlacement(),
+    };
+
+    updateGarment(updatedGarment);
+    setPlacementTarget('garment');
+    setWarpEditMode(false);
+    setStatus('Positioning reset');
+  }
+
+  async function exportImage(format) {
+    if (!activeClub || !activeGarment || !activeVariant) {
+      setStatus('Choose a club, garment and garment image first');
+      return;
+    }
+
+    setWorking(true);
+    setStatus('Preparing your product image...');
+
+    try {
+      const canvas = await makeComposition(
+        activeClub,
+        activeGarment,
+        activeVariant
+      );
+
+      const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (result) => {
+            if (result) resolve(result);
+            else reject(new Error('Could not create export file'));
+          },
+          mimeType,
+          0.95
+        );
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = [
+        cleanName(activeClub.name),
+        cleanName(activeGarment.name),
+        cleanName(activeVariant.name),
+      ].join('-') + `.${format}`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+      setStatus(`${format.toUpperCase()} exported successfully`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Export failed');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const target = currentTargetPlacement();
+
+  const targetLabel =
+    placementTarget === 'garment'
+      ? 'Garment'
+      : placementTarget === 'badge'
+        ? 'Club badge'
+        : activeClub?.sponsors?.find(
+            (sponsor) => `sponsor:${sponsor.id}` === placementTarget
+          )?.name || 'Sponsor';
+
+  const showWarpHandles =
+    placementTarget === 'badge' &&
+    warpEditMode &&
+    badgeWarp?.enabled &&
+    !!activeClub?.badge;
+
+  const warpCanvasPoints = showWarpHandles
+    ? getWarpCanvasPoints()
+    : [];
+
+  const warpOutline = warpCanvasPoints.length === 4
+    ? [
+        warpCanvasPoints[0],
+        warpCanvasPoints[1],
+        warpCanvasPoints[3],
+        warpCanvasPoints[2],
+        warpCanvasPoints[0],
+      ].map((point) => `${point.x},${point.y}`).join(' ')
+    : '';
+
+  return (
+    <div className="studio-shell">
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">M</div>
+          <div className="brand-copy">
+            <div className="brand-name">MACRON</div>
+            <div className="brand-subtitle">CLUB KIT STUDIO</div>
+          </div>
+        </div>
+
+        <div className="topbar-centre">
+          <span className="topbar-dot" />
+          PRODUCT IMAGE WORKSPACE
+        </div>
+
+        <div className="topbar-right">
+          <span className="save-indicator">
+            <span className="save-dot" />
+            LOCAL PROJECT
+          </span>
+          <span className="version-label">STUDIO 1.3</span>
+        </div>
+      </header>
+
+      <main className="studio-main">
+        <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {leftOpen && (
+              <>
+                <div>
+                  <span className="eyebrow">YOUR WORKSPACE</span>
+                  <h2>Library</h2>
+                </div>
+                <span className="section-count">
+                  {clubs.length + garments.length}
+                </span>
+              </>
+            )}
+
+            <button
+              className="icon-button collapse-button"
+              onClick={() => setLeftOpen((value) => !value)}
+              title={leftOpen ? 'Collapse library' : 'Expand library'}
+            >
+              {leftOpen ? '‹' : '›'}
+            </button>
+          </div>
+
+          {leftOpen && (
+            <div className="sidebar-content">
+              <section className="panel-section">
+                <div className="section-title-row">
+                  <h3>CLUBS</h3>
+                  <span className="count-pill">{clubs.length}</span>
+                </div>
+
+                <div className="create-row">
+                  <input
+                    value={clubName}
+                    onChange={(event) => setClubName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createClub();
+                    }}
+                    placeholder="New club name"
+                  />
+                  <button className="add-button" onClick={createClub}>+</button>
+                </div>
+
+                <div className="library-list">
+                  {clubs.map((club) => (
+                    <button
+                      key={club.id}
+                      className={`library-item ${activeClubId === club.id ? 'selected' : ''}`}
+                      onClick={() => setActiveClubId(club.id)}
+                    >
+                      <span className="club-avatar">
+                        {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                      </span>
+                      <span className="library-item-copy">
+                        <strong>{club.name}</strong>
+                        <small>
+                          {(club.sponsors || []).length} sponsor logos
+                        </small>
+                      </span>
+                      {activeClubId === club.id && (
+                        <span className="selected-mark">●</span>
+                      )}
+                    </button>
+                  ))}
+
+                  {!clubs.length && (
+                    <p className="empty-message">
+                      Create a club to start building your product images.
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              <div className="sidebar-divider" />
+
+              <section className="panel-section">
+                <div className="section-title-row">
+                  <h3>GARMENTS</h3>
+                  <span className="count-pill">{garments.length}</span>
+                </div>
+
+                <div className="create-row">
+                  <input
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                  />
+                  <button className="add-button" onClick={createGarment}>+</button>
+                </div>
+
+                <div className="library-list">
+                  {garments.map((garment) => (
+                    <button
+                      key={garment.id}
+                      className={`library-item ${activeGarmentId === garment.id ? 'selected' : ''}`}
+                      onClick={() => {
+                        setActiveGarmentId(garment.id);
+                        setActiveVariantId(garment.variants?.[0]?.id || '');
+                        setWarpEditMode(false);
+                      }}
+                    >
+                      <span className="garment-avatar">◈</span>
+                      <span className="library-item-copy">
+                        <strong>{garment.name}</strong>
+                        <small>
+                          {(garment.variants || []).length} images
+                        </small>
+                      </span>
+                      {activeGarmentId === garment.id && (
+                        <span className="selected-mark">●</span>
+                      )}
+                    </button>
+                  ))}
+
+                  {!garments.length && (
+                    <p className="empty-message">
+                      Add a garment to start your product library.
+                    </p>
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {!leftOpen && (
+            <div className="collapsed-icons">
+              <span title="Clubs">♧</span>
+              <span title="Garments">◈</span>
+            </div>
+          )}
+        </section>
+
+        <section className="workspace">
+          <div className="workspace-toolbar">
+            <div className="breadcrumb">
+              <span>WORKSPACE</span>
+              <span className="breadcrumb-slash">/</span>
+              <strong>{activeClub?.name || 'No club selected'}</strong>
+              <span className="breadcrumb-slash">/</span>
+              <strong>{activeGarment?.name || 'No garment selected'}</strong>
+            </div>
+
+            <div className="toolbar-actions">
+              <button
+                className="toolbar-button"
+                onClick={resetPlacement}
+                disabled={!activeGarment}
+              >
+                ↺ <span>Reset position</span>
+              </button>
+              <button
+                className="toolbar-button"
+                onClick={() => setRightOpen((value) => !value)}
+              >
+                <span>{rightOpen ? 'Hide' : 'Show'} controls</span>
+                ☷
+              </button>
+            </div>
+          </div>
+
+          <div className="preview-area">
+            <div className="preview-heading">
+              <div>
+                <span className="eyebrow">LIVE CANVAS</span>
+                <h1>Product preview</h1>
+              </div>
+
+              <div className="preview-heading-actions">
+                <div className="preview-zoom-controls">
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(-0.1)}
+                    disabled={previewZoom <= 0.5}
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                  >
+                    −
+                  </button>
+                  <button
+                    className="zoom-level"
+                    onClick={resetPreviewZoom}
+                    title="Reset zoom"
+                  >
+                    {Math.round(previewZoom * 100)}%
+                  </button>
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(0.1)}
+                    disabled={previewZoom >= 2.5}
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="canvas-size">1200 × 1200 PX</div>
+              </div>
+            </div>
+
+            <div className="canvas-stage">
+              <div
+                className="canvas-wrap"
+                style={{
+                  position: 'relative',
+                  transform: `scale(${previewZoom})`,
+                  transformOrigin: 'center center',
+                }}
+              >
+                <canvas
+                  ref={previewRef}
+                  width={CANVAS_SIZE}
+                  height={CANVAS_SIZE}
+                  className="product-canvas"
+                  onPointerDown={handlePointerDown}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={handlePointerUp}
+                />
+
+                {showWarpHandles && (
+                  <svg
+                    viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`}
+                    preserveAspectRatio="none"
+                    className="warp-overlay"
+                    onPointerMove={handleWarpPointerMove}
+                    onPointerUp={handleWarpPointerUp}
+                    onPointerCancel={handleWarpPointerUp}
+                  >
+                    <polyline
+                      points={warpOutline}
+                      fill="none"
+                      stroke="#e3222b"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+
+                    {warpCanvasPoints.map((point, index) => (
+                      <circle
+                        key={`handle-${index}`}
+                        cx={point.x}
+                        cy={point.y}
+                        r="9"
+                        fill="#ffffff"
+                        stroke="#e3222b"
+                        strokeWidth="3"
+                        vectorEffect="non-scaling-stroke"
+                        style={{
+                          pointerEvents: 'auto',
+                          cursor: 'grab',
+                          touchAction: 'none',
+                        }}
+                        onPointerDown={(event) =>
+                          handleWarpPointerDown(event, index)
+                        }
+                      />
+                    ))}
+                  </svg>
+                )}
+
+                {!previewReady && (
+                  <div className="canvas-empty">
+                    <div className="empty-symbol">◈</div>
+                    <h3>Your product preview</h3>
+                    <p>
+                      Select a club, add a garment image and your design will
+                      appear here.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="canvas-footer">
+              <div className="drag-hint">
+                <span className="drag-icon">✥</span>
+                {showWarpHandles
+                  ? 'Drag one of the four corners to shape the badge.'
+                  : 'Select a layer in the controls, then drag it on the canvas.'}
+              </div>
+              <div className="canvas-status">
+                <span className="status-light" />
+                {previewReady ? 'PREVIEW UPDATED' : 'WAITING FOR IMAGES'}
+              </div>
+            </div>
+          </div>
+
+          <div className="bottom-bar">
+            <span className="bottom-status">{status}</span>
+            <div className="export-actions">
+              <button
+                className="export-button export-secondary"
+                disabled={working || !activeVariant}
+                onClick={() => exportImage('webp')}
+              >
+                Export WebP
+              </button>
+              <button
+                className="export-button export-primary"
+                disabled={working || !activeVariant}
+                onClick={() => exportImage('png')}
+              >
+                {working ? 'Exporting…' : 'Export PNG'} <span>↗</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className={`sidebar sidebar-right ${rightOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {rightOpen && (
+              <div>
+                <span className="eyebrow">DESIGN CONTROLS</span>
+                <h2>Inspector</h2>
+              </div>
+            )}
+
+            <button
+              className="icon-button collapse-button"
+              onClick={() => setRightOpen((value) => !value)}
+              title={rightOpen ? 'Collapse inspector' : 'Expand inspector'}
+            >
+              {rightOpen ? '›' : '‹'}
+            </button>
+          </div>
+
+          {rightOpen && (
+            <div className="sidebar-content inspector-content">
+              <section className="panel-section">
+                <div className="section-title-row">
+                  <h3>CLUB ARTWORK</h3>
+                </div>
+
+                {!activeClub ? (
+                  <p className="empty-message">
+                    Select or create a club first.
+                  </p>
+                ) : (
+                  <>
+                    <div className="upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Club background</strong>
+                        <small>
+                          {activeClub.background
+                            ? 'Image uploaded'
+                            : 'Add a background image'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button">
+                        Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            uploadClubImage(
+                              'background',
+                              event.target.files?.[0]
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Club badge</strong>
+                        <small>
+                          {activeClub.badge
+                            ? 'Badge uploaded'
+                            : 'Add your club crest'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button">
+                        Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            uploadClubImage(
+                              'badge',
+                              event.target.files?.[0]
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="sponsor-heading">
+                      <strong>Sponsor logos</strong>
+                      <label className="text-upload-button">
+                        + Add logo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            addSponsor(event.target.files?.[0])
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    {(activeClub.sponsors || []).map((sponsor) => (
+                      <div className="sponsor-row" key={sponsor.id}>
+                        <img src={sponsor.image} alt="" />
+                        <span>{sponsor.name}</span>
+                        <button
+                          className="remove-button"
+                          onClick={() => removeSponsor(sponsor.id)}
+                          title="Remove sponsor"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+
+                    {!activeClub.sponsors?.length && (
+                      <p className="empty-message compact">
+                        Sponsor logos will appear here.
+                      </p>
+                    )}
+                  </>
+                )}
+              </section>
+
+              <div className="sidebar-divider" />
+
+              <section className="panel-section">
+                <div className="section-title-row">
+                  <h3>GARMENT IMAGE</h3>
+                </div>
+
+                {!activeGarment ? (
+                  <p className="empty-message">
+                    Select or create a garment first.
+                  </p>
+                ) : (
+                  <>
+                    <label className="upload-dropzone">
+                      <span className="upload-plus">+</span>
+                      <strong>Add garment photograph</strong>
+                      <small>PNG, JPG or WebP</small>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) =>
+                          addGarmentVariant(event.target.files?.[0])
+                        }
+                      />
+                    </label>
+
+                    {!!activeGarment.variants?.length && (
+                      <div className="variant-list">
+                        {activeGarment.variants.map((variant) => (
+                          <button
+                            key={variant.id}
+                            className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
+                            onClick={() => setActiveVariantId(variant.id)}
+                          >
+                            <span className="variant-icon">▧</span>
+                            <span>{variant.name}</span>
+                            {activeVariantId === variant.id && (
+                              <span className="variant-check">✓</span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              <div className="sidebar-divider" />
+
+              <section className="panel-section positioning-section">
+                <div className="section-title-row">
+                  <h3>POSITION & SIZE</h3>
+                </div>
+
+                {!activeGarment ? (
+                  <p className="empty-message">
+                    Choose a garment to edit its position.
+                  </p>
+                ) : (
+                  <>
+                    <label className="field-label">EDITING LAYER</label>
+                    <select
+                      className="layer-select"
+                      value={placementTarget}
+                      onChange={(event) => selectTarget(event.target.value)}
+                    >
+                      <option value="garment">Garment</option>
+                      <option value="badge">Club badge</option>
+                      {(activeClub?.sponsors || []).map((sponsor) => (
+                        <option
+                          key={sponsor.id}
+                          value={`sponsor:${sponsor.id}`}
+                        >
+                          Sponsor: {sponsor.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {target && (
+                      <>
+                        <div className="editing-layer-label">
+                          <span className="editing-dot" />
+                          Editing {targetLabel}
+                        </div>
+
+                        {placementTarget === 'badge' && (
+                          <div className="warp-panel">
+                            <div className="warp-panel-heading">
+                              <strong>FOUR-CORNER WARP</strong>
+                              <span className={badgeWarp?.enabled ? 'warp-active' : ''}>
+                                {badgeWarp?.enabled ? 'ACTIVE' : 'OFF'}
+                              </span>
+                            </div>
+
+                            {!badgeWarp?.enabled ? (
+                              <button
+                                className="export-button export-primary warp-main-button"
+                                disabled={!activeClub?.badge}
+                                onClick={enableBadgeWarp}
+                              >
+                                Enable corner warp
+                              </button>
+                            ) : (
+                              <>
+                                <p className="warp-description">
+                                  Drag the four white handles on the preview
+                                  to move each corner independently and shape
+                                  the badge to the garment.
+                                </p>
+
+                                <div className="warp-button-grid">
+                                  <button
+                                    className={`toolbar-button warp-action-button ${warpEditMode ? 'warp-editing' : ''}`}
+                                    onClick={() =>
+                                      setWarpEditMode((value) => !value)
+                                    }
+                                  >
+                                    {warpEditMode
+                                      ? 'Finish editing'
+                                      : 'Edit corners'}
+                                  </button>
+
+                                  <button
+                                    className="toolbar-button warp-action-button"
+                                    onClick={resetBadgeWarp}
+                                  >
+                                    Reset corners
+                                  </button>
+                                </div>
+
+                                <button
+                                  className="toolbar-button warp-off-button"
+                                  onClick={disableBadgeWarp}
+                                >
+                                  Turn warp off
+                                </button>
+
+                                {warpEditMode && (
+                                  <p className="warp-edit-hint">
+                                    Drag the four red-outlined handles.
+                                    Changes are saved with this garment.
+                                  </p>
+                                )}
+                              </>
+                            )}
+
+                            {!activeClub?.badge && (
+                              <p className="warp-edit-hint">
+                                Upload a club badge before enabling warp.
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="range-control">
+                          <div className="range-heading">
+                            <label>Horizontal position</label>
+                            <output>{Math.round(target.x)}</output>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            value={target.x}
+                            onChange={(event) =>
+                              updateTargetPlacement('x', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="range-control">
+                          <div className="range-heading">
+                            <label>Vertical position</label>
+                            <output>{Math.round(target.y)}</output>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            value={target.y}
+                            onChange={(event) =>
+                              updateTargetPlacement('y', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        {placementTarget === 'garment' ? (
+                          <div className="range-control">
+                            <div className="range-heading">
+                              <label>Garment scale</label>
+                              <output>
+                                {Math.round(target.scale * 100)}%
+                              </output>
+                            </div>
+                            <input
+                              type="range"
+                              min="0.3"
+                              max="1.5"
+                              step="0.01"
+                              value={target.scale}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'scale',
+                                  event.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        ) : (
+                          <div className="range-control">
+                            <div className="range-heading">
+                              <label>Layer size</label>
+                              <output>{Math.round(target.size)} px</output>
+                            </div>
+                            <input
+                              type="range"
+                              min="30"
+                              max="350"
+                              value={target.size}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'size',
+                                  event.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        )}
+
+                        <div className="range-control">
+                          <div className="range-heading">
+                            <label>Rotation</label>
+                            <output>
+                              {Math.round(target.rotation || 0)}°
+                            </output>
+                          </div>
+                          <input
+                            type="range"
+                            min="-180"
+                            max="180"
+                            value={target.rotation || 0}
+                            onChange={(event) =>
+                              updateTargetPlacement(
+                                'rotation',
+                                event.target.value
+                              )
+                            }
+                          />
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+
+              <div className="inspector-note">
+                <span>✥</span>
+                <p>
+                  Tip: You can drag the selected layer directly on the product
+                  preview for quick positioning.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default App;
