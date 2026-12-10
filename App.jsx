@@ -1427,7 +1427,7 @@ function App() {
                     </p>
                   )}
                 </div>
-              </section>
+              </details>
 
               <div className="sidebar-divider" />
 
@@ -1687,10 +1687,11 @@ function App() {
 
           {rightOpen && (
             <div className="sidebar-content inspector-content">
-              <section className="panel-section">
-                <div className="section-title-row">
+              <details className="panel-section inspector-accordion">
+                <summary className="inspector-accordion-heading">
                   <h3>CLUB ARTWORK</h3>
-                </div>
+                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                </summary>
 
                 {!activeClub ? (
                   <p className="empty-message">
@@ -1786,9 +1787,10 @@ function App() {
               <div className="sidebar-divider" />
 
               <section className="panel-section">
-                <div className="section-title-row">
+                <summary className="inspector-accordion-heading">
                   <h3>GARMENT IMAGE</h3>
-                </div>
+                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                </summary>
 
                 {!activeGarment ? (
                   <p className="empty-message">
@@ -1829,14 +1831,15 @@ function App() {
                     )}
                   </>
                 )}
-              </section>
+              </details>
 
               <div className="sidebar-divider" />
 
-              <section className="panel-section positioning-section">
-                <div className="section-title-row">
+              <details className="panel-section positioning-section inspector-accordion" open>
+                <summary className="inspector-accordion-heading">
                   <h3>POSITION & SIZE</h3>
-                </div>
+                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                </summary>
 
                 {!activeGarment ? (
                   <p className="empty-message">
@@ -1870,13 +1873,14 @@ function App() {
                         </div>
 
                         {placementTarget === 'badge' && (
-                          <div className="warp-panel">
-                            <div className="warp-panel-heading">
+                          <details className="warp-panel inspector-accordion">
+                            <summary className="warp-panel-heading">
                               <strong>FOUR-CORNER WARP</strong>
                               <span className={badgeWarp?.enabled ? 'warp-active' : ''}>
                                 {badgeWarp?.enabled ? 'ACTIVE' : 'OFF'}
                               </span>
-                            </div>
+                              <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                            </summary>
 
                             {!badgeWarp?.enabled ? (
                               <button
@@ -1923,7 +1927,7 @@ function App() {
 
                                 {warpEditMode && (
                                   <p className="warp-edit-hint">
-                                    Drag the four red-outlined handles.
+                                    Drag the four white handles with lime outlines.
                                     Changes are saved with this garment.
                                   </p>
                                 )}
@@ -1935,10 +1939,10 @@ function App() {
                                 Upload a club badge before enabling warp.
                               </p>
                             )}
-                          </div>
+                          </details>
                         )}
 
-                        <div className="range-control">
+                        <div className="range-control range-horizontal">
                           <div className="range-heading">
                             <label>Horizontal position</label>
                             <output>{Math.round(target.x)}</output>
@@ -1954,7 +1958,7 @@ function App() {
                           />
                         </div>
 
-                        <div className="range-control">
+                        <div className="range-control range-vertical">
                           <div className="range-heading">
                             <label>Vertical position</label>
                             <output>{Math.round(target.y)}</output>
@@ -2037,7 +2041,7 @@ function App() {
                     )}
                   </>
                 )}
-              </section>
+              </details>
 
               <div className="inspector-note">
                 <span>✥</span>
