@@ -1329,3 +1329,252 @@
     width: min(100%, calc(100vh - 270px));
   }
 }
+
+
+/* Version 1.4 – clearer workspace hierarchy and preview-wheel zoom */
+.studio-shell {
+  background: #0b0d10;
+}
+
+.topbar {
+  background: linear-gradient(180deg, #191c21 0%, #14171b 100%);
+  border-bottom-color: #343941;
+}
+
+.version-label {
+  border: 1px solid #454b55;
+  background: #242930;
+  color: #f0f1f3;
+  letter-spacing: 0.12em;
+}
+
+.sidebar {
+  background: #171a1f;
+  border-color: #343a43;
+}
+
+.sidebar-left {
+  background: #15181d;
+}
+
+.sidebar-right {
+  background: #191d23;
+}
+
+.sidebar-heading {
+  background: linear-gradient(180deg, #20252c 0%, #1a1e24 100%);
+  border-bottom: 1px solid #343a43;
+}
+
+.eyebrow {
+  color: #e34a50;
+  letter-spacing: 0.13em;
+}
+
+.panel-section {
+  background: #1d2229;
+  border: 1px solid #303741;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.section-title-row {
+  color: #f2f3f5;
+}
+
+.sidebar-divider {
+  border-color: #343a43;
+}
+
+.library-item {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.library-item:hover {
+  background: #282e36;
+  border-color: #414955;
+}
+
+.library-item.selected,
+.library-item.active,
+.library-item[aria-selected="true"] {
+  background: #342126;
+  border-color: #b83b43;
+  box-shadow: inset 3px 0 0 #e3222b;
+}
+
+.add-button,
+.text-upload-button,
+.small-upload-button,
+.warp-main-button {
+  border: 1px solid #555e69;
+  background: #2b3139;
+  color: #f5f5f6;
+}
+
+.add-button:hover,
+.text-upload-button:hover,
+.small-upload-button:hover,
+.warp-main-button:hover {
+  background: #383f49;
+  border-color: #788391;
+}
+
+.toolbar-button,
+.icon-button,
+.zoom-button,
+.warp-action-button {
+  border-color: #414852;
+  background: #242a31;
+  color: #e9ebee;
+}
+
+.toolbar-button:hover,
+.icon-button:hover,
+.zoom-button:hover,
+.warp-action-button:hover {
+  background: #343b45;
+  border-color: #68727f;
+}
+
+.toolbar-button:focus-visible,
+.icon-button:focus-visible,
+.zoom-button:focus-visible,
+.add-button:focus-visible,
+.export-button:focus-visible,
+.layer-select:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #e3222b;
+  outline-offset: 2px;
+}
+
+.workspace {
+  background: #101317;
+}
+
+.workspace-toolbar {
+  background: #171b20;
+  border-bottom: 1px solid #303740;
+}
+
+.preview-area {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(72, 80, 91, 0.17), transparent 62%),
+    #101317;
+}
+
+.preview-heading h1 {
+  color: #f5f6f7;
+}
+
+.canvas-stage {
+  background-color: #0b0e12;
+  background-image:
+    linear-gradient(45deg, #151a20 25%, transparent 25%),
+    linear-gradient(-45deg, #151a20 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #151a20 75%),
+    linear-gradient(-45deg, transparent 75%, #151a20 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border: 1px solid #343b45;
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+
+.canvas-wrap {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.canvas-footer {
+  color: #aeb5bf;
+}
+
+.upload-card,
+.upload-dropzone {
+  border: 1px solid #454e59;
+  background: #222831;
+  border-radius: 10px;
+}
+
+.upload-card:hover,
+.upload-dropzone:hover {
+  border-color: #d64a51;
+  background: #2b2529;
+}
+
+.variant-item {
+  border: 1px solid #3a424c;
+  border-radius: 8px;
+}
+
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"] {
+  border-color: #c83e46;
+  background: #342126;
+}
+
+.field-label {
+  color: #cbd0d7;
+}
+
+.layer-select,
+input,
+select {
+  border-color: #424b56;
+  background-color: #11161c;
+  color: #f0f2f4;
+}
+
+.range-control {
+  accent-color: #e3222b;
+}
+
+.warp-panel {
+  border: 1px solid #414a55;
+  border-radius: 10px;
+  background: #20262e;
+}
+
+.inspector-note {
+  border-left: 3px solid #e3222b;
+  background: #242a31;
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.export-secondary {
+  border: 1px solid #59626e;
+  background: #272e36;
+  color: #f0f2f4;
+}
+
+.export-primary,
+.export-button:not(.export-secondary) {
+  box-shadow: 0 4px 14px rgba(227, 34, 43, 0.18);
+}
+
+.remove-button,
+.warp-off-button {
+  border-color: #754047;
+  background: #351f24;
+  color: #ffb7bb;
+}
+
+.remove-button:hover,
+.warp-off-button:hover {
+  background: #4a252c;
+  border-color: #b94b54;
+}
+
+@media (max-width: 900px) {
+  .panel-section {
+    padding: 10px;
+  }
+}
