@@ -1732,3 +1732,137 @@ select {
 .range-control input[type="range"] {
   accent-color: #b5cc46;
 }
+
+
+/* Macron UI refinement – remove legacy red accents and clarify movement axes */
+.eyebrow,
+.text-upload-button,
+.variant-check,
+.warp-edit-hint,
+.inspector-note span {
+  color: #d9e5a0;
+}
+
+.export-primary:hover:not(:disabled),
+.export-button:not(.export-secondary):hover:not(:disabled) {
+  background: #e4e8d1;
+  border-color: #b5cc46;
+  color: #111418;
+}
+
+.remove-button:hover {
+  background: #2b3220;
+  color: #dce8a8;
+}
+
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"] {
+  border-color: #77883a;
+  background: #20251a;
+}
+
+.upload-card:hover,
+.upload-dropzone:hover {
+  background: #22271d;
+}
+
+.inspector-accordion {
+  min-width: 0;
+}
+
+.inspector-accordion-heading,
+.warp-panel-heading {
+  list-style: none;
+  cursor: pointer;
+}
+
+.inspector-accordion-heading::-webkit-details-marker,
+.warp-panel-heading::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-accordion-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.inspector-accordion-heading h3 {
+  margin: 0;
+}
+
+.accordion-chevron {
+  flex: 0 0 auto;
+  color: #b5cc46;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 140ms ease;
+}
+
+.inspector-accordion[open] > .inspector-accordion-heading .accordion-chevron,
+.inspector-accordion[open] > .warp-panel-heading .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.inspector-accordion:not([open]) {
+  padding-bottom: 10px;
+}
+
+.inspector-accordion:not([open]) > summary {
+  margin-bottom: 0;
+}
+
+.range-horizontal .range-heading label {
+  color: #69c98a;
+}
+
+.range-vertical .range-heading label {
+  color: #66b5ff;
+}
+
+.range-horizontal input[type="range"] {
+  accent-color: #69c98a;
+}
+
+.range-vertical input[type="range"] {
+  accent-color: #66b5ff;
+}
+
+.range-horizontal input[type="range"]::-webkit-slider-thumb {
+  background: #69c98a;
+  box-shadow: 0 0 0 1px #69c98a;
+}
+
+.range-horizontal input[type="range"]::-moz-range-progress {
+  background: #69c98a;
+}
+
+.range-horizontal input[type="range"]::-moz-range-thumb {
+  background: #69c98a;
+  box-shadow: 0 0 0 1px #69c98a;
+}
+
+.range-vertical input[type="range"]::-webkit-slider-thumb {
+  background: #66b5ff;
+  box-shadow: 0 0 0 1px #66b5ff;
+}
+
+.range-vertical input[type="range"]::-moz-range-progress {
+  background: #66b5ff;
+}
+
+.range-vertical input[type="range"]::-moz-range-thumb {
+  background: #66b5ff;
+  box-shadow: 0 0 0 1px #66b5ff;
+}
+
+.warp-panel-heading {
+  margin-bottom: 0;
+}
+
+.warp-panel[open] .warp-panel-heading {
+  margin-bottom: 9px;
+}
