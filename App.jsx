@@ -1427,7 +1427,7 @@ function App() {
                     </p>
                   )}
                 </div>
-              </details>
+              </section>
 
               <div className="sidebar-divider" />
 
@@ -1831,7 +1831,7 @@ function App() {
                     )}
                   </>
                 )}
-              </section>
+              </details>
 
               <div className="sidebar-divider" />
 
