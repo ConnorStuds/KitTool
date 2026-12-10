@@ -14,7 +14,7 @@ const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 const defaultPlacement = () => ({
-  garment: { x: 600, y: 620, scale: 1, rotation: 0 },
+  garment: { x: 600, y: 620, scale: 1.03, rotation: 0 },
   badge: { x: 600, y: 350, size: 110, rotation: 0 },
   sponsors: [],
 });
@@ -539,7 +539,7 @@ function App() {
   const [clubName, setClubName] = useState('');
   const [garmentName, setGarmentName] = useState('');
 
-  const [placementTarget, setPlacementTarget] = useState('garment');
+  const [placementTarget, setPlacementTarget] = useState('badge');
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
 
@@ -660,6 +660,7 @@ function App() {
           const firstGarment = upgradedGarments[0];
 
           setActiveGarmentId(firstGarment.id);
+          setPlacementTarget('badge');
 
           if (firstGarment.variants?.length) {
             setActiveVariantId(firstGarment.variants[0].id);
@@ -801,7 +802,7 @@ function App() {
       setActiveGarmentId(garment.id);
       setActiveVariantId('');
       setGarmentName('');
-      setPlacementTarget('garment');
+      setPlacementTarget('badge');
       setWarpEditMode(false);
       setStatus(`${name} added`);
     } catch (error) {
@@ -1241,7 +1242,7 @@ function App() {
     };
 
     updateGarment(updatedGarment);
-    setPlacementTarget('garment');
+    setPlacementTarget('badge');
     setWarpEditMode(false);
     setStatus('Positioning reset');
   }
@@ -1457,6 +1458,7 @@ function App() {
                       onClick={() => {
                         setActiveGarmentId(garment.id);
                         setActiveVariantId(garment.variants?.[0]?.id || '');
+                        setPlacementTarget('badge');
                         setWarpEditMode(false);
                       }}
                     >
