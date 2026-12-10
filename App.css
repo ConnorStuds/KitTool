@@ -1866,3 +1866,100 @@ select {
 .warp-panel[open] .warp-panel-heading {
   margin-bottom: 9px;
 }
+
+
+/* Garment and colour management in the Library */
+.garment-library-item,
+.variant-library-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.garment-library-item {
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.garment-library-item.selected {
+  border-color: #77883a;
+  background: #20251a;
+}
+
+.garment-select-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.garment-library-item .library-item {
+  background: transparent;
+}
+
+.garment-library-item .library-item:hover {
+  background: #282e36;
+}
+
+.library-delete-button,
+.variant-delete-button {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+}
+
+.garment-colour-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 9px;
+  padding-top: 12px;
+  border-top: 1px solid #343a43;
+}
+
+.garment-colour-heading strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #d9e5a0;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garment-upload-dropzone {
+  min-height: 88px;
+}
+
+.variant-library-item {
+  padding: 2px 3px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.variant-library-item.selected {
+  border-color: #77883a;
+  background: #20251a;
+}
+
+.variant-library-item .variant-item {
+  flex: 1;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-library-item .variant-item.selected {
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-delete-button {
+  margin-right: 2px;
+}
+
+.library-delete-button:hover,
+.variant-delete-button:hover {
+  color: #f2f4e8;
+}
