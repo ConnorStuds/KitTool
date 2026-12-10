@@ -152,6 +152,25 @@ async function saveRecord(storeName, record) {
   });
 }
 
+async function deleteRecord(storeName, id) {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readwrite');
+    transaction.objectStore(storeName).delete(id);
+
+    transaction.oncomplete = () => {
+      resolve();
+      db.close();
+    };
+
+    transaction.onerror = () => {
+      reject(transaction.error);
+      db.close();
+    };
+  });
+}
+
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -811,6 +830,55 @@ function App() {
     }
   }
 
+  async function removeGarment(garmentId) {
+    const garment = garments.find((item) => item.id === garmentId);
+    if (!garment) return;
+    if (!window.confirm(`Delete "${garment.name}" and all its colour images?`)) return;
+
+    try {
+      await deleteRecord('garments', garmentId);
+      const remaining = garments.filter((item) => item.id !== garmentId);
+      setGarments(remaining);
+
+      if (activeGarmentId === garmentId) {
+        const nextGarment = remaining[0];
+        setActiveGarmentId(nextGarment?.id || '');
+        setActiveVariantId(nextGarment?.variants?.[0]?.id || '');
+        setPlacementTarget('badge');
+        setWarpEditMode(false);
+      }
+
+      setStatus(`${garment.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete garment');
+    }
+  }
+
+  async function removeGarmentVariant(variantId) {
+    if (!activeGarment) return;
+    const variant = activeGarment.variants?.find((item) => item.id === variantId);
+    if (!variant) return;
+    if (!window.confirm(`Delete the colour image "${variant.name}"?`)) return;
+
+    const remainingVariants = activeGarment.variants.filter((item) => item.id !== variantId);
+    const updatedGarment = { ...activeGarment, variants: remainingVariants };
+
+    try {
+      await saveRecord('garments', updatedGarment);
+      updateGarment(updatedGarment);
+
+      if (activeVariantId === variantId) {
+        setActiveVariantId(remainingVariants[0]?.id || '');
+      }
+
+      setStatus(`${variant.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete colour image');
+    }
+  }
+
   async function uploadClubImage(field, file) {
     if (!activeClub || !file) return;
 
@@ -1432,7 +1500,7 @@ function App() {
 
               <div className="sidebar-divider" />
 
-              <section className="panel-section">
+              <section className="panel-section garment-library-section">
                 <div className="section-title-row">
                   <h3>GARMENTS</h3>
                   <span className="count-pill">{garments.length}</span>
@@ -1452,35 +1520,87 @@ function App() {
 
                 <div className="library-list">
                   {garments.map((garment) => (
-                    <button
-                      key={garment.id}
-                      className={`library-item ${activeGarmentId === garment.id ? 'selected' : ''}`}
-                      onClick={() => {
-                        setActiveGarmentId(garment.id);
-                        setActiveVariantId(garment.variants?.[0]?.id || '');
-                        setPlacementTarget('badge');
-                        setWarpEditMode(false);
-                      }}
-                    >
-                      <span className="garment-avatar">◈</span>
-                      <span className="library-item-copy">
-                        <strong>{garment.name}</strong>
-                        <small>
-                          {(garment.variants || []).length} images
-                        </small>
-                      </span>
-                      {activeGarmentId === garment.id && (
-                        <span className="selected-mark">●</span>
-                      )}
-                    </button>
+                    <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
+                      <button
+                        className="library-item garment-select-button"
+                        onClick={() => {
+                          setActiveGarmentId(garment.id);
+                          setActiveVariantId(garment.variants?.[0]?.id || '');
+                          setPlacementTarget('badge');
+                          setWarpEditMode(false);
+                        }}
+                      >
+                        <span className="garment-avatar">◈</span>
+                        <span className="library-item-copy">
+                          <strong>{garment.name}</strong>
+                          <small>{(garment.variants || []).length} colour images</small>
+                        </span>
+                        {activeGarmentId === garment.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeGarment(garment.id)}
+                        title={`Delete ${garment.name}`}
+                        aria-label={`Delete ${garment.name}`}
+                      >×</button>
+                    </div>
                   ))}
-
                   {!garments.length && (
-                    <p className="empty-message">
-                      Add a garment to start your product library.
-                    </p>
+                    <p className="empty-message">Add a garment to start your product library.</p>
                   )}
                 </div>
+
+                <div className="garment-colour-heading">
+                  <strong>{activeGarment ? `COLOURS · ${activeGarment.name}` : 'COLOURS'}</strong>
+                  <span className="count-pill">{activeGarment?.variants?.length || 0}</span>
+                </div>
+
+                {!activeGarment ? (
+                  <p className="empty-message compact">Select a garment to add and manage its colours.</p>
+                ) : (
+                  <>
+                    <label className="upload-dropzone garment-upload-dropzone">
+                      <span className="upload-plus">+</span>
+                      <strong>Upload garment colour</strong>
+                      <small>PNG, JPG or WebP photograph</small>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => {
+                          addGarmentVariant(event.target.files?.[0]);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+
+                    {!!activeGarment.variants?.length && (
+                      <div className="variant-list">
+                        {activeGarment.variants.map((variant) => (
+                          <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
+                            <button
+                              className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
+                              onClick={() => setActiveVariantId(variant.id)}
+                            >
+                              <span className="variant-icon">▧</span>
+                              <span>{variant.name}</span>
+                              {activeVariantId === variant.id && <span className="variant-check">✓</span>}
+                            </button>
+                            <button
+                              className="remove-button variant-delete-button"
+                              onClick={() => removeGarmentVariant(variant.id)}
+                              title={`Delete colour ${variant.name}`}
+                              aria-label={`Delete colour ${variant.name}`}
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded for this garment yet.</p>
+                    )}
+                  </>
+                )}
               </section>
             </div>
           )}
@@ -1785,57 +1905,6 @@ function App() {
                   </>
                 )}
               </details>
-
-              <div className="sidebar-divider" />
-
-              <details className="panel-section inspector-accordion">
-                <summary className="inspector-accordion-heading">
-                  <h3>GARMENT IMAGE</h3>
-                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                </summary>
-
-                {!activeGarment ? (
-                  <p className="empty-message">
-                    Select or create a garment first.
-                  </p>
-                ) : (
-                  <>
-                    <label className="upload-dropzone">
-                      <span className="upload-plus">+</span>
-                      <strong>Add garment photograph</strong>
-                      <small>PNG, JPG or WebP</small>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={(event) =>
-                          addGarmentVariant(event.target.files?.[0])
-                        }
-                      />
-                    </label>
-
-                    {!!activeGarment.variants?.length && (
-                      <div className="variant-list">
-                        {activeGarment.variants.map((variant) => (
-                          <button
-                            key={variant.id}
-                            className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
-                            onClick={() => setActiveVariantId(variant.id)}
-                          >
-                            <span className="variant-icon">▧</span>
-                            <span>{variant.name}</span>
-                            {activeVariantId === variant.id && (
-                              <span className="variant-check">✓</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </details>
-
-              <div className="sidebar-divider" />
 
               <details className="panel-section positioning-section inspector-accordion" open>
                 <summary className="inspector-accordion-heading">
