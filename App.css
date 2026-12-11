@@ -2640,3 +2640,159 @@ textarea:focus {
     min-width: 70px;
   }
 }
+
+
+/* ClubKitStudio final workflow fixes: arrow-only toggles, visible batch export */
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+}
+
+.sidebar-right .sidebar-heading .sidebar-title-wrap {
+  margin-left: 0;
+}
+
+/* The Inspector uses the same Library-style footer arrow control everywhere. */
+.inspector-accordion > .library-blind-button.accordion-footer-toggle,
+.warp-accordion > .library-blind-button.accordion-footer-toggle {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.inspector-accordion:not([open]) {
+  padding-bottom: 0;
+}
+
+/* More obvious selection and ZIP controls directly beside garment colours. */
+.batch-export-hint {
+  margin: 0;
+  color: #a4adb8;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.batch-export-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #3b424c;
+  border-radius: 7px;
+  background: #171b20;
+}
+
+.batch-export-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.batch-export-heading strong {
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.batch-export-heading span {
+  color: #c4cbd3;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.batch-export-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.batch-format-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: #aeb5bf;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.batch-format-control select {
+  width: 76px;
+  min-width: 76px;
+  height: 33px;
+  padding: 0 6px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.batch-export-panel .export-batch {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 33px;
+  padding: 0 7px;
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.variant-export-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #67717e;
+  border-radius: 3px;
+  background: #11151a;
+  cursor: pointer;
+}
+
+.variant-export-toggle input::before {
+  content: "✓";
+  color: #171a1f;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  transform: scale(0);
+  transition: transform 100ms ease;
+}
+
+.variant-export-toggle input:checked {
+  border-color: #b5cc46;
+  background: #b5cc46;
+}
+
+.variant-export-toggle input:checked::before {
+  transform: scale(1);
+}
+
+.variant-export-toggle input:disabled {
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  .sidebar-right .sidebar-heading {
+    padding-left: 30px;
+  }
+
+  .batch-export-panel {
+    padding: 8px;
+  }
+
+  .batch-export-controls {
+    gap: 6px;
+  }
+
+  .batch-format-control select {
+    width: 68px;
+    min-width: 68px;
+  }
+}
