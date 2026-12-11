@@ -1940,14 +1940,13 @@ function App() {
 
           {rightOpen && (
             <div className="sidebar-content inspector-content">
-              <details className="panel-section inspector-accordion">
-                <summary className="inspector-accordion-toggle accordion-footer-toggle">
-                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                </summary>
-                <div className="inspector-accordion-title">
-                  <h3>CLUB ARTWORK</h3>
-                </div>
-                <div className="inspector-accordion-content">
+              <div className="panel-section inspector-panel">
+                <h3 className="inspector-accordion-title">CLUB ARTWORK</h3>
+                <details className="inspector-accordion">
+                  <summary className="inspector-accordion-toggle accordion-footer-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
                 {!activeClub ? (
                   <p className="empty-message">
                     Select or create a club first.
@@ -2037,17 +2036,17 @@ function App() {
                     )}
                   </>
                 )}
-                </div>
-              </details>
+                  </div>
+                </details>
+              </div>
 
-              <details className="panel-section positioning-section inspector-accordion" open>
-                <summary className="inspector-accordion-toggle accordion-footer-toggle">
-                  <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                </summary>
-                <div className="inspector-accordion-title">
-                  <h3>POSITION & SIZE</h3>
-                </div>
-                <div className="inspector-accordion-content">
+              <div className="panel-section positioning-section inspector-panel">
+                <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
+                <details className="inspector-accordion" open>
+                  <summary className="inspector-accordion-toggle accordion-footer-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
                 {!activeGarment ? (
                   <p className="empty-message">
                     Choose a garment to edit its position.
@@ -2080,17 +2079,18 @@ function App() {
                         </div>
 
                         {placementTarget === 'badge' && (
-                          <details className="warp-panel inspector-accordion">
-                            <summary className="warp-panel-toggle accordion-footer-toggle">
-                              <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                            </summary>
+                          <div className="warp-panel">
                             <div className="warp-panel-heading">
                               <strong>FOUR-CORNER WARP</strong>
                               <span className={badgeWarp?.enabled ? 'warp-active' : ''}>
                                 {badgeWarp?.enabled ? 'ACTIVE' : 'OFF'}
                               </span>
                             </div>
-                            <div className="warp-panel-content">
+                            <details className="inspector-accordion warp-accordion">
+                              <summary className="warp-panel-toggle accordion-footer-toggle">
+                                <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                              </summary>
+                              <div className="warp-panel-content">
                             {!badgeWarp?.enabled ? (
                               <button
                                 className="export-button export-primary warp-main-button"
@@ -2150,6 +2150,7 @@ function App() {
                             )}
                             </div>
                           </details>
+                          </div>
                         )}
 
                         <div className="range-control range-horizontal">
@@ -2251,8 +2252,9 @@ function App() {
                     )}
                   </>
                 )}
-                </div>
-              </details>
+                  </div>
+                </details>
+              </div>
 
               <div className="inspector-note">
                 <span>✥</span>
