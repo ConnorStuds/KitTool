@@ -3443,6 +3443,16 @@ textarea:focus {
 }
 
 
+
+.workflow-club-avatar img {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  border-radius: inherit;
+  object-fit: contain;
+  background: #171b20;
+}
+
 /* Guided three-stage club shop workflow */
 .workflow-steps {
   flex: 0 0 62px;
