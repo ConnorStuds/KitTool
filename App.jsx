@@ -2965,7 +2965,6 @@ function App() {
     <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''}`}>
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">CK</div>
           <div className="brand-copy">
             <div className="brand-name">CLUB KIT STUDIO</div>
             <div className="brand-subtitle">KIT DESIGN WORKSPACE</div>
@@ -3094,7 +3093,7 @@ function App() {
                     </span>
                     <span className="workflow-club-copy">
                       <strong>{club.name}</strong>
-                      <small>{(club.shopGarmentIds || []).length} garments in shop</small>
+                      <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
                       <small>{(club.sponsors || []).length} sponsor logos</small>
                     </span>
                     {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
@@ -3202,7 +3201,8 @@ function App() {
 
               <div className="workflow-garment-list">
                 {filteredGarments.map((garment) => {
-                  const isInShop = activeShopGarmentIds.includes(garment.id);
+                  const selectedColourCount = (activeShopVariantIds[garment.id] || []).length;
+                  const isInShop = selectedColourCount > 0;
                   const isFocused = activeGarmentId === garment.id;
                   return (
                     <article
@@ -3227,7 +3227,7 @@ function App() {
                       </button>
                       <span className={`workflow-garment-count ${isInShop ? 'selected' : ''}`}>
                         {isInShop
-                          ? `${(activeShopVariantIds[garment.id] || []).length} colours selected`
+                          ? `${selectedColourCount} colours selected`
                           : 'Choose colours'}
                       </span>
                     </article>
