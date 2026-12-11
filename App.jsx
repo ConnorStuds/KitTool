@@ -548,11 +548,183 @@ async function makeComposition(club, garment, variant) {
 }
 
 function cleanName(value) {
-  return (value || 'product')
+  const normalized = String(value || '')
+    .normalize('NFKD')
+    .replace(/[\\u0300-\\u036f]/g, '');
+
+  const cleaned = normalized
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-+|-+$/g, '');
+
+  return cleaned || 'product';
+}
+
+function buildProductFilename(club, garment, variant, size, format) {
+  return [
+    cleanName(club?.name),
+    cleanName(garment?.name),
+    cleanName(variant?.name),
+  ].join('-') + `-${size}x${size}.${format}`;
+}
+
+async function createProductExportBlob(club, garment, variant, size, format) {
+  const canvas = await makeComposition(club, garment, variant);
+  const outputCanvas = document.createElement('canvas');
+  outputCanvas.width = size;
+  outputCanvas.height = size;
+
+  const outputContext = outputCanvas.getContext('2d');
+  if (!outputContext) {
+    throw new Error('Could not prepare the export canvas');
+  }
+
+  outputContext.drawImage(canvas, 0, 0, size, size);
+
+  const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
+  return new Promise((resolve, reject) => {
+    outputCanvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Could not create export file'));
+      },
+      mimeType,
+      0.95
+    );
+  });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+const ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
+  let crc = value;
+  for (let bit = 0; bit < 8; bit += 1) {
+    crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1);
+  }
+  return crc >>> 0;
+});
+
+function calculateCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (let index = 0; index < bytes.length; index += 1) {
+    crc = ZIP_CRC_TABLE[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function createZipBlob(files) {
+  if (!files.length) {
+    throw new Error('There are no images to add to the ZIP');
+  }
+  if (files.length > 0xffff) {
+    throw new Error('Too many images for one ZIP file');
+  }
+
+  const encoder = new TextEncoder();
+  const now = new Date();
+  const dosTime =
+    (now.getHours() << 11) |
+    (now.getMinutes() << 5) |
+    Math.floor(now.getSeconds() / 2);
+  const dosDate =
+    ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
+    ((now.getMonth() + 1) << 5) |
+    now.getDate();
+
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+
+  for (const file of files) {
+    const filenameBytes = encoder.encode(file.name);
+    const data = new Uint8Array(await file.blob.arrayBuffer());
+
+    if (
+      filenameBytes.length > 0xffff ||
+      data.length > 0xffffffff ||
+      localOffset > 0xffffffff
+    ) {
+      throw new Error('An exported image is too large for this ZIP format');
+    }
+
+    const crc = calculateCrc32(data);
+    const localHeader = new Uint8Array(30 + filenameBytes.length);
+    const localView = new DataView(localHeader.buffer);
+
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, data.length, true);
+    localView.setUint32(22, data.length, true);
+    localView.setUint16(26, filenameBytes.length, true);
+    localView.setUint16(28, 0, true);
+    localHeader.set(filenameBytes, 30);
+
+    localParts.push(localHeader, data);
+
+    const centralHeader = new Uint8Array(46 + filenameBytes.length);
+    const centralView = new DataView(centralHeader.buffer);
+
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, crc, true);
+    centralView.setUint32(20, data.length, true);
+    centralView.setUint32(24, data.length, true);
+    centralView.setUint16(28, filenameBytes.length, true);
+    centralView.setUint16(30, 0, true);
+    centralView.setUint16(32, 0, true);
+    centralView.setUint16(34, 0, true);
+    centralView.setUint16(36, 0, true);
+    centralView.setUint32(38, 0, true);
+    centralView.setUint32(42, localOffset, true);
+    centralHeader.set(filenameBytes, 46);
+    centralParts.push(centralHeader);
+
+    localOffset += localHeader.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce(
+    (total, part) => total + part.length,
+    0
+  );
+  if (localOffset > 0xffffffff || centralSize > 0xffffffff) {
+    throw new Error('The selected images are too large for one ZIP file');
+  }
+
+  const endRecord = new Uint8Array(22);
+  const endView = new DataView(endRecord.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localOffset, true);
+  endView.setUint16(20, 0, true);
+
+  return new Blob(
+    [...localParts, ...centralParts, endRecord],
+    { type: 'application/zip' }
+  );
 }
 
 function App() {
@@ -575,6 +747,8 @@ function App() {
   const [clubSearch, setClubSearch] = useState('');
   const [garmentSearch, setGarmentSearch] = useState('');
   const [exportSize, setExportSize] = useState(1200);
+  const [batchFormat, setBatchFormat] = useState('webp');
+  const [batchVariantIds, setBatchVariantIds] = useState([]);
 
   const [placementTarget, setPlacementTarget] = useState('badge');
   const [leftOpen, setLeftOpen] = useState(true);
@@ -634,6 +808,26 @@ function App() {
   const activeVariant = activeGarment?.variants?.find(
     (variant) => variant.id === activeVariantId
   );
+
+  const extraBatchVariants = (activeGarment?.variants || []).filter(
+    (variant) =>
+      variant.id !== activeVariantId &&
+      batchVariantIds.includes(variant.id)
+  );
+  const batchExportCount = activeVariant
+    ? 1 + extraBatchVariants.length
+    : 0;
+
+  useEffect(() => {
+    setBatchVariantIds([]);
+  }, [activeGarmentId]);
+
+  useEffect(() => {
+    if (!activeVariantId) return;
+    setBatchVariantIds((current) =>
+      current.filter((id) => id !== activeVariantId)
+    );
+  }, [activeVariantId]);
 
   const filteredClubs = clubs.filter((club) =>
     club.name?.toLowerCase().includes(clubSearch.trim().toLowerCase())
@@ -937,6 +1131,9 @@ function App() {
     try {
       await saveRecord('garments', updatedGarment);
       updateGarment(updatedGarment);
+      setBatchVariantIds((current) =>
+        current.filter((id) => id !== variantId)
+      );
 
       if (activeVariantId === variantId) {
         setActiveVariantId(remainingVariants[0]?.id || '');
@@ -1399,50 +1596,95 @@ function App() {
     setStatus('Preparing your product image...');
 
     try {
-      const canvas = await makeComposition(
+      const blob = await createProductExportBlob(
         activeClub,
         activeGarment,
-        activeVariant
+        activeVariant,
+        exportSize,
+        format
+      );
+      const filename = buildProductFilename(
+        activeClub,
+        activeGarment,
+        activeVariant,
+        exportSize,
+        format
       );
 
-      const outputCanvas = document.createElement('canvas');
-      outputCanvas.width = exportSize;
-      outputCanvas.height = exportSize;
-      const outputContext = outputCanvas.getContext('2d');
-      outputContext.drawImage(canvas, 0, 0, exportSize, exportSize);
-
-      const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
-
-      const blob = await new Promise((resolve, reject) => {
-        outputCanvas.toBlob(
-          (result) => {
-            if (result) resolve(result);
-            else reject(new Error('Could not create export file'));
-          },
-          mimeType,
-          0.95
-        );
-      });
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-
-      link.href = url;
-      link.download = [
-        cleanName(activeClub.name),
-        cleanName(activeGarment.name),
-        cleanName(activeVariant.name),
-      ].join('-') + `-${exportSize}x${exportSize}.${format}`;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, filename);
       setStatus(`${format.toUpperCase()} exported successfully`);
     } catch (error) {
       console.error(error);
       setStatus('Export failed');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function exportSelectedZip() {
+    if (!activeClub || !activeGarment || !activeVariant) {
+      setStatus('Choose a club, garment and colour first');
+      return;
+    }
+
+    const variantsToExport = [activeVariant, ...extraBatchVariants];
+    if (variantsToExport.length < 2) {
+      setStatus('Tick at least one extra colour to create a ZIP');
+      return;
+    }
+
+    setWorking(true);
+    setStatus(`Preparing ${variantsToExport.length} product images...`);
+
+    try {
+      const files = [];
+      const usedFilenames = new Set();
+
+      for (let index = 0; index < variantsToExport.length; index += 1) {
+        const variant = variantsToExport[index];
+        setStatus(
+          `Preparing ${variant.name} (${index + 1}/${variantsToExport.length})...`
+        );
+
+        const blob = await createProductExportBlob(
+          activeClub,
+          activeGarment,
+          variant,
+          exportSize,
+          batchFormat
+        );
+
+        const baseFilename = buildProductFilename(
+          activeClub,
+          activeGarment,
+          variant,
+          exportSize,
+          batchFormat
+        );
+        let filename = baseFilename;
+        let suffix = 2;
+
+        while (usedFilenames.has(filename)) {
+          const extensionIndex = baseFilename.lastIndexOf('.');
+          filename =
+            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
+          suffix += 1;
+        }
+
+        usedFilenames.add(filename);
+        files.push({ name: filename, blob });
+      }
+
+      setStatus('Building ZIP archive...');
+      const zipBlob = await createZipBlob(files);
+      const zipFilename = `${cleanName(activeClub.name)}-${cleanName(activeGarment.name)}-images.zip`;
+
+      downloadBlob(zipBlob, zipFilename);
+      setBatchVariantIds([]);
+      setStatus(`Exported ${files.length} images to ${zipFilename}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('ZIP export failed — your colour selections have been kept');
     } finally {
       setWorking(false);
     }
@@ -1686,7 +1928,11 @@ function App() {
                     </label>
 
                     {!!activeGarment.variants?.length && (
-                      <div className="variant-list">
+                      <>
+                        <p className="batch-export-hint">
+                          Tick extra colours for a ZIP export. The current colour is always included.
+                        </p>
+                        <div className="variant-list">
                         {activeGarment.variants.map((variant) => (
                           <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
                             <button
@@ -1697,6 +1943,24 @@ function App() {
                               <span>{variant.name}</span>
                               {activeVariantId === variant.id && <span className="variant-check">✓</span>}
                             </button>
+                            <label
+                              className={`variant-export-toggle ${variant.id === activeVariantId ? 'current' : ''}`}
+                              title={variant.id === activeVariantId ? 'Current colour is always included' : 'Include this colour in the ZIP export'}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={variant.id === activeVariantId || batchVariantIds.includes(variant.id)}
+                                disabled={working || variant.id === activeVariantId}
+                                aria-label={`Include ${variant.name} in ZIP export`}
+                                onChange={(event) => {
+                                  setBatchVariantIds((current) =>
+                                    event.target.checked
+                                      ? [...current.filter((id) => id !== variant.id), variant.id]
+                                      : current.filter((id) => id !== variant.id)
+                                  );
+                                }}
+                              />
+                            </label>
                             <button
                               className="remove-button variant-delete-button"
                               onClick={() => removeGarmentVariant(variant.id)}
@@ -1705,7 +1969,8 @@ function App() {
                             >×</button>
                           </div>
                         ))}
-                      </div>
+                        </div>
+                      </>
                     )}
                     {!activeGarment.variants?.length && (
                       <p className="empty-message compact">No colours uploaded for this garment yet.</p>
@@ -1902,6 +2167,26 @@ function App() {
                   <option value="500">500 × 500</option>
                 </select>
               </label>
+              <label className="export-size-control batch-format-control">
+                <span>ZIP</span>
+                <select
+                  value={batchFormat}
+                  onChange={(event) => setBatchFormat(event.target.value)}
+                  aria-label="Batch export image format"
+                  disabled={working}
+                >
+                  <option value="webp">WebP</option>
+                  <option value="png">PNG</option>
+                </select>
+              </label>
+              <button
+                className="export-button export-batch"
+                disabled={working || !activeVariant || batchExportCount < 2}
+                onClick={exportSelectedZip}
+                title={batchExportCount < 2 ? 'Tick extra colours in the Library to enable ZIP export' : `Export ${batchExportCount} images as a ZIP`}
+              >
+                {working ? 'Preparing ZIP…' : `Export ZIP (${batchExportCount})`}
+              </button>
               <button
                 className="export-button export-secondary"
                 disabled={working || !activeVariant}
