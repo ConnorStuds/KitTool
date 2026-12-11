@@ -19,6 +19,12 @@ const defaultPlacement = () => ({
   sponsors: [],
 });
 
+function clonePlacementSnapshot(placement) {
+  return JSON.parse(JSON.stringify(placement || defaultPlacement()));
+}
+
+const MAX_HISTORY_STEPS = 80;
+
 // Four manual corners: top-left, top-right, bottom-left, bottom-right.
 function createAutoWarp() {
   return {
@@ -735,6 +741,15 @@ function App() {
   const warpDragRef = useRef(null);
   const fileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
+  const placementHistoryRef = useRef({
+    garmentId: '',
+    past: [],
+    future: [],
+    snapshot: null,
+    activeGroupKey: null,
+    lastGroupKey: null,
+    lastChangedAt: 0,
+  });
 
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
@@ -760,6 +775,10 @@ function App() {
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
   const [status, setStatus] = useState('Ready');
+  const [historyStatus, setHistoryStatus] = useState({
+    canUndo: false,
+    canRedo: false,
+  });
   const [working, setWorking] = useState(false);
   const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
@@ -812,6 +831,26 @@ function App() {
     (variant) => variant.id === activeVariantId
   );
 
+  useEffect(() => {
+    if (placementHistoryRef.current.garmentId === activeGarmentId) return;
+
+    const selectedGarment = garments.find(
+      (garment) => garment.id === activeGarmentId
+    );
+    placementHistoryRef.current = {
+      garmentId: activeGarmentId,
+      past: [],
+      future: [],
+      snapshot: selectedGarment
+        ? clonePlacementSnapshot(selectedGarment.placement)
+        : null,
+      activeGroupKey: null,
+      lastGroupKey: null,
+      lastChangedAt: 0,
+    };
+    setHistoryStatus({ canUndo: false, canRedo: false });
+  }, [activeGarmentId, garments]);
+
   const extraBatchVariants = (activeGarment?.variants || []).filter(
     (variant) =>
       variant.id !== activeVariantId &&
@@ -858,13 +897,80 @@ function App() {
     }
   }, []);
 
-  const updateGarment = useCallback((updatedGarment) => {
+  const updateGarment = useCallback((updatedGarment, options = {}) => {
+    const previousGarment = garments.find(
+      (garment) => garment.id === updatedGarment.id
+    );
+
+    if (previousGarment) {
+      const history = placementHistoryRef.current;
+
+      if (history.garmentId !== updatedGarment.id) {
+        placementHistoryRef.current = {
+          garmentId: updatedGarment.id,
+          past: [],
+          future: [],
+          snapshot: clonePlacementSnapshot(previousGarment.placement),
+          activeGroupKey: null,
+          lastGroupKey: null,
+          lastChangedAt: 0,
+        };
+      }
+
+      const activeHistory = placementHistoryRef.current;
+      const before = activeHistory.snapshot ||
+        clonePlacementSnapshot(previousGarment.placement);
+      const after = clonePlacementSnapshot(updatedGarment.placement);
+
+      if (JSON.stringify(before) !== JSON.stringify(after)) {
+        if (options.skipHistory) {
+          activeHistory.snapshot = after;
+          activeHistory.activeGroupKey = null;
+          activeHistory.lastGroupKey = null;
+          activeHistory.lastChangedAt = 0;
+
+          if (!options.preserveHistory) {
+            activeHistory.past = [];
+            activeHistory.future = [];
+          }
+        } else {
+          const groupKey =
+            options.historyGroupKey || activeHistory.activeGroupKey || null;
+          const now = Date.now();
+          const sameEditGroup =
+            !!groupKey &&
+            activeHistory.lastGroupKey === groupKey &&
+            (
+              activeHistory.activeGroupKey === groupKey ||
+              now - activeHistory.lastChangedAt <= 850
+            );
+
+          if (!sameEditGroup) {
+            activeHistory.past.push(before);
+            if (activeHistory.past.length > MAX_HISTORY_STEPS) {
+              activeHistory.past.shift();
+            }
+          }
+
+          activeHistory.snapshot = after;
+          activeHistory.future = [];
+          activeHistory.lastGroupKey = groupKey;
+          activeHistory.lastChangedAt = now;
+        }
+
+        setHistoryStatus({
+          canUndo: activeHistory.past.length > 0,
+          canRedo: activeHistory.future.length > 0,
+        });
+      }
+    }
+
     setGarments((current) =>
       current.map((garment) =>
         garment.id === updatedGarment.id ? updatedGarment : garment
       )
     );
-  }, []);
+  }, [garments]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1222,7 +1328,7 @@ function App() {
           },
         };
 
-        updateGarment(updatedGarment);
+        updateGarment(updatedGarment, { skipHistory: true });
         await saveRecord('garments', updatedGarment);
       }
 
@@ -1258,7 +1364,7 @@ function App() {
         },
       };
 
-      updateGarment(updatedGarment);
+      updateGarment(updatedGarment, { skipHistory: true });
       await saveRecord('garments', updatedGarment);
     }
 
@@ -1349,10 +1455,13 @@ function App() {
       );
     }
 
-    updateGarment({
-      ...activeGarment,
-      placement: updatedPlacement,
-    });
+    updateGarment(
+      {
+        ...activeGarment,
+        placement: updatedPlacement,
+      },
+      { historyGroupKey: `field:${activeGarment.id}:${placementTarget}:${field}` }
+    );
   }
 
   function updateTargetPosition(x, y) {
@@ -1383,10 +1492,17 @@ function App() {
       );
     }
 
-    updateGarment({
-      ...activeGarment,
-      placement: updatedPlacement,
-    });
+    updateGarment(
+      {
+        ...activeGarment,
+        placement: updatedPlacement,
+      },
+      {
+        historyGroupKey:
+          placementHistoryRef.current.activeGroupKey ||
+          `canvas:${activeGarment.id}:${placementTarget}`,
+      }
+    );
   }
 
   function updateBadgeWarp(updatedWarp) {
@@ -1403,6 +1519,10 @@ function App() {
           warp: updatedWarp,
         },
       },
+    }, {
+      historyGroupKey:
+        placementHistoryRef.current.activeGroupKey ||
+        `warp:${activeGarment.id}`,
     });
   }
 
@@ -1449,6 +1569,76 @@ function App() {
     setWarpEditMode(false);
   }
 
+  function beginHistoryGroup(groupKey) {
+    placementHistoryRef.current.activeGroupKey = groupKey;
+  }
+
+  function endHistoryGroup(groupKey) {
+    const history = placementHistoryRef.current;
+    if (!groupKey || history.activeGroupKey === groupKey) {
+      history.activeGroupKey = null;
+      history.lastGroupKey = null;
+      history.lastChangedAt = 0;
+    }
+  }
+
+  function undoPlacement() {
+    const history = placementHistoryRef.current;
+    if (
+      !activeGarment ||
+      history.garmentId !== activeGarment.id ||
+      history.past.length === 0
+    ) {
+      return;
+    }
+
+    const previous = history.past.pop();
+    history.future.push(clonePlacementSnapshot(history.snapshot));
+    history.snapshot = clonePlacementSnapshot(previous);
+    history.activeGroupKey = null;
+    history.lastGroupKey = null;
+    history.lastChangedAt = 0;
+
+    updateGarment(
+      { ...activeGarment, placement: clonePlacementSnapshot(previous) },
+      { skipHistory: true, preserveHistory: true }
+    );
+    setHistoryStatus({
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
+    });
+    setStatus('Undo applied');
+  }
+
+  function redoPlacement() {
+    const history = placementHistoryRef.current;
+    if (
+      !activeGarment ||
+      history.garmentId !== activeGarment.id ||
+      history.future.length === 0
+    ) {
+      return;
+    }
+
+    const next = history.future.pop();
+    history.past.push(clonePlacementSnapshot(history.snapshot));
+    if (history.past.length > MAX_HISTORY_STEPS) history.past.shift();
+    history.snapshot = clonePlacementSnapshot(next);
+    history.activeGroupKey = null;
+    history.lastGroupKey = null;
+    history.lastChangedAt = 0;
+
+    updateGarment(
+      { ...activeGarment, placement: clonePlacementSnapshot(next) },
+      { skipHistory: true, preserveHistory: true }
+    );
+    setHistoryStatus({
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
+    });
+    setStatus('Redo applied');
+  }
+
   function getPointerPosition(event) {
     const canvas = previewRef.current;
     if (!canvas) return null;
@@ -1469,11 +1659,15 @@ function App() {
 
     if (!position || !target) return;
 
+    const historyGroupKey = `canvas:${activeGarment.id}:${placementTarget}`;
+    beginHistoryGroup(historyGroupKey);
+
     dragRef.current = {
       startX: position.x,
       startY: position.y,
       originalX: target.x,
       originalY: target.y,
+      historyGroupKey,
     };
 
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -1494,6 +1688,9 @@ function App() {
   }
 
   function handlePointerUp() {
+    if (dragRef.current?.historyGroupKey) {
+      endHistoryGroup(dragRef.current.historyGroupKey);
+    }
     dragRef.current = null;
   }
 
@@ -1529,9 +1726,13 @@ function App() {
 
     if (!badgeWarp) return;
 
+    const historyGroupKey = `warp:${activeGarmentId}`;
+    beginHistoryGroup(historyGroupKey);
+
     warpDragRef.current = {
       pointIndex,
       pointerId: event.pointerId,
+      historyGroupKey,
     };
 
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -1572,6 +1773,9 @@ function App() {
   }
 
   function handleWarpPointerUp() {
+    if (warpDragRef.current?.historyGroupKey) {
+      endHistoryGroup(warpDragRef.current.historyGroupKey);
+    }
     warpDragRef.current = null;
   }
 
@@ -1714,6 +1918,30 @@ function App() {
       setStatus('Could not delete layout preset');
     }
   }
+
+  useEffect(() => {
+    function handleHistoryShortcut(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+      const targetTag = event.target?.tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag)) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        undoPlacement();
+      } else if (
+        (key === 'z' && event.shiftKey) ||
+        key === 'y'
+      ) {
+        event.preventDefault();
+        redoPlacement();
+      }
+    }
+
+    window.addEventListener('keydown', handleHistoryShortcut);
+    return () => window.removeEventListener('keydown', handleHistoryShortcut);
+  }, [activeGarment, historyStatus.canUndo, historyStatus.canRedo]);
 
   function resetPlacement() {
     if (!activeGarment) return;
@@ -2181,6 +2409,24 @@ function App() {
             </div>
 
             <div className="toolbar-actions">
+              <button
+                className="toolbar-button history-button"
+                onClick={undoPlacement}
+                disabled={!activeGarment || !historyStatus.canUndo}
+                title="Undo (Ctrl/Cmd + Z)"
+                aria-label="Undo last placement change"
+              >
+                ↶ <span>Undo</span>
+              </button>
+              <button
+                className="toolbar-button history-button"
+                onClick={redoPlacement}
+                disabled={!activeGarment || !historyStatus.canRedo}
+                title="Redo (Ctrl/Cmd + Shift + Z)"
+                aria-label="Redo placement change"
+              >
+                ↷ <span>Redo</span>
+              </button>
               <button
                 className="toolbar-button"
                 onClick={resetPlacement}
