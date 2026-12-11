@@ -985,6 +985,7 @@ function App() {
         }
 
         const currentContext = previewRef.current.getContext('2d');
+        currentContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
         currentContext.drawImage(composition, 0, 0);
 
         setPreviewReady(true);
