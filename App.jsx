@@ -26,7 +26,7 @@ const makeId = () =>
 
 const defaultPlacement = () => ({
   garment: { x: 600, y: 620, scale: 1.29, rotation: 0 },
-  badge: { x: 600, y: 350, size: 110, rotation: 0 },
+  badge: { x: 600, y: 350, size: 110, rotation: 0, skewX: 0, skewY: 0 },
   sponsors: [],
 });
 
@@ -1598,6 +1598,8 @@ function App() {
         y: 570 + (updatedClub.sponsors.length - 1) * 100,
         size: 190,
         rotation: 0,
+        skewX: 0,
+        skewY: 0,
       };
 
       await updateClub(updatedClub);
