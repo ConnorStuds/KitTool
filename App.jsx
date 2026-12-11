@@ -557,6 +557,9 @@ function App() {
 
   const [clubName, setClubName] = useState('');
   const [garmentName, setGarmentName] = useState('');
+  const [clubSearch, setClubSearch] = useState('');
+  const [garmentSearch, setGarmentSearch] = useState('');
+  const [exportSize, setExportSize] = useState(1200);
 
   const [placementTarget, setPlacementTarget] = useState('badge');
   const [leftOpen, setLeftOpen] = useState(true);
@@ -596,6 +599,13 @@ function App() {
 
   const activeVariant = activeGarment?.variants?.find(
     (variant) => variant.id === activeVariantId
+  );
+
+  const filteredClubs = clubs.filter((club) =>
+    club.name?.toLowerCase().includes(clubSearch.trim().toLowerCase())
+  );
+  const filteredGarments = garments.filter((garment) =>
+    garment.name?.toLowerCase().includes(garmentSearch.trim().toLowerCase())
   );
 
   const placement = activeGarment?.placement || defaultPlacement();
@@ -796,6 +806,32 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Could not create club');
+    }
+  }
+
+  async function removeClub(clubId) {
+    const club = clubs.find((item) => item.id === clubId);
+    if (!club) return;
+
+    if (!window.confirm(
+      `Delete "${club.name}" and its background, badge and sponsor logos?`
+    )) return;
+
+    try {
+      await deleteRecord('clubs', clubId);
+      const remaining = clubs.filter((item) => item.id !== clubId);
+      setClubs(remaining);
+
+      if (activeClubId === clubId) {
+        setActiveClubId(remaining[0]?.id || '');
+        setPlacementTarget('badge');
+        setWarpEditMode(false);
+      }
+
+      setStatus(`${club.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete club');
     }
   }
 
@@ -1331,10 +1367,16 @@ function App() {
         activeVariant
       );
 
+      const outputCanvas = document.createElement('canvas');
+      outputCanvas.width = exportSize;
+      outputCanvas.height = exportSize;
+      const outputContext = outputCanvas.getContext('2d');
+      outputContext.drawImage(canvas, 0, 0, exportSize, exportSize);
+
       const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
 
       const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(
+        outputCanvas.toBlob(
           (result) => {
             if (result) resolve(result);
             else reject(new Error('Could not create export file'));
@@ -1352,7 +1394,7 @@ function App() {
         cleanName(activeClub.name),
         cleanName(activeGarment.name),
         cleanName(activeVariant.name),
-      ].join('-') + `.${format}`;
+      ].join('-') + `-${exportSize}x${exportSize}.${format}`;
 
       document.body.appendChild(link);
       link.click();
@@ -1468,32 +1510,47 @@ function App() {
                   <button className="add-button" onClick={createClub}>+</button>
                 </div>
 
-                <div className="library-list">
-                  {clubs.map((club) => (
-                    <button
-                      key={club.id}
-                      className={`library-item ${activeClubId === club.id ? 'selected' : ''}`}
-                      onClick={() => setActiveClubId(club.id)}
-                    >
-                      <span className="club-avatar">
-                        {club.name?.slice(0, 1).toUpperCase() || 'C'}
-                      </span>
-                      <span className="library-item-copy">
-                        <strong>{club.name}</strong>
-                        <small>
-                          {(club.sponsors || []).length} sponsor logos
-                        </small>
-                      </span>
-                      {activeClubId === club.id && (
-                        <span className="selected-mark">●</span>
-                      )}
-                    </button>
+                <input
+                  className="library-search"
+                  type="search"
+                  value={clubSearch}
+                  onChange={(event) => setClubSearch(event.target.value)}
+                  placeholder="Search clubs..."
+                  aria-label="Search clubs"
+                />
+
+                <div className="library-list club-library-list">
+                  {filteredClubs.map((club) => (
+                    <div className={`club-library-item ${activeClubId === club.id ? 'selected' : ''}`} key={club.id}>
+                      <button
+                        className={`library-item club-select-button ${activeClubId === club.id ? 'selected' : ''}`}
+                        onClick={() => setActiveClubId(club.id)}
+                      >
+                        <span className="club-avatar">
+                          {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                        </span>
+                        <span className="library-item-copy">
+                          <strong>{club.name}</strong>
+                          <small>{(club.sponsors || []).length} sponsor logos</small>
+                        </span>
+                        {activeClubId === club.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeClub(club.id)}
+                        title={`Delete ${club.name}`}
+                        aria-label={`Delete ${club.name}`}
+                      >×</button>
+                    </div>
                   ))}
 
                   {!clubs.length && (
                     <p className="empty-message">
                       Create a club to start building your product images.
                     </p>
+                  )}
+                  {!!clubs.length && !filteredClubs.length && (
+                    <p className="empty-message compact">No clubs match that search.</p>
                   )}
                 </div>
               </section>
@@ -1518,8 +1575,17 @@ function App() {
                   <button className="add-button" onClick={createGarment}>+</button>
                 </div>
 
-                <div className="library-list">
-                  {garments.map((garment) => (
+                <input
+                  className="library-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garments"
+                />
+
+                <div className="library-list garment-library-list">
+                  {filteredGarments.map((garment) => (
                     <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
                       <button
                         className="library-item garment-select-button"
@@ -1547,6 +1613,9 @@ function App() {
                   ))}
                   {!garments.length && (
                     <p className="empty-message">Add a garment to start your product library.</p>
+                  )}
+                  {!!garments.length && !filteredGarments.length && (
+                    <p className="empty-message compact">No garments match that search.</p>
                   )}
                 </div>
 
@@ -1771,6 +1840,21 @@ function App() {
           <div className="bottom-bar">
             <span className="bottom-status">{status}</span>
             <div className="export-actions">
+              <label className="export-size-control">
+                <span>SIZE</span>
+                <select
+                  value={exportSize}
+                  onChange={(event) => setExportSize(Number(event.target.value))}
+                  aria-label="Export resolution"
+                >
+                  <option value="1200">1200 × 1200</option>
+                  <option value="1000">1000 × 1000</option>
+                  <option value="800">800 × 800</option>
+                  <option value="700">700 × 700</option>
+                  <option value="600">600 × 600</option>
+                  <option value="500">500 × 500</option>
+                </select>
+              </label>
               <button
                 className="export-button export-secondary"
                 disabled={working || !activeVariant}
