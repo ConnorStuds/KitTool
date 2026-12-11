@@ -1175,9 +1175,11 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!activeGarment || isRestoring) return;
+    if (!activeGarment || isRestoring || restoreInProgressRef.current) return;
 
     const timer = window.setTimeout(async () => {
+      if (restoreInProgressRef.current) return;
+
       try {
         await saveRecord('garments', activeGarment);
       } catch (error) {
@@ -2083,7 +2085,9 @@ function App() {
     setStatus('Positioning reset');
   }
 
-  async function saveWorkspace(showStatus = true) {
+  async function saveWorkspace(showStatus = true, manageBusy = true) {
+    if (manageBusy) setProjectActionBusy(true);
+
     try {
       await writeRecordCollections({
         clubs,
@@ -2097,6 +2101,8 @@ function App() {
       console.error(error);
       setStatus('Save failed — your workspace is still open');
       return false;
+    } finally {
+      if (manageBusy) setProjectActionBusy(false);
     }
   }
 
@@ -2255,7 +2261,7 @@ function App() {
     if (!shouldClose) return;
 
     setProjectActionBusy(true);
-    const saved = await saveWorkspace(false);
+    const saved = await saveWorkspace(false, false);
     if (saved) {
       setActiveClubId('');
       setActiveGarmentId('');
