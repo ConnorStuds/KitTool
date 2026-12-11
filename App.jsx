@@ -1927,8 +1927,15 @@ function App() {
     function handleHistoryShortcut(event) {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
-      const targetTag = event.target?.tagName;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag)) return;
+      const target = event.target;
+      const targetTag = target?.tagName;
+      const textInputTypes = ['text', 'number', 'search', 'email', 'url', 'password'];
+      const isTextEditor =
+        targetTag === 'TEXTAREA' ||
+        targetTag === 'SELECT' ||
+        (targetTag === 'INPUT' && textInputTypes.includes(target.type)) ||
+        target?.isContentEditable;
+      if (isTextEditor) return;
 
       const key = event.key.toLowerCase();
       if (key === 'z' && !event.shiftKey) {
@@ -2426,7 +2433,7 @@ function App() {
                 className="toolbar-button history-button"
                 onClick={redoPlacement}
                 disabled={!activeGarment || !historyStatus.canRedo}
-                title="Redo (Ctrl/Cmd + Shift + Z)"
+                title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
                 aria-label="Redo placement change"
               >
                 ↷ <span>Redo</span>
