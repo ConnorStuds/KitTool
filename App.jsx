@@ -2905,7 +2905,7 @@ function App() {
     : '';
 
   return (
-    <div className="studio-shell">
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">CK</div>
@@ -3357,8 +3357,8 @@ function App() {
 
               <section className="panel-section garment-library-section library-accordion">
                 <div className="section-title-row library-section-heading">
-                  <h3>GARMENTS</h3>
-                  <span className="count-pill">{garments.length}</span>
+                  <h3>SHOP GARMENTS</h3>
+                  <span className="count-pill">{activeShopGarments.length}</span>
                 </div>
                 {garmentsSectionOpen ? (
                   <div className="library-section-content">
@@ -3385,7 +3385,7 @@ function App() {
                 />
 
                 <div className="library-list garment-library-list">
-                  {filteredGarments.map((garment) => (
+                  {filteredShopGarments.map((garment) => (
                     <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
                       <button
                         className="library-item garment-select-button"
@@ -3411,11 +3411,13 @@ function App() {
                       >×</button>
                     </div>
                   ))}
-                  {!garments.length && (
-                    <p className="empty-message">Add a garment to start your product library.</p>
+                  {!activeShopGarments.length && (
+                    <p className="empty-message">
+                      This club shop has no garments yet. Go back to Choose Garments to add some.
+                    </p>
                   )}
-                  {!!garments.length && !filteredGarments.length && (
-                    <p className="empty-message compact">No garments match that search.</p>
+                  {!!activeShopGarments.length && !filteredShopGarments.length && (
+                    <p className="empty-message compact">No garments available in this shop.</p>
                   )}
                 </div>
 
@@ -3448,8 +3450,6 @@ function App() {
                       <>
                         <div className="batch-colour-list-heading">
                           <span>COLOUR</span>
-                          <span>IN ZIP</span>
-                          <span aria-hidden="true" />
                         </div>
                         <div className="variant-list">
                         {activeGarment.variants.map((variant) => (
@@ -3469,24 +3469,6 @@ function App() {
                               title={`Rename colour ${variant.name}`}
                               aria-label={`Rename colour ${variant.name}`}
                             >✎</button>
-                            <label
-                              className={`variant-export-toggle ${variant.id === activeVariantId ? 'current' : ''}`}
-                              title={variant.id === activeVariantId ? 'Current colour is always included' : 'Include this colour in the ZIP export'}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={variant.id === activeVariantId || batchVariantIds.includes(variant.id)}
-                                disabled={working || variant.id === activeVariantId}
-                                aria-label={`Include ${variant.name} in ZIP export`}
-                                onChange={(event) => {
-                                  setBatchVariantIds((current) =>
-                                    event.target.checked
-                                      ? [...current.filter((id) => id !== variant.id), variant.id]
-                                      : current.filter((id) => id !== variant.id)
-                                  );
-                                }}
-                              />
-                            </label>
                             <button
                               className="remove-button variant-delete-button"
                               onClick={() => removeGarmentVariant(variant.id)}
@@ -3532,6 +3514,13 @@ function App() {
             </div>
 
             <div className="toolbar-actions">
+              <button
+                className="toolbar-button"
+                onClick={() => setWorkflowPage(2)}
+                title="Return to the club shop garment list"
+              >
+                ← <span>Garments</span>
+              </button>
               <button
                 className="toolbar-button history-button"
                 onClick={undoPlacement}
@@ -3689,11 +3678,11 @@ function App() {
 
           <div className="bottom-bar">
             <span className="bottom-status">{status}</span>
-            {activeGarment?.variants?.length > 0 && (
+            {activeShopGarments.length > 0 && (
               <div className="batch-export-panel bottom-batch-export-panel">
                 <div className="batch-export-heading">
-                  <strong>BATCH EXPORT</strong>
-                  <span>{batchExportCount} selected</span>
+                  <strong>CLUB SHOP EXPORT</strong>
+                  <span>{shopExportCount} images</span>
                 </div>
                 <div className="batch-export-controls">
                   <label className="batch-format-control">
@@ -3710,11 +3699,11 @@ function App() {
                   </label>
                   <button
                     className="export-button export-batch"
-                    disabled={working || !activeClub || !activeGarment || !activeVariant || batchExportCount < 2}
-                    onClick={exportSelectedZip}
-                    title={batchExportCount < 2 ? 'Select at least one extra colour in the Library' : `Export ${batchExportCount} images as a ZIP`}
+                    disabled={working || !activeClub || shopExportCount < 1}
+                    onClick={exportClubShopZip}
+                    title={shopExportCount < 1 ? 'Add colour images to the selected shop garments' : `Export all ${shopExportCount} shop images as a ZIP`}
                   >
-                    {working ? 'Preparing ZIP…' : 'Export ZIP'}
+                    {working ? 'Preparing ZIP…' : 'Export shop ZIP'}
                   </button>
                 </div>
               </div>
@@ -4026,7 +4015,7 @@ function App() {
                                 {warpEditMode && (
                                   <p className="warp-edit-hint">
                                     Drag the four white handles with lime outlines.
-                                    Changes are saved with this garment.
+                                    Changes are saved with this club shop item.
                                   </p>
                                 )}
                               </>
