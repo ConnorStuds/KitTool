@@ -1236,7 +1236,12 @@ function App() {
         (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
       ));
     if (!selectedGarments.length) {
-      setStatus('Select at least one garment colour before reviewing the shop');
+      setActiveGarmentId('');
+      setActiveVariantId('');
+      setBatchVariantIds([]);
+      setPreviewReady(false);
+      setWorkflowPage(3);
+      setStatus('Select a garment colour on Page 2 to populate the preview');
       return;
     }
 
@@ -1272,16 +1277,19 @@ function App() {
           placement: previousGarment.placement || defaultPlacement(),
         }
       : updatedGarment;
+    const libraryPlacement = previousGarment?.placement || defaultPlacement();
+    const currentShopPlacement = previousGarment
+      ? activeClub?.shopPlacements?.[updatedGarment.id] || libraryPlacement
+      : null;
+    const nextShopPlacement = previousGarment
+      ? clonePlacementSnapshot(updatedGarment.placement)
+      : null;
+    const placementChanged = !!previousGarment &&
+      JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
 
     if (previousGarment) {
       autosaveVersionRef.current += 1;
       autosavePendingRef.current = true;
-      const libraryPlacement = previousGarment.placement || defaultPlacement();
-      const currentShopPlacement =
-        activeClub?.shopPlacements?.[updatedGarment.id] || libraryPlacement;
-      const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
-      const placementChanged =
-        JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
       const history = placementHistoryRef.current;
 
       const updatedHistoryKey = `${activeClub?.id || ''}:${updatedGarment.id}`;
@@ -1352,7 +1360,6 @@ function App() {
     );
 
     if (previousGarment && placementChanged && activeClub) {
-      const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
       setClubs((current) => current.map((club) =>
         club.id === activeClub?.id
           ? {
@@ -1563,13 +1570,20 @@ function App() {
     const requestId = ++previewRequestRef.current;
 
     async function drawPreview() {
-      const canvas = previewRef.current;
+      if (workflowPage !== 3) {
+        setPreviewReady(false);
+        return;
+      }
 
-      if (!canvas) return;
+      const canvas = previewRef.current;
+      if (!canvas) {
+        setPreviewReady(false);
+        return;
+      }
 
       const context = canvas.getContext('2d');
 
-      if (!activeClub && !activeVariant) {
+      if (!activeClub || !activeGarment || !activeVariant?.image) {
         context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
         setPreviewReady(false);
@@ -1609,7 +1623,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeClub, activeGarment, activeVariant]);
+  }, [activeClub, activeGarment, activeVariant, workflowPage]);
 
   async function createClub() {
     const name = clubName.trim();
@@ -3084,7 +3098,7 @@ function App() {
         <button
           type="button"
           className={`workflow-step ${workflowPage === 3 ? 'active' : ''}`}
-          disabled={!activeClub || !activeShopGarments.length || workflowPage === 3}
+          disabled={!activeClub || workflowPage === 3}
           onClick={continueToReview}
         >
           <span>3</span><strong>Review & export</strong>
@@ -3187,7 +3201,7 @@ function App() {
               <button
                 type="button"
                 className="workflow-primary-button"
-                disabled={!activeShopGarments.length}
+                disabled={!activeClub}
                 onClick={continueToReview}
               >
                 Continue to review <span>→</span>
@@ -3771,13 +3785,29 @@ function App() {
                 )}
 
                 {!previewReady && (
-                  <div className="canvas-empty">
+                  <div className={`canvas-empty ${workflowPage === 3 ? 'canvas-empty-shop' : ''}`}>
                     <div className="empty-symbol">◈</div>
-                    <h3>Your product preview</h3>
-                    <p>
-                      Select a club, add a garment image and your design will
-                      appear here.
-                    </p>
+                    {workflowPage === 3 ? (
+                      activeShopGarments.length ? (
+                        <>
+                          <h3>Loading garment preview</h3>
+                          <p>Your first selected shop image is being prepared.</p>
+                        </>
+                      ) : (
+                        <>
+                          <h3>Select a garment to get started</h3>
+                          <p>Return to Choose Garments and tick at least one colour image for this club. Your selected garment will appear here.</p>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <h3>Your product preview</h3>
+                        <p>
+                          Select a club, add a garment image and your design will
+                          appear here.
+                        </p>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
