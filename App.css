@@ -4221,3 +4221,159 @@ textarea:focus {
     align-self: flex-end;
   }
 }
+
+
+/* Page 1 club badge containment */
+.workflow-club-avatar {
+  box-sizing: border-box;
+  overflow: hidden;
+  border-color: #b5cc46;
+  background: #171b20;
+  color: #b5cc46;
+}
+.workflow-club-avatar img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 5px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Page 2: aligned search and creation controls */
+.workflow-tools-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 0.85fr) minmax(150px, 1.15fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.workflow-tools-row > input {
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font-size: 10px;
+}
+.workflow-tools-row > input:focus {
+  border-color: #b5cc46;
+}
+.workflow-tools-row > input::placeholder {
+  color: #737d89;
+}
+.workflow-tools-row .workflow-secondary-button {
+  min-height: 37px;
+  height: 37px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* Dense, square garment-card grid with contained image thumbnails */
+.workflow-garment-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  max-height: min(59vh, 680px);
+  overflow-y: auto;
+  padding: 2px 3px 5px 0;
+}
+.workflow-garment-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  border-color: #343b45;
+  border-radius: 7px;
+  background: #20252c;
+}
+.workflow-garment-card.focused,
+.workflow-garment-card.in-shop:not(.focused) {
+  border-color: #b5cc46;
+}
+.workflow-garment-focus {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+}
+.workflow-garment-icon {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #171b20;
+  color: #b5cc46;
+  font-size: 25px;
+}
+.workflow-garment-icon img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  object-position: center;
+}
+.workflow-garment-focus > span:nth-child(2) {
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.workflow-garment-focus strong {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  color: #edf0f2;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.workflow-garment-card .workflow-selected-mark {
+  display: none;
+}
+.workflow-garment-count {
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-top: 3px;
+  color: #929ba6;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+}
+.workflow-garment-count.selected {
+  color: #b5cc46;
+}
