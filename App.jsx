@@ -1582,7 +1582,7 @@ function App() {
     }
   }
 
-  function undoPlacement() {
+  const undoPlacement = useCallback(() => {
     const history = placementHistoryRef.current;
     if (
       !activeGarment ||
@@ -1598,6 +1598,8 @@ function App() {
     history.activeGroupKey = null;
     history.lastGroupKey = null;
     history.lastChangedAt = 0;
+    dragRef.current = null;
+    warpDragRef.current = null;
 
     updateGarment(
       { ...activeGarment, placement: clonePlacementSnapshot(previous) },
@@ -1608,9 +1610,9 @@ function App() {
       canRedo: history.future.length > 0,
     });
     setStatus('Undo applied');
-  }
+  }, [activeGarment, updateGarment]);
 
-  function redoPlacement() {
+  const redoPlacement = useCallback(() => {
     const history = placementHistoryRef.current;
     if (
       !activeGarment ||
@@ -1627,6 +1629,8 @@ function App() {
     history.activeGroupKey = null;
     history.lastGroupKey = null;
     history.lastChangedAt = 0;
+    dragRef.current = null;
+    warpDragRef.current = null;
 
     updateGarment(
       { ...activeGarment, placement: clonePlacementSnapshot(next) },
@@ -1637,7 +1641,7 @@ function App() {
       canRedo: history.future.length > 0,
     });
     setStatus('Redo applied');
-  }
+  }, [activeGarment, updateGarment]);
 
   function getPointerPosition(event) {
     const canvas = previewRef.current;
@@ -1941,7 +1945,7 @@ function App() {
 
     window.addEventListener('keydown', handleHistoryShortcut);
     return () => window.removeEventListener('keydown', handleHistoryShortcut);
-  }, [activeGarment, historyStatus.canUndo, historyStatus.canRedo]);
+  }, [undoPlacement, redoPlacement]);
 
   function resetPlacement() {
     if (!activeGarment) return;
