@@ -1123,6 +1123,10 @@ function App() {
       const after = clonePlacementSnapshot(updatedGarment.placement);
 
       if (JSON.stringify(before) !== JSON.stringify(after)) {
+        // Mark the placement dirty synchronously so a fast window close is guarded.
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = true;
+
         if (options.skipHistory) {
           activeHistory.snapshot = after;
           activeHistory.activeGroupKey = null;
@@ -2338,6 +2342,7 @@ function App() {
 
   async function saveWorkspace(showStatus = true, manageBusy = true) {
     if (manageBusy) beginProjectAction();
+    const saveVersion = autosaveVersionRef.current;
 
     try {
       await writeRecordCollections({
@@ -2345,8 +2350,10 @@ function App() {
         garments,
         layoutPresets,
       });
-      autosaveVersionRef.current += 1;
-      autosavePendingRef.current = false;
+      if (saveVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
 
       if (showStatus) setStatus('All studio data saved locally');
       return true;
@@ -2362,6 +2369,7 @@ function App() {
   async function backupWorkspace() {
     beginProjectAction();
     setStatus('Preparing project backup...');
+    const backupVersion = autosaveVersionRef.current;
 
     try {
       await writeRecordCollections({
@@ -2369,8 +2377,10 @@ function App() {
         garments,
         layoutPresets,
       });
-      autosaveVersionRef.current += 1;
-      autosavePendingRef.current = false;
+      if (backupVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
 
       const payload = {
         format: 'club-kit-studio-backup',
