@@ -3001,7 +3001,7 @@ function App() {
         <button
           type="button"
           className={`workflow-step ${workflowPage === 3 ? 'active' : ''}`}
-          disabled={!activeClub || !activeShopGarments.length}
+          disabled={!activeClub || !activeShopGarments.length || workflowPage === 3}
           onClick={continueToReview}
         >
           <span>3</span><strong>Review & export</strong>
@@ -3039,7 +3039,9 @@ function App() {
                     onClick={() => setActiveClubId(club.id)}
                   >
                     <span className="workflow-club-avatar">
-                      {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                      {club.badge
+                        ? <img src={club.badge} alt="" />
+                        : club.name?.slice(0, 1).toUpperCase() || 'C'}
                     </span>
                     <span className="workflow-club-copy">
                       <strong>{club.name}</strong>
