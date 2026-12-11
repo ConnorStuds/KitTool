@@ -1519,7 +1519,7 @@ function App() {
               title={leftOpen ? 'Collapse library' : 'Expand library'}
               aria-label={leftOpen ? 'Collapse library' : 'Expand library'}
             >
-              {leftOpen ? 'COLLAPSE' : 'LIBRARY'}
+              {leftOpen ? '‹' : '›'}
             </button>
           </div>
 
@@ -1591,7 +1591,7 @@ function App() {
                   </div>
                 ) : null}
                 <button className="library-blind-button" onClick={() => setClubsSectionOpen((value) => !value)}>
-                  {clubsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{clubsSectionOpen ? '⌃' : '⌄'}</span>
+                  <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
               </section>
 
@@ -1715,7 +1715,7 @@ function App() {
                   </div>
                 ) : null}
                 <button className="library-blind-button" onClick={() => setGarmentsSectionOpen((value) => !value)}>
-                  {garmentsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{garmentsSectionOpen ? '⌃' : '⌄'}</span>
+                  <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
               </section>
             </div>
@@ -1934,7 +1934,7 @@ function App() {
               title={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
               aria-label={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
             >
-              {rightOpen ? 'COLLAPSE' : 'CONTROLS'}
+              {rightOpen ? '›' : '‹'}
             </button>
           </div>
 
