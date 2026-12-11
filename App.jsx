@@ -1002,17 +1002,31 @@ function App() {
   }, [activeLayerImageSource]);
 
   const activeHistoryKey = `${activeClubId}:${activeGarmentId}`;
+  const activeShopVariantIds = activeClub?.shopVariantIds || {};
   const activeShopGarmentIds = activeClub?.shopGarmentIds || [];
   const activeShopGarments = useMemo(
     () => activeShopGarmentIds
       .map((id) => garments.find((garment) => garment.id === id))
-      .filter(Boolean),
-    [activeShopGarmentIds, garments]
+      .filter((garment) => garment && (activeShopVariantIds[garment.id] || []).some(
+        (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+      )),
+    [activeShopGarmentIds, activeShopVariantIds, garments]
   );
   const filteredShopGarments = activeShopGarments;
   const activeGarmentLibrary = garments.find(
     (garment) => garment.id === activeGarmentId
   );
+  const selectedVariantIdsForActiveGarment = activeGarmentLibrary
+    ? (activeShopVariantIds[activeGarmentLibrary.id] || [])
+    : [];
+  const selectedVariantsForActiveGarment = activeGarmentLibrary
+    ? (activeGarmentLibrary.variants || []).filter((variant) =>
+        selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
+      )
+    : [];
+  const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
+  const [editingVariantId, setEditingVariantId] = useState('');
+  const [editingVariantName, setEditingVariantName] = useState('');
   const activeGarment = useMemo(() => {
     if (!activeGarmentLibrary) return undefined;
     const shopPlacement = activeClub?.shopPlacements?.[activeGarmentLibrary.id];
@@ -1022,7 +1036,9 @@ function App() {
     };
   }, [activeGarmentLibrary, activeClub]);
   const shopExportCount = activeShopGarments.reduce(
-    (total, garment) => total + (garment.variants || []).filter((variant) => !!variant.image).length,
+    (total, garment) => total + (activeShopVariantIds[garment.id] || []).filter(
+      (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+    ).length,
     0
   );
 
@@ -1066,6 +1082,24 @@ function App() {
   }, [activeGarmentId]);
 
   useEffect(() => {
+    const nextUrls = {};
+    const createdUrls = [];
+    garments.forEach((garment) => {
+      const firstImage = garment.variants?.find((variant) => variant.image)?.image;
+      if (!firstImage) return;
+      if (typeof firstImage === 'string') {
+        nextUrls[garment.id] = firstImage;
+      } else if (typeof Blob !== 'undefined' && firstImage instanceof Blob) {
+        const objectUrl = URL.createObjectURL(firstImage);
+        nextUrls[garment.id] = objectUrl;
+        createdUrls.push(objectUrl);
+      }
+    });
+    setGarmentPreviewUrls(nextUrls);
+    return () => createdUrls.forEach((url) => URL.revokeObjectURL(url));
+  }, [garments]);
+
+  useEffect(() => {
     if (!activeVariantId) return;
     setBatchVariantIds((current) =>
       current.filter((id) => id !== activeVariantId)
@@ -1106,17 +1140,25 @@ function App() {
     setProjectActionBusy(projectActionCountRef.current > 0);
   }
 
-  async function toggleShopGarment(garment) {
-    if (!activeClub || !garment) return;
+  async function toggleShopVariant(garment, variantId, checked) {
+    if (!activeClub || !garment || !variantId) return;
 
-    const currentIds = activeClub.shopGarmentIds || [];
-    const isSelected = currentIds.includes(garment.id);
-    const nextIds = isSelected
-      ? currentIds.filter((id) => id !== garment.id)
-      : [...currentIds, garment.id];
+    const currentMap = activeClub.shopVariantIds || {};
+    const currentIds = currentMap[garment.id] || [];
+    const nextIds = checked
+      ? [...new Set([...currentIds, variantId])]
+      : currentIds.filter((id) => id !== variantId);
+    const nextMap = { ...currentMap };
+
+    if (nextIds.length) nextMap[garment.id] = nextIds;
+    else delete nextMap[garment.id];
+
+    const nextGarmentIds = nextIds.length
+      ? [...new Set([...(activeClub.shopGarmentIds || []), garment.id])]
+      : (activeClub.shopGarmentIds || []).filter((id) => id !== garment.id);
 
     const nextPlacements = { ...(activeClub.shopPlacements || {}) };
-    if (!isSelected && !nextPlacements[garment.id]) {
+    if (nextIds.length && !nextPlacements[garment.id]) {
       nextPlacements[garment.id] = clonePlacementSnapshot(
         garment.placement || defaultPlacement()
       );
@@ -1124,7 +1166,8 @@ function App() {
 
     const updatedClub = {
       ...activeClub,
-      shopGarmentIds: nextIds,
+      shopGarmentIds: nextGarmentIds,
+      shopVariantIds: nextMap,
       shopPlacements: nextPlacements,
     };
 
@@ -1134,9 +1177,9 @@ function App() {
 
     try {
       await saveRecord('clubs', updatedClub);
-      setStatus(isSelected
-        ? `${garment.name} removed from this shop`
-        : `${garment.name} added to this shop`
+      setStatus(checked
+        ? `${garment.name} colour added to this shop`
+        : `${garment.name} colour removed from this shop`
       );
     } catch (error) {
       console.error(error);
@@ -1150,6 +1193,30 @@ function App() {
     setActiveVariantId(garment.variants?.[0]?.id || '');
     setPlacementTarget('badge');
     setWarpEditMode(false);
+    setEditingVariantId('');
+  }
+
+  function openGarmentForReview(garment) {
+    if (!garment) return;
+    const selectedIds = activeClub?.shopVariantIds?.[garment.id] || [];
+    const firstSelectedVariant = (garment.variants || []).find(
+      (variant) => selectedIds.includes(variant.id) && !!variant.image
+    );
+    setActiveGarmentId(garment.id);
+    setActiveVariantId(firstSelectedVariant?.id || '');
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setEditingVariantId('');
+  }
+
+  function beginRenameVariant(variant) {
+    setEditingVariantId(variant.id);
+    setEditingVariantName(variant.name || '');
+  }
+
+  function cancelRenameVariant() {
+    setEditingVariantId('');
+    setEditingVariantName('');
   }
 
   function continueToGarments() {
@@ -1166,20 +1233,19 @@ function App() {
     if (!activeClub) return;
     const selectedGarments = (activeClub.shopGarmentIds || [])
       .map((id) => garments.find((item) => item.id === id))
-      .filter(Boolean);
+      .filter((garment) => garment && (activeClub.shopVariantIds?.[garment.id] || []).some(
+        (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+      ));
     if (!selectedGarments.length) {
-      setStatus('Add at least one garment to this club shop first');
+      setStatus('Select at least one garment colour before reviewing the shop');
       return;
     }
 
-    const currentIsSelected = selectedGarments.some(
-      (garment) => garment.id === activeGarmentId
-    );
-    const nextGarment = currentIsSelected
-      ? selectedGarments.find((garment) => garment.id === activeGarmentId)
-      : selectedGarments[0];
+    const nextGarment =
+      selectedGarments.find((garment) => garment.id === activeGarmentId) ||
+      selectedGarments[0];
 
-    openGarmentForShop(nextGarment);
+    openGarmentForReview(nextGarment);
     setBatchVariantIds([]);
     setWorkflowPage(3);
   }
@@ -1621,20 +1687,6 @@ function App() {
     try {
       await saveRecord('garments', garment);
       setGarments((current) => [...current, garment]);
-      if (activeClub) {
-        const updatedClub = {
-          ...activeClub,
-          shopGarmentIds: [...new Set([...(activeClub.shopGarmentIds || []), garment.id])],
-          shopPlacements: {
-            ...(activeClub.shopPlacements || {}),
-            [garment.id]: clonePlacementSnapshot(garment.placement),
-          },
-        };
-        setClubs((current) => current.map((club) =>
-          club.id === updatedClub.id ? updatedClub : club
-        ));
-        await saveRecord('clubs', updatedClub);
-      }
       setActiveGarmentId(garment.id);
       setActiveVariantId('');
       setGarmentName('');
@@ -1859,21 +1911,13 @@ function App() {
     }
   }
 
-  async function renameGarmentVariant(variantId) {
-    if (!activeGarment) return;
+  async function renameGarmentVariant(variantId, enteredName) {
+    if (!activeGarment || workflowPage !== 2) return;
 
-    const variant = activeGarment.variants?.find(
-      (item) => item.id === variantId
-    );
-    if (!variant) return;
-
-    const enteredName = window.prompt('Rename garment colour', variant.name);
-    if (enteredName === null) return;
-
-    const name = enteredName.trim();
+    const name = String(enteredName || '').trim();
     if (!name) {
       setStatus('Colour name cannot be empty');
-      return;
+      return false;
     }
 
     const updatedGarment = {
@@ -1891,9 +1935,12 @@ function App() {
       });
       updateGarment(updatedGarment);
       setStatus(`Colour renamed to "${name}"`);
+      cancelRenameVariant();
+      return true;
     } catch (error) {
       console.error(error);
       setStatus('Could not rename garment colour');
+      return false;
     } finally {
       endProjectAction();
     }
@@ -2732,11 +2779,12 @@ function App() {
     const exportGarments = (activeClub.shopGarmentIds || [])
       .map((id) => garments.find((garment) => garment.id === id))
       .filter(Boolean);
-    const exportJobs = exportGarments.flatMap((garment) =>
-      (garment.variants || [])
-        .filter((variant) => !!variant.image)
-        .map((variant) => ({ garment, variant }))
-    );
+    const exportJobs = exportGarments.flatMap((garment) => {
+      const selectedIds = activeClub.shopVariantIds?.[garment.id] || [];
+      return (garment.variants || [])
+        .filter((variant) => selectedIds.includes(variant.id) && !!variant.image)
+        .map((variant) => ({ garment, variant }));
+    });
 
     if (!exportJobs.length) {
       setStatus('This club shop has no garment colour images to export');
