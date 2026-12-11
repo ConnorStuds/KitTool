@@ -852,6 +852,7 @@ function App() {
   const dragRef = useRef(null);
   const warpDragRef = useRef(null);
   const fileInputRef = useRef(null);
+  const backupFileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
   const restoreInProgressRef = useRef(false);
   const placementHistoryRef = useRef({
@@ -1493,29 +1494,72 @@ function App() {
     setStatus('Sponsor removed');
   }
 
-  async function addGarmentVariant(file) {
-    if (!activeGarment || !file) return;
+  async function addGarmentVariants(files) {
+    if (!activeGarment) return;
 
-    const variant = {
+    const selectedFiles = Array.from(files || []).filter(
+      (file) => file && file.type?.startsWith('image/')
+    );
+    if (!selectedFiles.length) return;
+
+    const variants = selectedFiles.map((file) => ({
       id: makeId(),
-      name: file.name.replace(/\.[^/.]+$/, ''),
+      name: 'New Colour',
       image: file,
       createdAt: new Date().toISOString(),
-    };
+    }));
 
     const updatedGarment = {
       ...activeGarment,
-      variants: [...(activeGarment.variants || []), variant],
+      variants: [...(activeGarment.variants || []), ...variants],
     };
 
     try {
       await saveRecord('garments', updatedGarment);
       updateGarment(updatedGarment);
-      setActiveVariantId(variant.id);
-      setStatus('Garment image added');
+      setActiveVariantId(variants[variants.length - 1].id);
+      setStatus(
+        variants.length === 1
+          ? 'Garment colour added'
+          : `${variants.length} garment colours added`
+      );
     } catch (error) {
       console.error(error);
-      setStatus('Could not save garment image');
+      setStatus('Could not save garment colours');
+    }
+  }
+
+  async function renameGarmentVariant(variantId) {
+    if (!activeGarment) return;
+
+    const variant = activeGarment.variants?.find(
+      (item) => item.id === variantId
+    );
+    if (!variant) return;
+
+    const enteredName = window.prompt('Rename garment colour', variant.name);
+    if (enteredName === null) return;
+
+    const name = enteredName.trim();
+    if (!name) {
+      setStatus('Colour name cannot be empty');
+      return;
+    }
+
+    const updatedGarment = {
+      ...activeGarment,
+      variants: activeGarment.variants.map((item) =>
+        item.id === variantId ? { ...item, name } : item
+      ),
+    };
+
+    try {
+      await saveRecord('garments', updatedGarment);
+      updateGarment(updatedGarment);
+      setStatus(`Colour renamed to "${name}"`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not rename garment colour');
     }
   }
 
@@ -2254,35 +2298,6 @@ function App() {
     }
   }
 
-  async function closeWorkspace() {
-    const shouldClose = window.confirm(
-      'Close the current workspace? All current data will be saved locally. Your clubs, garments and presets will remain in the Library and can be opened again.'
-    );
-    if (!shouldClose) return;
-
-    setProjectActionBusy(true);
-    const saved = await saveWorkspace(false, false);
-    if (saved) {
-      setActiveClubId('');
-      setActiveGarmentId('');
-      setActiveVariantId('');
-      setPlacementTarget('badge');
-      setWarpEditMode(false);
-      placementHistoryRef.current = {
-        garmentId: '',
-        past: [],
-        future: [],
-        snapshot: null,
-        activeGroupKey: null,
-        lastGroupKey: null,
-        lastChangedAt: 0,
-      };
-      setHistoryStatus({ canUndo: false, canRedo: false });
-      setStatus('Workspace closed — everything is saved locally');
-    }
-    setProjectActionBusy(false);
-  }
-
   async function exportImage(format) {
     if (!activeClub || !activeGarment || !activeVariant) {
       setStatus('Choose a club, garment and garment image first');
@@ -2422,16 +2437,16 @@ function App() {
     <div className="studio-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">M</div>
+          <div className="brand-mark">CK</div>
           <div className="brand-copy">
-            <div className="brand-name">MACRON</div>
-            <div className="brand-subtitle">CLUB KIT STUDIO</div>
+            <div className="brand-name">CLUB KIT STUDIO</div>
+            <div className="brand-subtitle">KIT DESIGN WORKSPACE</div>
           </div>
         </div>
 
         <div className="topbar-centre">
           <span className="topbar-dot" />
-          PRODUCT IMAGE WORKSPACE
+          CLUB KIT STUDIO WORKSPACE
         </div>
 
         <div className="topbar-right">
@@ -2463,26 +2478,16 @@ function App() {
             <button
               type="button"
               className="project-action-button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => backupFileInputRef.current?.click()}
               disabled={projectActionBusy || isRestoring}
               title="Restore a project backup"
             >
               <span className="project-action-icon">↑</span>
               <span>Restore</span>
             </button>
-            <button
-              type="button"
-              className="project-action-button project-close-button"
-              onClick={closeWorkspace}
-              disabled={projectActionBusy || isRestoring || !activeClubId && !activeGarmentId}
-              title="Save and close the current workspace"
-            >
-              <span className="project-action-icon">×</span>
-              <span>Close</span>
-            </button>
           </div>
           <input
-            ref={fileInputRef}
+            ref={backupFileInputRef}
             className="project-backup-input"
             type="file"
             accept=".json,application/json"
@@ -2664,14 +2669,15 @@ function App() {
                   <>
                     <label className="upload-dropzone garment-upload-dropzone">
                       <span className="upload-plus">+</span>
-                      <strong>Upload garment colour</strong>
-                      <small>PNG, JPG or WebP photograph</small>
+                      <strong>Upload garment colours</strong>
+                      <small>Select one or more PNG, JPG or WebP images</small>
                       <input
                         ref={fileInputRef}
                         type="file"
                         accept="image/*"
+                        multiple
                         onChange={(event) => {
-                          addGarmentVariant(event.target.files?.[0]);
+                          addGarmentVariants(event.target.files);
                           event.target.value = '';
                         }}
                       />
@@ -2695,6 +2701,13 @@ function App() {
                               <span>{variant.name}</span>
                               {activeVariantId === variant.id && <span className="variant-check">✓</span>}
                             </button>
+                            <button
+                              type="button"
+                              className="variant-rename-button"
+                              onClick={() => renameGarmentVariant(variant.id)}
+                              title={`Rename colour ${variant.name}`}
+                              aria-label={`Rename colour ${variant.name}`}
+                            >✎</button>
                             <label
                               className={`variant-export-toggle ${variant.id === activeVariantId ? 'current' : ''}`}
                               title={variant.id === activeVariantId ? 'Current colour is always included' : 'Include this colour in the ZIP export'}
@@ -2722,37 +2735,7 @@ function App() {
                           </div>
                         ))}
                         </div>
-                        <div className="batch-export-panel">
-                          <div className="batch-export-heading">
-                            <strong>BATCH EXPORT</strong>
-                            <span>{batchExportCount} selected</span>
-                          </div>
-                          <p className="batch-export-hint">
-                            The current colour is included automatically. Tick any extra colours above.
-                          </p>
-                          <div className="batch-export-controls">
-                            <label className="batch-format-control">
-                              <span>FORMAT</span>
-                              <select
-                                value={batchFormat}
-                                onChange={(event) => setBatchFormat(event.target.value)}
-                                aria-label="Batch export image format"
-                                disabled={working}
-                              >
-                                <option value="webp">WebP</option>
-                                <option value="png">PNG</option>
-                              </select>
-                            </label>
-                            <button
-                              className="export-button export-batch"
-                              disabled={working || !activeClub || !activeGarment || !activeVariant || batchExportCount < 2}
-                              onClick={exportSelectedZip}
-                              title={batchExportCount < 2 ? 'Tick at least one extra colour to enable ZIP export' : `Export ${batchExportCount} images as a ZIP`}
-                            >
-                              {working ? 'Preparing ZIP…' : `Export ZIP · ${batchExportCount}`}
-                            </button>
-                          </div>
-                        </div>
+
                       </>
                     )}
                     {!activeGarment.variants?.length && (
@@ -2945,6 +2928,36 @@ function App() {
 
           <div className="bottom-bar">
             <span className="bottom-status">{status}</span>
+            {activeGarment?.variants?.length > 0 && (
+              <div className="batch-export-panel bottom-batch-export-panel">
+                <div className="batch-export-heading">
+                  <strong>BATCH EXPORT</strong>
+                  <span>{batchExportCount} selected</span>
+                </div>
+                <div className="batch-export-controls">
+                  <label className="batch-format-control">
+                    <span>FORMAT</span>
+                    <select
+                      value={batchFormat}
+                      onChange={(event) => setBatchFormat(event.target.value)}
+                      aria-label="Batch export image format"
+                      disabled={working}
+                    >
+                      <option value="webp">WebP</option>
+                      <option value="png">PNG</option>
+                    </select>
+                  </label>
+                  <button
+                    className="export-button export-batch"
+                    disabled={working || !activeClub || !activeGarment || !activeVariant || batchExportCount < 2}
+                    onClick={exportSelectedZip}
+                    title={batchExportCount < 2 ? 'Select at least one extra colour in the Library' : `Export ${batchExportCount} images as a ZIP`}
+                  >
+                    {working ? 'Preparing ZIP…' : 'Export ZIP'}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="export-actions">
               <label className="export-size-control">
                 <span>SIZE</span>
@@ -3115,7 +3128,6 @@ function App() {
                     <div className="layout-presets">
                       <div className="layout-presets-heading">
                         <span>MY LAYOUT PRESETS</span>
-                        <small>Save the current arrangement</small>
                       </div>
                       <div className="layout-preset-save-row">
                         <input
@@ -3150,7 +3162,6 @@ function App() {
                                 title={`Apply ${preset.name}`}
                               >
                                 <strong>{preset.name}</strong>
-                                <span>Apply layout</span>
                               </button>
                               <button
                                 type="button"
@@ -3169,10 +3180,6 @@ function App() {
                           No saved layouts yet. Arrange the kit, then save it here.
                         </p>
                       )}
-                      <p className="layout-preset-note">
-                        A preset saves badge position and size, corner warp, and
-                        sponsor placements in order. The garment layer is never changed.
-                      </p>
                     </div>
 
                     <label className="field-label">EDITING LAYER</label>
