@@ -1632,7 +1632,7 @@ select {
 }
 
 
-/* Macron colour correction – black and white with restrained lime accents */
+/* Club Kit Studio colour correction – black and white with restrained lime accents */
 :root {
   color-scheme: dark;
 }
@@ -1734,7 +1734,7 @@ select {
 }
 
 
-/* Macron UI refinement – remove legacy red accents and clarify movement axes */
+/* Club Kit Studio UI refinement – remove legacy red accents and clarify movement axes */
 .eyebrow,
 .text-upload-button,
 .variant-check,
@@ -2221,7 +2221,7 @@ select {
   margin-top: 0;
 }
 
-/* Replace legacy red selection and interaction accents with Macron lime */
+/* Replace legacy red selection and interaction accents with Studio lime */
 .library-item.selected,
 .library-item.active,
 .library-item[aria-selected="true"],
@@ -3190,5 +3190,209 @@ textarea:focus {
 
   .project-action-icon {
     font-size: 15px;
+  }
+}
+
+
+/* Club Kit Studio change-log refinements */
+
+/* Keep the outside edge of the preview canvas distinct from the stage. */
+.canvas-wrap {
+  border: 1px solid #84909d;
+  box-sizing: border-box;
+}
+
+/* Give the active editing-layer label a little more breathing room. */
+.editing-layer-label {
+  margin-top: 8px;
+  margin-bottom: 5px;
+}
+
+/* Compact only the collapsed Four-Corner Warp footer. */
+.warp-accordion:not([open]) > .warp-panel-toggle {
+  min-height: 15px;
+  flex-basis: 15px;
+  margin-top: 5px;
+}
+
+.warp-accordion:not([open]) {
+  gap: 0;
+}
+
+/* Batch export sits in the centre of the bottom bar. */
+.bottom-bar {
+  gap: 10px;
+}
+
+.bottom-status {
+  flex: 0 1 185px;
+}
+
+.bottom-batch-export-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #343a43;
+  border-right: 1px solid #343a43;
+  border-radius: 0;
+  background: transparent;
+}
+
+.bottom-batch-export-panel .batch-export-heading {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.bottom-batch-export-panel .batch-export-heading span {
+  color: #929aa5;
+  font-size: 8px;
+}
+
+.bottom-batch-export-panel .batch-export-controls {
+  flex: 0 1 auto;
+  gap: 7px;
+}
+
+.bottom-batch-export-panel .batch-format-control select {
+  width: 72px;
+  min-width: 72px;
+}
+
+.bottom-batch-export-panel .export-batch {
+  height: 33px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* Rename action beside each garment colour. */
+.variant-rename-button {
+  display: flex;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #3a414b;
+  border-radius: 4px;
+  background: #20242b;
+  color: #abb4bf;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.variant-rename-button:hover {
+  border-color: #b5cc46;
+  color: #e8edcf;
+}
+
+.variant-rename-button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 1px;
+}
+
+/* Keep the product identity in the header legible at narrow widths. */
+.brand-name {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .bottom-status {
+    flex-basis: 120px;
+  }
+
+  .bottom-batch-export-panel {
+    gap: 7px;
+    padding: 0 7px;
+  }
+
+  .bottom-batch-export-panel .batch-export-heading {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 700px) {
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status batch"
+      "exports exports";
+    align-items: center;
+    gap: 5px 8px;
+    min-height: 88px;
+    flex-basis: 88px;
+    padding: 6px 10px;
+  }
+
+  .bottom-status {
+    grid-area: status;
+    max-width: 100%;
+    min-width: 0;
+    font-size: 8px;
+  }
+
+  .bottom-batch-export-panel {
+    grid-area: batch;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+  }
+
+  .bottom-batch-export-panel .batch-export-heading strong {
+    font-size: 8px;
+  }
+
+  .bottom-batch-export-panel .batch-export-heading span,
+  .bottom-batch-export-panel .batch-format-control > span {
+    display: none;
+  }
+
+  .bottom-batch-export-panel .batch-format-control select {
+    width: 62px;
+    min-width: 62px;
+    height: 30px;
+  }
+
+  .bottom-batch-export-panel .export-batch {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 8px;
+  }
+
+  .export-actions {
+    grid-area: exports;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .export-actions .export-size-control {
+    margin-right: auto;
+  }
+
+  .export-actions .export-button {
+    height: 31px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .brand-name {
+    font-size: 13px;
+    letter-spacing: 1.2px;
+  }
+
+  .brand-subtitle {
+    font-size: 7px;
+    letter-spacing: 1px;
   }
 }
