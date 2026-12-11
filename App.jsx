@@ -964,8 +964,6 @@ function App() {
 
       if (!activeClub && !activeVariant) {
         context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-        context.fillStyle = '#eeeeee';
-        context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
         setPreviewReady(false);
         return;
@@ -1926,9 +1924,6 @@ function App() {
 
                     {!!activeGarment.variants?.length && (
                       <>
-                        <p className="batch-export-hint">
-                          Tick extra colours for a ZIP export. The current colour is always included.
-                        </p>
                         <div className="variant-list">
                         {activeGarment.variants.map((variant) => (
                           <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
