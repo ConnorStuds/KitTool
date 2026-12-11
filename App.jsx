@@ -873,6 +873,9 @@ function App() {
   const backupFileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
   const restoreInProgressRef = useRef(false);
+  const autosavePendingRef = useRef(false);
+  const autosaveInFlightRef = useRef(false);
+  const autosaveVersionRef = useRef(0);
   const placementHistoryRef = useRef({
     garmentId: '',
     past: [],
@@ -1218,19 +1221,86 @@ function App() {
   useEffect(() => {
     if (!activeGarment || isRestoring || restoreInProgressRef.current) return;
 
+    const saveVersion = ++autosaveVersionRef.current;
+    autosavePendingRef.current = true;
+
     const timer = window.setTimeout(async () => {
       if (restoreInProgressRef.current) return;
 
+      autosaveInFlightRef.current = true;
       try {
         await saveRecord('garments', activeGarment);
+        if (saveVersion === autosaveVersionRef.current) {
+          autosavePendingRef.current = false;
+        }
       } catch (error) {
         console.error(error);
+        autosavePendingRef.current = true;
         setStatus('Could not save garment positioning');
+      } finally {
+        autosaveInFlightRef.current = false;
       }
-    }, 350);
+    }, 160);
 
     return () => window.clearTimeout(timer);
   }, [activeGarment, isRestoring]);
+
+  // Browsers cannot await IndexedDB writes during tab/window shutdown.
+  // Warn only while data is still saving, and make a final best-effort write
+  // when the document is hidden or the page is being unloaded.
+  useEffect(() => {
+    function flushWorkspaceOnExit() {
+      const saveVersion = autosaveVersionRef.current;
+      autosaveInFlightRef.current = true;
+
+      writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      })
+        .then(() => {
+          if (saveVersion === autosaveVersionRef.current) {
+            autosavePendingRef.current = false;
+          }
+        })
+        .catch((error) => {
+          console.error('Final workspace save failed:', error);
+          autosavePendingRef.current = true;
+        })
+        .finally(() => {
+          autosaveInFlightRef.current = false;
+        });
+    }
+
+    function handleBeforeUnload(event) {
+      if (
+        !autosavePendingRef.current &&
+        !autosaveInFlightRef.current &&
+        !projectActionBusy
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.returnValue = '';
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        flushWorkspaceOnExit();
+      }
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', flushWorkspaceOnExit);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', flushWorkspaceOnExit);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [clubs, garments, layoutPresets, projectActionBusy]);
 
   // Keep the previous canvas visible until the latest composition is ready.
   useEffect(() => {
@@ -2212,6 +2282,8 @@ function App() {
         garments,
         layoutPresets,
       });
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
 
       if (showStatus) setStatus('All studio data saved locally');
       return true;
@@ -2234,6 +2306,8 @@ function App() {
         garments,
         layoutPresets,
       });
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
 
       const payload = {
         format: 'club-kit-studio-backup',
@@ -2335,6 +2409,8 @@ function App() {
         garments: restoredGarments,
         layoutPresets: restoredPresets,
       }, true);
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
 
       setClubs(restoredClubs);
       setGarments(restoredGarments);
