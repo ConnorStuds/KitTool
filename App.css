@@ -2828,3 +2828,100 @@ textarea:focus {
 .sidebar-right .sidebar-heading {
   padding-left: 30px;
 }
+
+
+/* Quick layout presets in the positioning inspector */
+.layout-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 15px;
+  padding: 11px;
+  border: 1px solid #343a43;
+  border-radius: 7px;
+  background: #171b20;
+}
+
+.layout-presets-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.layout-presets-heading span {
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.layout-presets-heading small {
+  color: #89929d;
+  font-size: 8px;
+  text-align: right;
+}
+
+.layout-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.layout-preset-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 61px;
+  padding: 8px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #20242b;
+  color: #eef0f2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.layout-preset-button:hover {
+  border-color: #b5cc46;
+  background: #29321d;
+}
+
+.layout-preset-button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+
+.layout-preset-button strong {
+  color: #e8edcf;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.layout-preset-button span {
+  color: #a8b0ba;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.layout-preset-note {
+  margin: 0;
+  color: #929aa5;
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+@media (max-width: 700px) {
+  .layout-presets {
+    padding: 9px;
+  }
+
+  .layout-preset-button {
+    min-height: 58px;
+    padding: 7px;
+  }
+}
