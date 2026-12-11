@@ -3690,7 +3690,7 @@ function App() {
               <div className="batch-export-panel bottom-batch-export-panel">
                 <div className="batch-export-heading">
                   <strong>CLUB SHOP EXPORT</strong>
-                  <span>{shopExportCount} images</span>
+                  <span>{activeShopGarments.length} garments · {shopExportCount} images</span>
                 </div>
                 <div className="batch-export-controls">
                   <label className="batch-format-control">
