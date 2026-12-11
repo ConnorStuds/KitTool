@@ -1530,7 +1530,8 @@ function App() {
                   <h3>CLUBS</h3>
                   <span className="count-pill">{clubs.length}</span>
                 </div>
-                {clubsSectionOpen && <div className="library-section-content">
+                {clubsSectionOpen ? (
+                  <div className="library-section-content">
 
                 <div className="create-row">
                   <input
@@ -1586,7 +1587,8 @@ function App() {
                   {!!clubs.length && !filteredClubs.length && (
                     <p className="empty-message compact">No clubs match that search.</p>
                   )}
-                </div>}
+                  </div>
+                ) : null}
                 <button className="library-blind-button" onClick={() => setClubsSectionOpen((value) => !value)}>
                   {clubsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{clubsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
@@ -1599,7 +1601,8 @@ function App() {
                   <h3>GARMENTS</h3>
                   <span className="count-pill">{garments.length}</span>
                 </div>
-                {garmentsSectionOpen && <div className="library-section-content">
+                {garmentsSectionOpen ? (
+                  <div className="library-section-content">
 
                 <div className="create-row">
                   <input
@@ -1708,7 +1711,8 @@ function App() {
                     )}
                   </>
                 )}
-                </div>
+                  </div>
+                ) : null}
                 <button className="library-blind-button" onClick={() => setGarmentsSectionOpen((value) => !value)}>
                   {garmentsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{garmentsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
