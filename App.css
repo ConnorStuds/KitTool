@@ -2830,7 +2830,7 @@ textarea:focus {
 }
 
 
-/* Quick layout presets in the positioning inspector */
+/* User-created layout presets in the positioning inspector */
 .layout-presets {
   display: flex;
   flex-direction: column;
@@ -2862,52 +2862,133 @@ textarea:focus {
   text-align: right;
 }
 
-.layout-preset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.layout-preset-save-row {
+  display: flex;
+  align-items: stretch;
   gap: 6px;
+  min-width: 0;
 }
 
-.layout-preset-button {
+.layout-preset-name {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 9px;
+}
+
+.layout-preset-name::placeholder {
+  color: #858e99;
+}
+
+.layout-preset-name:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+.layout-preset-save-button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid #77883a;
+  border-radius: 5px;
+  background: #252c1e;
+  color: #dce8a8;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.layout-preset-save-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #303820;
+  color: #b5cc46;
+}
+
+.layout-preset-save-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.layout-preset-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #59616c #171b20;
+}
+
+.layout-preset-item {
+  display: flex;
+  align-items: stretch;
   gap: 5px;
   min-width: 0;
-  min-height: 61px;
-  padding: 8px;
+}
+
+.layout-preset-apply {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 35px;
+  padding: 6px 8px;
   border: 1px solid #3a414b;
   border-radius: 5px;
   background: #20242b;
   color: #eef0f2;
   text-align: left;
   cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
 }
 
-.layout-preset-button:hover {
+.layout-preset-apply:hover {
   border-color: #b5cc46;
   background: #29321d;
 }
 
-.layout-preset-button:focus-visible {
-  outline: 2px solid #b5cc46;
-  outline-offset: 2px;
-}
-
-.layout-preset-button strong {
+.layout-preset-apply strong {
+  min-width: 0;
+  overflow: hidden;
   color: #e8edcf;
   font-size: 9px;
-  font-weight: 850;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.layout-preset-button span {
+.layout-preset-apply span {
+  flex: 0 0 auto;
   color: #a8b0ba;
   font-size: 8px;
-  line-height: 1.35;
 }
 
+.layout-preset-delete {
+  flex: 0 0 31px;
+  width: 31px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #20242b;
+  color: #a8b0ba;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.layout-preset-delete:hover {
+  border-color: #d66a6a;
+  color: #ff9a9a;
+}
+
+.layout-preset-empty,
 .layout-preset-note {
   margin: 0;
   color: #929aa5;
@@ -2920,8 +3001,11 @@ textarea:focus {
     padding: 9px;
   }
 
-  .layout-preset-button {
-    min-height: 58px;
-    padding: 7px;
+  .layout-preset-save-row {
+    flex-direction: column;
+  }
+
+  .layout-preset-save-button {
+    width: 100%;
   }
 }
