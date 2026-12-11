@@ -900,6 +900,7 @@ function App() {
   const backupFileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
   const restoreInProgressRef = useRef(false);
+  const projectActionCountRef = useRef(0);
   const autosavePendingRef = useRef(false);
   const autosaveInFlightRef = useRef(false);
   const autosaveVersionRef = useRef(0);
@@ -1067,6 +1068,19 @@ function App() {
   const activeLayerWarp = getValidWarp(
     normalizeWarp(activeLayerPlacement?.warp)
   );
+
+  function beginProjectAction() {
+    projectActionCountRef.current += 1;
+    setProjectActionBusy(true);
+  }
+
+  function endProjectAction() {
+    projectActionCountRef.current = Math.max(
+      0,
+      projectActionCountRef.current - 1
+    );
+    setProjectActionBusy(projectActionCountRef.current > 0);
+  }
 
   const updateClub = useCallback(async (updatedClub) => {
     setClubs((current) =>
@@ -1525,6 +1539,7 @@ function App() {
   async function uploadClubImage(field, file) {
     if (!activeClub || !file) return;
 
+    beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
 
@@ -1539,12 +1554,15 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Image upload failed');
+    } finally {
+      endProjectAction();
     }
   }
 
   async function addSponsor(file) {
     if (!activeClub || !file) return;
 
+    beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
 
@@ -1594,6 +1612,8 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Sponsor upload failed');
+    } finally {
+      endProjectAction();
     }
   }
 
@@ -1652,6 +1672,7 @@ function App() {
       variants: [...(activeGarment.variants || []), ...variants],
     };
 
+    beginProjectAction();
     try {
       await saveRecord('garments', updatedGarment);
       updateGarment(updatedGarment);
@@ -1664,6 +1685,8 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Could not save garment colours');
+    } finally {
+      endProjectAction();
     }
   }
 
@@ -1691,6 +1714,7 @@ function App() {
       ),
     };
 
+    beginProjectAction();
     try {
       await saveRecord('garments', updatedGarment);
       updateGarment(updatedGarment);
@@ -1698,6 +1722,8 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Could not rename garment colour');
+    } finally {
+      endProjectAction();
     }
   }
 
@@ -2302,7 +2328,7 @@ function App() {
   }
 
   async function saveWorkspace(showStatus = true, manageBusy = true) {
-    if (manageBusy) setProjectActionBusy(true);
+    if (manageBusy) beginProjectAction();
 
     try {
       await writeRecordCollections({
@@ -2320,12 +2346,12 @@ function App() {
       setStatus('Save failed — your workspace is still open');
       return false;
     } finally {
-      if (manageBusy) setProjectActionBusy(false);
+      if (manageBusy) endProjectAction();
     }
   }
 
   async function backupWorkspace() {
-    setProjectActionBusy(true);
+    beginProjectAction();
     setStatus('Preparing project backup...');
 
     try {
@@ -2359,14 +2385,14 @@ function App() {
       console.error(error);
       setStatus('Backup failed — your local project is unchanged');
     } finally {
-      setProjectActionBusy(false);
+      endProjectAction();
     }
   }
 
   async function importWorkspaceBackup(file) {
     if (!file) return;
 
-    setProjectActionBusy(true);
+    beginProjectAction();
     setStatus('Reading project backup...');
 
     try {
@@ -2471,8 +2497,8 @@ function App() {
     } finally {
       restoreInProgressRef.current = false;
       setIsRestoring(false);
-      setProjectActionBusy(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      endProjectAction();
+      if (backupFileInputRef.current) backupFileInputRef.current.value = '';
     }
   }
 
@@ -2630,7 +2656,7 @@ function App() {
         <div className="topbar-right">
           <span className="save-indicator">
             <span className="save-dot" />
-            LOCAL PROJECT
+            AUTO-SAVED LOCALLY
           </span>
           <div className="project-actions">
             <button
