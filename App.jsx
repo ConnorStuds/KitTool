@@ -1288,12 +1288,7 @@ function App() {
       )
     );
 
-    if (
-      previousGarment &&
-      JSON.stringify(
-        activeClub?.shopPlacements?.[updatedGarment.id] || previousGarment.placement || defaultPlacement()
-      ) !== JSON.stringify(clonePlacementSnapshot(updatedGarment.placement))
-    ) {
+    if (previousGarment && placementChanged && activeClub) {
       const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
       setClubs((current) => current.map((club) =>
         club.id === activeClub?.id
