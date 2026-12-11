@@ -1240,9 +1240,7 @@ function App() {
       return;
     }
 
-    const nextGarment =
-      selectedGarments.find((garment) => garment.id === activeGarmentId) ||
-      selectedGarments[0];
+    const nextGarment = selectedGarments[0];
 
     openGarmentForReview(nextGarment);
     setBatchVariantIds([]);
@@ -1712,6 +1710,21 @@ function App() {
       const remaining = garments.filter((item) => item.id !== garmentId);
       setGarments(remaining);
 
+      const updatedClubs = clubs.map((club) => {
+        const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
+        delete nextShopVariantIds[garmentId];
+        const nextShopPlacements = { ...(club.shopPlacements || {}) };
+        delete nextShopPlacements[garmentId];
+        return {
+          ...club,
+          shopGarmentIds: (club.shopGarmentIds || []).filter((id) => id !== garmentId),
+          shopVariantIds: nextShopVariantIds,
+          shopPlacements: nextShopPlacements,
+        };
+      });
+      setClubs(updatedClubs);
+      await Promise.all(updatedClubs.map((club) => saveRecord('clubs', club)));
+
       if (activeGarmentId === garmentId) {
         const nextGarment = remaining[0];
         setActiveGarmentId(nextGarment?.id || '');
@@ -1745,6 +1758,28 @@ function App() {
       setBatchVariantIds((current) =>
         current.filter((id) => id !== variantId)
       );
+
+      if (activeClub?.shopVariantIds?.[activeGarment.id]?.includes(variantId)) {
+        const remainingShopVariantIds = activeClub.shopVariantIds[activeGarment.id]
+          .filter((id) => id !== variantId);
+        const nextShopVariantIds = { ...(activeClub.shopVariantIds || {}) };
+        if (remainingShopVariantIds.length) {
+          nextShopVariantIds[activeGarment.id] = remainingShopVariantIds;
+        } else {
+          delete nextShopVariantIds[activeGarment.id];
+        }
+        const updatedClub = {
+          ...activeClub,
+          shopVariantIds: nextShopVariantIds,
+          shopGarmentIds: remainingShopVariantIds.length
+            ? (activeClub.shopGarmentIds || [])
+            : (activeClub.shopGarmentIds || []).filter((id) => id !== activeGarment.id),
+        };
+        setClubs((current) => current.map((club) =>
+          club.id === updatedClub.id ? updatedClub : club
+        ));
+        await saveRecord('clubs', updatedClub);
+      }
 
       if (activeVariantId === variantId) {
         setActiveVariantId(remainingVariants[0]?.id || '');
