@@ -2528,3 +2528,14 @@ textarea:focus {
 .warp-panel .warp-accordion > .accordion-footer-toggle {
   order: 2;
 }
+
+
+/* Let Inspector footer arrows sit flush with their section borders */
+.inspector-panel {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.inspector-panel > .inspector-accordion {
+  width: 100%;
+}
