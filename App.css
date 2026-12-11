@@ -3435,3 +3435,9 @@ textarea:focus {
     gap: 8px;
   }
 }
+
+@media (max-width: 700px) {
+  .export-actions {
+    max-width: 100%;
+  }
+}
