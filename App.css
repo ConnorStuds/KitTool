@@ -2539,3 +2539,104 @@ textarea:focus {
 .inspector-panel > .inspector-accordion {
   width: 100%;
 }
+
+
+/* Selective colour export */
+.batch-export-hint {
+  margin: -2px 2px 2px;
+  color: #929aa5;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.variant-export-toggle {
+  display: flex;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.variant-export-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+
+.variant-export-toggle.current {
+  cursor: default;
+}
+
+.variant-export-toggle input:disabled {
+  opacity: 0.9;
+  cursor: default;
+}
+
+.batch-format-control select {
+  min-width: 82px;
+}
+
+.export-batch {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #77883a;
+  border-radius: 5px;
+  background: #252c1e;
+  color: #dce8a8;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.export-batch:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #303820;
+  color: #b5cc46;
+}
+
+.export-batch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1150px) {
+  .export-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    max-width: 78%;
+  }
+
+  .batch-format-control select {
+    min-width: 76px;
+  }
+
+  .export-batch {
+    padding: 0 9px;
+  }
+}
+
+@media (max-width: 700px) {
+  .export-actions {
+    max-width: 78%;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .export-actions .export-button,
+  .export-batch {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .batch-format-control select {
+    min-width: 70px;
+  }
+}
