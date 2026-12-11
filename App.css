@@ -36,20 +36,6 @@
   min-width: 230px;
 }
 
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  background: #b5cc46;
-  color: white;
-  font-size: 23px;
-  font-weight: 950;
-  font-style: italic;
-  border-radius: 8px 2px 8px 2px;
-  transform: skew(-5deg);
-}
-
 .brand-copy {
   display: flex;
   flex-direction: column;
@@ -113,7 +99,7 @@
 }
 
 .save-dot {
-  background: #58bd86;
+  background: #b5cc46;
   width: 6px;
   height: 6px;
 }
@@ -716,7 +702,7 @@
 .status-light {
   width: 6px;
   height: 6px;
-  background: #58bd86;
+  background: #b5cc46;
 }
 
 .bottom-bar {
@@ -1097,7 +1083,7 @@
 }
 
 .warp-panel-heading span.warp-active {
-  color: #69c98a;
+  color: #b5cc46;
 }
 
 .warp-description {
@@ -1402,7 +1388,7 @@
 .library-item.active,
 .library-item[aria-selected="true"] {
   background: #242a20;
-  border-color: #77883a;
+  border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
 
@@ -1614,9 +1600,9 @@ select {
 
 .remove-button,
 .warp-off-button {
-  border-color: #59633a;
+  border-color: #b5cc46;
   background: #351f24;
-  color: #dce8a8;
+  color: #b5cc46;
 }
 
 .remove-button:hover,
@@ -1661,7 +1647,7 @@ select {
 .variant-item.active,
 .variant-item[aria-selected="true"] {
   background: #20251a;
-  border-color: #77883a;
+  border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
 
@@ -1708,9 +1694,9 @@ select {
 
 .remove-button,
 .warp-off-button {
-  border-color: #59633a;
+  border-color: #b5cc46;
   background: #20251a;
-  color: #dce8a8;
+  color: #b5cc46;
 }
 
 .remove-button:hover,
@@ -1740,25 +1726,25 @@ select {
 .variant-check,
 .warp-edit-hint,
 .inspector-note span {
-  color: #d9e5a0;
+  color: #b5cc46;
 }
 
 .export-primary:hover:not(:disabled),
 .export-button:not(.export-secondary):hover:not(:disabled) {
-  background: #e4e8d1;
+  background: #b5cc46;
   border-color: #b5cc46;
   color: #111418;
 }
 
 .remove-button:hover {
   background: #2b3220;
-  color: #dce8a8;
+  color: #b5cc46;
 }
 
 .variant-item.selected,
 .variant-item.active,
 .variant-item[aria-selected="true"] {
-  border-color: #77883a;
+  border-color: #b5cc46;
   background: #20251a;
 }
 
@@ -1816,7 +1802,7 @@ select {
 }
 
 .range-horizontal .range-heading label {
-  color: #69c98a;
+  color: #b5cc46;
 }
 
 .range-vertical .range-heading label {
@@ -1824,7 +1810,7 @@ select {
 }
 
 .range-horizontal input[type="range"] {
-  accent-color: #69c98a;
+  accent-color: #b5cc46;
 }
 
 .range-vertical input[type="range"] {
@@ -1832,17 +1818,17 @@ select {
 }
 
 .range-horizontal input[type="range"]::-webkit-slider-thumb {
-  background: #69c98a;
-  box-shadow: 0 0 0 1px #69c98a;
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
 }
 
 .range-horizontal input[type="range"]::-moz-range-progress {
-  background: #69c98a;
+  background: #b5cc46;
 }
 
 .range-horizontal input[type="range"]::-moz-range-thumb {
-  background: #69c98a;
-  box-shadow: 0 0 0 1px #69c98a;
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
 }
 
 .range-vertical input[type="range"]::-webkit-slider-thumb {
@@ -1884,7 +1870,7 @@ select {
 }
 
 .garment-library-item.selected {
-  border-color: #77883a;
+  border-color: #b5cc46;
   background: #20251a;
 }
 
@@ -1921,7 +1907,7 @@ select {
 .garment-colour-heading strong {
   min-width: 0;
   overflow: hidden;
-  color: #d9e5a0;
+  color: #b5cc46;
   font-size: 9px;
   letter-spacing: 0.08em;
   text-overflow: ellipsis;
@@ -1939,7 +1925,7 @@ select {
 }
 
 .variant-library-item.selected {
-  border-color: #77883a;
+  border-color: #b5cc46;
   background: #20251a;
 }
 
@@ -1961,7 +1947,7 @@ select {
 
 .library-delete-button:hover,
 .variant-delete-button:hover {
-  color: #f2f4e8;
+  color: #b5cc46;
 }
 
 
@@ -2231,7 +2217,7 @@ select {
 .garment-library-item.selected,
 .variant-library-item.selected,
 .club-library-item.selected .club-select-button {
-  border-color: #77883a !important;
+  border-color: #b5cc46 !important;
   background: #20251a !important;
   color: #f4f5f6;
   box-shadow: inset 3px 0 0 #b5cc46;
@@ -2583,10 +2569,10 @@ textarea:focus {
 .export-batch {
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #77883a;
+  border: 1px solid #b5cc46;
   border-radius: 5px;
   background: #252c1e;
-  color: #dce8a8;
+  color: #b5cc46;
   font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
@@ -2895,10 +2881,10 @@ textarea:focus {
   flex: 0 0 auto;
   min-height: 34px;
   padding: 0 9px;
-  border: 1px solid #77883a;
+  border: 1px solid #b5cc46;
   border-radius: 5px;
   background: #252c1e;
-  color: #dce8a8;
+  color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
   white-space: nowrap;
@@ -2959,7 +2945,7 @@ textarea:focus {
 .layout-preset-apply strong {
   min-width: 0;
   overflow: hidden;
-  color: #e8edcf;
+  color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -3110,7 +3096,7 @@ textarea:focus {
 .project-action-button:hover:not(:disabled) {
   border-color: #b5cc46;
   background: #303820;
-  color: #f4f6e9;
+  color: #b5cc46;
 }
 
 .project-action-button:focus-visible {
@@ -3129,9 +3115,9 @@ textarea:focus {
 }
 
 .project-save-button {
-  border-color: #77883a;
+  border-color: #b5cc46;
   background: #252c1e;
-  color: #dce8a8;
+  color: #b5cc46;
 }
 
 
@@ -3281,7 +3267,7 @@ textarea:focus {
 
 .variant-rename-button:hover {
   border-color: #b5cc46;
-  color: #e8edcf;
+  color: #b5cc46;
 }
 
 .variant-rename-button:focus-visible {
@@ -3499,9 +3485,9 @@ textarea:focus {
 }
 
 .workflow-step.active {
-  border-color: #566634;
+  border-color: #b5cc46;
   background: #242b1d;
-  color: #f0f4df;
+  color: #b5cc46;
 }
 
 .workflow-step.active > span,
@@ -3512,7 +3498,7 @@ textarea:focus {
 }
 
 .workflow-step.complete {
-  color: #c7d59a;
+  color: #b5cc46;
 }
 
 .workflow-step:disabled {
@@ -3527,7 +3513,7 @@ textarea:focus {
 }
 
 .workflow-step-line.complete {
-  background: #82963e;
+  background: #b5cc46;
 }
 
 .workflow-stage {
@@ -3579,10 +3565,10 @@ textarea:focus {
   justify-content: center;
   gap: 12px;
   padding: 0 15px;
-  border: 1px solid #82963e;
+  border: 1px solid #b5cc46;
   border-radius: 6px;
   background: #2b351c;
-  color: #e4edc2;
+  color: #b5cc46;
   font-size: 11px;
   font-weight: 850;
   cursor: pointer;
@@ -3590,7 +3576,7 @@ textarea:focus {
 }
 
 .workflow-primary-button:hover:not(:disabled) {
-  border-color: #c4dc56;
+  border-color: #b5cc46;
   background: #364322;
   color: #fff;
 }
@@ -3602,9 +3588,9 @@ textarea:focus {
 }
 
 .workflow-secondary-button:hover:not(:disabled) {
-  border-color: #879b48;
+  border-color: #b5cc46;
   background: #2b3222;
-  color: #f2f5e7;
+  color: #b5cc46;
 }
 
 .workflow-primary-button:disabled,
@@ -3631,12 +3617,12 @@ textarea:focus {
 }
 
 .workflow-club-card:hover {
-  border-color: #68783b;
+  border-color: #b5cc46;
   transform: translateY(-1px);
 }
 
 .workflow-club-card.selected {
-  border-color: #a4bd43;
+  border-color: #b5cc46;
   background: linear-gradient(145deg, #2b3420, #1d2419);
   box-shadow: 0 0 0 1px rgba(181, 204, 70, 0.12);
 }
@@ -3662,10 +3648,10 @@ textarea:focus {
   flex: 0 0 47px;
   display: grid;
   place-items: center;
-  border: 1px solid #58643b;
+  border: 1px solid #b5cc46;
   border-radius: 8px;
   background: #303b20;
-  color: #dce9a8;
+  color: #b5cc46;
   font-size: 21px;
   font-weight: 900;
 }
@@ -3781,7 +3767,7 @@ textarea:focus {
 
 .workflow-create-controls input:focus,
 .workflow-search:focus {
-  border-color: #9db343;
+  border-color: #b5cc46;
 }
 
 .workflow-create-controls input::placeholder,
@@ -3832,12 +3818,12 @@ textarea:focus {
   border: 1px solid #3a4430;
   border-radius: 6px;
   background: #1b2118;
-  color: #aab58b;
+  color: #b5cc46;
   font-size: 10px;
 }
 
 .workflow-range-summary strong {
-  color: #dce7b5;
+  color: #b5cc46;
   font-weight: 850;
 }
 
@@ -3916,7 +3902,7 @@ textarea:focus {
 }
 
 .workflow-garment-card.focused {
-  border-color: #82963e;
+  border-color: #b5cc46;
   background: #252d1c;
 }
 
@@ -3946,7 +3932,7 @@ textarea:focus {
   place-items: center;
   border-radius: 5px;
   background: #303741;
-  color: #c5d883;
+  color: #b5cc46;
   font-size: 18px;
 }
 
@@ -3984,14 +3970,14 @@ textarea:focus {
 }
 
 .workflow-shop-toggle:hover {
-  border-color: #a3bb45;
-  color: #eff5d6;
+  border-color: #b5cc46;
+  color: #b5cc46;
 }
 
 .workflow-shop-toggle.selected {
-  border-color: #65783a;
+  border-color: #b5cc46;
   background: #29331d;
-  color: #d9e7a3;
+  color: #b5cc46;
 }
 
 .workflow-upload-dropzone {
@@ -4064,11 +4050,11 @@ textarea:focus {
 }
 
 .page-review .garment-library-section .library-section-heading h3 {
-  color: #cbd9a0;
+  color: #b5cc46;
 }
 
 .page-review .sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
-  color: #e6edcb;
+  color: #b5cc46;
 }
 
 .page-review .garment-library-section .library-section-content {
