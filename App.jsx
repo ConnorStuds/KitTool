@@ -1588,6 +1588,7 @@ function App() {
                     <p className="empty-message compact">No clubs match that search.</p>
                   )}
                   </div>
+                  </div>
                 ) : null}
                 <button className="library-blind-button" onClick={() => setClubsSectionOpen((value) => !value)}>
                   {clubsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{clubsSectionOpen ? '⌃' : '⌄'}</span>
