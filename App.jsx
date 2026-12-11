@@ -244,6 +244,14 @@ function coverImage(context, image, width, height) {
   );
 }
 
+function getContainedImageDimensions(image, maxSize) {
+  const scale = Math.min(maxSize / image.width, maxSize / image.height);
+  return {
+    width: image.width * scale,
+    height: image.height * scale,
+  };
+}
+
 function containImage(context, image, x, y, width, height) {
   const scale = Math.min(
     width / image.width,
@@ -352,16 +360,16 @@ function drawImageTriangle(
 }
 
 // The four-corner quadrilateral is rendered as two triangles.
-function drawWarpedImage(context, image, size, warp) {
+function drawWarpedImage(context, image, width, height, warp) {
   const validWarp = getValidWarp(warp);
 
   if (!validWarp) {
     context.drawImage(
       image,
-      -size / 2,
-      -size / 2,
-      size,
-      size
+      -width / 2,
+      -height / 2,
+      width,
+      height
     );
     return;
   }
@@ -371,20 +379,20 @@ function drawWarpedImage(context, image, size, warp) {
 
   const destination = [
     {
-      x: (topLeft.x - 0.5) * size,
-      y: (topLeft.y - 0.5) * size,
+      x: (topLeft.x - 0.5) * width,
+      y: (topLeft.y - 0.5) * height,
     },
     {
-      x: (topRight.x - 0.5) * size,
-      y: (topRight.y - 0.5) * size,
+      x: (topRight.x - 0.5) * width,
+      y: (topRight.y - 0.5) * height,
     },
     {
-      x: (bottomLeft.x - 0.5) * size,
-      y: (bottomLeft.y - 0.5) * size,
+      x: (bottomLeft.x - 0.5) * width,
+      y: (bottomLeft.y - 0.5) * height,
     },
     {
-      x: (bottomRight.x - 0.5) * size,
-      y: (bottomRight.y - 0.5) * size,
+      x: (bottomRight.x - 0.5) * width,
+      y: (bottomRight.y - 0.5) * height,
     },
   ];
 
@@ -478,17 +486,24 @@ async function makeComposition(club, garment, variant) {
       context.rotate((badgePosition.rotation || 0) * Math.PI / 180);
 
       const badgeSize = badgePosition.size || 110;
+      const badgeDimensions = getContainedImageDimensions(badge, badgeSize);
       const warp = normalizeWarp(badgePosition.warp);
 
       if (warp?.enabled && getValidWarp(warp)) {
-        drawWarpedImage(context, badge, badgeSize, warp);
+        drawWarpedImage(
+          context,
+          badge,
+          badgeDimensions.width,
+          badgeDimensions.height,
+          warp
+        );
       } else {
         context.drawImage(
           badge,
-          -badgeSize / 2,
-          -badgeSize / 2,
-          badgeSize,
-          badgeSize
+          -badgeDimensions.width / 2,
+          -badgeDimensions.height / 2,
+          badgeDimensions.width,
+          badgeDimensions.height
         );
       }
 
@@ -570,6 +585,7 @@ function App() {
   const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
+  const [badgeAspectRatio, setBadgeAspectRatio] = useState(1);
 
   useEffect(() => {
     const stage = canvasStageRef.current;
@@ -592,6 +608,22 @@ function App() {
   }, []);
 
   const activeClub = clubs.find((club) => club.id === activeClubId);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeClub?.badge) {
+      setBadgeAspectRatio(1);
+      return undefined;
+    }
+    loadImage(activeClub.badge)
+      .then((image) => {
+        if (!cancelled) setBadgeAspectRatio(image.width / image.height);
+      })
+      .catch(() => {
+        if (!cancelled) setBadgeAspectRatio(1);
+      });
+    return () => { cancelled = true; };
+  }, [activeClub?.badge]);
 
   const activeGarment = garments.find(
     (garment) => garment.id === activeGarmentId
@@ -1257,10 +1289,12 @@ function App() {
     const cosine = Math.cos(rotation);
     const sine = Math.sin(rotation);
     const size = badgePlacement.size || 110;
+    const width = size * Math.min(1, badgeAspectRatio);
+    const height = size * Math.min(1, 1 / badgeAspectRatio);
 
     return badgeWarp.points.map((point) => {
-      const localX = (point.x - 0.5) * size;
-      const localY = (point.y - 0.5) * size;
+      const localX = (point.x - 0.5) * width;
+      const localY = (point.y - 0.5) * height;
 
       return {
         x:
@@ -1300,6 +1334,8 @@ function App() {
     const cosine = Math.cos(rotation);
     const sine = Math.sin(rotation);
     const size = badgePlacement.size || 110;
+    const width = size * Math.min(1, badgeAspectRatio);
+    const height = size * Math.min(1, 1 / badgeAspectRatio);
 
     const worldX = position.x - badgePlacement.x;
     const worldY = position.y - badgePlacement.y;
@@ -1309,12 +1345,12 @@ function App() {
 
     const normalizedX = Math.max(
       -0.25,
-      Math.min(1.25, localX / size + 0.5)
+      Math.min(1.25, localX / width + 0.5)
     );
 
     const normalizedY = Math.max(
       -0.25,
-      Math.min(1.25, localY / size + 0.5)
+      Math.min(1.25, localY / height + 0.5)
     );
 
     updateWarpPoint(pointIndex, normalizedX, normalizedY);
