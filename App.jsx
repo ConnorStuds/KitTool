@@ -1001,6 +1001,7 @@ function App() {
     return () => { cancelled = true; };
   }, [activeLayerImageSource]);
 
+  const activeHistoryKey = `${activeClubId}:${activeGarmentId}`;
   const activeShopGarmentIds = activeClub?.shopGarmentIds || [];
   const activeShopGarments = useMemo(
     () => activeShopGarmentIds
@@ -1030,13 +1031,13 @@ function App() {
   );
 
   useEffect(() => {
-    if (placementHistoryRef.current.garmentId === activeGarmentId) return;
+    if (placementHistoryRef.current.garmentId === activeHistoryKey) return;
 
     const selectedGarment = garments.find(
       (garment) => garment.id === activeGarmentId
     );
     placementHistoryRef.current = {
-      garmentId: activeGarmentId,
+      garmentId: activeHistoryKey,
       past: [],
       future: [],
       snapshot: selectedGarment
@@ -1049,7 +1050,7 @@ function App() {
       lastChangedAt: 0,
     };
     setHistoryStatus({ canUndo: false, canRedo: false });
-  }, [activeGarmentId, activeClub, garments]);
+  }, [activeHistoryKey, activeClub, garments]);
 
   const extraBatchVariants = (activeGarment?.variants || []).filter(
     (variant) =>
@@ -1220,9 +1221,10 @@ function App() {
         JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
       const history = placementHistoryRef.current;
 
-      if (history.garmentId !== updatedGarment.id) {
+      const updatedHistoryKey = `${activeClub?.id || ''}:${updatedGarment.id}`;
+      if (history.garmentId !== updatedHistoryKey) {
         placementHistoryRef.current = {
-          garmentId: updatedGarment.id,
+          garmentId: updatedHistoryKey,
           past: [],
           future: [],
           snapshot: clonePlacementSnapshot(currentShopPlacement),
@@ -2095,7 +2097,7 @@ function App() {
     const history = placementHistoryRef.current;
     if (
       !activeGarment ||
-      history.garmentId !== activeGarment.id ||
+      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
       history.past.length === 0
     ) {
       return;
@@ -2125,7 +2127,7 @@ function App() {
     const history = placementHistoryRef.current;
     if (
       !activeGarment ||
-      history.garmentId !== activeGarment.id ||
+      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
       history.future.length === 0
     ) {
       return;
@@ -2655,6 +2657,7 @@ function App() {
       setClubs(restoredClubs);
       setGarments(restoredGarments);
       setLayoutPresets(restoredPresets);
+      setWorkflowPage(1);
 
       const firstClub = restoredClubs[0];
       const firstGarment = restoredGarments[0];
@@ -2665,7 +2668,7 @@ function App() {
       setWarpEditMode(false);
 
       placementHistoryRef.current = {
-        garmentId: firstGarment?.id || '',
+        garmentId: `${restoredClubs[0]?.id || ''}:${firstGarment?.id || ''}`,
         past: [],
         future: [],
         snapshot: firstGarment
