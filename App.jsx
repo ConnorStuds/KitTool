@@ -2720,7 +2720,9 @@ function App() {
                                 onChange={(event) =>
                                   updateTargetPlacement(
                                     'scale',
-                                    Number(event.target.value) / 100
+                                    event.target.value === ''
+                                      ? ''
+                                      : Number(event.target.value) / 100
                                   )
                                 }
                                 aria-label="Garment scale percentage"
