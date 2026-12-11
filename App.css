@@ -2077,3 +2077,194 @@ select {
     padding: 0 5px;
   }
 }
+
+
+/* Library and sidebar blind-style navigation polish */
+.sidebar {
+  position: relative;
+}
+.sidebar-heading {
+  position: relative;
+  min-height: 62px;
+  padding-right: 30px;
+}
+.sidebar-title-wrap {
+  min-width: 0;
+}
+.sidebar-title-wrap h2 {
+  margin: 0;
+  color: #b5cc46;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
+  color: #b5cc46;
+}
+.sidebar-right .sidebar-heading .sidebar-title-wrap h2 {
+  color: #b5cc46;
+}
+.edge-collapse-button {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  min-height: 76px;
+  padding: 8px 2px;
+  border: 1px solid #59616b;
+  border-radius: 5px;
+  background: #252a30;
+  color: #d9dde2;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+.edge-collapse-left {
+  right: 4px;
+}
+.edge-collapse-right {
+  left: 4px;
+  transform: translateY(-50%) rotate(180deg);
+}
+.edge-collapse-button:hover {
+  border-color: #b5cc46;
+  background: #303820;
+  color: #b5cc46;
+}
+.sidebar-left .sidebar-heading {
+  padding-left: 17px;
+}
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+  padding-right: 17px;
+}
+.sidebar-left.collapsed .sidebar-heading,
+.sidebar-right.collapsed .sidebar-heading {
+  min-height: 100%;
+  padding: 0;
+}
+.sidebar-left.collapsed .edge-collapse-button,
+.sidebar-right.collapsed .edge-collapse-button {
+  top: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+}
+.library-accordion {
+  padding-bottom: 10px;
+}
+.library-section-heading {
+  margin: 0 0 12px;
+}
+.library-section-heading h3 {
+  margin: 0;
+  color: #b5cc46;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+.library-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.library-section-content .library-search {
+  margin-top: 0;
+}
+.library-blind-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 29px;
+  margin-top: 13px;
+  padding: 0 10px;
+  border: 1px solid #606873;
+  border-radius: 4px;
+  background: #292e35;
+  color: #d7dbe0;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.library-blind-button span {
+  font-size: 14px;
+  line-height: 1;
+}
+.library-blind-button:hover {
+  border-color: #b5cc46;
+  background: #29321d;
+  color: #b5cc46;
+}
+.library-accordion .library-section-content .section-title-row {
+  margin-bottom: 0;
+}
+.library-accordion .library-section-content .garment-colour-heading {
+  margin-top: 8px;
+}
+.library-accordion .library-section-content .create-row {
+  margin-top: 0;
+}
+.library-accordion .library-section-content .library-list {
+  margin-top: 0;
+}
+.library-accordion .library-section-content .variant-list {
+  margin-top: 0;
+}
+
+/* Replace legacy red selection and interaction accents with Macron lime */
+.library-item.selected,
+.library-item.active,
+.library-item[aria-selected="true"],
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"],
+.garment-library-item.selected,
+.variant-library-item.selected,
+.club-library-item.selected .club-select-button {
+  border-color: #77883a !important;
+  background: #20251a !important;
+  color: #f4f5f6;
+  box-shadow: inset 3px 0 0 #b5cc46;
+}
+.library-item:hover,
+.variant-item:hover,
+.garment-select-button:hover,
+.club-select-button:hover {
+  border-color: rgba(181, 204, 70, 0.55);
+}
+.selected-mark,
+.variant-check {
+  color: #b5cc46 !important;
+}
+.remove-button:hover,
+.library-delete-button:hover,
+.variant-delete-button:hover {
+  border-color: #b5cc46 !important;
+  color: #b5cc46 !important;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline-color: #b5cc46;
+  border-color: #b5cc46;
+}
+::selection {
+  background: rgba(181, 204, 70, 0.35);
+  color: #ffffff;
+}
+@media (max-width: 900px) {
+  .sidebar-left .sidebar-heading > div,
+  .sidebar-left .sidebar-content {
+    display: block;
+  }
+}
