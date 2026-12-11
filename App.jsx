@@ -1924,6 +1924,11 @@ function App() {
 
                     {!!activeGarment.variants?.length && (
                       <>
+                        <div className="batch-colour-list-heading">
+                          <span>COLOUR</span>
+                          <span>IN ZIP</span>
+                          <span aria-hidden="true" />
+                        </div>
                         <div className="variant-list">
                         {activeGarment.variants.map((variant) => (
                           <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
