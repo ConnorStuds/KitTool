@@ -4377,3 +4377,135 @@ textarea:focus {
 .workflow-garment-count.selected {
   color: #b5cc46;
 }
+
+
+/* Page 2 colour picking and inline renaming */
+.workflow-variant-row {
+  gap: 8px;
+  padding: 7px 8px;
+}
+.workflow-variant-row.selected {
+  border-color: #b5cc46;
+  background: #20251a;
+}
+.workflow-colour-choice {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.workflow-colour-choice > input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+.workflow-colour-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.workflow-colour-copy strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-colour-name-input {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0 7px;
+  border: 1px solid #b5cc46;
+  border-radius: 4px;
+  outline: none;
+  background: #11151a;
+  color: #f1f3f4;
+  font-size: 10px;
+}
+.workflow-rename-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+}
+.workflow-inline-save,
+.workflow-inline-cancel {
+  min-height: 27px;
+  padding: 0 7px;
+  border: 1px solid #b5cc46;
+  border-radius: 4px;
+  background: #252c1e;
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.workflow-inline-cancel {
+  border-color: #454d58;
+  background: #242a32;
+  color: #c8cdd4;
+}
+.workflow-inline-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Colour names are display-only on Page 3 */
+.page-review .variant-rename-button,
+.page-review .workflow-variant-row > .workflow-rename-actions {
+  display: none;
+}
+
+/* Responsive garment grid and toolbar */
+@media (min-width: 1500px) {
+  .workflow-garment-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  .workflow-garment-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .workflow-tools-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .workflow-tools-row .workflow-new-garment-input {
+    grid-column: 1;
+  }
+  .workflow-tools-row .workflow-search {
+    grid-column: 2;
+  }
+  .workflow-tools-row .workflow-secondary-button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .workflow-garment-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+  }
+}
+@media (max-width: 520px) {
+  .workflow-garment-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .workflow-tools-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workflow-tools-row .workflow-new-garment-input,
+  .workflow-tools-row .workflow-search,
+  .workflow-tools-row .workflow-secondary-button {
+    grid-column: 1;
+  }
+}
