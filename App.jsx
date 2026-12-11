@@ -2972,6 +2972,296 @@ function App() {
         </div>
       </header>
 
+      <nav className="workflow-steps" aria-label="Club shop workflow">
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 1 ? 'active' : workflowPage > 1 ? 'complete' : ''}`}
+          onClick={() => setWorkflowPage(1)}
+        >
+          <span>1</span><strong>Choose club</strong>
+        </button>
+        <div className={`workflow-step-line ${workflowPage > 1 ? 'complete' : ''}`} />
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 2 ? 'active' : workflowPage > 2 ? 'complete' : ''}`}
+          disabled={!activeClub}
+          onClick={continueToGarments}
+        >
+          <span>2</span><strong>Choose garments</strong>
+        </button>
+        <div className={`workflow-step-line ${workflowPage > 2 ? 'complete' : ''}`} />
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 3 ? 'active' : ''}`}
+          disabled={!activeClub || !activeShopGarments.length}
+          onClick={continueToReview}
+        >
+          <span>3</span><strong>Review & export</strong>
+        </button>
+      </nav>
+
+      {workflowPage === 1 ? (
+        <main className="workflow-stage club-stage">
+          <div className="workflow-page-heading">
+            <div>
+              <span className="eyebrow">STEP 01 · CLUB PRESET</span>
+              <h1>Choose your club</h1>
+              <p>Open an existing club shop or create a new club preset to get started.</p>
+            </div>
+            <button
+              type="button"
+              className="workflow-primary-button"
+              disabled={!activeClub}
+              onClick={continueToGarments}
+            >
+              Continue to garments <span>→</span>
+            </button>
+          </div>
+
+          {clubs.length ? (
+            <div className="workflow-club-grid">
+              {clubs.map((club) => (
+                <article
+                  className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`}
+                  key={club.id}
+                >
+                  <button
+                    type="button"
+                    className="workflow-club-select"
+                    onClick={() => setActiveClubId(club.id)}
+                  >
+                    <span className="workflow-club-avatar">
+                      {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                    </span>
+                    <span className="workflow-club-copy">
+                      <strong>{club.name}</strong>
+                      <small>{(club.shopGarmentIds || []).length} garments in shop</small>
+                      <small>{(club.sponsors || []).length} sponsor logos</small>
+                    </span>
+                    {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
+                  </button>
+                  <button
+                    type="button"
+                    className="workflow-card-delete"
+                    onClick={() => removeClub(club.id)}
+                    title={`Delete ${club.name}`}
+                    aria-label={`Delete ${club.name}`}
+                  >×</button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="workflow-empty">
+              <strong>No club presets yet</strong>
+              <span>Create your first club below to start its shop.</span>
+            </div>
+          )}
+
+          <section className="workflow-create-panel">
+            <div>
+              <span className="eyebrow">NEW CLUB</span>
+              <h2>Add a club preset</h2>
+              <p>Your club badge, background, sponsors and shop range will be saved together.</p>
+            </div>
+            <div className="workflow-create-controls">
+              <input
+                value={clubName}
+                onChange={(event) => setClubName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') createClub();
+                }}
+                placeholder="Enter club name"
+                aria-label="New club name"
+              />
+              <button type="button" className="workflow-secondary-button" onClick={createClub}>
+                + Create club
+              </button>
+            </div>
+          </section>
+        </main>
+      ) : workflowPage === 2 ? (
+        <main className="workflow-stage garment-stage">
+          <div className="workflow-page-heading">
+            <div>
+              <span className="eyebrow">STEP 02 · SHOP RANGE</span>
+              <h1>{activeClub?.name || 'Club'} shop garments</h1>
+              <p>Select the garments this club will sell. Your choices are saved to this club and can be changed whenever you return.</p>
+            </div>
+            <div className="workflow-heading-actions">
+              <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
+                ← Back to clubs
+              </button>
+              <button
+                type="button"
+                className="workflow-primary-button"
+                disabled={!activeShopGarments.length}
+                onClick={continueToReview}
+              >
+                Continue to review <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="workflow-range-summary">
+            <strong>{activeShopGarments.length} garments selected</strong>
+            <span>{shopExportCount} colour images ready for review and export</span>
+          </div>
+
+          <div className="workflow-garment-layout">
+            <section className="workflow-card workflow-garment-library">
+              <div className="workflow-card-heading">
+                <div>
+                  <h2>Garment library</h2>
+                  <p>Add existing garments to this club shop or create new ones.</p>
+                </div>
+                <span className="workflow-count">{garments.length} in library</span>
+              </div>
+
+              <div className="workflow-create-controls workflow-garment-create">
+                <input
+                  value={garmentName}
+                  onChange={(event) => setGarmentName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') createGarment();
+                  }}
+                  placeholder="New garment name"
+                  aria-label="New garment name"
+                />
+                <button type="button" className="workflow-secondary-button" onClick={createGarment}>
+                  + Create garment
+                </button>
+              </div>
+
+              <input
+                className="workflow-search"
+                type="search"
+                value={garmentSearch}
+                onChange={(event) => setGarmentSearch(event.target.value)}
+                placeholder="Search garment library..."
+                aria-label="Search garment library"
+              />
+
+              <div className="workflow-garment-list">
+                {filteredGarments.map((garment) => {
+                  const isInShop = activeShopGarmentIds.includes(garment.id);
+                  const isFocused = activeGarmentId === garment.id;
+                  return (
+                    <article
+                      className={`workflow-garment-card ${isInShop ? 'in-shop' : ''} ${isFocused ? 'focused' : ''}`}
+                      key={garment.id}
+                    >
+                      <button
+                        type="button"
+                        className="workflow-garment-focus"
+                        onClick={() => openGarmentForShop(garment)}
+                      >
+                        <span className="workflow-garment-icon">◈</span>
+                        <span>
+                          <strong>{garment.name}</strong>
+                          <small>{(garment.variants || []).length} colour images</small>
+                        </span>
+                        {isFocused && <span className="workflow-selected-mark">✓</span>}
+                      </button>
+                      <button
+                        type="button"
+                        className={`workflow-shop-toggle ${isInShop ? 'selected' : ''}`}
+                        onClick={() => toggleShopGarment(garment)}
+                      >
+                        {isInShop ? '✓ Added' : '+ Add to shop'}
+                      </button>
+                    </article>
+                  );
+                })}
+                {!garments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>Your garment library is empty</strong>
+                    <span>Create your first garment above.</span>
+                  </div>
+                )}
+                {!!garments.length && !filteredGarments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>No matching garments</strong>
+                    <span>Try another search term.</span>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="workflow-card workflow-garment-detail">
+              {activeGarment ? (
+                <>
+                  <div className="workflow-card-heading">
+                    <div>
+                      <span className="eyebrow">GARMENT DETAILS</span>
+                      <h2>{activeGarment.name}</h2>
+                      <p>Manage the reusable colour images for this garment.</p>
+                    </div>
+                  </div>
+                  <label className="upload-dropzone garment-upload-dropzone workflow-upload-dropzone">
+                    <span className="upload-plus">+</span>
+                    <strong>Upload garment colours</strong>
+                    <small>Select one or more PNG, JPG or WebP images</small>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        addGarmentVariants(event.target.files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <div className="workflow-variant-heading">
+                    <strong>COLOUR IMAGES</strong>
+                    <span>{activeGarment.variants?.length || 0}</span>
+                  </div>
+                  <div className="workflow-variant-list">
+                    {(activeGarment.variants || []).map((variant) => (
+                      <div className="workflow-variant-row" key={variant.id}>
+                        <span className="variant-icon">▧</span>
+                        <strong>{variant.name}</strong>
+                        <button
+                          type="button"
+                          className="variant-rename-button"
+                          onClick={() => renameGarmentVariant(variant.id)}
+                          title={`Rename ${variant.name}`}
+                          aria-label={`Rename ${variant.name}`}
+                        >✎</button>
+                        <button
+                          type="button"
+                          className="remove-button variant-delete-button"
+                          onClick={() => removeGarmentVariant(variant.id)}
+                          title={`Delete ${variant.name}`}
+                          aria-label={`Delete ${variant.name}`}
+                        >×</button>
+                      </div>
+                    ))}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded yet.</p>
+                    )}
+                  </div>
+                  <div className="workflow-detail-footer">
+                    <span>{activeShopGarmentIds.includes(activeGarment.id) ? 'Included in this club shop' : 'Not yet in this club shop'}</span>
+                    <button
+                      type="button"
+                      className="workflow-shop-toggle"
+                      onClick={() => toggleShopGarment(activeGarment)}
+                    >
+                      {activeShopGarmentIds.includes(activeGarment.id) ? 'Remove from shop' : 'Add to shop'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="workflow-empty">
+                  <strong>Select a garment</strong>
+                  <span>Choose a garment from the library to manage its colour images.</span>
+                </div>
+              )}
+            </aside>
+          </div>
+        </main>
+      ) : (
       <main className="studio-main">
         <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-heading">
@@ -3970,6 +4260,7 @@ function App() {
           )}
         </section>
       </main>
+      )}
     </div>
   );
 }
