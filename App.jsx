@@ -7,6 +7,17 @@ const DB_NAME = 'ClubKitStudio';
 const DB_VERSION = 3;
 const CANVAS_SIZE = 1200;
 
+let pendingDatabaseWrites = 0;
+
+async function trackDatabaseWrite(operation) {
+  pendingDatabaseWrites += 1;
+  try {
+    return await operation();
+  } finally {
+    pendingDatabaseWrites = Math.max(0, pendingDatabaseWrites - 1);
+  }
+}
+
 const imageCache = new Map();
 const blobImageCache = new WeakMap();
 
@@ -143,74 +154,90 @@ async function getAllRecords(storeName) {
 }
 
 async function saveRecord(storeName, record) {
-  const db = await openDatabase();
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, 'readwrite');
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, 'readwrite');
 
-    transaction.objectStore(storeName).put(record);
+      transaction.objectStore(storeName).put(record);
 
-    transaction.oncomplete = () => {
-      resolve(record);
-      db.close();
-    };
+      transaction.oncomplete = () => {
+        resolve(record);
+        db.close();
+      };
 
-    transaction.onerror = () => {
-      reject(transaction.error);
-      db.close();
-    };
+      transaction.onerror = () => {
+        reject(transaction.error);
+        db.close();
+      };
+
+      transaction.onabort = () => {
+        reject(transaction.error || new Error('Database save was cancelled'));
+        db.close();
+      };
+    });
   });
 }
 
 async function deleteRecord(storeName, id) {
-  const db = await openDatabase();
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, 'readwrite');
-    transaction.objectStore(storeName).delete(id);
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, 'readwrite');
+      transaction.objectStore(storeName).delete(id);
 
-    transaction.oncomplete = () => {
-      resolve();
-      db.close();
-    };
+      transaction.oncomplete = () => {
+        resolve();
+        db.close();
+      };
 
-    transaction.onerror = () => {
-      reject(transaction.error);
-      db.close();
-    };
+      transaction.onerror = () => {
+        reject(transaction.error);
+        db.close();
+      };
+
+      transaction.onabort = () => {
+        reject(transaction.error || new Error('Database deletion was cancelled'));
+        db.close();
+      };
+    });
   });
 }
 
 async function writeRecordCollections(recordsByStore, replaceExisting = false) {
-  const db = await openDatabase();
-  const storeNames = Object.keys(recordsByStore);
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
+    const storeNames = Object.keys(recordsByStore);
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeNames, 'readwrite');
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeNames, 'readwrite');
 
-    for (const storeName of storeNames) {
-      const store = transaction.objectStore(storeName);
-      if (replaceExisting) store.clear();
+      for (const storeName of storeNames) {
+        const store = transaction.objectStore(storeName);
+        if (replaceExisting) store.clear();
 
-      for (const record of recordsByStore[storeName]) {
-        store.put(record);
+        for (const record of recordsByStore[storeName]) {
+          store.put(record);
+        }
       }
-    }
 
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
+      transaction.oncomplete = () => {
+        db.close();
+        resolve();
+      };
 
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error || new Error('Could not save project data'));
-    };
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error || new Error('Could not save project data'));
+      };
 
-    transaction.onabort = () => {
-      db.close();
-      reject(transaction.error || new Error('Project data update was cancelled'));
-    };
+      transaction.onabort = () => {
+        db.close();
+        reject(transaction.error || new Error('Project data update was cancelled'));
+      };
+    });
   });
 }
 
@@ -1276,6 +1303,7 @@ function App() {
       if (
         !autosavePendingRef.current &&
         !autosaveInFlightRef.current &&
+        pendingDatabaseWrites === 0 &&
         !projectActionBusy
       ) {
         return;
