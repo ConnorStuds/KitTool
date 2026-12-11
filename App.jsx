@@ -1328,7 +1328,15 @@ function App() {
     }
 
     function handleVisibilityChange() {
-      if (document.visibilityState === 'hidden') {
+      if (
+        document.visibilityState === 'hidden' &&
+        (
+          autosavePendingRef.current ||
+          autosaveInFlightRef.current ||
+          pendingDatabaseWrites > 0 ||
+          projectActionBusy
+        )
+      ) {
         flushWorkspaceOnExit();
       }
     }
