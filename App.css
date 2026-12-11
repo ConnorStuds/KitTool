@@ -4514,3 +4514,100 @@ textarea:focus {
 .workflow-tools-row .workflow-search {
   margin: 0;
 }
+
+
+/* Final badge fit: preserve its intrinsic ratio and keep every edge inside the crest frame. */
+.workflow-club-avatar {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.workflow-club-avatar img {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  margin: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+}
+
+/* Let the Page 2 library use the full available desktop height. */
+@media (min-width: 1101px) and (min-height: 650px) {
+  .garment-stage {
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+  }
+
+  .garment-stage > .workflow-page-heading,
+  .garment-stage > .workflow-range-summary {
+    flex: 0 0 auto;
+  }
+
+  .garment-stage > .workflow-garment-layout {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .workflow-garment-library {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .workflow-garment-library > .workflow-card-heading,
+  .workflow-garment-library > .workflow-tools-row {
+    flex: 0 0 auto;
+  }
+
+  .workflow-garment-library > .workflow-garment-list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    align-content: start;
+    overflow-y: auto;
+  }
+}
+
+/* Keep the library scrollable on shorter and narrower windows. */
+@media (max-width: 1100px), (max-height: 649px) {
+  .garment-stage {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .workflow-garment-layout {
+    flex: none;
+    min-height: 0;
+  }
+
+  .workflow-garment-list {
+    min-height: 0;
+    max-height: 70vh;
+  }
+}
+
+/* Slightly stronger garment-name legibility without changing the card grid. */
+.workflow-garment-focus strong {
+  font-size: 14px;
+  line-height: 1.18;
+}
+
+/* A clear, consistent empty state when the club has no selected garment image. */
+.canvas-empty-shop .empty-symbol {
+  color: #b5cc46;
+}
+.canvas-empty-shop h3 {
+  color: #252a30;
+}
+.canvas-empty-shop p {
+  max-width: 330px;
+}
