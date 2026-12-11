@@ -550,7 +550,7 @@ async function makeComposition(club, garment, variant) {
 function cleanName(value) {
   const normalized = String(value || '')
     .normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '');
+    .replace(/[\u0300-\u036f]/g, '');
 
   const cleaned = normalized
     .trim()
