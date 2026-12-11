@@ -3205,7 +3205,7 @@ function App() {
               <div className="workflow-card-heading">
                 <div>
                   <h2>Garment library</h2>
-                  <p>Add existing garments to this club shop or create new ones.</p>
+                  <p>Select a garment, then tick only the colour images you want to offer.</p>
                 </div>
                 <span className="workflow-count">{garments.length} in library</span>
               </div>
@@ -3236,7 +3236,9 @@ function App() {
 
               <div className="workflow-garment-list">
                 {filteredGarments.map((garment) => {
-                  const selectedColourCount = (activeShopVariantIds[garment.id] || []).length;
+                  const selectedColourCount = (activeShopVariantIds[garment.id] || []).filter(
+                    (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+                  ).length;
                   const isInShop = selectedColourCount > 0;
                   const isFocused = activeGarmentId === garment.id;
                   return (
@@ -3290,7 +3292,7 @@ function App() {
                     <div>
                       <span className="eyebrow">GARMENT DETAILS</span>
                       <h2>{activeGarment.name}</h2>
-                      <p>Manage the reusable colour images for this garment.</p>
+                      <p>Choose the shop colours below. New uploads start unchecked.</p>
                     </div>
                   </div>
                   <label className="upload-dropzone garment-upload-dropzone workflow-upload-dropzone">
@@ -3318,7 +3320,7 @@ function App() {
                       const editing = editingVariantId === variant.id;
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
-                          <label className="workflow-colour-choice">
+                          <div className="workflow-colour-choice">
                             <input
                               type="checkbox"
                               checked={selected}
@@ -3347,7 +3349,7 @@ function App() {
                                 <strong>{variant.name}</strong>
                               )}
                             </span>
-                          </label>
+                          </div>
                           {editing ? (
                             <div className="workflow-rename-actions">
                               <button
@@ -3555,7 +3557,7 @@ function App() {
 
                 <div className="garment-colour-heading">
                   <strong>{activeGarment ? `COLOURS · ${activeGarment.name}` : 'COLOURS'}</strong>
-                  <span className="count-pill">{activeGarment?.variants?.length || 0}</span>
+                  <span className="count-pill">{selectedVariantsForActiveGarment.length}</span>
                 </div>
 
                 {!activeGarment ? (
@@ -3584,9 +3586,7 @@ function App() {
                           <span>COLOUR</span>
                         </div>
                         <div className="variant-list">
-                        {(activeGarment.variants || [])
-                          .filter((variant) => selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image)
-                          .map((variant) => (
+                        {selectedVariantsForActiveGarment.map((variant) => (
                             <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
                               <button
                                 className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
