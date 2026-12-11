@@ -1318,7 +1318,7 @@ function App() {
         !autosavePendingRef.current &&
         !autosaveInFlightRef.current &&
         pendingDatabaseWrites === 0 &&
-        !projectActionBusy
+        projectActionCountRef.current === 0
       ) {
         return;
       }
@@ -1334,7 +1334,7 @@ function App() {
           autosavePendingRef.current ||
           autosaveInFlightRef.current ||
           pendingDatabaseWrites > 0 ||
-          projectActionBusy
+          projectActionCountRef.current > 0
         )
       ) {
         flushWorkspaceOnExit();
@@ -1350,7 +1350,7 @@ function App() {
       window.removeEventListener('pagehide', flushWorkspaceOnExit);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [clubs, garments, layoutPresets, projectActionBusy]);
+  }, [clubs, garments, layoutPresets]);
 
   // Keep the previous canvas visible until the latest composition is ready.
   useEffect(() => {
@@ -2246,14 +2246,14 @@ function App() {
               y: savedPosition.y,
               size: savedPosition.size,
               rotation: savedPosition.rotation || 0,
-              skewX: savedPosition.skewX || 0,
-              skewY: savedPosition.skewY || 0,
+              skewX: savedPosition.skewX ?? fallback.skewX ?? 0,
+              skewY: savedPosition.skewY ?? fallback.skewY ?? 0,
               warp: savedPosition.warp
                 ? {
                     ...savedPosition.warp,
                     points: savedPosition.warp.points?.map((point) => ({ ...point })),
                   }
-                : null,
+                : fallback.warp || null,
             }
           : {}),
         id: sponsor.id,
@@ -2266,6 +2266,7 @@ function App() {
         ...current,
         badge: {
           ...defaultPlacement().badge,
+          ...(current.badge || {}),
           ...(savedPlacement.badge || {}),
         },
         sponsors: positionedSponsors,
