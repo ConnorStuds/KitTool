@@ -1990,7 +1990,7 @@ function App() {
                             </label>
                             <button
                               className="export-button export-batch"
-                              disabled={working || !activeVariant || batchExportCount < 2}
+                              disabled={working || !activeClub || !activeGarment || !activeVariant || batchExportCount < 2}
                               onClick={exportSelectedZip}
                               title={batchExportCount < 2 ? 'Tick at least one extra colour to enable ZIP export' : `Export ${batchExportCount} images as a ZIP`}
                             >
