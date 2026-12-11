@@ -2796,3 +2796,35 @@ textarea:focus {
     min-width: 68px;
   }
 }
+
+
+/* Transparent product canvas – show the stage checkerboard through empty pixels. */
+.canvas-wrap {
+  background: transparent;
+}
+
+/* Make batch inclusion controls self-explanatory and easy to spot. */
+.batch-colour-list-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25px 25px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 3px 3px;
+  color: #858e99;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.batch-colour-list-heading span:nth-child(2) {
+  text-align: center;
+  color: #b5cc46;
+}
+
+.batch-export-panel {
+  margin-top: 12px;
+}
+
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+}
