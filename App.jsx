@@ -4,7 +4,7 @@ import './index.css';
 import './App.css';
 
 const DB_NAME = 'ClubKitStudio';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const CANVAS_SIZE = 1200;
 
 const imageCache = new Map();
@@ -14,7 +14,7 @@ const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 const defaultPlacement = () => ({
-  garment: { x: 600, y: 620, scale: 1.03, rotation: 0 },
+  garment: { x: 600, y: 620, scale: 1.29, rotation: 0 },
   badge: { x: 600, y: 350, size: 110, rotation: 0 },
   sponsors: [],
 });
@@ -105,6 +105,10 @@ function openDatabase() {
 
       if (!db.objectStoreNames.contains('garments')) {
         db.createObjectStore('garments', { keyPath: 'id' });
+      }
+
+      if (!db.objectStoreNames.contains('layoutPresets')) {
+        db.createObjectStore('layoutPresets', { keyPath: 'id' });
       }
     };
 
@@ -746,6 +750,8 @@ function App() {
   const [exportSize, setExportSize] = useState(1200);
   const [batchFormat, setBatchFormat] = useState('webp');
   const [batchVariantIds, setBatchVariantIds] = useState([]);
+  const [layoutPresets, setLayoutPresets] = useState([]);
+  const [layoutPresetName, setLayoutPresetName] = useState('');
 
   const [placementTarget, setPlacementTarget] = useState('badge');
   const [leftOpen, setLeftOpen] = useState(true);
@@ -865,9 +871,10 @@ function App() {
 
     async function loadData() {
       try {
-        const [storedClubs, storedGarments] = await Promise.all([
+        const [storedClubs, storedGarments, storedLayoutPresets] = await Promise.all([
           getAllRecords('clubs'),
           getAllRecords('garments'),
+          getAllRecords('layoutPresets'),
         ]);
 
         if (cancelled) return;
@@ -878,12 +885,22 @@ function App() {
         }));
 
         const upgradedGarments = storedGarments.map((garment) => {
+          const storedGarmentPlacement = garment.placement?.garment || {};
+          const storedScale = Number(storedGarmentPlacement.scale);
+          // Migrate only the old default size. Keep any user-adjusted scale intact.
+          const migratedScale =
+            !Number.isFinite(storedScale) ||
+            Math.abs(storedScale - 1.03) < 0.0001
+              ? 1.29
+              : storedScale;
+
           const mergedPlacement = {
             ...defaultPlacement(),
             ...(garment.placement || {}),
             garment: {
               ...defaultPlacement().garment,
-              ...(garment.placement?.garment || {}),
+              ...storedGarmentPlacement,
+              scale: migratedScale,
             },
             badge: {
               ...defaultPlacement().badge,
@@ -905,6 +922,7 @@ function App() {
 
         setClubs(upgradedClubs);
         setGarments(upgradedGarments);
+        setLayoutPresets(storedLayoutPresets);
 
         if (upgradedClubs.length) {
           setActiveClubId(upgradedClubs[0].id);
@@ -1568,94 +1586,139 @@ function App() {
     setPreviewZoom(1);
   }
 
-  function applyLayoutPreset(presetName) {
+  async function saveLayoutPreset() {
+    if (!activeGarment) {
+      setStatus('Choose a garment before saving a layout');
+      return;
+    }
+
+    const name = layoutPresetName.trim();
+    if (!name) {
+      setStatus('Enter a name for this layout preset');
+      return;
+    }
+
+    const current = activeGarment.placement || defaultPlacement();
+    const sponsors = (activeClub?.sponsors || []).map((sponsor, index) => {
+      const position = current.sponsors?.find(
+        (item) => item.id === sponsor.id
+      );
+
+      if (!position) return null;
+
+      return {
+        index,
+        x: position.x,
+        y: position.y,
+        size: position.size,
+        rotation: position.rotation || 0,
+      };
+    }).filter(Boolean);
+
+    const badge = {
+      ...defaultPlacement().badge,
+      ...(current.badge || {}),
+      warp: current.badge?.warp
+        ? {
+            ...current.badge.warp,
+            points: current.badge.warp.points?.map((point) => ({ ...point })),
+          }
+        : null,
+    };
+
+    const preset = {
+      id: makeId(),
+      name: name.slice(0, 60),
+      createdAt: new Date().toISOString(),
+      placement: {
+        garment: {
+          ...defaultPlacement().garment,
+          ...(current.garment || {}),
+        },
+        badge,
+        sponsors,
+      },
+    };
+
+    try {
+      await saveRecord('layoutPresets', preset);
+      setLayoutPresets((currentPresets) => [...currentPresets, preset]);
+      setLayoutPresetName('');
+      setStatus(`Layout preset "${preset.name}" saved`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save layout preset');
+    }
+  }
+
+  function applySavedLayoutPreset(preset) {
     if (!activeGarment) return;
 
     const current = activeGarment.placement || defaultPlacement();
-    const currentBadge = {
-      ...defaultPlacement().badge,
-      ...(current.badge || {}),
-    };
+    const savedPlacement = preset.placement || {};
+    const savedSponsors = savedPlacement.sponsors || [];
     const sponsors = activeClub?.sponsors || [];
-    const activeSponsorIds = new Set(sponsors.map((sponsor) => sponsor.id));
-
-    const presetLayouts = {
-      classic: {
-        label: 'Classic front',
-        badge: { x: 430, y: 390, size: 105 },
-        sponsorPosition: (index) =>
-          index === 0
-            ? { x: 600, y: 610, size: 210 }
-            : { x: 600, y: 770 + (index - 1) * 110, size: 150 },
-      },
-      stack: {
-        label: 'Sponsor stack',
-        badge: { x: 430, y: 390, size: 100 },
-        sponsorPosition: (index) => ({
-          x: 600,
-          y:
-            sponsors.length <= 1
-              ? 670
-              : 560 + index * Math.min(115, 340 / (sponsors.length - 1)),
-          size: sponsors.length > 3 ? 145 : 170,
-        }),
-      },
-      grid: {
-        label: 'Partner grid',
-        badge: { x: 430, y: 390, size: 100 },
-        sponsorPosition: (index) => ({
-          x: index % 2 === 0 ? 420 : 780,
-          y: 620 + Math.floor(index / 2) * 175,
-          size: 150,
-        }),
-      },
-      default: {
-        label: 'Studio default',
-        badge: { x: 600, y: 350, size: 110 },
-        sponsorPosition: (index) => ({
-          x: 600,
-          y: 570 + index * 100,
-          size: 190,
-        }),
-      },
-    };
-
-    const selectedPreset = presetLayouts[presetName];
-    if (!selectedPreset) return;
 
     const positionedSponsors = sponsors.map((sponsor, index) => {
       const existing = current.sponsors?.find(
         (item) => item.id === sponsor.id
       );
-
-      return {
-        ...(existing || {}),
-        id: sponsor.id,
-        ...selectedPreset.sponsorPosition(index),
+      const fallback = existing || {
+        x: 600,
+        y: 570 + index * 100,
+        size: 190,
         rotation: 0,
       };
-    });
+      const savedPosition = savedSponsors.find(
+        (item) => item.index === index
+      );
 
-    const otherClubSponsors = (current.sponsors || []).filter(
-      (item) => !activeSponsorIds.has(item.id)
-    );
+      return {
+        ...fallback,
+        ...(savedPosition
+          ? {
+              x: savedPosition.x,
+              y: savedPosition.y,
+              size: savedPosition.size,
+              rotation: savedPosition.rotation || 0,
+            }
+          : {}),
+        id: sponsor.id,
+      };
+    });
 
     updateGarment({
       ...activeGarment,
       placement: {
         ...current,
-        badge: {
-          ...currentBadge,
-          ...selectedPreset.badge,
-          rotation: 0,
+        garment: {
+          ...defaultPlacement().garment,
+          ...(savedPlacement.garment || {}),
         },
-        sponsors: [...otherClubSponsors, ...positionedSponsors],
+        badge: {
+          ...defaultPlacement().badge,
+          ...(savedPlacement.badge || {}),
+        },
+        sponsors: positionedSponsors,
       },
     });
 
     setPlacementTarget('badge');
     setWarpEditMode(false);
-    setStatus(`${selectedPreset.label} layout applied`);
+    setStatus(`Layout preset "${preset.name}" applied`);
+  }
+
+  async function deleteLayoutPreset(presetId) {
+    try {
+      await deleteRecord('layoutPresets', presetId);
+      setLayoutPresets((currentPresets) =>
+        currentPresets.filter((preset) => preset.id !== presetId)
+      );
+      setStatus('Layout preset deleted');
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete layout preset');
+    }
   }
 
   function resetPlacement() {
@@ -2432,50 +2495,64 @@ function App() {
                   <>
                     <div className="layout-presets">
                       <div className="layout-presets-heading">
-                        <span>LAYOUT PRESETS</span>
-                        <small>Badge & sponsor positions</small>
+                        <span>MY LAYOUT PRESETS</span>
+                        <small>Save the current arrangement</small>
                       </div>
-                      <div className="layout-preset-grid">
+                      <div className="layout-preset-save-row">
+                        <input
+                          className="layout-preset-name"
+                          type="text"
+                          maxLength={60}
+                          value={layoutPresetName}
+                          onChange={(event) => setLayoutPresetName(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') saveLayoutPreset();
+                          }}
+                          placeholder="Name this layout..."
+                          aria-label="Name for new layout preset"
+                        />
                         <button
                           type="button"
-                          className="layout-preset-button"
-                          onClick={() => applyLayoutPreset('classic')}
-                          title="Place the badge on the left chest and centre the main sponsor"
+                          className="layout-preset-save-button"
+                          disabled={!layoutPresetName.trim()}
+                          onClick={saveLayoutPreset}
                         >
-                          <strong>Classic front</strong>
-                          <span>Left crest · lead sponsor centred</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="layout-preset-button"
-                          onClick={() => applyLayoutPreset('stack')}
-                          title="Align sponsor logos in a vertical column"
-                        >
-                          <strong>Sponsor stack</strong>
-                          <span>Logos aligned down the torso</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="layout-preset-button"
-                          onClick={() => applyLayoutPreset('grid')}
-                          title="Arrange sponsor logos in two balanced columns"
-                        >
-                          <strong>Partner grid</strong>
-                          <span>Logos balanced in two columns</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="layout-preset-button"
-                          onClick={() => applyLayoutPreset('default')}
-                          title="Restore the original centred layout"
-                        >
-                          <strong>Studio default</strong>
-                          <span>Original centred arrangement</span>
+                          Save preset as
                         </button>
                       </div>
+                      {layoutPresets.length ? (
+                        <div className="layout-preset-list">
+                          {layoutPresets.map((preset) => (
+                            <div className="layout-preset-item" key={preset.id}>
+                              <button
+                                type="button"
+                                className="layout-preset-apply"
+                                onClick={() => applySavedLayoutPreset(preset)}
+                                title={`Apply ${preset.name}`}
+                              >
+                                <strong>{preset.name}</strong>
+                                <span>Apply layout</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="layout-preset-delete"
+                                onClick={() => deleteLayoutPreset(preset.id)}
+                                title={`Delete ${preset.name}`}
+                                aria-label={`Delete layout preset ${preset.name}`}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="layout-preset-empty">
+                          No saved layouts yet. Arrange the kit, then save it here.
+                        </p>
+                      )}
                       <p className="layout-preset-note">
-                        Presets reposition the badge and current club sponsors.
-                        Your garment position and scale stay as they are.
+                        A preset saves garment position, badge size and position,
+                        corner warp, and sponsor placements in order.
                       </p>
                     </div>
 
