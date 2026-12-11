@@ -181,6 +181,39 @@ async function deleteRecord(storeName, id) {
   });
 }
 
+async function writeRecordCollections(recordsByStore, replaceExisting = false) {
+  const db = await openDatabase();
+  const storeNames = Object.keys(recordsByStore);
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeNames, 'readwrite');
+
+    for (const storeName of storeNames) {
+      const store = transaction.objectStore(storeName);
+      if (replaceExisting) store.clear();
+
+      for (const record of recordsByStore[storeName]) {
+        store.put(record);
+      }
+    }
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error || new Error('Could not save project data'));
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error || new Error('Project data update was cancelled'));
+    };
+  });
+}
+
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -613,6 +646,85 @@ function downloadBlob(blob, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+async function encodeBackupValue(value) {
+  if (typeof Blob !== 'undefined' && value instanceof Blob) {
+    return {
+      __kitToolBlobBackup: true,
+      dataUrl: await fileToDataUrl(value),
+      name: typeof File !== 'undefined' && value instanceof File
+        ? value.name
+        : null,
+      lastModified: typeof File !== 'undefined' && value instanceof File
+        ? value.lastModified
+        : null,
+    };
+  }
+
+  if (Array.isArray(value)) {
+    return Promise.all(value.map(encodeBackupValue));
+  }
+
+  if (value && typeof value === 'object') {
+    const entries = await Promise.all(
+      Object.entries(value).map(async ([key, item]) => [
+        key,
+        await encodeBackupValue(item),
+      ])
+    );
+    return Object.fromEntries(entries);
+  }
+
+  return value;
+}
+
+async function decodeBackupValue(value) {
+  if (Array.isArray(value)) {
+    return Promise.all(value.map(decodeBackupValue));
+  }
+
+  if (value && typeof value === 'object') {
+    if (value.__kitToolBlobBackup === true) {
+      const dataUrl = String(value.dataUrl || '');
+      const separator = dataUrl.indexOf(',');
+      if (!dataUrl.startsWith('data:') || separator < 0) {
+        throw new Error('A backed-up image is not valid');
+      }
+
+      const header = dataUrl.slice(0, separator);
+      const base64 = dataUrl.slice(separator + 1);
+      if (!header.includes(';base64')) {
+        throw new Error('A backed-up image uses an unsupported encoding');
+      }
+
+      const mimeType = header.slice(5).split(';')[0] || 'application/octet-stream';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+
+      const blob = new Blob([bytes], { type: mimeType });
+      if (value.name && typeof File !== 'undefined') {
+        return new File([blob], value.name, {
+          type: mimeType,
+          lastModified: Number(value.lastModified) || Date.now(),
+        });
+      }
+      return blob;
+    }
+
+    const entries = await Promise.all(
+      Object.entries(value).map(async ([key, item]) => [
+        key,
+        await decodeBackupValue(item),
+      ])
+    );
+    return Object.fromEntries(entries);
+  }
+
+  return value;
+}
+
 const ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
   let crc = value;
   for (let bit = 0; bit < 8; bit += 1) {
@@ -741,6 +853,7 @@ function App() {
   const warpDragRef = useRef(null);
   const fileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
+  const restoreInProgressRef = useRef(false);
   const placementHistoryRef = useRef({
     garmentId: '',
     past: [],
@@ -775,6 +888,8 @@ function App() {
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
   const [status, setStatus] = useState('Ready');
+  const [projectActionBusy, setProjectActionBusy] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
   const [historyStatus, setHistoryStatus] = useState({
     canUndo: false,
     canRedo: false,
@@ -1060,7 +1175,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!activeGarment) return;
+    if (!activeGarment || isRestoring) return;
 
     const timer = window.setTimeout(async () => {
       try {
@@ -1072,7 +1187,7 @@ function App() {
     }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [activeGarment]);
+  }, [activeGarment, isRestoring]);
 
   // Keep the previous canvas visible until the latest composition is ready.
   useEffect(() => {
@@ -1968,6 +2083,200 @@ function App() {
     setStatus('Positioning reset');
   }
 
+  async function saveWorkspace(showStatus = true) {
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      });
+
+      if (showStatus) setStatus('All studio data saved locally');
+      return true;
+    } catch (error) {
+      console.error(error);
+      setStatus('Save failed — your workspace is still open');
+      return false;
+    }
+  }
+
+  async function backupWorkspace() {
+    setProjectActionBusy(true);
+    setStatus('Preparing project backup...');
+
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      });
+
+      const payload = {
+        format: 'club-kit-studio-backup',
+        version: 1,
+        createdAt: new Date().toISOString(),
+        stores: await encodeBackupValue({
+          clubs,
+          garments,
+          layoutPresets,
+        }),
+      };
+
+      const backupBlob = new Blob(
+        [JSON.stringify(payload)],
+        { type: 'application/json' }
+      );
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      downloadBlob(backupBlob, `club-kit-studio-backup-${timestamp}.json`);
+      setStatus('Project backup downloaded');
+    } catch (error) {
+      console.error(error);
+      setStatus('Backup failed — your local project is unchanged');
+    } finally {
+      setProjectActionBusy(false);
+    }
+  }
+
+  async function importWorkspaceBackup(file) {
+    if (!file) return;
+
+    setProjectActionBusy(true);
+    setStatus('Reading project backup...');
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (
+        parsed?.format !== 'club-kit-studio-backup' ||
+        parsed?.version !== 1 ||
+        !parsed.stores ||
+        !Array.isArray(parsed.stores.clubs) ||
+        !Array.isArray(parsed.stores.garments) ||
+        !Array.isArray(parsed.stores.layoutPresets)
+      ) {
+        throw new Error('This file is not a supported Club Kit Studio backup');
+      }
+
+      const hasValidIds = (records) =>
+        records.every((record) =>
+          record &&
+          typeof record.id === 'string' &&
+          record.id.trim().length > 0
+        );
+
+      if (
+        !hasValidIds(parsed.stores.clubs) ||
+        !hasValidIds(parsed.stores.garments) ||
+        !hasValidIds(parsed.stores.layoutPresets)
+      ) {
+        throw new Error('The backup contains an invalid project record');
+      }
+
+      const shouldReplace = window.confirm(
+        'Restore this backup? This will replace all clubs, garments and saved layout presets currently stored in this browser. Export a backup of the current library first if you need to keep it.'
+      );
+      if (!shouldReplace) {
+        setStatus('Restore cancelled — current project kept');
+        return;
+      }
+
+      setIsRestoring(true);
+      restoreInProgressRef.current = true;
+      const decoded = await decodeBackupValue(parsed.stores);
+      const restoredClubs = decoded.clubs.map((club) => ({
+        ...club,
+        sponsors: Array.isArray(club.sponsors) ? club.sponsors : [],
+      }));
+      const restoredGarments = decoded.garments.map((garment) => {
+        const base = defaultPlacement();
+        const source = garment.placement || {};
+        const mergedPlacement = {
+          ...base,
+          ...source,
+          garment: { ...base.garment, ...(source.garment || {}) },
+          badge: { ...base.badge, ...(source.badge || {}) },
+          sponsors: Array.isArray(source.sponsors) ? source.sponsors : [],
+        };
+        mergedPlacement.badge.warp = normalizeWarp(mergedPlacement.badge.warp);
+
+        return {
+          ...garment,
+          variants: Array.isArray(garment.variants) ? garment.variants : [],
+          placement: mergedPlacement,
+        };
+      });
+      const restoredPresets = decoded.layoutPresets;
+
+      await writeRecordCollections({
+        clubs: restoredClubs,
+        garments: restoredGarments,
+        layoutPresets: restoredPresets,
+      }, true);
+
+      setClubs(restoredClubs);
+      setGarments(restoredGarments);
+      setLayoutPresets(restoredPresets);
+
+      const firstClub = restoredClubs[0];
+      const firstGarment = restoredGarments[0];
+      setActiveClubId(firstClub?.id || '');
+      setActiveGarmentId(firstGarment?.id || '');
+      setActiveVariantId(firstGarment?.variants?.[0]?.id || '');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+
+      placementHistoryRef.current = {
+        garmentId: firstGarment?.id || '',
+        past: [],
+        future: [],
+        snapshot: firstGarment
+          ? clonePlacementSnapshot(firstGarment.placement)
+          : null,
+        activeGroupKey: null,
+        lastGroupKey: null,
+        lastChangedAt: 0,
+      };
+      setHistoryStatus({ canUndo: false, canRedo: false });
+      setStatus('Backup restored successfully');
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || 'Could not restore project backup');
+    } finally {
+      restoreInProgressRef.current = false;
+      setIsRestoring(false);
+      setProjectActionBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  async function closeWorkspace() {
+    const shouldClose = window.confirm(
+      'Close the current workspace? All current data will be saved locally. Your clubs, garments and presets will remain in the Library and can be opened again.'
+    );
+    if (!shouldClose) return;
+
+    setProjectActionBusy(true);
+    const saved = await saveWorkspace(false);
+    if (saved) {
+      setActiveClubId('');
+      setActiveGarmentId('');
+      setActiveVariantId('');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+      placementHistoryRef.current = {
+        garmentId: '',
+        past: [],
+        future: [],
+        snapshot: null,
+        activeGroupKey: null,
+        lastGroupKey: null,
+        lastChangedAt: 0,
+      };
+      setHistoryStatus({ canUndo: false, canRedo: false });
+      setStatus('Workspace closed — everything is saved locally');
+    }
+    setProjectActionBusy(false);
+  }
+
   async function exportImage(format) {
     if (!activeClub || !activeGarment || !activeVariant) {
       setStatus('Choose a club, garment and garment image first');
@@ -2124,6 +2433,59 @@ function App() {
             <span className="save-dot" />
             LOCAL PROJECT
           </span>
+          <div className="project-actions">
+            <button
+              type="button"
+              className="project-action-button project-save-button"
+              onClick={() => saveWorkspace()}
+              disabled={projectActionBusy || isRestoring}
+              title="Save all studio data locally"
+            >
+              <span className="project-action-icon">✓</span>
+              <span>Save</span>
+            </button>
+            <button
+              type="button"
+              className="project-action-button"
+              onClick={backupWorkspace}
+              disabled={projectActionBusy || isRestoring}
+              title="Download a full project backup"
+            >
+              <span className="project-action-icon">↓</span>
+              <span>Backup</span>
+            </button>
+            <button
+              type="button"
+              className="project-action-button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={projectActionBusy || isRestoring}
+              title="Restore a project backup"
+            >
+              <span className="project-action-icon">↑</span>
+              <span>Restore</span>
+            </button>
+            <button
+              type="button"
+              className="project-action-button project-close-button"
+              onClick={closeWorkspace}
+              disabled={projectActionBusy || isRestoring || !activeClubId && !activeGarmentId}
+              title="Save and close the current workspace"
+            >
+              <span className="project-action-icon">×</span>
+              <span>Close</span>
+            </button>
+          </div>
+          <input
+            ref={fileInputRef}
+            className="project-backup-input"
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              const selectedFile = event.target.files?.[0];
+              if (selectedFile) importWorkspaceBackup(selectedFile);
+            }}
+            aria-label="Choose a project backup to restore"
+          />
           <span className="version-label">STUDIO 1.4</span>
         </div>
       </header>
