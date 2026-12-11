@@ -3176,8 +3176,9 @@ function App() {
                 <span className="workflow-count">{garments.length} in library</span>
               </div>
 
-              <div className="workflow-create-controls workflow-garment-create">
+              <div className="workflow-tools-row">
                 <input
+                  className="workflow-new-garment-input"
                   value={garmentName}
                   onChange={(event) => setGarmentName(event.target.value)}
                   onKeyDown={(event) => {
@@ -3186,19 +3187,18 @@ function App() {
                   placeholder="New garment name"
                   aria-label="New garment name"
                 />
+                <input
+                  className="workflow-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garment library"
+                />
                 <button type="button" className="workflow-secondary-button" onClick={createGarment}>
-                  + Create garment
+                  + New garment
                 </button>
               </div>
-
-              <input
-                className="workflow-search"
-                type="search"
-                value={garmentSearch}
-                onChange={(event) => setGarmentSearch(event.target.value)}
-                placeholder="Search garment library..."
-                aria-label="Search garment library"
-              />
 
               <div className="workflow-garment-list">
                 {filteredGarments.map((garment) => {
@@ -3491,12 +3491,7 @@ function App() {
                     <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
                       <button
                         className="library-item garment-select-button"
-                        onClick={() => {
-                          setActiveGarmentId(garment.id);
-                          setActiveVariantId(garment.variants?.[0]?.id || '');
-                          setPlacementTarget('badge');
-                          setWarpEditMode(false);
-                        }}
+                        onClick={() => openGarmentForReview(garment)}
                       >
                         <span className="garment-avatar">◈</span>
                         <span className="library-item-copy">
@@ -3554,31 +3549,20 @@ function App() {
                           <span>COLOUR</span>
                         </div>
                         <div className="variant-list">
-                        {activeGarment.variants.map((variant) => (
-                          <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
-                            <button
-                              className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
-                              onClick={() => setActiveVariantId(variant.id)}
-                            >
-                              <span className="variant-icon">▧</span>
-                              <span>{variant.name}</span>
-                              {activeVariantId === variant.id && <span className="variant-check">✓</span>}
-                            </button>
-                            <button
-                              type="button"
-                              className="variant-rename-button"
-                              onClick={() => renameGarmentVariant(variant.id)}
-                              title={`Rename colour ${variant.name}`}
-                              aria-label={`Rename colour ${variant.name}`}
-                            >✎</button>
-                            <button
-                              className="remove-button variant-delete-button"
-                              onClick={() => removeGarmentVariant(variant.id)}
-                              title={`Delete colour ${variant.name}`}
-                              aria-label={`Delete colour ${variant.name}`}
-                            >×</button>
-                          </div>
-                        ))}
+                        {(activeGarment.variants || [])
+                          .filter((variant) => selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image)
+                          .map((variant) => (
+                            <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
+                              <button
+                                className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
+                                onClick={() => setActiveVariantId(variant.id)}
+                              >
+                                <span className="variant-icon">▧</span>
+                                <span>{variant.name}</span>
+                                {activeVariantId === variant.id && <span className="variant-check">✓</span>}
+                              </button>
+                            </div>
+                          ))}
                         </div>
 
                       </>
