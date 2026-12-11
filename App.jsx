@@ -1107,6 +1107,84 @@ function App() {
     setProjectActionBusy(projectActionCountRef.current > 0);
   }
 
+  async function toggleShopGarment(garment) {
+    if (!activeClub || !garment) return;
+
+    const currentIds = activeClub.shopGarmentIds || [];
+    const isSelected = currentIds.includes(garment.id);
+    const nextIds = isSelected
+      ? currentIds.filter((id) => id !== garment.id)
+      : [...currentIds, garment.id];
+
+    const nextPlacements = { ...(activeClub.shopPlacements || {}) };
+    if (!isSelected && !nextPlacements[garment.id]) {
+      nextPlacements[garment.id] = clonePlacementSnapshot(
+        garment.placement || defaultPlacement()
+      );
+    }
+
+    const updatedClub = {
+      ...activeClub,
+      shopGarmentIds: nextIds,
+      shopPlacements: nextPlacements,
+    };
+
+    setClubs((current) => current.map((club) =>
+      club.id === updatedClub.id ? updatedClub : club
+    ));
+
+    try {
+      await saveRecord('clubs', updatedClub);
+      setStatus(isSelected
+        ? `${garment.name} removed from this shop`
+        : `${garment.name} added to this shop`
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not update this club shop');
+    }
+  }
+
+  function openGarmentForShop(garment) {
+    if (!garment) return;
+    setActiveGarmentId(garment.id);
+    setActiveVariantId(garment.variants?.[0]?.id || '');
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+  }
+
+  function continueToGarments() {
+    if (!activeClub) return;
+    setWorkflowPage(2);
+    const firstShopGarmentId = activeClub.shopGarmentIds?.[0] || '';
+    if (firstShopGarmentId && !activeClub.shopGarmentIds.includes(activeGarmentId)) {
+      const firstGarment = garments.find((item) => item.id === firstShopGarmentId);
+      openGarmentForShop(firstGarment);
+    }
+  }
+
+  function continueToReview() {
+    if (!activeClub) return;
+    const selectedGarments = (activeClub.shopGarmentIds || [])
+      .map((id) => garments.find((item) => item.id === id))
+      .filter(Boolean);
+    if (!selectedGarments.length) {
+      setStatus('Add at least one garment to this club shop first');
+      return;
+    }
+
+    const currentIsSelected = selectedGarments.some(
+      (garment) => garment.id === activeGarmentId
+    );
+    const nextGarment = currentIsSelected
+      ? selectedGarments.find((garment) => garment.id === activeGarmentId)
+      : selectedGarments[0];
+
+    openGarmentForShop(nextGarment);
+    setBatchVariantIds([]);
+    setWorkflowPage(3);
+  }
+
   const updateClub = useCallback(async (updatedClub) => {
     setClubs((current) =>
       current.map((club) =>
@@ -2639,6 +2717,90 @@ function App() {
       setStatus('Export failed');
     } finally {
       setWorking(false);
+    }
+  }
+
+  async function exportClubShopZip() {
+    if (!activeClub) {
+      setStatus('Choose a club before exporting its shop');
+      return;
+    }
+
+    const exportGarments = (activeClub.shopGarmentIds || [])
+      .map((id) => garments.find((garment) => garment.id === id))
+      .filter(Boolean);
+    const exportJobs = exportGarments.flatMap((garment) =>
+      (garment.variants || [])
+        .filter((variant) => !!variant.image)
+        .map((variant) => ({ garment, variant }))
+    );
+
+    if (!exportJobs.length) {
+      setStatus('This club shop has no garment colour images to export');
+      return;
+    }
+
+    beginProjectAction();
+    setWorking(true);
+    setStatus(`Preparing ${exportJobs.length} shop images...`);
+
+    try {
+      const files = [];
+      const usedFilenames = new Set();
+
+      for (let index = 0; index < exportJobs.length; index += 1) {
+        const { garment, variant } = exportJobs[index];
+        setStatus(
+          `Preparing ${garment.name} · ${variant.name} (${index + 1}/${exportJobs.length})...`
+        );
+
+        const garmentForClub = {
+          ...garment,
+          placement:
+            activeClub.shopPlacements?.[garment.id] ||
+            garment.placement ||
+            defaultPlacement(),
+        };
+        const blob = await createProductExportBlob(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+
+        const baseFilename = buildProductFilename(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+        let filename = baseFilename;
+        let suffix = 2;
+
+        while (usedFilenames.has(filename)) {
+          const extensionIndex = baseFilename.lastIndexOf('.');
+          filename =
+            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
+          suffix += 1;
+        }
+
+        usedFilenames.add(filename);
+        files.push({ name: filename, blob });
+      }
+
+      setStatus('Building full club shop ZIP...');
+      const zipBlob = await createZipBlob(files);
+      const zipFilename = `${cleanName(activeClub.name)}-shop-images.zip`;
+      downloadBlob(zipBlob, zipFilename);
+      setStatus(`Exported ${files.length} images for ${activeClub.name}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Club shop export failed — no library items were changed');
+    } finally {
+      setWorking(false);
+      endProjectAction();
     }
   }
 
