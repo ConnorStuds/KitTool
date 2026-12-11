@@ -433,9 +433,6 @@ async function makeComposition(club, garment, variant) {
 
   const context = canvas.getContext('2d');
 
-  context.fillStyle = '#eeeeee';
-  context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
   if (club?.background) {
     try {
       const background = await loadImage(club.background);
@@ -603,7 +600,7 @@ function downloadBlob(blob, filename) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 const ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
@@ -1970,6 +1967,37 @@ function App() {
                           </div>
                         ))}
                         </div>
+                        <div className="batch-export-panel">
+                          <div className="batch-export-heading">
+                            <strong>BATCH EXPORT</strong>
+                            <span>{batchExportCount} selected</span>
+                          </div>
+                          <p className="batch-export-hint">
+                            The current colour is included automatically. Tick any extra colours above.
+                          </p>
+                          <div className="batch-export-controls">
+                            <label className="batch-format-control">
+                              <span>FORMAT</span>
+                              <select
+                                value={batchFormat}
+                                onChange={(event) => setBatchFormat(event.target.value)}
+                                aria-label="Batch export image format"
+                                disabled={working}
+                              >
+                                <option value="webp">WebP</option>
+                                <option value="png">PNG</option>
+                              </select>
+                            </label>
+                            <button
+                              className="export-button export-batch"
+                              disabled={working || !activeVariant || batchExportCount < 2}
+                              onClick={exportSelectedZip}
+                              title={batchExportCount < 2 ? 'Tick at least one extra colour to enable ZIP export' : `Export ${batchExportCount} images as a ZIP`}
+                            >
+                              {working ? 'Preparing ZIP…' : `Export ZIP · ${batchExportCount}`}
+                            </button>
+                          </div>
+                        </div>
                       </>
                     )}
                     {!activeGarment.variants?.length && (
@@ -2011,13 +2039,6 @@ function App() {
                 disabled={!activeGarment}
               >
                 ↺ <span>Reset position</span>
-              </button>
-              <button
-                className="toolbar-button"
-                onClick={() => setRightOpen((value) => !value)}
-              >
-                <span>{rightOpen ? 'Hide' : 'Show'} controls</span>
-                ☷
               </button>
             </div>
           </div>
@@ -2167,26 +2188,6 @@ function App() {
                   <option value="500">500 × 500</option>
                 </select>
               </label>
-              <label className="export-size-control batch-format-control">
-                <span>ZIP</span>
-                <select
-                  value={batchFormat}
-                  onChange={(event) => setBatchFormat(event.target.value)}
-                  aria-label="Batch export image format"
-                  disabled={working}
-                >
-                  <option value="webp">WebP</option>
-                  <option value="png">PNG</option>
-                </select>
-              </label>
-              <button
-                className="export-button export-batch"
-                disabled={working || !activeVariant || batchExportCount < 2}
-                onClick={exportSelectedZip}
-                title={batchExportCount < 2 ? 'Tick extra colours in the Library to enable ZIP export' : `Export ${batchExportCount} images as a ZIP`}
-              >
-                {working ? 'Preparing ZIP…' : `Export ZIP (${batchExportCount})`}
-              </button>
               <button
                 className="export-button export-secondary"
                 disabled={working || !activeVariant}
@@ -2228,7 +2229,7 @@ function App() {
               <div className="panel-section inspector-panel">
                 <h3 className="inspector-accordion-title">CLUB ARTWORK</h3>
                 <details className="inspector-accordion">
-                  <summary className="inspector-accordion-toggle accordion-footer-toggle">
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
                     <span className="accordion-chevron" aria-hidden="true">⌄</span>
                   </summary>
                   <div className="inspector-accordion-content">
@@ -2328,7 +2329,7 @@ function App() {
               <div className="panel-section positioning-section inspector-panel">
                 <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
                 <details className="inspector-accordion" open>
-                  <summary className="inspector-accordion-toggle accordion-footer-toggle">
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
                     <span className="accordion-chevron" aria-hidden="true">⌄</span>
                   </summary>
                   <div className="inspector-accordion-content">
@@ -2372,7 +2373,7 @@ function App() {
                               </span>
                             </div>
                             <details className="inspector-accordion warp-accordion">
-                              <summary className="warp-panel-toggle accordion-footer-toggle">
+                              <summary className="library-blind-button accordion-footer-toggle warp-panel-toggle">
                                 <span className="accordion-chevron" aria-hidden="true">⌄</span>
                               </summary>
                               <div className="warp-panel-content">
