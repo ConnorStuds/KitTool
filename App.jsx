@@ -1568,6 +1568,96 @@ function App() {
     setPreviewZoom(1);
   }
 
+  function applyLayoutPreset(presetName) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const currentBadge = {
+      ...defaultPlacement().badge,
+      ...(current.badge || {}),
+    };
+    const sponsors = activeClub?.sponsors || [];
+    const activeSponsorIds = new Set(sponsors.map((sponsor) => sponsor.id));
+
+    const presetLayouts = {
+      classic: {
+        label: 'Classic front',
+        badge: { x: 430, y: 390, size: 105 },
+        sponsorPosition: (index) =>
+          index === 0
+            ? { x: 600, y: 610, size: 210 }
+            : { x: 600, y: 770 + (index - 1) * 110, size: 150 },
+      },
+      stack: {
+        label: 'Sponsor stack',
+        badge: { x: 430, y: 390, size: 100 },
+        sponsorPosition: (index) => ({
+          x: 600,
+          y:
+            sponsors.length <= 1
+              ? 670
+              : 560 + index * Math.min(115, 340 / (sponsors.length - 1)),
+          size: sponsors.length > 3 ? 145 : 170,
+        }),
+      },
+      grid: {
+        label: 'Partner grid',
+        badge: { x: 430, y: 390, size: 100 },
+        sponsorPosition: (index) => ({
+          x: index % 2 === 0 ? 420 : 780,
+          y: 620 + Math.floor(index / 2) * 175,
+          size: 150,
+        }),
+      },
+      default: {
+        label: 'Studio default',
+        badge: { x: 600, y: 350, size: 110 },
+        sponsorPosition: (index) => ({
+          x: 600,
+          y: 570 + index * 100,
+          size: 190,
+        }),
+      },
+    };
+
+    const selectedPreset = presetLayouts[presetName];
+    if (!selectedPreset) return;
+
+    const positionedSponsors = sponsors.map((sponsor, index) => {
+      const existing = current.sponsors?.find(
+        (item) => item.id === sponsor.id
+      );
+
+      return {
+        ...(existing || {}),
+        id: sponsor.id,
+        ...selectedPreset.sponsorPosition(index),
+        rotation: 0,
+      };
+    });
+
+    const otherClubSponsors = (current.sponsors || []).filter(
+      (item) => !activeSponsorIds.has(item.id)
+    );
+
+    updateGarment({
+      ...activeGarment,
+      placement: {
+        ...current,
+        badge: {
+          ...currentBadge,
+          ...selectedPreset.badge,
+          rotation: 0,
+        },
+        sponsors: [...otherClubSponsors, ...positionedSponsors],
+      },
+    });
+
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setStatus(`${selectedPreset.label} layout applied`);
+  }
+
   function resetPlacement() {
     if (!activeGarment) return;
 
@@ -2340,6 +2430,55 @@ function App() {
                   </p>
                 ) : (
                   <>
+                    <div className="layout-presets">
+                      <div className="layout-presets-heading">
+                        <span>LAYOUT PRESETS</span>
+                        <small>Badge & sponsor positions</small>
+                      </div>
+                      <div className="layout-preset-grid">
+                        <button
+                          type="button"
+                          className="layout-preset-button"
+                          onClick={() => applyLayoutPreset('classic')}
+                          title="Place the badge on the left chest and centre the main sponsor"
+                        >
+                          <strong>Classic front</strong>
+                          <span>Left crest · lead sponsor centred</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="layout-preset-button"
+                          onClick={() => applyLayoutPreset('stack')}
+                          title="Align sponsor logos in a vertical column"
+                        >
+                          <strong>Sponsor stack</strong>
+                          <span>Logos aligned down the torso</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="layout-preset-button"
+                          onClick={() => applyLayoutPreset('grid')}
+                          title="Arrange sponsor logos in two balanced columns"
+                        >
+                          <strong>Partner grid</strong>
+                          <span>Logos balanced in two columns</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="layout-preset-button"
+                          onClick={() => applyLayoutPreset('default')}
+                          title="Restore the original centred layout"
+                        >
+                          <strong>Studio default</strong>
+                          <span>Original centred arrangement</span>
+                        </button>
+                      </div>
+                      <p className="layout-preset-note">
+                        Presets reposition the badge and current club sponsors.
+                        Your garment position and scale stay as they are.
+                      </p>
+                    </div>
+
                     <label className="field-label">EDITING LAYER</label>
                     <select
                       className="layer-select"
