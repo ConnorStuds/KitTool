@@ -1008,9 +1008,7 @@ function App() {
       .filter(Boolean),
     [activeShopGarmentIds, garments]
   );
-  const filteredShopGarments = activeShopGarments.filter((garment) =>
-    garment.name?.toLowerCase().includes(garmentSearch.trim().toLowerCase())
-  );
+  const filteredShopGarments = activeShopGarments;
   const activeGarmentLibrary = garments.find(
     (garment) => garment.id === activeGarmentId
   );
@@ -1204,18 +1202,22 @@ function App() {
     const previousGarment = garments.find(
       (garment) => garment.id === updatedGarment.id
     );
+    const libraryUpdatedGarment = previousGarment
+      ? {
+          ...updatedGarment,
+          placement: previousGarment.placement || defaultPlacement(),
+        }
+      : updatedGarment;
 
     if (previousGarment) {
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = true;
       const libraryPlacement = previousGarment.placement || defaultPlacement();
       const currentShopPlacement =
         activeClub?.shopPlacements?.[updatedGarment.id] || libraryPlacement;
       const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
       const placementChanged =
         JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
-      const libraryUpdatedGarment = {
-        ...updatedGarment,
-        placement: libraryPlacement,
-      };
       const history = placementHistoryRef.current;
 
       if (history.garmentId !== updatedGarment.id) {
@@ -1223,7 +1225,7 @@ function App() {
           garmentId: updatedGarment.id,
           past: [],
           future: [],
-          snapshot: clonePlacementSnapshot(previousGarment.placement),
+          snapshot: clonePlacementSnapshot(currentShopPlacement),
           activeGroupKey: null,
           lastGroupKey: null,
           lastChangedAt: 0,
@@ -1236,10 +1238,6 @@ function App() {
       const after = clonePlacementSnapshot(updatedGarment.placement);
 
       if (JSON.stringify(before) !== JSON.stringify(after)) {
-        // Mark the placement dirty synchronously so a fast window close is guarded.
-        autosaveVersionRef.current += 1;
-        autosavePendingRef.current = true;
-
         if (options.skipHistory) {
           activeHistory.snapshot = after;
           activeHistory.activeGroupKey = null;
@@ -1284,9 +1282,7 @@ function App() {
 
     setGarments((current) =>
       current.map((garment) =>
-        garment.id === updatedGarment.id
-          ? { ...updatedGarment, placement: previousGarment.placement || defaultPlacement() }
-          : garment
+        garment.id === updatedGarment.id ? libraryUpdatedGarment : garment
       )
     );
 
@@ -1689,7 +1685,10 @@ function App() {
     const updatedGarment = { ...activeGarment, variants: remainingVariants };
 
     try {
-      await saveRecord('garments', updatedGarment);
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
       updateGarment(updatedGarment);
       setBatchVariantIds((current) =>
         current.filter((id) => id !== variantId)
@@ -1775,7 +1774,6 @@ function App() {
         };
 
         updateGarment(updatedGarment, { skipHistory: true });
-        await saveRecord('garments', updatedGarment);
       }
 
       setPlacementTarget(`sponsor:${sponsor.id}`);
@@ -1813,7 +1811,6 @@ function App() {
       };
 
       updateGarment(updatedGarment, { skipHistory: true });
-      await saveRecord('garments', updatedGarment);
     }
 
     if (placementTarget === `sponsor:${sponsorId}`) {
@@ -1846,7 +1843,10 @@ function App() {
 
     beginProjectAction();
     try {
-      await saveRecord('garments', updatedGarment);
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
       updateGarment(updatedGarment);
       setActiveVariantId(variants[variants.length - 1].id);
       setStatus(
@@ -1888,7 +1888,10 @@ function App() {
 
     beginProjectAction();
     try {
-      await saveRecord('garments', updatedGarment);
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
       updateGarment(updatedGarment);
       setStatus(`Colour renamed to "${name}"`);
     } catch (error) {
@@ -2666,7 +2669,9 @@ function App() {
         past: [],
         future: [],
         snapshot: firstGarment
-          ? clonePlacementSnapshot(firstGarment.placement)
+          ? clonePlacementSnapshot(
+              restoredClubs[0]?.shopPlacements?.[firstGarment.id] || firstGarment.placement
+            )
           : null,
         activeGroupKey: null,
         lastGroupKey: null,
@@ -3267,7 +3272,7 @@ function App() {
           <div className="sidebar-heading">
             {leftOpen && (
               <div className="sidebar-title-wrap">
-                <h2>Library</h2>
+                <h2>Shop items</h2>
               </div>
             )}
 
