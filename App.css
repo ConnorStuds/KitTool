@@ -3075,3 +3075,120 @@ textarea:focus {
     min-width: 51px;
   }
 }
+
+
+/* Project save, backup, restore and close actions */
+.topbar-right {
+  min-width: 0;
+  gap: 11px;
+}
+
+.project-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.project-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid #3c444e;
+  border-radius: 5px;
+  background: #242a31;
+  color: #e0e4e8;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.project-action-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #303820;
+  color: #f4f6e9;
+}
+
+.project-action-button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+
+.project-action-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.project-action-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.project-save-button {
+  border-color: #77883a;
+  background: #252c1e;
+  color: #dce8a8;
+}
+
+.project-close-button {
+  border-color: #514148;
+  background: #292329;
+  color: #e0cbd0;
+}
+
+.project-close-button:hover:not(:disabled) {
+  border-color: #c26b76;
+  background: #38272d;
+}
+
+.project-backup-input {
+  display: none;
+}
+
+@media (max-width: 1150px) {
+  .topbar-right {
+    gap: 7px;
+  }
+
+  .project-actions {
+    gap: 4px;
+  }
+
+  .project-action-button {
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 700px) {
+  .topbar-right {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+
+  .topbar-right .save-indicator,
+  .topbar-right .version-label {
+    display: none;
+  }
+
+  .project-actions {
+    gap: 4px;
+  }
+
+  .project-action-button {
+    width: 31px;
+    min-height: 31px;
+    padding: 0;
+  }
+
+  .project-action-button > span:not(.project-action-icon) {
+    display: none;
+  }
+
+  .project-action-icon {
+    font-size: 15px;
+  }
+}
