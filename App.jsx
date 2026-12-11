@@ -2545,8 +2545,8 @@ function App() {
                         </p>
                       )}
                       <p className="layout-preset-note">
-                        A preset saves garment position, badge size and position,
-                        corner warp, and sponsor placements in order.
+                        A preset saves badge position and size, corner warp, and
+                        sponsor placements in order. The garment layer is never changed.
                       </p>
                     </div>
 
