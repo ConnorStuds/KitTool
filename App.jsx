@@ -1590,7 +1590,7 @@ function App() {
                   </div>
                   </div>
                 ) : null}
-                <button className="library-blind-button" onClick={() => setClubsSectionOpen((value) => !value)}>
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setClubsSectionOpen((value) => !value)}>
                   <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
               </section>
@@ -1714,7 +1714,7 @@ function App() {
                 )}
                   </div>
                 ) : null}
-                <button className="library-blind-button" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setGarmentsSectionOpen((value) => !value)}>
                   <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
               </section>
@@ -1941,11 +1941,13 @@ function App() {
           {rightOpen && (
             <div className="sidebar-content inspector-content">
               <details className="panel-section inspector-accordion">
-                <summary className="inspector-accordion-heading">
-                  <h3>CLUB ARTWORK</h3>
+                <summary className="inspector-accordion-toggle accordion-footer-toggle">
                   <span className="accordion-chevron" aria-hidden="true">⌄</span>
                 </summary>
-
+                <div className="inspector-accordion-title">
+                  <h3>CLUB ARTWORK</h3>
+                </div>
+                <div className="inspector-accordion-content">
                 {!activeClub ? (
                   <p className="empty-message">
                     Select or create a club first.
@@ -2035,14 +2037,17 @@ function App() {
                     )}
                   </>
                 )}
+                </div>
               </details>
 
               <details className="panel-section positioning-section inspector-accordion" open>
-                <summary className="inspector-accordion-heading">
-                  <h3>POSITION & SIZE</h3>
+                <summary className="inspector-accordion-toggle accordion-footer-toggle">
                   <span className="accordion-chevron" aria-hidden="true">⌄</span>
                 </summary>
-
+                <div className="inspector-accordion-title">
+                  <h3>POSITION & SIZE</h3>
+                </div>
+                <div className="inspector-accordion-content">
                 {!activeGarment ? (
                   <p className="empty-message">
                     Choose a garment to edit its position.
@@ -2076,14 +2081,16 @@ function App() {
 
                         {placementTarget === 'badge' && (
                           <details className="warp-panel inspector-accordion">
-                            <summary className="warp-panel-heading">
+                            <summary className="warp-panel-toggle accordion-footer-toggle">
+                              <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                            </summary>
+                            <div className="warp-panel-heading">
                               <strong>FOUR-CORNER WARP</strong>
                               <span className={badgeWarp?.enabled ? 'warp-active' : ''}>
                                 {badgeWarp?.enabled ? 'ACTIVE' : 'OFF'}
                               </span>
-                              <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                            </summary>
-
+                            </div>
+                            <div className="warp-panel-content">
                             {!badgeWarp?.enabled ? (
                               <button
                                 className="export-button export-primary warp-main-button"
@@ -2141,6 +2148,7 @@ function App() {
                                 Upload a club badge before enabling warp.
                               </p>
                             )}
+                            </div>
                           </details>
                         )}
 
@@ -2243,6 +2251,7 @@ function App() {
                     )}
                   </>
                 )}
+                </div>
               </details>
 
               <div className="inspector-note">
