@@ -524,6 +524,9 @@ async function makeComposition(club, garment, variant) {
       context.save();
       context.translate(badgePosition.x, badgePosition.y);
       context.rotate((badgePosition.rotation || 0) * Math.PI / 180);
+      const horizontalSkew = Math.tan((badgePosition.skewX || 0) * Math.PI / 180);
+      const verticalSkew = Math.tan((badgePosition.skewY || 0) * Math.PI / 180);
+      context.transform(1, verticalSkew, horizontalSkew, 1, 0, 0);
 
       const badgeSize = badgePosition.size || 110;
       const badgeDimensions = getContainedImageDimensions(badge, badgeSize);
@@ -566,17 +569,32 @@ async function makeComposition(club, garment, variant) {
       context.save();
       context.translate(sponsorPosition.x, sponsorPosition.y);
       context.rotate((sponsorPosition.rotation || 0) * Math.PI / 180);
+      const horizontalSkew = Math.tan((sponsorPosition.skewX || 0) * Math.PI / 180);
+      const verticalSkew = Math.tan((sponsorPosition.skewY || 0) * Math.PI / 180);
+      context.transform(1, verticalSkew, horizontalSkew, 1, 0, 0);
 
       const size = sponsorPosition.size || 190;
+      const sponsorDimensions = getContainedImageDimensions(sponsorImage, size);
+      const sponsorWarp = normalizeWarp(sponsorPosition.warp);
 
-      containImage(
-        context,
-        sponsorImage,
-        -size / 2,
-        -size / 2,
-        size,
-        size
-      );
+      if (sponsorWarp?.enabled && getValidWarp(sponsorWarp)) {
+        drawWarpedImage(
+          context,
+          sponsorImage,
+          sponsorDimensions.width,
+          sponsorDimensions.height,
+          sponsorWarp
+        );
+      } else {
+        containImage(
+          context,
+          sponsorImage,
+          -size / 2,
+          -size / 2,
+          size,
+          size
+        );
+      }
 
       context.restore();
     } catch (error) {
@@ -899,7 +917,7 @@ function App() {
   const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
-  const [badgeAspectRatio, setBadgeAspectRatio] = useState(1);
+  const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
 
   useEffect(() => {
     const stage = canvasStageRef.current;
@@ -923,21 +941,33 @@ function App() {
 
   const activeClub = clubs.find((club) => club.id === activeClubId);
 
+  const activeLayerSponsor = placementTarget.startsWith('sponsor:')
+    ? activeClub?.sponsors?.find(
+        (sponsor) => `sponsor:${sponsor.id}` === placementTarget
+      )
+    : null;
+  const activeLayerImageSource =
+    placementTarget === 'badge'
+      ? activeClub?.badge
+      : activeLayerSponsor?.image || null;
+
   useEffect(() => {
     let cancelled = false;
-    if (!activeClub?.badge) {
-      setBadgeAspectRatio(1);
+    if (!activeLayerImageSource) {
+      setActiveLayerAspectRatio(1);
       return undefined;
     }
-    loadImage(activeClub.badge)
+    loadImage(activeLayerImageSource)
       .then((image) => {
-        if (!cancelled) setBadgeAspectRatio(image.width / image.height);
+        if (!cancelled) {
+          setActiveLayerAspectRatio(image.width / image.height);
+        }
       })
       .catch(() => {
-        if (!cancelled) setBadgeAspectRatio(1);
+        if (!cancelled) setActiveLayerAspectRatio(1);
       });
     return () => { cancelled = true; };
-  }, [activeClub?.badge]);
+  }, [activeLayerImageSource]);
 
   const activeGarment = garments.find(
     (garment) => garment.id === activeGarmentId
@@ -996,7 +1026,17 @@ function App() {
 
   const placement = activeGarment?.placement || defaultPlacement();
   const badgePlacement = placement.badge || defaultPlacement().badge;
-  const badgeWarp = getValidWarp(normalizeWarp(badgePlacement.warp));
+  const activeLayerPlacement =
+    placementTarget === 'badge'
+      ? badgePlacement
+      : placementTarget.startsWith('sponsor:')
+        ? placement.sponsors?.find(
+            (item) => `sponsor:${item.id}` === placementTarget
+          ) || null
+        : null;
+  const activeLayerWarp = getValidWarp(
+    normalizeWarp(activeLayerPlacement?.warp)
+  );
 
   const updateClub = useCallback(async (updatedClub) => {
     setClubs((current) =>
@@ -1666,61 +1706,70 @@ function App() {
     );
   }
 
-  function updateBadgeWarp(updatedWarp) {
+  function updateTargetWarp(updatedWarp) {
     if (!activeGarment) return;
 
     const current = activeGarment.placement || defaultPlacement();
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...current.badge,
+        warp: updatedWarp,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId ? { ...item, warp: updatedWarp } : item
+      );
+    } else {
+      return;
+    }
 
     updateGarment({
       ...activeGarment,
-      placement: {
-        ...current,
-        badge: {
-          ...current.badge,
-          warp: updatedWarp,
-        },
-      },
+      placement: updatedPlacement,
     }, {
       historyGroupKey:
         placementHistoryRef.current.activeGroupKey ||
-        `warp:${activeGarment.id}`,
+        `warp:${activeGarment.id}:${placementTarget}`,
     });
   }
 
-  function enableBadgeWarp() {
-    updateBadgeWarp(createAutoWarp());
-    setPlacementTarget('badge');
+  function enableLayerWarp() {
+    if (!activeLayerImageSource) return;
+    updateTargetWarp(createAutoWarp());
     setWarpEditMode(true);
-    setStatus('Four-corner badge warp enabled');
+    setStatus('Four-corner warp enabled for selected artwork');
   }
 
-  function disableBadgeWarp() {
-    if (!badgePlacement.warp) return;
+  function disableLayerWarp() {
+    if (!activeLayerPlacement?.warp) return;
 
-    updateBadgeWarp({
-      ...normalizeWarp(badgePlacement.warp),
+    updateTargetWarp({
+      ...normalizeWarp(activeLayerPlacement.warp),
       enabled: false,
     });
 
     setWarpEditMode(false);
-    setStatus('Badge warp switched off');
+    setStatus('Four-corner warp switched off');
   }
 
-  function resetBadgeWarp() {
-    updateBadgeWarp(createAutoWarp());
+  function resetLayerWarp() {
+    updateTargetWarp(createAutoWarp());
     setWarpEditMode(true);
-    setStatus('Badge corners reset');
+    setStatus('Artwork corners reset');
   }
 
   function updateWarpPoint(index, x, y) {
-    if (!activeGarment || !badgeWarp) return;
+    if (!activeGarment || !activeLayerWarp) return;
 
-    const updatedPoints = badgeWarp.points.map((point, pointIndex) =>
+    const updatedPoints = activeLayerWarp.points.map((point, pointIndex) =>
       pointIndex === index ? { x, y } : point
     );
 
-    updateBadgeWarp({
-      ...badgeWarp,
+    updateTargetWarp({
+      ...activeLayerWarp,
       points: updatedPoints,
     });
   }
@@ -1860,28 +1909,32 @@ function App() {
   }
 
   function getWarpCanvasPoints() {
-    if (!badgeWarp) return [];
+    if (!activeLayerWarp || !activeLayerPlacement) return [];
 
-    const rotation = (badgePlacement.rotation || 0) * Math.PI / 180;
+    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
     const cosine = Math.cos(rotation);
     const sine = Math.sin(rotation);
-    const size = badgePlacement.size || 110;
-    const width = size * Math.min(1, badgeAspectRatio);
-    const height = size * Math.min(1, 1 / badgeAspectRatio);
+    const size = activeLayerPlacement.size || 110;
+    const width = size * Math.min(1, activeLayerAspectRatio);
+    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
+    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
+    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
 
-    return badgeWarp.points.map((point) => {
+    return activeLayerWarp.points.map((point) => {
       const localX = (point.x - 0.5) * width;
       const localY = (point.y - 0.5) * height;
+      const skewedX = localX + horizontalSkew * localY;
+      const skewedY = verticalSkew * localX + localY;
 
       return {
         x:
-          badgePlacement.x +
-          localX * cosine -
-          localY * sine,
+          activeLayerPlacement.x +
+          skewedX * cosine -
+          skewedY * sine,
         y:
-          badgePlacement.y +
-          localX * sine +
-          localY * cosine,
+          activeLayerPlacement.y +
+          skewedX * sine +
+          skewedY * cosine,
       };
     });
   }
@@ -1889,7 +1942,7 @@ function App() {
   function handleWarpPointerDown(event, pointIndex) {
     event.stopPropagation();
 
-    if (!badgeWarp) return;
+    if (!activeLayerWarp) return;
 
     const historyGroupKey = `warp:${activeGarmentId}`;
     beginHistoryGroup(historyGroupKey);
@@ -1904,25 +1957,30 @@ function App() {
   }
 
   function handleWarpPointerMove(event) {
-    if (!warpDragRef.current || !badgeWarp) return;
+    if (!warpDragRef.current || !activeLayerWarp || !activeLayerPlacement) return;
 
     const position = getPointerPosition(event);
     if (!position) return;
 
     const { pointIndex } = warpDragRef.current;
 
-    const rotation = (badgePlacement.rotation || 0) * Math.PI / 180;
+    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
     const cosine = Math.cos(rotation);
     const sine = Math.sin(rotation);
-    const size = badgePlacement.size || 110;
-    const width = size * Math.min(1, badgeAspectRatio);
-    const height = size * Math.min(1, 1 / badgeAspectRatio);
+    const size = activeLayerPlacement.size || 110;
+    const width = size * Math.min(1, activeLayerAspectRatio);
+    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
+    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
+    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
 
-    const worldX = position.x - badgePlacement.x;
-    const worldY = position.y - badgePlacement.y;
+    const worldX = position.x - activeLayerPlacement.x;
+    const worldY = position.y - activeLayerPlacement.y;
 
-    const localX = worldX * cosine + worldY * sine;
-    const localY = -worldX * sine + worldY * cosine;
+    const rotatedX = worldX * cosine + worldY * sine;
+    const rotatedY = -worldX * sine + worldY * cosine;
+    const determinant = 1 - horizontalSkew * verticalSkew;
+    const localX = (rotatedX - horizontalSkew * rotatedY) / determinant;
+    const localY = (-verticalSkew * rotatedX + rotatedY) / determinant;
 
     const normalizedX = Math.max(
       -0.25,
@@ -1983,6 +2041,14 @@ function App() {
         y: position.y,
         size: position.size,
         rotation: position.rotation || 0,
+        skewX: position.skewX || 0,
+        skewY: position.skewY || 0,
+        warp: position.warp
+          ? {
+              ...position.warp,
+              points: position.warp.points?.map((point) => ({ ...point })),
+            }
+          : null,
       };
     }).filter(Boolean);
 
@@ -2048,6 +2114,14 @@ function App() {
               y: savedPosition.y,
               size: savedPosition.size,
               rotation: savedPosition.rotation || 0,
+              skewX: savedPosition.skewX || 0,
+              skewY: savedPosition.skewY || 0,
+              warp: savedPosition.warp
+                ? {
+                    ...savedPosition.warp,
+                    points: savedPosition.warp.points?.map((point) => ({ ...point })),
+                  }
+                : null,
             }
           : {}),
         id: sponsor.id,
@@ -2414,10 +2488,10 @@ function App() {
           )?.name || 'Sponsor';
 
   const showWarpHandles =
-    placementTarget === 'badge' &&
+    (placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) &&
     warpEditMode &&
-    badgeWarp?.enabled &&
-    !!activeClub?.badge;
+    activeLayerWarp?.enabled &&
+    !!activeLayerImageSource;
 
   const warpCanvasPoints = showWarpHandles
     ? getWarpCanvasPoints()
@@ -3207,12 +3281,12 @@ function App() {
                           Editing {targetLabel}
                         </div>
 
-                        {placementTarget === 'badge' && (
+                        {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
                           <div className="warp-panel">
                             <div className="warp-panel-heading">
                               <strong>FOUR-CORNER WARP</strong>
-                              <span className={badgeWarp?.enabled ? 'warp-active' : ''}>
-                                {badgeWarp?.enabled ? 'ACTIVE' : 'OFF'}
+                              <span className={activeLayerWarp?.enabled ? 'warp-active' : ''}>
+                                {activeLayerWarp?.enabled ? 'ACTIVE' : 'OFF'}
                               </span>
                             </div>
                             <details className="inspector-accordion warp-accordion">
@@ -3220,11 +3294,11 @@ function App() {
                                 <span className="accordion-chevron" aria-hidden="true">⌄</span>
                               </summary>
                               <div className="warp-panel-content">
-                            {!badgeWarp?.enabled ? (
+                            {!activeLayerWarp?.enabled ? (
                               <button
                                 className="export-button export-primary warp-main-button"
-                                disabled={!activeClub?.badge}
-                                onClick={enableBadgeWarp}
+                                disabled={!activeLayerImageSource}
+                                onClick={enableLayerWarp}
                               >
                                 Enable corner warp
                               </button>
@@ -3232,8 +3306,7 @@ function App() {
                               <>
                                 <p className="warp-description">
                                   Drag the four white handles on the preview
-                                  to move each corner independently and shape
-                                  the badge to the garment.
+                                  to shape the selected badge or logo to the garment perspective.
                                 </p>
 
                                 <div className="warp-button-grid">
@@ -3250,7 +3323,7 @@ function App() {
 
                                   <button
                                     className="toolbar-button warp-action-button"
-                                    onClick={resetBadgeWarp}
+                                    onClick={resetLayerWarp}
                                   >
                                     Reset corners
                                   </button>
@@ -3258,7 +3331,7 @@ function App() {
 
                                 <button
                                   className="toolbar-button warp-off-button"
-                                  onClick={disableBadgeWarp}
+                                  onClick={disableLayerWarp}
                                 >
                                   Turn warp off
                                 </button>
@@ -3272,9 +3345,9 @@ function App() {
                               </>
                             )}
 
-                            {!activeClub?.badge && (
+                            {!activeLayerImageSource && (
                               <p className="warp-edit-hint">
-                                Upload a club badge before enabling warp.
+                                Upload the selected badge or sponsor logo before enabling warp.
                               </p>
                             )}
                             </div>
@@ -3443,6 +3516,44 @@ function App() {
                             }
                           />
                         </div>
+                        {placementTarget !== 'garment' && (
+                          <>
+                            <div className="range-control">
+                              <div className="range-heading">
+                                <label>Horizontal skew</label>
+                                <output>{Math.round(target.skewX || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                value={target.skewX || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewX', event.target.value)
+                                }
+                                aria-label="Horizontal artwork skew in degrees"
+                              />
+                            </div>
+                            <div className="range-control">
+                              <div className="range-heading">
+                                <label>Vertical skew</label>
+                                <output>{Math.round(target.skewY || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                value={target.skewY || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewY', event.target.value)
+                                }
+                                aria-label="Vertical artwork skew in degrees"
+                              />
+                            </div>
+                          </>
+                        )}
                       </>
                     )}
                   </>
