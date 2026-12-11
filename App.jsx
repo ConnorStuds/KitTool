@@ -579,6 +579,8 @@ function App() {
   const [placementTarget, setPlacementTarget] = useState('badge');
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+  const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
+  const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
   const [status, setStatus] = useState('Ready');
   const [working, setWorking] = useState(false);
@@ -1506,33 +1508,29 @@ function App() {
         <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-heading">
             {leftOpen && (
-              <>
-                <div>
-                  <span className="eyebrow">YOUR WORKSPACE</span>
-                  <h2>Library</h2>
-                </div>
-                <span className="section-count">
-                  {clubs.length + garments.length}
-                </span>
-              </>
+              <div className="sidebar-title-wrap">
+                <h2>Library</h2>
+              </div>
             )}
 
             <button
-              className="icon-button collapse-button"
+              className="edge-collapse-button edge-collapse-left"
               onClick={() => setLeftOpen((value) => !value)}
               title={leftOpen ? 'Collapse library' : 'Expand library'}
+              aria-label={leftOpen ? 'Collapse library' : 'Expand library'}
             >
-              {leftOpen ? '‹' : '›'}
+              {leftOpen ? 'COLLAPSE' : 'LIBRARY'}
             </button>
           </div>
 
           {leftOpen && (
             <div className="sidebar-content">
-              <section className="panel-section">
-                <div className="section-title-row">
+              <section className="panel-section library-accordion">
+                <div className="section-title-row library-section-heading">
                   <h3>CLUBS</h3>
                   <span className="count-pill">{clubs.length}</span>
                 </div>
+                {clubsSectionOpen && <div className="library-section-content">
 
                 <div className="create-row">
                   <input
@@ -1588,16 +1586,20 @@ function App() {
                   {!!clubs.length && !filteredClubs.length && (
                     <p className="empty-message compact">No clubs match that search.</p>
                   )}
-                </div>
+                </div>}
+                <button className="library-blind-button" onClick={() => setClubsSectionOpen((value) => !value)}>
+                  {clubsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{clubsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
               </section>
 
               <div className="sidebar-divider" />
 
-              <section className="panel-section garment-library-section">
-                <div className="section-title-row">
+              <section className="panel-section garment-library-section library-accordion">
+                <div className="section-title-row library-section-heading">
                   <h3>GARMENTS</h3>
                   <span className="count-pill">{garments.length}</span>
                 </div>
+                {garmentsSectionOpen && <div className="library-section-content">
 
                 <div className="create-row">
                   <input
@@ -1706,6 +1708,10 @@ function App() {
                     )}
                   </>
                 )}
+                </div>
+                <button className="library-blind-button" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                  {garmentsSectionOpen ? 'ROLL UP' : 'ROLL DOWN'} <span>{garmentsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
               </section>
             </div>
           )}
@@ -1912,18 +1918,18 @@ function App() {
         <section className={`sidebar sidebar-right ${rightOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-heading">
             {rightOpen && (
-              <div>
-                <span className="eyebrow">DESIGN CONTROLS</span>
-                <h2>Inspector</h2>
+              <div className="sidebar-title-wrap">
+                <h2>DESIGN CONTROLS</h2>
               </div>
             )}
 
             <button
-              className="icon-button collapse-button"
+              className="edge-collapse-button edge-collapse-right"
               onClick={() => setRightOpen((value) => !value)}
-              title={rightOpen ? 'Collapse inspector' : 'Expand inspector'}
+              title={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
+              aria-label={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
             >
-              {rightOpen ? '›' : '‹'}
+              {rightOpen ? 'COLLAPSE' : 'CONTROLS'}
             </button>
           </div>
 
