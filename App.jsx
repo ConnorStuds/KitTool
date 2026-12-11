@@ -1323,6 +1323,8 @@ function App() {
   function updateTargetPlacement(field, value) {
     if (!activeGarment) return;
 
+    if (value === '' || value === null || !Number.isFinite(Number(value))) return;
+
     const current = activeGarment.placement || defaultPlacement();
     const numericValue = Number(value);
     const updatedPlacement = { ...current };
@@ -1631,10 +1633,6 @@ function App() {
       name: name.slice(0, 60),
       createdAt: new Date().toISOString(),
       placement: {
-        garment: {
-          ...defaultPlacement().garment,
-          ...(current.garment || {}),
-        },
         badge,
         sponsors,
       },
@@ -1691,10 +1689,6 @@ function App() {
       ...activeGarment,
       placement: {
         ...current,
-        garment: {
-          ...defaultPlacement().garment,
-          ...(savedPlacement.garment || {}),
-        },
         badge: {
           ...defaultPlacement().badge,
           ...(savedPlacement.badge || {}),
@@ -2659,12 +2653,24 @@ function App() {
                         <div className="range-control range-horizontal">
                           <div className="range-heading">
                             <label>Horizontal position</label>
-                            <output>{Math.round(target.x)}</output>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              value={target.x}
+                              onChange={(event) =>
+                                updateTargetPlacement('x', event.target.value)
+                              }
+                              aria-label="Horizontal position in pixels"
+                            />
                           </div>
                           <input
                             type="range"
                             min="0"
                             max="1200"
+                            step="1"
                             value={target.x}
                             onChange={(event) =>
                               updateTargetPlacement('x', event.target.value)
@@ -2675,12 +2681,24 @@ function App() {
                         <div className="range-control range-vertical">
                           <div className="range-heading">
                             <label>Vertical position</label>
-                            <output>{Math.round(target.y)}</output>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              value={target.y}
+                              onChange={(event) =>
+                                updateTargetPlacement('y', event.target.value)
+                              }
+                              aria-label="Vertical position in pixels"
+                            />
                           </div>
                           <input
                             type="range"
                             min="0"
                             max="1200"
+                            step="1"
                             value={target.y}
                             onChange={(event) =>
                               updateTargetPlacement('y', event.target.value)
@@ -2692,9 +2710,21 @@ function App() {
                           <div className="range-control">
                             <div className="range-heading">
                               <label>Garment scale</label>
-                              <output>
-                                {Math.round(target.scale * 100)}%
-                              </output>
+                              <input
+                                className="precision-number"
+                                type="number"
+                                min="30"
+                                max="150"
+                                step="1"
+                                value={Math.round(target.scale * 100)}
+                                onChange={(event) =>
+                                  updateTargetPlacement(
+                                    'scale',
+                                    Number(event.target.value) / 100
+                                  )
+                                }
+                                aria-label="Garment scale percentage"
+                              />
                             </div>
                             <input
                               type="range"
@@ -2714,12 +2744,27 @@ function App() {
                           <div className="range-control">
                             <div className="range-heading">
                               <label>Layer size</label>
-                              <output>{Math.round(target.size)} px</output>
+                              <input
+                                className="precision-number"
+                                type="number"
+                                min="30"
+                                max="350"
+                                step="1"
+                                value={target.size}
+                                onChange={(event) =>
+                                  updateTargetPlacement(
+                                    'size',
+                                    event.target.value
+                                  )
+                                }
+                                aria-label="Layer size in pixels"
+                              />
                             </div>
                             <input
                               type="range"
                               min="30"
                               max="350"
+                              step="1"
                               value={target.size}
                               onChange={(event) =>
                                 updateTargetPlacement(
@@ -2734,14 +2779,27 @@ function App() {
                         <div className="range-control">
                           <div className="range-heading">
                             <label>Rotation</label>
-                            <output>
-                              {Math.round(target.rotation || 0)}°
-                            </output>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="-180"
+                              max="180"
+                              step="1"
+                              value={target.rotation || 0}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'rotation',
+                                  event.target.value
+                                )
+                              }
+                              aria-label="Layer rotation in degrees"
+                            />
                           </div>
                           <input
                             type="range"
                             min="-180"
                             max="180"
+                            step="1"
                             value={target.rotation || 0}
                             onChange={(event) =>
                               updateTargetPlacement(
