@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './index.css';
 import './App.css';
 
@@ -916,6 +916,7 @@ function App() {
 
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
+  const [workflowPage, setWorkflowPage] = useState(1);
 
   const [activeClubId, setActiveClubId] = useState('');
   const [activeGarmentId, setActiveGarmentId] = useState('');
@@ -1000,8 +1001,30 @@ function App() {
     return () => { cancelled = true; };
   }, [activeLayerImageSource]);
 
-  const activeGarment = garments.find(
+  const activeShopGarmentIds = activeClub?.shopGarmentIds || [];
+  const activeShopGarments = useMemo(
+    () => activeShopGarmentIds
+      .map((id) => garments.find((garment) => garment.id === id))
+      .filter(Boolean),
+    [activeShopGarmentIds, garments]
+  );
+  const filteredShopGarments = activeShopGarments.filter((garment) =>
+    garment.name?.toLowerCase().includes(garmentSearch.trim().toLowerCase())
+  );
+  const activeGarmentLibrary = garments.find(
     (garment) => garment.id === activeGarmentId
+  );
+  const activeGarment = useMemo(() => {
+    if (!activeGarmentLibrary) return undefined;
+    const shopPlacement = activeClub?.shopPlacements?.[activeGarmentLibrary.id];
+    return {
+      ...activeGarmentLibrary,
+      placement: shopPlacement || activeGarmentLibrary.placement || defaultPlacement(),
+    };
+  }, [activeGarmentLibrary, activeClub]);
+  const shopExportCount = activeShopGarments.reduce(
+    (total, garment) => total + (garment.variants || []).filter((variant) => !!variant.image).length,
+    0
   );
 
   const activeVariant = activeGarment?.variants?.find(
@@ -1019,14 +1042,16 @@ function App() {
       past: [],
       future: [],
       snapshot: selectedGarment
-        ? clonePlacementSnapshot(selectedGarment.placement)
+        ? clonePlacementSnapshot(
+            activeClub?.shopPlacements?.[activeGarmentId] || selectedGarment.placement
+          )
         : null,
       activeGroupKey: null,
       lastGroupKey: null,
       lastChangedAt: 0,
     };
     setHistoryStatus({ canUndo: false, canRedo: false });
-  }, [activeGarmentId, garments]);
+  }, [activeGarmentId, activeClub, garments]);
 
   const extraBatchVariants = (activeGarment?.variants || []).filter(
     (variant) =>
@@ -1103,6 +1128,16 @@ function App() {
     );
 
     if (previousGarment) {
+      const libraryPlacement = previousGarment.placement || defaultPlacement();
+      const currentShopPlacement =
+        activeClub?.shopPlacements?.[updatedGarment.id] || libraryPlacement;
+      const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
+      const placementChanged =
+        JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
+      const libraryUpdatedGarment = {
+        ...updatedGarment,
+        placement: libraryPlacement,
+      };
       const history = placementHistoryRef.current;
 
       if (history.garmentId !== updatedGarment.id) {
@@ -1119,7 +1154,7 @@ function App() {
 
       const activeHistory = placementHistoryRef.current;
       const before = activeHistory.snapshot ||
-        clonePlacementSnapshot(previousGarment.placement);
+        clonePlacementSnapshot(currentShopPlacement);
       const after = clonePlacementSnapshot(updatedGarment.placement);
 
       if (JSON.stringify(before) !== JSON.stringify(after)) {
@@ -1171,10 +1206,32 @@ function App() {
 
     setGarments((current) =>
       current.map((garment) =>
-        garment.id === updatedGarment.id ? updatedGarment : garment
+        garment.id === updatedGarment.id
+          ? { ...updatedGarment, placement: previousGarment.placement || defaultPlacement() }
+          : garment
       )
     );
-  }, [garments]);
+
+    if (
+      previousGarment &&
+      JSON.stringify(
+        activeClub?.shopPlacements?.[updatedGarment.id] || previousGarment.placement || defaultPlacement()
+      ) !== JSON.stringify(clonePlacementSnapshot(updatedGarment.placement))
+    ) {
+      const nextShopPlacement = clonePlacementSnapshot(updatedGarment.placement);
+      setClubs((current) => current.map((club) =>
+        club.id === activeClub?.id
+          ? {
+              ...club,
+              shopPlacements: {
+                ...(club.shopPlacements || {}),
+                [updatedGarment.id]: nextShopPlacement,
+              },
+            }
+          : club
+      ));
+    }
+  }, [garments, activeClub]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1192,6 +1249,10 @@ function App() {
         const upgradedClubs = storedClubs.map((club) => ({
           ...club,
           sponsors: club.sponsors || [],
+          shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
+          shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
+            ? club.shopPlacements
+            : {},
         }));
 
         const upgradedGarments = storedGarments.map((garment) => {
@@ -1264,7 +1325,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!activeGarment || isRestoring || restoreInProgressRef.current) return;
+    if (!activeGarment || !activeGarmentLibrary || !activeClub || isRestoring || restoreInProgressRef.current) return;
 
     const saveVersion = ++autosaveVersionRef.current;
     autosavePendingRef.current = true;
@@ -1274,21 +1335,24 @@ function App() {
 
       autosaveInFlightRef.current = true;
       try {
-        await saveRecord('garments', activeGarment);
+        await writeRecordCollections({
+          clubs: [activeClub],
+          garments: [activeGarmentLibrary],
+        });
         if (saveVersion === autosaveVersionRef.current) {
           autosavePendingRef.current = false;
         }
       } catch (error) {
         console.error(error);
         autosavePendingRef.current = true;
-        setStatus('Could not save garment positioning');
+        setStatus('Could not save club shop changes');
       } finally {
         autosaveInFlightRef.current = false;
       }
     }, 160);
 
     return () => window.clearTimeout(timer);
-  }, [activeGarment, isRestoring]);
+  }, [activeGarment, activeGarmentLibrary, activeClub, isRestoring]);
 
   // Browsers cannot await IndexedDB writes during tab/window shutdown.
   // Warn only while data is still saving, and make a final best-effort write
@@ -1424,6 +1488,8 @@ function App() {
       background: '',
       badge: '',
       sponsors: [],
+      shopGarmentIds: [],
+      shopPlacements: {},
       createdAt: new Date().toISOString(),
     };
 
@@ -1484,6 +1550,20 @@ function App() {
     try {
       await saveRecord('garments', garment);
       setGarments((current) => [...current, garment]);
+      if (activeClub) {
+        const updatedClub = {
+          ...activeClub,
+          shopGarmentIds: [...new Set([...(activeClub.shopGarmentIds || []), garment.id])],
+          shopPlacements: {
+            ...(activeClub.shopPlacements || {}),
+            [garment.id]: clonePlacementSnapshot(garment.placement),
+          },
+        };
+        setClubs((current) => current.map((club) =>
+          club.id === updatedClub.id ? updatedClub : club
+        ));
+        await saveRecord('clubs', updatedClub);
+      }
       setActiveGarmentId(garment.id);
       setActiveVariantId('');
       setGarmentName('');
@@ -2458,6 +2538,10 @@ function App() {
       const restoredClubs = decoded.clubs.map((club) => ({
         ...club,
         sponsors: Array.isArray(club.sponsors) ? club.sponsors : [],
+        shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
+        shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
+          ? club.shopPlacements
+          : {},
       }));
       const restoredGarments = decoded.garments.map((garment) => {
         const base = defaultPlacement();
