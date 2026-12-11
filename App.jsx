@@ -2121,7 +2121,7 @@ function App() {
       canRedo: history.future.length > 0,
     });
     setStatus('Undo applied');
-  }, [activeGarment, updateGarment]);
+  }, [activeClub, activeGarment, updateGarment]);
 
   const redoPlacement = useCallback(() => {
     const history = placementHistoryRef.current;
