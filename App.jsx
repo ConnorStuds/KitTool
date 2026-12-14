@@ -1190,6 +1190,16 @@ function App() {
 
   function openGarmentForShop(garment) {
     if (!garment) return;
+    const returningSelection = returningReviewSelectionRef.current;
+    if (returningSelection?.clubId === activeClub?.id) {
+      returningReviewSelectionRef.current = {
+        clubId: activeClub.id,
+        garmentId: garment.id,
+        variantId: returningSelection.garmentId === garment.id
+          ? returningSelection.variantId
+          : '',
+      };
+    }
     setActiveGarmentId(garment.id);
     setActiveVariantId(garment.variants?.[0]?.id || '');
     setPlacementTarget('badge');
