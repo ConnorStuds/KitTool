@@ -1,0 +1,5098 @@
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import backgroundElementBot from './assets/Background-Element-Bot.png';
+import backgroundElementMid from './assets/Background-Element-Mid.png';
+import backgroundElementTop from './assets/Background-Element-Top.png';
+import './index.css';
+import './AppRedesign.css';
+
+const DB_NAME = 'ClubKitStudio';
+const DB_VERSION = 3;
+const CANVAS_SIZE = 1200;
+
+let pendingDatabaseWrites = 0;
+
+async function trackDatabaseWrite(operation) {
+  pendingDatabaseWrites += 1;
+  try {
+    return await operation();
+  } finally {
+    pendingDatabaseWrites = Math.max(0, pendingDatabaseWrites - 1);
+  }
+}
+
+const imageCache = new Map();
+const blobImageCache = new WeakMap();
+
+const makeId = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+const defaultPlacement = () => ({
+  garment: { x: 600, y: 620, scale: 1.29, rotation: 0 },
+  badge: { x: 145, y: 145, size: 150, rotation: 0, skewX: 0, skewY: 0 },
+  sponsors: [],
+});
+
+function clonePlacementSnapshot(placement) {
+  return JSON.parse(JSON.stringify(placement || defaultPlacement()));
+}
+
+function createDefaultKitColour(name = 'Home') {
+  return {
+    id: makeId(),
+    name,
+    primary: '#263b30',
+    secondary: '#ffffff',
+  };
+}
+
+function ensureSponsorPlacements(placement, sponsors = []) {
+  const base = clonePlacementSnapshot(placement);
+  const sponsorIds = new Set(sponsors.map((sponsor) => sponsor.id));
+  const positions = (base.sponsors || []).filter((position) =>
+    sponsorIds.has(position.id)
+  );
+
+  sponsors.forEach((sponsor, index) => {
+    if (!positions.some((position) => position.id === sponsor.id)) {
+      positions.push({
+        id: sponsor.id,
+        x: 600,
+        y: 570 + index * 100,
+        size: 190,
+        rotation: 0,
+        skewX: 0,
+        skewY: 0,
+      });
+    }
+  });
+
+  return { ...base, sponsors: positions };
+}
+
+function readSkewValue(position, axis, fallback = 0) {
+  const value = Number(position?.[axis]);
+  if (Number.isFinite(value)) return value;
+
+  const fallbackValue = Number(fallback);
+  return Number.isFinite(fallbackValue) ? fallbackValue : 0;
+}
+
+const MAX_HISTORY_STEPS = 80;
+
+// Four manual corners: top-left, top-right, bottom-left, bottom-right.
+function createAutoWarp() {
+  return {
+    enabled: true,
+    columns: 2,
+    rows: 2,
+    points: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ],
+  };
+}
+
+function getValidWarp(warp) {
+  if (
+    !warp ||
+    !Array.isArray(warp.points) ||
+    warp.columns !== 2 ||
+    warp.rows !== 2 ||
+    warp.points.length !== 4
+  ) {
+    return null;
+  }
+
+  return warp;
+}
+
+// Converts previously saved 5x5 (or other rectangular) meshes into
+// the new four-corner format without losing their outer corner positions.
+function normalizeWarp(warp) {
+  if (!warp || !Array.isArray(warp.points)) return warp || null;
+
+  if (
+    warp.columns === 2 &&
+    warp.rows === 2 &&
+    warp.points.length === 4
+  ) {
+    return {
+      ...warp,
+      enabled: warp.enabled !== false,
+      columns: 2,
+      rows: 2,
+    };
+  }
+
+  const columns = Number(warp.columns);
+  const rows = Number(warp.rows);
+
+  if (
+    Number.isInteger(columns) &&
+    Number.isInteger(rows) &&
+    columns >= 2 &&
+    rows >= 2 &&
+    warp.points.length === columns * rows
+  ) {
+    return {
+      enabled: warp.enabled !== false,
+      columns: 2,
+      rows: 2,
+      points: [
+        warp.points[0],
+        warp.points[columns - 1],
+        warp.points[(rows - 1) * columns],
+        warp.points[rows * columns - 1],
+      ],
+    };
+  }
+
+  return createAutoWarp();
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains('clubs')) {
+        db.createObjectStore('clubs', { keyPath: 'id' });
+      }
+
+      if (!db.objectStoreNames.contains('garments')) {
+        db.createObjectStore('garments', { keyPath: 'id' });
+      }
+
+      if (!db.objectStoreNames.contains('layoutPresets')) {
+        db.createObjectStore('layoutPresets', { keyPath: 'id' });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getAllRecords(storeName) {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readonly');
+    const request = transaction.objectStore(storeName).getAll();
+
+    request.onsuccess = () => {
+      resolve(request.result || []);
+      db.close();
+    };
+
+    request.onerror = () => {
+      reject(request.error);
+      db.close();
+    };
+  });
+}
+
+async function saveRecord(storeName, record) {
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, 'readwrite');
+
+      transaction.objectStore(storeName).put(record);
+
+      transaction.oncomplete = () => {
+        resolve(record);
+        db.close();
+      };
+
+      transaction.onerror = () => {
+        reject(transaction.error);
+        db.close();
+      };
+
+      transaction.onabort = () => {
+        reject(transaction.error || new Error('Database save was cancelled'));
+        db.close();
+      };
+    });
+  });
+}
+
+async function deleteRecord(storeName, id) {
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, 'readwrite');
+      transaction.objectStore(storeName).delete(id);
+
+      transaction.oncomplete = () => {
+        resolve();
+        db.close();
+      };
+
+      transaction.onerror = () => {
+        reject(transaction.error);
+        db.close();
+      };
+
+      transaction.onabort = () => {
+        reject(transaction.error || new Error('Database deletion was cancelled'));
+        db.close();
+      };
+    });
+  });
+}
+
+async function writeRecordCollections(recordsByStore, replaceExisting = false) {
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
+    const storeNames = Object.keys(recordsByStore);
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeNames, 'readwrite');
+
+      for (const storeName of storeNames) {
+        const store = transaction.objectStore(storeName);
+        if (replaceExisting) store.clear();
+
+        for (const record of recordsByStore[storeName]) {
+          store.put(record);
+        }
+      }
+
+      transaction.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error || new Error('Could not save project data'));
+      };
+
+      transaction.onabort = () => {
+        db.close();
+        reject(transaction.error || new Error('Project data update was cancelled'));
+      };
+    });
+  });
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(source) {
+  if (!source) {
+    return Promise.reject(new Error('No image was supplied'));
+  }
+
+  const isBlob = source instanceof Blob;
+
+  if (!isBlob && typeof source !== 'string') {
+    return Promise.reject(new Error('Invalid image source'));
+  }
+
+  const cache = isBlob ? blobImageCache : imageCache;
+  const cached = cache.get(source);
+
+  if (cached) {
+    return cached;
+  }
+
+  const imagePromise = new Promise((resolve, reject) => {
+    const image = new Image();
+    let objectUrl = null;
+
+    image.onload = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      resolve(image);
+    };
+
+    image.onerror = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      cache.delete(source);
+      reject(new Error('Could not load image'));
+    };
+
+    if (isBlob) {
+      objectUrl = URL.createObjectURL(source);
+      image.src = objectUrl;
+    } else {
+      image.src = source;
+    }
+  });
+
+  cache.set(source, imagePromise);
+
+  return imagePromise;
+}
+
+function coverImage(context, image, width, height) {
+  const scale = Math.max(
+    width / image.width,
+    height / image.height
+  );
+
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  context.drawImage(
+    image,
+    (width - drawWidth) / 2,
+    (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  );
+}
+
+function getContainedImageDimensions(image, maxSize) {
+  const scale = Math.min(maxSize / image.width, maxSize / image.height);
+  return {
+    width: image.width * scale,
+    height: image.height * scale,
+  };
+}
+
+function containImage(context, image, x, y, width, height) {
+  const scale = Math.min(
+    width / image.width,
+    height / image.height
+  );
+
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  context.drawImage(
+    image,
+    x + (width - drawWidth) / 2,
+    y + (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  );
+}
+
+// Draws one triangular section of an image onto a destination triangle.
+function drawImageTriangle(
+  context,
+  image,
+  sourceA,
+  sourceB,
+  sourceC,
+  destinationA,
+  destinationB,
+  destinationC
+) {
+  const x1 = sourceA.x;
+  const y1 = sourceA.y;
+  const x2 = sourceB.x;
+  const y2 = sourceB.y;
+  const x3 = sourceC.x;
+  const y3 = sourceC.y;
+
+  const dx1 = destinationA.x;
+  const dy1 = destinationA.y;
+  const dx2 = destinationB.x;
+  const dy2 = destinationB.y;
+  const dx3 = destinationC.x;
+  const dy3 = destinationC.y;
+
+  const denominator =
+    x1 * (y2 - y3) +
+    x2 * (y3 - y1) +
+    x3 * (y1 - y2);
+
+  if (Math.abs(denominator) < 0.000001) return;
+
+  const a =
+    (
+      dx1 * (y2 - y3) +
+      dx2 * (y3 - y1) +
+      dx3 * (y1 - y2)
+    ) / denominator;
+
+  const c =
+    (
+      dx1 * (x3 - x2) +
+      dx2 * (x1 - x3) +
+      dx3 * (x2 - x1)
+    ) / denominator;
+
+  const e =
+    (
+      dx1 * (x2 * y3 - x3 * y2) +
+      dx2 * (x3 * y1 - x1 * y3) +
+      dx3 * (x1 * y2 - x2 * y1)
+    ) / denominator;
+
+  const b =
+    (
+      dy1 * (y2 - y3) +
+      dy2 * (y3 - y1) +
+      dy3 * (y1 - y2)
+    ) / denominator;
+
+  const d =
+    (
+      dy1 * (x3 - x2) +
+      dy2 * (x1 - x3) +
+      dy3 * (x2 - x1)
+    ) / denominator;
+
+  const f =
+    (
+      dy1 * (x2 * y3 - x3 * y2) +
+      dy2 * (x3 * y1 - x1 * y3) +
+      dy3 * (x1 * y2 - x2 * y1)
+    ) / denominator;
+
+  context.save();
+
+  context.beginPath();
+  context.moveTo(dx1, dy1);
+  context.lineTo(dx2, dy2);
+  context.lineTo(dx3, dy3);
+  context.closePath();
+  context.clip();
+
+  context.transform(a, b, c, d, e, f);
+  context.drawImage(image, 0, 0);
+
+  context.restore();
+}
+
+// The four-corner quadrilateral is rendered as two triangles.
+function drawWarpedImage(context, image, width, height, warp) {
+  const validWarp = getValidWarp(warp);
+
+  if (!validWarp) {
+    context.drawImage(
+      image,
+      -width / 2,
+      -height / 2,
+      width,
+      height
+    );
+    return;
+  }
+
+  const [topLeft, topRight, bottomLeft, bottomRight] =
+    validWarp.points;
+
+  const destination = [
+    {
+      x: (topLeft.x - 0.5) * width,
+      y: (topLeft.y - 0.5) * height,
+    },
+    {
+      x: (topRight.x - 0.5) * width,
+      y: (topRight.y - 0.5) * height,
+    },
+    {
+      x: (bottomLeft.x - 0.5) * width,
+      y: (bottomLeft.y - 0.5) * height,
+    },
+    {
+      x: (bottomRight.x - 0.5) * width,
+      y: (bottomRight.y - 0.5) * height,
+    },
+  ];
+
+  const source = [
+    { x: 0, y: 0 },
+    { x: image.width, y: 0 },
+    { x: 0, y: image.height },
+    { x: image.width, y: image.height },
+  ];
+
+  drawImageTriangle(
+    context,
+    image,
+    source[0],
+    source[1],
+    source[2],
+    destination[0],
+    destination[1],
+    destination[2]
+  );
+
+  drawImageTriangle(
+    context,
+    image,
+    source[1],
+    source[3],
+    source[2],
+    destination[1],
+    destination[3],
+    destination[2]
+  );
+}
+
+function getTemplateBadgePlacement(position) {
+  const defaultBadge = defaultPlacement().badge;
+  if (!position) return defaultBadge;
+
+  const isLegacyDefault =
+    Number(position.x) === 600 &&
+    Number(position.y) === 350 &&
+    Number(position.size) === 110 &&
+    Number(position.rotation || 0) === 0 &&
+    Number(position.skewX || 0) === 0 &&
+    Number(position.skewY || 0) === 0;
+
+  return isLegacyDefault
+    ? { ...defaultBadge, ...(position.warp ? { warp: position.warp } : {}) }
+    : position;
+}
+
+function tintTemplateLayer(image, colour) {
+  const tintedCanvas = document.createElement('canvas');
+  tintedCanvas.width = image.width;
+  tintedCanvas.height = image.height;
+
+  const tintedContext = tintedCanvas.getContext('2d');
+  if (!tintedContext) return image;
+
+  tintedContext.drawImage(image, 0, 0);
+  tintedContext.globalCompositeOperation = 'multiply';
+  tintedContext.fillStyle = colour;
+  tintedContext.fillRect(0, 0, image.width, image.height);
+  tintedContext.globalCompositeOperation = 'destination-in';
+  tintedContext.drawImage(image, 0, 0);
+  tintedContext.globalCompositeOperation = 'source-over';
+
+  return tintedCanvas;
+}
+
+async function drawClubBackgroundTemplate(context, club) {
+  const kits = Array.isArray(club?.kitColours) ? club.kitColours : [];
+  const firstKit = kits[0] || null;
+
+  const primaryColour = firstKit?.primary || '#263b30';
+  const secondaryColour = firstKit?.secondary || '#ffffff';
+
+  // Draw in stack order: bottom first, then middle, then top.
+  // Every source is a square image and uses the exact same destination bounds.
+  const layers = [
+    { source: backgroundElementBot, colour: primaryColour },
+    { source: backgroundElementMid, colour: secondaryColour },
+    { source: backgroundElementTop, colour: primaryColour },
+  ];
+
+  try {
+    for (const layer of layers) {
+      const image = await loadImage(layer.source);
+      const tintedLayer = tintTemplateLayer(image, layer.colour);
+      context.drawImage(tintedLayer, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    }
+  } catch (error) {
+    console.warn('Club background template could not be loaded:', error);
+  }
+}
+
+async function drawClubSetupBrandPreview(canvas, club) {
+  const context = canvas?.getContext('2d');
+  if (!context) return;
+
+  context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  await drawClubBackgroundTemplate(context, club);
+
+  if (!club?.badge) return;
+
+  try {
+    const badge = await loadImage(club.badge);
+    const badgeSize = 210;
+    const badgeInset = 64;
+    const badgeX = badgeInset;
+    const badgeY = badgeInset;
+
+    context.save();
+    context.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    context.shadowBlur = 22;
+    context.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    context.beginPath();
+    context.arc(
+      badgeX + badgeSize / 2,
+      badgeY + badgeSize / 2,
+      badgeSize / 2,
+      0,
+      Math.PI * 2
+    );
+    context.fill();
+    context.shadowColor = 'transparent';
+    context.shadowBlur = 0;
+    context.beginPath();
+    context.arc(
+      badgeX + badgeSize / 2,
+      badgeY + badgeSize / 2,
+      badgeSize / 2 - 7,
+      0,
+      Math.PI * 2
+    );
+    context.clip();
+    containImage(
+      context,
+      badge,
+      badgeX + 18,
+      badgeY + 18,
+      badgeSize - 36,
+      badgeSize - 36
+    );
+    context.restore();
+  } catch (error) {
+    console.warn('Club badge preview could not be loaded:', error);
+  }
+}
+
+async function makeComposition(club, garment, variant) {
+  const canvas = document.createElement('canvas');
+  canvas.width = CANVAS_SIZE;
+  canvas.height = CANVAS_SIZE;
+
+  const context = canvas.getContext('2d');
+
+  if (club?.background) {
+    try {
+      const background = await loadImage(club.background);
+      coverImage(context, background, CANVAS_SIZE, CANVAS_SIZE);
+    } catch (error) {
+      console.warn('Background image could not be loaded:', error);
+    }
+  }
+
+  await drawClubBackgroundTemplate(context, club);
+
+  const placement = garment?.placement || defaultPlacement();
+
+  if (variant?.image) {
+    try {
+      const garmentImage = await loadImage(variant.image);
+      const garmentPosition =
+        placement.garment || defaultPlacement().garment;
+
+      context.save();
+      context.translate(garmentPosition.x, garmentPosition.y);
+      context.rotate((garmentPosition.rotation || 0) * Math.PI / 180);
+
+      const width = 900 * (garmentPosition.scale || 1);
+      const height = 1050 * (garmentPosition.scale || 1);
+
+      containImage(
+        context,
+        garmentImage,
+        -width / 2,
+        -height / 2,
+        width,
+        height
+      );
+
+      context.restore();
+    } catch (error) {
+      console.warn('Garment image could not be loaded:', error);
+    }
+  }
+
+  if (club?.badge) {
+    try {
+      const badge = await loadImage(club.badge);
+      const badgePosition = getTemplateBadgePlacement(placement.badge);
+
+      context.save();
+      context.translate(badgePosition.x, badgePosition.y);
+      context.rotate((badgePosition.rotation || 0) * Math.PI / 180);
+      const horizontalSkew = Math.tan((badgePosition.skewX || 0) * Math.PI / 180);
+      const verticalSkew = Math.tan((badgePosition.skewY || 0) * Math.PI / 180);
+      context.transform(1, verticalSkew, horizontalSkew, 1, 0, 0);
+
+      const badgeSize = badgePosition.size || 150;
+      const badgeDimensions = getContainedImageDimensions(badge, badgeSize);
+
+      // A light circular backing keeps the badge legible over the template art.
+      const badgeBackingRadius = badgeSize * 0.59;
+      context.save();
+      context.shadowColor = 'rgba(0, 0, 0, 0.2)';
+      context.shadowBlur = 16;
+      context.shadowOffsetY = 4;
+      context.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      context.beginPath();
+      context.arc(0, 0, badgeBackingRadius, 0, Math.PI * 2);
+      context.fill();
+      context.shadowColor = 'transparent';
+      context.shadowBlur = 0;
+      context.shadowOffsetY = 0;
+      context.lineWidth = 2;
+      context.strokeStyle = 'rgba(22, 29, 35, 0.12)';
+      context.stroke();
+      context.restore();
+
+      const warp = normalizeWarp(badgePosition.warp);
+
+      if (warp?.enabled && getValidWarp(warp)) {
+        drawWarpedImage(
+          context,
+          badge,
+          badgeDimensions.width,
+          badgeDimensions.height,
+          warp
+        );
+      } else {
+        context.drawImage(
+          badge,
+          -badgeDimensions.width / 2,
+          -badgeDimensions.height / 2,
+          badgeDimensions.width,
+          badgeDimensions.height
+        );
+      }
+
+      context.restore();
+    } catch (error) {
+      console.warn('Club badge could not be loaded:', error);
+    }
+  }
+
+  for (const sponsor of club?.sponsors || []) {
+    const sponsorPosition = placement.sponsors?.find(
+      (item) => item.id === sponsor.id
+    );
+
+    if (!sponsorPosition) continue;
+
+    try {
+      const sponsorImage = await loadImage(sponsor.image);
+
+      context.save();
+      context.translate(sponsorPosition.x, sponsorPosition.y);
+      context.rotate((sponsorPosition.rotation || 0) * Math.PI / 180);
+      const horizontalSkew = Math.tan((sponsorPosition.skewX || 0) * Math.PI / 180);
+      const verticalSkew = Math.tan((sponsorPosition.skewY || 0) * Math.PI / 180);
+      context.transform(1, verticalSkew, horizontalSkew, 1, 0, 0);
+
+      const size = sponsorPosition.size || 190;
+      const sponsorDimensions = getContainedImageDimensions(sponsorImage, size);
+      const sponsorWarp = normalizeWarp(sponsorPosition.warp);
+
+      if (sponsorWarp?.enabled && getValidWarp(sponsorWarp)) {
+        drawWarpedImage(
+          context,
+          sponsorImage,
+          sponsorDimensions.width,
+          sponsorDimensions.height,
+          sponsorWarp
+        );
+      } else {
+        containImage(
+          context,
+          sponsorImage,
+          -size / 2,
+          -size / 2,
+          size,
+          size
+        );
+      }
+
+      context.restore();
+    } catch (error) {
+      console.warn('Sponsor image could not be loaded:', error);
+    }
+  }
+
+  return canvas;
+}
+
+function getRangeProgress(value, min, max) {
+  const numericValue = Number(value);
+  const numericMin = Number(min);
+  const numericMax = Number(max);
+
+  if (
+    !Number.isFinite(numericValue) ||
+    !Number.isFinite(numericMin) ||
+    !Number.isFinite(numericMax) ||
+    numericMax <= numericMin
+  ) {
+    return '0%';
+  }
+
+  const percentage =
+    ((numericValue - numericMin) / (numericMax - numericMin)) * 100;
+
+  return `${Math.min(100, Math.max(0, percentage))}%`;
+}
+
+function cleanName(value) {
+  const normalized = String(value || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const cleaned = normalized
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  return cleaned || 'product';
+}
+
+function buildProductFilename(club, garment, variant, size, format) {
+  return [
+    cleanName(club?.name),
+    cleanName(garment?.name),
+    cleanName(variant?.name),
+  ].join('-') + `-${size}x${size}.${format}`;
+}
+
+async function createProductExportBlob(club, garment, variant, size, format) {
+  const canvas = await makeComposition(club, garment, variant);
+  const outputCanvas = document.createElement('canvas');
+  outputCanvas.width = size;
+  outputCanvas.height = size;
+
+  const outputContext = outputCanvas.getContext('2d');
+  if (!outputContext) {
+    throw new Error('Could not prepare the export canvas');
+  }
+
+  outputContext.drawImage(canvas, 0, 0, size, size);
+
+  const mimeType = format === 'webp' ? 'image/webp' : 'image/png';
+  return new Promise((resolve, reject) => {
+    outputCanvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Could not create export file'));
+      },
+      mimeType,
+      0.95
+    );
+  });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+async function encodeBackupValue(value) {
+  if (typeof Blob !== 'undefined' && value instanceof Blob) {
+    return {
+      __kitToolBlobBackup: true,
+      dataUrl: await fileToDataUrl(value),
+      name: typeof File !== 'undefined' && value instanceof File
+        ? value.name
+        : null,
+      lastModified: typeof File !== 'undefined' && value instanceof File
+        ? value.lastModified
+        : null,
+    };
+  }
+
+  if (Array.isArray(value)) {
+    return Promise.all(value.map(encodeBackupValue));
+  }
+
+  if (value && typeof value === 'object') {
+    const entries = await Promise.all(
+      Object.entries(value).map(async ([key, item]) => [
+        key,
+        await encodeBackupValue(item),
+      ])
+    );
+    return Object.fromEntries(entries);
+  }
+
+  return value;
+}
+
+async function decodeBackupValue(value) {
+  if (Array.isArray(value)) {
+    return Promise.all(value.map(decodeBackupValue));
+  }
+
+  if (value && typeof value === 'object') {
+    if (value.__kitToolBlobBackup === true) {
+      const dataUrl = String(value.dataUrl || '');
+      const separator = dataUrl.indexOf(',');
+      if (!dataUrl.startsWith('data:') || separator < 0) {
+        throw new Error('A backed-up image is not valid');
+      }
+
+      const header = dataUrl.slice(0, separator);
+      const base64 = dataUrl.slice(separator + 1);
+      if (!header.includes(';base64')) {
+        throw new Error('A backed-up image uses an unsupported encoding');
+      }
+
+      const mimeType = header.slice(5).split(';')[0] || 'application/octet-stream';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+
+      const blob = new Blob([bytes], { type: mimeType });
+      if (value.name && typeof File !== 'undefined') {
+        return new File([blob], value.name, {
+          type: mimeType,
+          lastModified: Number(value.lastModified) || Date.now(),
+        });
+      }
+      return blob;
+    }
+
+    const entries = await Promise.all(
+      Object.entries(value).map(async ([key, item]) => [
+        key,
+        await decodeBackupValue(item),
+      ])
+    );
+    return Object.fromEntries(entries);
+  }
+
+  return value;
+}
+
+const ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
+  let crc = value;
+  for (let bit = 0; bit < 8; bit += 1) {
+    crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1);
+  }
+  return crc >>> 0;
+});
+
+function calculateCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (let index = 0; index < bytes.length; index += 1) {
+    crc = ZIP_CRC_TABLE[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function createZipBlob(files) {
+  if (!files.length) {
+    throw new Error('There are no images to add to the ZIP');
+  }
+  if (files.length > 0xffff) {
+    throw new Error('Too many images for one ZIP file');
+  }
+
+  const encoder = new TextEncoder();
+  const now = new Date();
+  const dosTime =
+    (now.getHours() << 11) |
+    (now.getMinutes() << 5) |
+    Math.floor(now.getSeconds() / 2);
+  const dosDate =
+    ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
+    ((now.getMonth() + 1) << 5) |
+    now.getDate();
+
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+
+  for (const file of files) {
+    const filenameBytes = encoder.encode(file.name);
+    const data = new Uint8Array(await file.blob.arrayBuffer());
+
+    if (
+      filenameBytes.length > 0xffff ||
+      data.length > 0xffffffff ||
+      localOffset > 0xffffffff
+    ) {
+      throw new Error('An exported image is too large for this ZIP format');
+    }
+
+    const crc = calculateCrc32(data);
+    const localHeader = new Uint8Array(30 + filenameBytes.length);
+    const localView = new DataView(localHeader.buffer);
+
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, data.length, true);
+    localView.setUint32(22, data.length, true);
+    localView.setUint16(26, filenameBytes.length, true);
+    localView.setUint16(28, 0, true);
+    localHeader.set(filenameBytes, 30);
+
+    localParts.push(localHeader, data);
+
+    const centralHeader = new Uint8Array(46 + filenameBytes.length);
+    const centralView = new DataView(centralHeader.buffer);
+
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, crc, true);
+    centralView.setUint32(20, data.length, true);
+    centralView.setUint32(24, data.length, true);
+    centralView.setUint16(28, filenameBytes.length, true);
+    centralView.setUint16(30, 0, true);
+    centralView.setUint16(32, 0, true);
+    centralView.setUint16(34, 0, true);
+    centralView.setUint16(36, 0, true);
+    centralView.setUint32(38, 0, true);
+    centralView.setUint32(42, localOffset, true);
+    centralHeader.set(filenameBytes, 46);
+    centralParts.push(centralHeader);
+
+    localOffset += localHeader.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce(
+    (total, part) => total + part.length,
+    0
+  );
+  if (localOffset > 0xffffffff || centralSize > 0xffffffff) {
+    throw new Error('The selected images are too large for one ZIP file');
+  }
+
+  const endRecord = new Uint8Array(22);
+  const endView = new DataView(endRecord.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localOffset, true);
+  endView.setUint16(20, 0, true);
+
+  return new Blob(
+    [...localParts, ...centralParts, endRecord],
+    { type: 'application/zip' }
+  );
+}
+
+function App() {
+  const previewRef = useRef(null);
+  const clubBrandPreviewRef = useRef(null);
+  const canvasStageRef = useRef(null);
+  const dragRef = useRef(null);
+  const warpDragRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const backupFileInputRef = useRef(null);
+  const previewRequestRef = useRef(0);
+  const returningReviewSelectionRef = useRef(null);
+  const restoreInProgressRef = useRef(false);
+  const projectActionCountRef = useRef(0);
+  const autosavePendingRef = useRef(false);
+  const autosaveInFlightRef = useRef(false);
+  const autosaveVersionRef = useRef(0);
+  const placementHistoryRef = useRef({
+    garmentId: '',
+    past: [],
+    future: [],
+    snapshot: null,
+    activeGroupKey: null,
+    lastGroupKey: null,
+    lastChangedAt: 0,
+  });
+
+  const [clubs, setClubs] = useState([]);
+  const [garments, setGarments] = useState([]);
+  const [workflowPage, setWorkflowPage] = useState(1);
+
+  const [activeClubId, setActiveClubId] = useState('');
+  const [activeGarmentId, setActiveGarmentId] = useState('');
+  const [activeVariantId, setActiveVariantId] = useState('');
+
+  const [clubDraft, setClubDraft] = useState(null);
+  const [clubDraftSaving, setClubDraftSaving] = useState(false);
+  const [garmentName, setGarmentName] = useState('');
+  const [clubSearch, setClubSearch] = useState('');
+  const [garmentSearch, setGarmentSearch] = useState('');
+  const [exportSize, setExportSize] = useState(1200);
+  const [batchFormat, setBatchFormat] = useState('webp');
+  const [batchVariantIds, setBatchVariantIds] = useState([]);
+  const [layoutPresets, setLayoutPresets] = useState([]);
+  const [layoutPresetName, setLayoutPresetName] = useState('');
+
+  const [placementTarget, setPlacementTarget] = useState('badge');
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
+  const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
+
+  const [, setStatus] = useState('Ready');
+  const [projectActionBusy, setProjectActionBusy] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [historyStatus, setHistoryStatus] = useState({
+    canUndo: false,
+    canRedo: false,
+  });
+  const [working, setWorking] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
+  const [warpEditMode, setWarpEditMode] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(1);
+  const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
+
+  useEffect(() => {
+    const stage = canvasStageRef.current;
+    if (!stage) return undefined;
+
+    function handlePreviewWheel(event) {
+      event.preventDefault();
+
+      const zoomFactor = Math.exp(-event.deltaY * 0.0012);
+      setPreviewZoom((current) =>
+        Math.min(
+          2.5,
+          Math.max(0.5, Math.round(current * zoomFactor * 100) / 100)
+        )
+      );
+    }
+
+    stage.addEventListener('wheel', handlePreviewWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handlePreviewWheel);
+  }, []);
+
+  useEffect(() => {
+    if (workflowPage !== 4 || !clubDraft || !clubBrandPreviewRef.current) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const canvas = clubBrandPreviewRef.current;
+
+    async function renderClubBrandPreview() {
+      try {
+        await drawClubSetupBrandPreview(canvas, clubDraft);
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Club brand preview could not be rendered:', error);
+        }
+      }
+    }
+
+    renderClubBrandPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [workflowPage, clubDraft]);
+
+  const activeClub = clubs.find((club) => club.id === activeClubId);
+
+  const activeLayerSponsor = placementTarget.startsWith('sponsor:')
+    ? activeClub?.sponsors?.find(
+        (sponsor) => `sponsor:${sponsor.id}` === placementTarget
+      )
+    : null;
+  const activeLayerImageSource =
+    placementTarget === 'badge'
+      ? activeClub?.badge
+      : activeLayerSponsor?.image || null;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeLayerImageSource) {
+      setActiveLayerAspectRatio(1);
+      return undefined;
+    }
+    loadImage(activeLayerImageSource)
+      .then((image) => {
+        if (!cancelled) {
+          setActiveLayerAspectRatio(image.width / image.height);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setActiveLayerAspectRatio(1);
+      });
+    return () => { cancelled = true; };
+  }, [activeLayerImageSource]);
+
+  const activeHistoryKey = `${activeClubId}:${activeGarmentId}`;
+  const activeShopVariantIds = activeClub?.shopVariantIds || {};
+  const activeShopGarmentIds = activeClub?.shopGarmentIds || [];
+  const activeShopGarments = useMemo(
+    () => activeShopGarmentIds
+      .map((id) => garments.find((garment) => garment.id === id))
+      .filter((garment) => garment && (activeShopVariantIds[garment.id] || []).some(
+        (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+      )),
+    [activeShopGarmentIds, activeShopVariantIds, garments]
+  );
+  const filteredShopGarments = activeShopGarments;
+  const activeGarmentLibrary = garments.find(
+    (garment) => garment.id === activeGarmentId
+  );
+  const selectedVariantIdsForActiveGarment = activeGarmentLibrary
+    ? (activeShopVariantIds[activeGarmentLibrary.id] || [])
+    : [];
+  const selectedVariantsForActiveGarment = activeGarmentLibrary
+    ? (activeGarmentLibrary.variants || []).filter((variant) =>
+        selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
+      )
+    : [];
+  const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
+  const [editingVariantId, setEditingVariantId] = useState('');
+  const [editingVariantName, setEditingVariantName] = useState('');
+  const activeGarment = useMemo(() => {
+    if (!activeGarmentLibrary) return undefined;
+    const shopPlacement = activeClub?.shopPlacements?.[activeGarmentLibrary.id];
+    return {
+      ...activeGarmentLibrary,
+      placement: shopPlacement || activeGarmentLibrary.placement || defaultPlacement(),
+    };
+  }, [activeGarmentLibrary, activeClub]);
+  const shopExportCount = activeShopGarments.reduce(
+    (total, garment) => total + (activeShopVariantIds[garment.id] || []).filter(
+      (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+    ).length,
+    0
+  );
+
+  const activeVariant = activeGarment?.variants?.find(
+    (variant) => variant.id === activeVariantId
+  );
+
+  useEffect(() => {
+    if (placementHistoryRef.current.garmentId === activeHistoryKey) return;
+
+    const selectedGarment = garments.find(
+      (garment) => garment.id === activeGarmentId
+    );
+    placementHistoryRef.current = {
+      garmentId: activeHistoryKey,
+      past: [],
+      future: [],
+      snapshot: selectedGarment
+        ? clonePlacementSnapshot(
+            activeClub?.shopPlacements?.[activeGarmentId] || selectedGarment.placement
+          )
+        : null,
+      activeGroupKey: null,
+      lastGroupKey: null,
+      lastChangedAt: 0,
+    };
+    setHistoryStatus({ canUndo: false, canRedo: false });
+  }, [activeHistoryKey, activeClub, garments]);
+
+  const extraBatchVariants = (activeGarment?.variants || []).filter(
+    (variant) =>
+      variant.id !== activeVariantId &&
+      batchVariantIds.includes(variant.id)
+  );
+  const batchExportCount = activeVariant
+    ? 1 + extraBatchVariants.length
+    : 0;
+
+  useEffect(() => {
+    setBatchVariantIds([]);
+  }, [activeGarmentId]);
+
+  useEffect(() => {
+    const nextUrls = {};
+    const createdUrls = [];
+    garments.forEach((garment) => {
+      const firstImage = garment.variants?.find((variant) => variant.image)?.image;
+      if (!firstImage) return;
+      if (typeof firstImage === 'string') {
+        nextUrls[garment.id] = firstImage;
+      } else if (typeof Blob !== 'undefined' && firstImage instanceof Blob) {
+        const objectUrl = URL.createObjectURL(firstImage);
+        nextUrls[garment.id] = objectUrl;
+        createdUrls.push(objectUrl);
+      }
+    });
+    setGarmentPreviewUrls(nextUrls);
+    return () => createdUrls.forEach((url) => URL.revokeObjectURL(url));
+  }, [garments]);
+
+  useEffect(() => {
+    if (!activeVariantId) return;
+    setBatchVariantIds((current) =>
+      current.filter((id) => id !== activeVariantId)
+    );
+  }, [activeVariantId]);
+
+  const filteredClubs = clubs.filter((club) =>
+    club.name?.toLowerCase().includes(clubSearch.trim().toLowerCase())
+  );
+  const filteredGarments = garments.filter((garment) =>
+    garment.name?.toLowerCase().includes(garmentSearch.trim().toLowerCase())
+  );
+
+  const placement = activeGarment?.placement || defaultPlacement();
+  const badgePlacement = placement.badge || defaultPlacement().badge;
+  const activeLayerPlacement =
+    placementTarget === 'badge'
+      ? badgePlacement
+      : placementTarget.startsWith('sponsor:')
+        ? placement.sponsors?.find(
+            (item) => `sponsor:${item.id}` === placementTarget
+          ) || null
+        : null;
+  const activeLayerWarp = getValidWarp(
+    normalizeWarp(activeLayerPlacement?.warp)
+  );
+
+  function beginProjectAction() {
+    projectActionCountRef.current += 1;
+    setProjectActionBusy(true);
+  }
+
+  function endProjectAction() {
+    projectActionCountRef.current = Math.max(
+      0,
+      projectActionCountRef.current - 1
+    );
+    setProjectActionBusy(projectActionCountRef.current > 0);
+  }
+
+  async function toggleShopVariant(garment, variantId, checked) {
+    if (!activeClub || !garment || !variantId) return;
+
+    const currentMap = activeClub.shopVariantIds || {};
+    const currentIds = currentMap[garment.id] || [];
+    const nextIds = checked
+      ? [...new Set([...currentIds, variantId])]
+      : currentIds.filter((id) => id !== variantId);
+    const nextMap = { ...currentMap };
+
+    if (nextIds.length) nextMap[garment.id] = nextIds;
+    else delete nextMap[garment.id];
+
+    const nextGarmentIds = nextIds.length
+      ? [...new Set([...(activeClub.shopGarmentIds || []), garment.id])]
+      : (activeClub.shopGarmentIds || []).filter((id) => id !== garment.id);
+
+    const nextPlacements = { ...(activeClub.shopPlacements || {}) };
+    if (nextIds.length) {
+      nextPlacements[garment.id] = ensureSponsorPlacements(
+        nextPlacements[garment.id] || garment.placement || defaultPlacement(),
+        activeClub.sponsors || []
+      );
+    }
+
+    const updatedClub = {
+      ...activeClub,
+      shopGarmentIds: nextGarmentIds,
+      shopVariantIds: nextMap,
+      shopPlacements: nextPlacements,
+    };
+
+    setClubs((current) => current.map((club) =>
+      club.id === updatedClub.id ? updatedClub : club
+    ));
+
+    try {
+      await saveRecord('clubs', updatedClub);
+      setStatus(checked
+        ? `${garment.name} colour added to this shop`
+        : `${garment.name} colour removed from this shop`
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not update this club shop');
+    }
+  }
+
+  function openGarmentForShop(garment) {
+    if (!garment) return;
+    const returningSelection = returningReviewSelectionRef.current;
+    if (returningSelection?.clubId === activeClub?.id) {
+      returningReviewSelectionRef.current = {
+        clubId: activeClub.id,
+        garmentId: garment.id,
+        variantId: returningSelection.garmentId === garment.id
+          ? returningSelection.variantId
+          : '',
+      };
+    }
+    setActiveGarmentId(garment.id);
+    setActiveVariantId(garment.variants?.[0]?.id || '');
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setEditingVariantId('');
+  }
+
+  function openGarmentForReview(garment, preferredVariantId = '') {
+    if (!garment) return;
+    const selectedIds = activeClub?.shopVariantIds?.[garment.id] || [];
+    const preferredVariant = (garment.variants || []).find(
+      (variant) => variant.id === preferredVariantId &&
+        selectedIds.includes(variant.id) &&
+        !!variant.image
+    );
+    const firstSelectedVariant = preferredVariant || (garment.variants || []).find(
+      (variant) => selectedIds.includes(variant.id) && !!variant.image
+    );
+    setActiveGarmentId(garment.id);
+    setActiveVariantId(firstSelectedVariant?.id || '');
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setEditingVariantId('');
+  }
+
+  function beginRenameVariant(variant) {
+    setEditingVariantId(variant.id);
+    setEditingVariantName(variant.name || '');
+  }
+
+  function cancelRenameVariant() {
+    setEditingVariantId('');
+    setEditingVariantName('');
+  }
+
+  function continueToGarments() {
+    if (!activeClub) return;
+    setWorkflowPage(2);
+    const currentGarmentExists = garments.some((item) => item.id === activeGarmentId);
+    if (!currentGarmentExists && garments.length) {
+      openGarmentForShop(garments[0]);
+    }
+  }
+
+  function continueToReview() {
+    if (!activeClub) return;
+    const selectedGarments = (activeClub.shopGarmentIds || [])
+      .map((id) => garments.find((item) => item.id === id))
+      .filter((garment) => garment && (activeClub.shopVariantIds?.[garment.id] || []).some(
+        (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+      ));
+    if (!selectedGarments.length) {
+      setActiveGarmentId('');
+      setActiveVariantId('');
+      setBatchVariantIds([]);
+      setPreviewReady(false);
+      setWorkflowPage(3);
+      setStatus('Select a garment colour on Page 2 to populate the preview');
+      return;
+    }
+
+    const returningSelection = returningReviewSelectionRef.current;
+    const canRestoreSelection = returningSelection?.clubId === activeClub.id;
+    const nextGarment = (canRestoreSelection && selectedGarments.find(
+      (garment) => garment.id === returningSelection.garmentId
+    )) || selectedGarments[0];
+
+    openGarmentForReview(
+      nextGarment,
+      canRestoreSelection ? returningSelection.variantId : ''
+    );
+    returningReviewSelectionRef.current = null;
+    setBatchVariantIds([]);
+    setWorkflowPage(3);
+  }
+
+  const updateClub = useCallback(async (updatedClub) => {
+    setClubs((current) =>
+      current.map((club) =>
+        club.id === updatedClub.id ? updatedClub : club
+      )
+    );
+
+    try {
+      await saveRecord('clubs', updatedClub);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save club changes');
+    }
+  }, []);
+
+  const updateGarment = useCallback((updatedGarment, options = {}) => {
+    const previousGarment = garments.find(
+      (garment) => garment.id === updatedGarment.id
+    );
+    const libraryUpdatedGarment = previousGarment
+      ? {
+          ...updatedGarment,
+          placement: previousGarment.placement || defaultPlacement(),
+        }
+      : updatedGarment;
+    const libraryPlacement = previousGarment?.placement || defaultPlacement();
+    const currentShopPlacement = previousGarment
+      ? activeClub?.shopPlacements?.[updatedGarment.id] || libraryPlacement
+      : null;
+    const nextShopPlacement = previousGarment
+      ? clonePlacementSnapshot(updatedGarment.placement)
+      : null;
+    const placementChanged = !!previousGarment &&
+      JSON.stringify(currentShopPlacement) !== JSON.stringify(nextShopPlacement);
+
+    if (previousGarment) {
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = true;
+      const history = placementHistoryRef.current;
+
+      const updatedHistoryKey = `${activeClub?.id || ''}:${updatedGarment.id}`;
+      if (history.garmentId !== updatedHistoryKey) {
+        placementHistoryRef.current = {
+          garmentId: updatedHistoryKey,
+          past: [],
+          future: [],
+          snapshot: clonePlacementSnapshot(currentShopPlacement),
+          activeGroupKey: null,
+          lastGroupKey: null,
+          lastChangedAt: 0,
+        };
+      }
+
+      const activeHistory = placementHistoryRef.current;
+      const before = activeHistory.snapshot ||
+        clonePlacementSnapshot(currentShopPlacement);
+      const after = clonePlacementSnapshot(updatedGarment.placement);
+
+      if (JSON.stringify(before) !== JSON.stringify(after)) {
+        if (options.skipHistory) {
+          activeHistory.snapshot = after;
+          activeHistory.activeGroupKey = null;
+          activeHistory.lastGroupKey = null;
+          activeHistory.lastChangedAt = 0;
+
+          if (!options.preserveHistory) {
+            activeHistory.past = [];
+            activeHistory.future = [];
+          }
+        } else {
+          const groupKey =
+            options.historyGroupKey || activeHistory.activeGroupKey || null;
+          const now = Date.now();
+          const sameEditGroup =
+            !!groupKey &&
+            activeHistory.lastGroupKey === groupKey &&
+            (
+              activeHistory.activeGroupKey === groupKey ||
+              now - activeHistory.lastChangedAt <= 850
+            );
+
+          if (!sameEditGroup) {
+            activeHistory.past.push(before);
+            if (activeHistory.past.length > MAX_HISTORY_STEPS) {
+              activeHistory.past.shift();
+            }
+          }
+
+          activeHistory.snapshot = after;
+          activeHistory.future = [];
+          activeHistory.lastGroupKey = groupKey;
+          activeHistory.lastChangedAt = now;
+        }
+
+        setHistoryStatus({
+          canUndo: activeHistory.past.length > 0,
+          canRedo: activeHistory.future.length > 0,
+        });
+      }
+    }
+
+    setGarments((current) =>
+      current.map((garment) =>
+        garment.id === updatedGarment.id ? libraryUpdatedGarment : garment
+      )
+    );
+
+    if (previousGarment && placementChanged && activeClub) {
+      setClubs((current) => current.map((club) =>
+        club.id === activeClub?.id
+          ? {
+              ...club,
+              shopPlacements: {
+                ...(club.shopPlacements || {}),
+                [updatedGarment.id]: nextShopPlacement,
+              },
+            }
+          : club
+      ));
+    }
+  }, [garments, activeClub]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        const [storedClubs, storedGarments, storedLayoutPresets] = await Promise.all([
+          getAllRecords('clubs'),
+          getAllRecords('garments'),
+          getAllRecords('layoutPresets'),
+        ]);
+
+        if (cancelled) return;
+
+        const upgradedClubs = storedClubs.map((club) => ({
+          ...club,
+          sponsors: club.sponsors || [],
+          shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
+          shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
+            ? club.shopPlacements
+            : {},
+          shopVariantIds: club.shopVariantIds && typeof club.shopVariantIds === 'object'
+            ? club.shopVariantIds
+            : {},
+        }));
+
+        const upgradedGarments = storedGarments.map((garment) => {
+          const storedGarmentPlacement = garment.placement?.garment || {};
+          const storedScale = Number(storedGarmentPlacement.scale);
+          // Migrate only the old default size. Keep any user-adjusted scale intact.
+          const migratedScale =
+            !Number.isFinite(storedScale) ||
+            Math.abs(storedScale - 1.03) < 0.0001
+              ? 1.29
+              : storedScale;
+
+          const mergedPlacement = {
+            ...defaultPlacement(),
+            ...(garment.placement || {}),
+            garment: {
+              ...defaultPlacement().garment,
+              ...storedGarmentPlacement,
+              scale: migratedScale,
+            },
+            badge: {
+              ...defaultPlacement().badge,
+              ...(garment.placement?.badge || {}),
+            },
+            sponsors: garment.placement?.sponsors || [],
+          };
+
+          mergedPlacement.badge.warp = normalizeWarp(
+            mergedPlacement.badge.warp
+          );
+
+          return {
+            ...garment,
+            variants: garment.variants || [],
+            placement: mergedPlacement,
+          };
+        });
+
+        setClubs(upgradedClubs);
+        setGarments(upgradedGarments);
+        setLayoutPresets(storedLayoutPresets);
+
+        if (upgradedClubs.length) {
+          setActiveClubId(upgradedClubs[0].id);
+        }
+
+        if (upgradedGarments.length) {
+          const firstGarment = upgradedGarments[0];
+
+          setActiveGarmentId(firstGarment.id);
+          setPlacementTarget('badge');
+
+          if (firstGarment.variants?.length) {
+            setActiveVariantId(firstGarment.variants[0].id);
+          }
+        }
+
+        setStatus('Your studio is ready');
+      } catch (error) {
+        console.error(error);
+        setStatus('Could not load your saved studio data');
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeGarment || !activeGarmentLibrary || !activeClub || isRestoring || restoreInProgressRef.current) return;
+
+    const saveVersion = ++autosaveVersionRef.current;
+    autosavePendingRef.current = true;
+
+    const timer = window.setTimeout(async () => {
+      if (restoreInProgressRef.current) return;
+
+      autosaveInFlightRef.current = true;
+      try {
+        await writeRecordCollections({
+          clubs: [activeClub],
+          garments: [activeGarmentLibrary],
+        });
+        if (saveVersion === autosaveVersionRef.current) {
+          autosavePendingRef.current = false;
+        }
+      } catch (error) {
+        console.error(error);
+        autosavePendingRef.current = true;
+        setStatus('Could not save club shop changes');
+      } finally {
+        autosaveInFlightRef.current = false;
+      }
+    }, 160);
+
+    return () => window.clearTimeout(timer);
+  }, [activeGarment, activeGarmentLibrary, activeClub, isRestoring]);
+
+  // Browsers cannot await IndexedDB writes during tab/window shutdown.
+  // Warn only while data is still saving, and make a final best-effort write
+  // when the document is hidden or the page is being unloaded.
+  useEffect(() => {
+    function flushWorkspaceOnExit() {
+      const saveVersion = autosaveVersionRef.current;
+      autosaveInFlightRef.current = true;
+
+      writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      })
+        .then(() => {
+          if (saveVersion === autosaveVersionRef.current) {
+            autosavePendingRef.current = false;
+          }
+        })
+        .catch((error) => {
+          console.error('Final workspace save failed:', error);
+          autosavePendingRef.current = true;
+        })
+        .finally(() => {
+          autosaveInFlightRef.current = false;
+        });
+    }
+
+    function handleBeforeUnload(event) {
+      if (
+        !autosavePendingRef.current &&
+        !autosaveInFlightRef.current &&
+        pendingDatabaseWrites === 0 &&
+        projectActionCountRef.current === 0
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.returnValue = '';
+    }
+
+    function handleVisibilityChange() {
+      if (
+        document.visibilityState === 'hidden' &&
+        (
+          autosavePendingRef.current ||
+          autosaveInFlightRef.current ||
+          pendingDatabaseWrites > 0 ||
+          projectActionCountRef.current > 0
+        )
+      ) {
+        flushWorkspaceOnExit();
+      }
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', flushWorkspaceOnExit);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', flushWorkspaceOnExit);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [clubs, garments, layoutPresets]);
+
+  // Keep the previous canvas visible until the latest composition is ready.
+  useEffect(() => {
+    let cancelled = false;
+    const requestId = ++previewRequestRef.current;
+
+    async function drawPreview() {
+      if (workflowPage !== 3) {
+        setPreviewReady(false);
+        return;
+      }
+
+      const canvas = previewRef.current;
+      if (!canvas) {
+        setPreviewReady(false);
+        return;
+      }
+
+      const context = canvas.getContext('2d');
+
+      if (!activeClub || !activeGarment || !activeVariant?.image) {
+        context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        setPreviewReady(false);
+        return;
+      }
+
+      try {
+        const composition = await makeComposition(
+          activeClub,
+          activeGarment,
+          activeVariant
+        );
+
+        if (
+          cancelled ||
+          requestId !== previewRequestRef.current ||
+          !previewRef.current
+        ) {
+          return;
+        }
+
+        const currentContext = previewRef.current.getContext('2d');
+        currentContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        currentContext.drawImage(composition, 0, 0);
+        setPreviewReady(true);
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error(error);
+        setStatus('Preview could not be generated');
+      }
+    }
+
+    drawPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeClub, activeGarment, activeVariant, workflowPage]);
+
+  function openClubSetup(club = null) {
+    const defaultKitColours = [createDefaultKitColour()];
+    setClubDraft(club
+      ? {
+          ...club,
+          sponsors: Array.isArray(club.sponsors) ? club.sponsors.map((sponsor) => ({ ...sponsor })) : [],
+          kitColours: Array.isArray(club.kitColours) && club.kitColours.length
+            ? club.kitColours.map((kit) => ({ ...kit }))
+            : defaultKitColours,
+        }
+      : {
+          id: null,
+          name: '',
+          background: '',
+          badge: '',
+          sponsors: [],
+          kitColours: defaultKitColours,
+          shopGarmentIds: [],
+          shopPlacements: {},
+          shopVariantIds: {},
+          createdAt: null,
+        }
+    );
+    setWorkflowPage(4);
+  }
+
+  function updateClubDraft(field, value) {
+    setClubDraft((current) => current ? { ...current, [field]: value } : current);
+  }
+
+  async function uploadClubDraftImage(field, file) {
+    if (!file || !file.type?.startsWith('image/')) return;
+    try {
+      const image = await fileToDataUrl(file);
+      setClubDraft((current) => current ? { ...current, [field]: image } : current);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not read the selected image');
+    }
+  }
+
+  function removeClubDraftImage(field) {
+    updateClubDraft(field, '');
+  }
+
+  async function addClubDraftSponsors(files) {
+    const selectedFiles = Array.from(files || []).filter(
+      (file) => file && file.type?.startsWith('image/')
+    );
+    if (!selectedFiles.length) return;
+
+    try {
+      const sponsors = await Promise.all(selectedFiles.map(async (file) => ({
+        id: makeId(),
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        image: await fileToDataUrl(file),
+      })));
+      setClubDraft((current) => current
+        ? { ...current, sponsors: [...(current.sponsors || []), ...sponsors] }
+        : current
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('One or more sponsor images could not be read');
+    }
+  }
+
+  function updateClubDraftSponsor(sponsorId, name) {
+    setClubDraft((current) => current ? {
+      ...current,
+      sponsors: (current.sponsors || []).map((sponsor) =>
+        sponsor.id === sponsorId ? { ...sponsor, name } : sponsor
+      ),
+    } : current);
+  }
+
+  function removeClubDraftSponsor(sponsorId) {
+    setClubDraft((current) => current ? {
+      ...current,
+      sponsors: (current.sponsors || []).filter((sponsor) => sponsor.id !== sponsorId),
+    } : current);
+  }
+
+  function updateClubDraftKit(kitId, field, value) {
+    setClubDraft((current) => current ? {
+      ...current,
+      kitColours: (current.kitColours || []).map((kit) =>
+        kit.id === kitId ? { ...kit, [field]: value } : kit
+      ),
+    } : current);
+  }
+
+  function addClubDraftKit() {
+    setClubDraft((current) => {
+      if (!current) return current;
+      const kits = current.kitColours || [];
+      const standardNames = ['Home', 'Away', 'Third'];
+      const name = standardNames.find((candidate) =>
+        !kits.some((kit) => String(kit.name || '').toLowerCase() === candidate.toLowerCase())
+      ) || `Kit ${kits.length + 1}`;
+      return {
+        ...current,
+        kitColours: [...kits, createDefaultKitColour(name)],
+      };
+    });
+  }
+
+  function removeClubDraftKit(kitId) {
+    setClubDraft((current) => {
+      if (!current || (current.kitColours || []).length <= 1) return current;
+      return {
+        ...current,
+        kitColours: current.kitColours.filter((kit) => kit.id !== kitId),
+      };
+    });
+  }
+
+  function cancelClubSetup() {
+    setClubDraft(null);
+    setWorkflowPage(1);
+  }
+
+  async function saveClubSetup() {
+    if (!clubDraft || clubDraftSaving) return;
+    const name = String(clubDraft.name || '').trim();
+    if (!name) {
+      setStatus('Enter a club name before saving');
+      return;
+    }
+
+    setClubDraftSaving(true);
+    beginProjectAction();
+    try {
+      const existingClub = clubDraft.id
+        ? clubs.find((club) => club.id === clubDraft.id)
+        : null;
+      const kitColours = (clubDraft.kitColours || []).map((kit, index) => ({
+        id: kit.id || makeId(),
+        name: String(kit.name || '').trim() || `Kit ${index + 1}`,
+        primary: kit.primary || '#263b30',
+        secondary: kit.secondary || '#ffffff',
+      }));
+      const nextClub = {
+        ...(existingClub || {}),
+        ...clubDraft,
+        id: existingClub?.id || makeId(),
+        name,
+        background: clubDraft.background || '',
+        badge: clubDraft.badge || '',
+        sponsors: (clubDraft.sponsors || []).filter((sponsor) => sponsor.image).map((sponsor) => ({
+          ...sponsor,
+          name: String(sponsor.name || '').trim() || 'Sponsor',
+        })),
+        kitColours: kitColours.length ? kitColours : [createDefaultKitColour()],
+        shopGarmentIds: existingClub?.shopGarmentIds || clubDraft.shopGarmentIds || [],
+        shopPlacements: { ...(existingClub?.shopPlacements || clubDraft.shopPlacements || {}) },
+        shopVariantIds: existingClub?.shopVariantIds || clubDraft.shopVariantIds || {},
+        createdAt: existingClub?.createdAt || clubDraft.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      // Keep each selected shop garment's sponsor placement records in step with the setup artwork.
+      const placementGarmentIds = new Set([
+        ...Object.keys(nextClub.shopPlacements),
+        ...(nextClub.shopGarmentIds || []),
+      ]);
+      placementGarmentIds.forEach((garmentId) => {
+        const garment = garments.find((item) => item.id === garmentId);
+        const sourcePlacement = nextClub.shopPlacements[garmentId] ||
+          garment?.placement ||
+          defaultPlacement();
+        nextClub.shopPlacements[garmentId] = ensureSponsorPlacements(
+          sourcePlacement,
+          nextClub.sponsors
+        );
+      });
+
+      await saveRecord('clubs', nextClub);
+      setClubs((current) => existingClub
+        ? current.map((club) => club.id === nextClub.id ? nextClub : club)
+        : [...current, nextClub]
+      );
+      setActiveClubId(nextClub.id);
+      setClubDraft(null);
+      setWorkflowPage(1);
+      setStatus(existingClub ? `${name} updated` : `${name} created`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save club setup');
+    } finally {
+      setClubDraftSaving(false);
+      endProjectAction();
+    }
+  }
+
+  async function removeClub(clubId) {
+    const club = clubs.find((item) => item.id === clubId);
+    if (!club) return;
+
+    if (!window.confirm(
+      `Delete "${club.name}" and its background, badge and sponsor logos?`
+    )) return;
+
+    try {
+      await deleteRecord('clubs', clubId);
+      const remaining = clubs.filter((item) => item.id !== clubId);
+      setClubs(remaining);
+
+      if (activeClubId === clubId) {
+        setActiveClubId(remaining[0]?.id || '');
+        setPlacementTarget('badge');
+        setWarpEditMode(false);
+      }
+
+      setStatus(`${club.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete club');
+    }
+  }
+
+  async function createGarment() {
+    const name = garmentName.trim();
+
+    if (!name) {
+      setStatus('Enter a garment name first');
+      return;
+    }
+
+    const garment = {
+      id: makeId(),
+      name,
+      variants: [],
+      placement: defaultPlacement(),
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      await saveRecord('garments', garment);
+      setGarments((current) => [...current, garment]);
+      setActiveGarmentId(garment.id);
+      setActiveVariantId('');
+      setGarmentName('');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+      setStatus(`${name} added`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not create garment');
+    }
+  }
+
+  async function removeGarment(garmentId) {
+    const garment = garments.find((item) => item.id === garmentId);
+    if (!garment) return;
+    if (!window.confirm(`Delete "${garment.name}" and all its colour images?`)) return;
+
+    try {
+      await deleteRecord('garments', garmentId);
+      const remaining = garments.filter((item) => item.id !== garmentId);
+      setGarments(remaining);
+
+      const updatedClubs = clubs.map((club) => {
+        const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
+        delete nextShopVariantIds[garmentId];
+        const nextShopPlacements = { ...(club.shopPlacements || {}) };
+        delete nextShopPlacements[garmentId];
+        return {
+          ...club,
+          shopGarmentIds: (club.shopGarmentIds || []).filter((id) => id !== garmentId),
+          shopVariantIds: nextShopVariantIds,
+          shopPlacements: nextShopPlacements,
+        };
+      });
+      setClubs(updatedClubs);
+      await Promise.all(updatedClubs.map((club) => saveRecord('clubs', club)));
+
+      if (activeGarmentId === garmentId) {
+        const nextGarment = remaining[0];
+        setActiveGarmentId(nextGarment?.id || '');
+        setActiveVariantId(nextGarment?.variants?.[0]?.id || '');
+        setPlacementTarget('badge');
+        setWarpEditMode(false);
+      }
+
+      setStatus(`${garment.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete garment');
+    }
+  }
+
+  async function removeGarmentVariant(variantId) {
+    if (!activeGarment) return;
+    const variant = activeGarment.variants?.find((item) => item.id === variantId);
+    if (!variant) return;
+    if (!window.confirm(`Delete the colour image "${variant.name}"?`)) return;
+
+    const remainingVariants = activeGarment.variants.filter((item) => item.id !== variantId);
+    const updatedGarment = { ...activeGarment, variants: remainingVariants };
+
+    try {
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
+      updateGarment(updatedGarment);
+      setBatchVariantIds((current) =>
+        current.filter((id) => id !== variantId)
+      );
+
+      if (activeClub?.shopVariantIds?.[activeGarment.id]?.includes(variantId)) {
+        const remainingShopVariantIds = activeClub.shopVariantIds[activeGarment.id]
+          .filter((id) => id !== variantId);
+        const nextShopVariantIds = { ...(activeClub.shopVariantIds || {}) };
+        if (remainingShopVariantIds.length) {
+          nextShopVariantIds[activeGarment.id] = remainingShopVariantIds;
+        } else {
+          delete nextShopVariantIds[activeGarment.id];
+        }
+        const updatedClub = {
+          ...activeClub,
+          shopVariantIds: nextShopVariantIds,
+          shopGarmentIds: remainingShopVariantIds.length
+            ? (activeClub.shopGarmentIds || [])
+            : (activeClub.shopGarmentIds || []).filter((id) => id !== activeGarment.id),
+        };
+        setClubs((current) => current.map((club) =>
+          club.id === updatedClub.id ? updatedClub : club
+        ));
+        await saveRecord('clubs', updatedClub);
+      }
+
+      if (activeVariantId === variantId) {
+        setActiveVariantId(remainingVariants[0]?.id || '');
+      }
+
+      setStatus(`${variant.name} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete colour image');
+    }
+  }
+
+  async function uploadClubImage(field, file) {
+    if (!activeClub || !file) return;
+
+    beginProjectAction();
+    try {
+      const image = await fileToDataUrl(file);
+
+      await updateClub({
+        ...activeClub,
+        [field]: image,
+      });
+
+      setStatus(
+        field === 'background' ? 'Background uploaded' : 'Badge uploaded'
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('Image upload failed');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function addSponsor(file) {
+    if (!activeClub || !file) return;
+
+    beginProjectAction();
+    try {
+      const image = await fileToDataUrl(file);
+
+      const sponsor = {
+        id: makeId(),
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        image,
+      };
+
+      const updatedClub = {
+        ...activeClub,
+        sponsors: [...(activeClub.sponsors || []), sponsor],
+      };
+
+      const currentPlacement =
+        activeGarment?.placement || defaultPlacement();
+
+      const sponsorPlacement = {
+        id: sponsor.id,
+        x: 600,
+        y: 570 + (updatedClub.sponsors.length - 1) * 100,
+        size: 190,
+        rotation: 0,
+        skewX: 0,
+        skewY: 0,
+      };
+
+      await updateClub(updatedClub);
+
+      if (activeGarment) {
+        const updatedGarment = {
+          ...activeGarment,
+          placement: {
+            ...currentPlacement,
+            sponsors: [
+              ...(currentPlacement.sponsors || []),
+              sponsorPlacement,
+            ],
+          },
+        };
+
+        updateGarment(updatedGarment, { skipHistory: true });
+      }
+
+      setPlacementTarget(`sponsor:${sponsor.id}`);
+      setWarpEditMode(false);
+      setStatus('Sponsor logo added');
+    } catch (error) {
+      console.error(error);
+      setStatus('Sponsor upload failed');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function removeSponsor(sponsorId) {
+    if (!activeClub) return;
+
+    const updatedClub = {
+      ...activeClub,
+      sponsors: (activeClub.sponsors || []).filter(
+        (sponsor) => sponsor.id !== sponsorId
+      ),
+    };
+
+    await updateClub(updatedClub);
+
+    if (activeGarment) {
+      const updatedGarment = {
+        ...activeGarment,
+        placement: {
+          ...activeGarment.placement,
+          sponsors: (activeGarment.placement?.sponsors || []).filter(
+            (item) => item.id !== sponsorId
+          ),
+        },
+      };
+
+      updateGarment(updatedGarment, { skipHistory: true });
+    }
+
+    if (placementTarget === `sponsor:${sponsorId}`) {
+      setPlacementTarget('garment');
+      setWarpEditMode(false);
+    }
+
+    setStatus('Sponsor removed');
+  }
+
+  async function addGarmentVariants(files) {
+    if (!activeGarment) return;
+
+    const selectedFiles = Array.from(files || []).filter(
+      (file) => file && file.type?.startsWith('image/')
+    );
+    if (!selectedFiles.length) return;
+
+    const variants = selectedFiles.map((file) => ({
+      id: makeId(),
+      name: 'New Colour',
+      image: file,
+      createdAt: new Date().toISOString(),
+    }));
+
+    const updatedGarment = {
+      ...activeGarment,
+      variants: [...(activeGarment.variants || []), ...variants],
+    };
+
+    beginProjectAction();
+    try {
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
+      updateGarment(updatedGarment);
+      setActiveVariantId(variants[variants.length - 1].id);
+      setStatus(
+        variants.length === 1
+          ? 'Garment colour added'
+          : `${variants.length} garment colours added`
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save garment colours');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function renameGarmentVariant(variantId, enteredName) {
+    if (!activeGarment || workflowPage !== 2) return;
+
+    const name = String(enteredName || '').trim();
+    if (!name) {
+      setStatus('Colour name cannot be empty');
+      return false;
+    }
+
+    const updatedGarment = {
+      ...activeGarment,
+      variants: activeGarment.variants.map((item) =>
+        item.id === variantId ? { ...item, name } : item
+      ),
+    };
+
+    beginProjectAction();
+    try {
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: activeGarmentLibrary?.placement || defaultPlacement(),
+      });
+      updateGarment(updatedGarment);
+      setStatus(`Colour renamed to "${name}"`);
+      cancelRenameVariant();
+      return true;
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not rename garment colour');
+      return false;
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  function currentTargetPlacement() {
+    if (!activeGarment) return null;
+
+    const current = activeGarment.placement || defaultPlacement();
+
+    if (placementTarget === 'garment') {
+      return current.garment;
+    }
+
+    if (placementTarget === 'badge') {
+      return getTemplateBadgePlacement(current.badge);
+    }
+
+    if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      return current.sponsors?.find(
+        (item) => item.id === sponsorId
+      ) || null;
+    }
+
+    return null;
+  }
+
+  function updateTargetPlacement(field, value) {
+    if (!activeGarment) return;
+
+    if (value === '' || value === null || !Number.isFinite(Number(value))) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const numericValue = Number(value);
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'garment') {
+      updatedPlacement.garment = {
+        ...current.garment,
+        [field]: numericValue,
+      };
+    } else if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...getTemplateBadgePlacement(current.badge),
+        [field]: numericValue,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId
+          ? { ...item, [field]: numericValue }
+          : item
+      );
+    }
+
+    updateGarment(
+      {
+        ...activeGarment,
+        placement: updatedPlacement,
+      },
+      { historyGroupKey: `field:${activeGarment.id}:${placementTarget}:${field}` }
+    );
+  }
+
+  function updateTargetPosition(x, y) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'garment') {
+      updatedPlacement.garment = {
+        ...current.garment,
+        x,
+        y,
+      };
+    } else if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...getTemplateBadgePlacement(current.badge),
+        x,
+        y,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId
+          ? { ...item, x, y }
+          : item
+      );
+    }
+
+    updateGarment(
+      {
+        ...activeGarment,
+        placement: updatedPlacement,
+      },
+      {
+        historyGroupKey:
+          placementHistoryRef.current.activeGroupKey ||
+          `canvas:${activeGarment.id}:${placementTarget}`,
+      }
+    );
+  }
+
+  function updateTargetWarp(updatedWarp) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const updatedPlacement = { ...current };
+
+    if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...getTemplateBadgePlacement(current.badge),
+        warp: updatedWarp,
+      };
+    } else if (placementTarget.startsWith('sponsor:')) {
+      const sponsorId = placementTarget.split(':')[1];
+      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
+        item.id === sponsorId ? { ...item, warp: updatedWarp } : item
+      );
+    } else {
+      return;
+    }
+
+    updateGarment({
+      ...activeGarment,
+      placement: updatedPlacement,
+    }, {
+      historyGroupKey:
+        placementHistoryRef.current.activeGroupKey ||
+        `warp:${activeGarment.id}:${placementTarget}`,
+    });
+  }
+
+  function enableLayerWarp() {
+    if (!activeLayerImageSource) return;
+    updateTargetWarp(createAutoWarp());
+    setWarpEditMode(true);
+    setStatus('Badge Warp enabled for selected artwork');
+  }
+
+  function disableLayerWarp() {
+    if (!activeLayerPlacement?.warp) return;
+
+    updateTargetWarp({
+      ...normalizeWarp(activeLayerPlacement.warp),
+      enabled: false,
+    });
+
+    setWarpEditMode(false);
+    setStatus('Badge Warp switched off');
+  }
+
+  function resetLayerWarp() {
+    updateTargetWarp(createAutoWarp());
+    setWarpEditMode(true);
+    setStatus('Artwork corners reset');
+  }
+
+  function updateWarpPoint(index, x, y) {
+    if (!activeGarment || !activeLayerWarp) return;
+
+    const updatedPoints = activeLayerWarp.points.map((point, pointIndex) =>
+      pointIndex === index ? { x, y } : point
+    );
+
+    updateTargetWarp({
+      ...activeLayerWarp,
+      points: updatedPoints,
+    });
+  }
+
+  function selectTarget(target) {
+    setPlacementTarget(target);
+    setWarpEditMode(false);
+  }
+
+  function beginHistoryGroup(groupKey) {
+    placementHistoryRef.current.activeGroupKey = groupKey;
+  }
+
+  function endHistoryGroup(groupKey) {
+    const history = placementHistoryRef.current;
+    if (!groupKey || history.activeGroupKey === groupKey) {
+      history.activeGroupKey = null;
+      history.lastGroupKey = null;
+      history.lastChangedAt = 0;
+    }
+  }
+
+  const undoPlacement = useCallback(() => {
+    const history = placementHistoryRef.current;
+    if (
+      !activeGarment ||
+      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
+      history.past.length === 0
+    ) {
+      return;
+    }
+
+    const previous = history.past.pop();
+    history.future.push(clonePlacementSnapshot(history.snapshot));
+    history.snapshot = clonePlacementSnapshot(previous);
+    history.activeGroupKey = null;
+    history.lastGroupKey = null;
+    history.lastChangedAt = 0;
+    dragRef.current = null;
+    warpDragRef.current = null;
+
+    updateGarment(
+      { ...activeGarment, placement: clonePlacementSnapshot(previous) },
+      { skipHistory: true, preserveHistory: true }
+    );
+    setHistoryStatus({
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
+    });
+    setStatus('Undo applied');
+  }, [activeClub, activeGarment, updateGarment]);
+
+  const redoPlacement = useCallback(() => {
+    const history = placementHistoryRef.current;
+    if (
+      !activeGarment ||
+      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
+      history.future.length === 0
+    ) {
+      return;
+    }
+
+    const next = history.future.pop();
+    history.past.push(clonePlacementSnapshot(history.snapshot));
+    if (history.past.length > MAX_HISTORY_STEPS) history.past.shift();
+    history.snapshot = clonePlacementSnapshot(next);
+    history.activeGroupKey = null;
+    history.lastGroupKey = null;
+    history.lastChangedAt = 0;
+    dragRef.current = null;
+    warpDragRef.current = null;
+
+    updateGarment(
+      { ...activeGarment, placement: clonePlacementSnapshot(next) },
+      { skipHistory: true, preserveHistory: true }
+    );
+    setHistoryStatus({
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
+    });
+    setStatus('Redo applied');
+  }, [activeGarment, updateGarment]);
+
+  function getPointerPosition(event) {
+    const canvas = previewRef.current;
+    if (!canvas) return null;
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * CANVAS_SIZE,
+      y: ((event.clientY - rect.top) / rect.height) * CANVAS_SIZE,
+    };
+  }
+
+  function handlePointerDown(event) {
+    if (!activeGarment || !activeVariant || warpEditMode) return;
+
+    const position = getPointerPosition(event);
+    const target = currentTargetPlacement();
+
+    if (!position || !target) return;
+
+    const historyGroupKey = `canvas:${activeGarment.id}:${placementTarget}`;
+    beginHistoryGroup(historyGroupKey);
+
+    dragRef.current = {
+      startX: position.x,
+      startY: position.y,
+      originalX: target.x,
+      originalY: target.y,
+      historyGroupKey,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handlePointerMove(event) {
+    if (!dragRef.current) return;
+
+    const position = getPointerPosition(event);
+    if (!position) return;
+
+    const drag = dragRef.current;
+
+    updateTargetPosition(
+      drag.originalX + position.x - drag.startX,
+      drag.originalY + position.y - drag.startY
+    );
+  }
+
+  function handlePointerUp() {
+    if (dragRef.current?.historyGroupKey) {
+      endHistoryGroup(dragRef.current.historyGroupKey);
+    }
+    dragRef.current = null;
+  }
+
+  function getWarpCanvasPoints() {
+    if (!activeLayerWarp || !activeLayerPlacement) return [];
+
+    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
+    const cosine = Math.cos(rotation);
+    const sine = Math.sin(rotation);
+    const size = activeLayerPlacement.size || 110;
+    const width = size * Math.min(1, activeLayerAspectRatio);
+    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
+    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
+    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
+
+    return activeLayerWarp.points.map((point) => {
+      const localX = (point.x - 0.5) * width;
+      const localY = (point.y - 0.5) * height;
+      const skewedX = localX + horizontalSkew * localY;
+      const skewedY = verticalSkew * localX + localY;
+
+      return {
+        x:
+          activeLayerPlacement.x +
+          skewedX * cosine -
+          skewedY * sine,
+        y:
+          activeLayerPlacement.y +
+          skewedX * sine +
+          skewedY * cosine,
+      };
+    });
+  }
+
+  function handleWarpPointerDown(event, pointIndex) {
+    event.stopPropagation();
+
+    if (!activeLayerWarp) return;
+
+    const historyGroupKey = `warp:${activeGarmentId}`;
+    beginHistoryGroup(historyGroupKey);
+
+    warpDragRef.current = {
+      pointIndex,
+      pointerId: event.pointerId,
+      historyGroupKey,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleWarpPointerMove(event) {
+    if (!warpDragRef.current || !activeLayerWarp || !activeLayerPlacement) return;
+
+    const position = getPointerPosition(event);
+    if (!position) return;
+
+    const { pointIndex } = warpDragRef.current;
+
+    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
+    const cosine = Math.cos(rotation);
+    const sine = Math.sin(rotation);
+    const size = activeLayerPlacement.size || 110;
+    const width = size * Math.min(1, activeLayerAspectRatio);
+    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
+    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
+    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
+
+    const worldX = position.x - activeLayerPlacement.x;
+    const worldY = position.y - activeLayerPlacement.y;
+
+    const rotatedX = worldX * cosine + worldY * sine;
+    const rotatedY = -worldX * sine + worldY * cosine;
+    const determinant = 1 - horizontalSkew * verticalSkew;
+    const localX = (rotatedX - horizontalSkew * rotatedY) / determinant;
+    const localY = (-verticalSkew * rotatedX + rotatedY) / determinant;
+
+    const normalizedX = Math.max(
+      -0.25,
+      Math.min(1.25, localX / width + 0.5)
+    );
+
+    const normalizedY = Math.max(
+      -0.25,
+      Math.min(1.25, localY / height + 0.5)
+    );
+
+    updateWarpPoint(pointIndex, normalizedX, normalizedY);
+  }
+
+  function handleWarpPointerUp() {
+    if (warpDragRef.current?.historyGroupKey) {
+      endHistoryGroup(warpDragRef.current.historyGroupKey);
+    }
+    warpDragRef.current = null;
+  }
+
+  function changePreviewZoom(amount) {
+    setPreviewZoom((current) =>
+      Math.min(
+        2.5,
+        Math.max(0.5, Math.round((current + amount) * 100) / 100)
+      )
+    );
+  }
+
+  function resetPreviewZoom() {
+    setPreviewZoom(1);
+  }
+
+  async function saveLayoutPreset() {
+    if (!activeGarment) {
+      setStatus('Choose a garment before saving a layout');
+      return;
+    }
+
+    const name = layoutPresetName.trim();
+    if (!name) {
+      setStatus('Enter a name for this layout preset');
+      return;
+    }
+
+    const current = activeGarment.placement || defaultPlacement();
+    const sponsors = (activeClub?.sponsors || []).map((sponsor, index) => {
+      const position = current.sponsors?.find(
+        (item) => item.id === sponsor.id
+      );
+
+      if (!position) return null;
+
+      return {
+        index,
+        x: position.x,
+        y: position.y,
+        size: position.size,
+        rotation: position.rotation || 0,
+        skewX: readSkewValue(position, 'skewX'),
+        skewY: readSkewValue(position, 'skewY'),
+        warp: position.warp
+          ? {
+              ...position.warp,
+              points: position.warp.points?.map((point) => ({ ...point })),
+            }
+          : null,
+      };
+    }).filter(Boolean);
+
+    const badge = {
+      ...defaultPlacement().badge,
+      ...(current.badge || {}),
+      skewX: readSkewValue(current.badge, 'skewX'),
+      skewY: readSkewValue(current.badge, 'skewY'),
+      warp: current.badge?.warp
+        ? {
+            ...current.badge.warp,
+            points: current.badge.warp.points?.map((point) => ({ ...point })),
+          }
+        : null,
+    };
+
+    const preset = {
+      id: makeId(),
+      name: name.slice(0, 60),
+      createdAt: new Date().toISOString(),
+      placement: {
+        badge,
+        sponsors,
+      },
+    };
+
+    try {
+      await saveRecord('layoutPresets', preset);
+      setLayoutPresets((currentPresets) => [...currentPresets, preset]);
+      setLayoutPresetName('');
+      setStatus(`Layout preset "${preset.name}" saved`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save layout preset');
+    }
+  }
+
+  function applySavedLayoutPreset(preset) {
+    if (!activeGarment) return;
+
+    const current = activeGarment.placement || defaultPlacement();
+    const savedPlacement = preset.placement || {};
+    const savedSponsors = savedPlacement.sponsors || [];
+    const sponsors = activeClub?.sponsors || [];
+
+    const positionedSponsors = sponsors.map((sponsor, index) => {
+      const existing = current.sponsors?.find(
+        (item) => item.id === sponsor.id
+      );
+      const fallback = existing || {
+        x: 600,
+        y: 570 + index * 100,
+        size: 190,
+        rotation: 0,
+      };
+      const savedPosition = savedSponsors.find(
+        (item) => item.index === index
+      );
+
+      return {
+        ...fallback,
+        ...(savedPosition
+          ? {
+              x: savedPosition.x,
+              y: savedPosition.y,
+              size: savedPosition.size,
+              rotation: savedPosition.rotation || 0,
+              skewX: readSkewValue(
+                savedPosition,
+                'skewX',
+                readSkewValue(fallback, 'skewX')
+              ),
+              skewY: readSkewValue(
+                savedPosition,
+                'skewY',
+                readSkewValue(fallback, 'skewY')
+              ),
+              warp: savedPosition.warp
+                ? {
+                    ...savedPosition.warp,
+                    points: savedPosition.warp.points?.map((point) => ({ ...point })),
+                  }
+                : fallback.warp || null,
+            }
+          : {}),
+        id: sponsor.id,
+      };
+    });
+
+    updateGarment({
+      ...activeGarment,
+      placement: {
+        ...current,
+        badge: {
+          ...defaultPlacement().badge,
+          ...(current.badge || {}),
+          ...(savedPlacement.badge || {}),
+          skewX: readSkewValue(
+            savedPlacement.badge,
+            'skewX',
+            readSkewValue(current.badge, 'skewX')
+          ),
+          skewY: readSkewValue(
+            savedPlacement.badge,
+            'skewY',
+            readSkewValue(current.badge, 'skewY')
+          ),
+        },
+        sponsors: positionedSponsors,
+      },
+    });
+
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setStatus(`Layout preset "${preset.name}" applied`);
+  }
+
+  async function deleteLayoutPreset(presetId) {
+    try {
+      await deleteRecord('layoutPresets', presetId);
+      setLayoutPresets((currentPresets) =>
+        currentPresets.filter((preset) => preset.id !== presetId)
+      );
+      setStatus('Layout preset deleted');
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete layout preset');
+    }
+  }
+
+  useEffect(() => {
+    function handleHistoryShortcut(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+      const target = event.target;
+      const targetTag = target?.tagName;
+      const textInputTypes = ['text', 'number', 'search', 'email', 'url', 'password'];
+      const isTextEditor =
+        targetTag === 'TEXTAREA' ||
+        targetTag === 'SELECT' ||
+        (targetTag === 'INPUT' && textInputTypes.includes(target.type)) ||
+        target?.isContentEditable;
+      if (isTextEditor) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        undoPlacement();
+      } else if (
+        (key === 'z' && event.shiftKey) ||
+        key === 'y'
+      ) {
+        event.preventDefault();
+        redoPlacement();
+      }
+    }
+
+    window.addEventListener('keydown', handleHistoryShortcut);
+    return () => window.removeEventListener('keydown', handleHistoryShortcut);
+  }, [undoPlacement, redoPlacement]);
+
+  function resetPlacement() {
+    if (!activeGarment) return;
+
+    const updatedGarment = {
+      ...activeGarment,
+      placement: defaultPlacement(),
+    };
+
+    updateGarment(updatedGarment);
+    setPlacementTarget('badge');
+    setWarpEditMode(false);
+    setStatus('Positioning reset');
+  }
+
+  async function saveWorkspace(showStatus = true, manageBusy = true) {
+    if (manageBusy) beginProjectAction();
+    const saveVersion = autosaveVersionRef.current;
+
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      });
+      if (saveVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
+
+      if (showStatus) setStatus('All studio data saved locally');
+      return true;
+    } catch (error) {
+      console.error(error);
+      setStatus('Save failed — your workspace is still open');
+      return false;
+    } finally {
+      if (manageBusy) endProjectAction();
+    }
+  }
+
+  async function backupWorkspace() {
+    beginProjectAction();
+    setStatus('Preparing project backup...');
+    const backupVersion = autosaveVersionRef.current;
+
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+      });
+      if (backupVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
+
+      const payload = {
+        format: 'club-kit-studio-backup',
+        version: 1,
+        createdAt: new Date().toISOString(),
+        stores: await encodeBackupValue({
+          clubs,
+          garments,
+          layoutPresets,
+        }),
+      };
+
+      const backupBlob = new Blob(
+        [JSON.stringify(payload)],
+        { type: 'application/json' }
+      );
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      downloadBlob(backupBlob, `club-kit-studio-backup-${timestamp}.json`);
+      setStatus('Project backup downloaded');
+    } catch (error) {
+      console.error(error);
+      setStatus('Backup failed — your local project is unchanged');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function importWorkspaceBackup(file) {
+    if (!file) return;
+
+    beginProjectAction();
+    setStatus('Reading project backup...');
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (
+        parsed?.format !== 'club-kit-studio-backup' ||
+        parsed?.version !== 1 ||
+        !parsed.stores ||
+        !Array.isArray(parsed.stores.clubs) ||
+        !Array.isArray(parsed.stores.garments) ||
+        !Array.isArray(parsed.stores.layoutPresets)
+      ) {
+        throw new Error('This file is not a supported Club Kit Studio backup');
+      }
+
+      const hasValidIds = (records) =>
+        records.every((record) =>
+          record &&
+          typeof record.id === 'string' &&
+          record.id.trim().length > 0
+        );
+
+      if (
+        !hasValidIds(parsed.stores.clubs) ||
+        !hasValidIds(parsed.stores.garments) ||
+        !hasValidIds(parsed.stores.layoutPresets)
+      ) {
+        throw new Error('The backup contains an invalid project record');
+      }
+
+      const shouldReplace = window.confirm(
+        'Restore this backup? This will replace all clubs, garments and saved layout presets currently stored in this browser. Export a backup of the current library first if you need to keep it.'
+      );
+      if (!shouldReplace) {
+        setStatus('Restore cancelled — current project kept');
+        return;
+      }
+
+      setIsRestoring(true);
+      restoreInProgressRef.current = true;
+      const decoded = await decodeBackupValue(parsed.stores);
+      const restoredClubs = decoded.clubs.map((club) => ({
+        ...club,
+        sponsors: Array.isArray(club.sponsors) ? club.sponsors : [],
+        shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
+        shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
+          ? club.shopPlacements
+          : {},
+        shopVariantIds: club.shopVariantIds && typeof club.shopVariantIds === 'object'
+          ? club.shopVariantIds
+          : {},
+      }));
+      const restoredGarments = decoded.garments.map((garment) => {
+        const base = defaultPlacement();
+        const source = garment.placement || {};
+        const mergedPlacement = {
+          ...base,
+          ...source,
+          garment: { ...base.garment, ...(source.garment || {}) },
+          badge: { ...base.badge, ...(source.badge || {}) },
+          sponsors: Array.isArray(source.sponsors) ? source.sponsors : [],
+        };
+        mergedPlacement.badge.warp = normalizeWarp(mergedPlacement.badge.warp);
+
+        return {
+          ...garment,
+          variants: Array.isArray(garment.variants) ? garment.variants : [],
+          placement: mergedPlacement,
+        };
+      });
+      const restoredPresets = decoded.layoutPresets;
+
+      await writeRecordCollections({
+        clubs: restoredClubs,
+        garments: restoredGarments,
+        layoutPresets: restoredPresets,
+      }, true);
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
+
+      setClubs(restoredClubs);
+      setGarments(restoredGarments);
+      setLayoutPresets(restoredPresets);
+      setWorkflowPage(1);
+
+      const firstClub = restoredClubs[0];
+      const firstGarment = restoredGarments[0];
+      setActiveClubId(firstClub?.id || '');
+      setActiveGarmentId(firstGarment?.id || '');
+      setActiveVariantId(firstGarment?.variants?.[0]?.id || '');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+
+      placementHistoryRef.current = {
+        garmentId: `${restoredClubs[0]?.id || ''}:${firstGarment?.id || ''}`,
+        past: [],
+        future: [],
+        snapshot: firstGarment
+          ? clonePlacementSnapshot(
+              restoredClubs[0]?.shopPlacements?.[firstGarment.id] || firstGarment.placement
+            )
+          : null,
+        activeGroupKey: null,
+        lastGroupKey: null,
+        lastChangedAt: 0,
+      };
+      setHistoryStatus({ canUndo: false, canRedo: false });
+      setStatus('Backup restored successfully');
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || 'Could not restore project backup');
+    } finally {
+      restoreInProgressRef.current = false;
+      setIsRestoring(false);
+      endProjectAction();
+      if (backupFileInputRef.current) backupFileInputRef.current.value = '';
+    }
+  }
+
+  async function exportImage(format) {
+    if (!activeClub || !activeGarment || !activeVariant) {
+      setStatus('Choose a club, garment and garment image first');
+      return;
+    }
+
+    setWorking(true);
+    setStatus('Preparing your product image...');
+
+    try {
+      const blob = await createProductExportBlob(
+        activeClub,
+        activeGarment,
+        activeVariant,
+        exportSize,
+        format
+      );
+      const filename = buildProductFilename(
+        activeClub,
+        activeGarment,
+        activeVariant,
+        exportSize,
+        format
+      );
+
+      downloadBlob(blob, filename);
+      setStatus(`${format.toUpperCase()} exported successfully`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Export failed');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function exportClubShopZip() {
+    if (!activeClub) {
+      setStatus('Choose a club before exporting its shop');
+      return;
+    }
+
+    const exportGarments = (activeClub.shopGarmentIds || [])
+      .map((id) => garments.find((garment) => garment.id === id))
+      .filter(Boolean);
+    const exportJobs = exportGarments.flatMap((garment) => {
+      const selectedIds = activeClub.shopVariantIds?.[garment.id] || [];
+      return (garment.variants || [])
+        .filter((variant) => selectedIds.includes(variant.id) && !!variant.image)
+        .map((variant) => ({ garment, variant }));
+    });
+
+    if (!exportJobs.length) {
+      setStatus('This club shop has no garment colour images to export');
+      return;
+    }
+
+    beginProjectAction();
+    setWorking(true);
+    setStatus(`Preparing ${exportJobs.length} shop images...`);
+
+    try {
+      const files = [];
+      const usedFilenames = new Set();
+
+      for (let index = 0; index < exportJobs.length; index += 1) {
+        const { garment, variant } = exportJobs[index];
+        setStatus(
+          `Preparing ${garment.name} · ${variant.name} (${index + 1}/${exportJobs.length})...`
+        );
+
+        const garmentForClub = {
+          ...garment,
+          placement:
+            activeClub.shopPlacements?.[garment.id] ||
+            garment.placement ||
+            defaultPlacement(),
+        };
+        const blob = await createProductExportBlob(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+
+        const baseFilename = buildProductFilename(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+        let filename = baseFilename;
+        let suffix = 2;
+
+        while (usedFilenames.has(filename)) {
+          const extensionIndex = baseFilename.lastIndexOf('.');
+          filename =
+            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
+          suffix += 1;
+        }
+
+        usedFilenames.add(filename);
+        files.push({ name: filename, blob });
+      }
+
+      setStatus('Building full club shop ZIP...');
+      const zipBlob = await createZipBlob(files);
+      const zipFilename = `${cleanName(activeClub.name)}-shop-images.zip`;
+      downloadBlob(zipBlob, zipFilename);
+      setStatus(`Exported ${files.length} images for ${activeClub.name}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Club shop export failed — no library items were changed');
+    } finally {
+      setWorking(false);
+      endProjectAction();
+    }
+  }
+
+  async function exportSelectedZip() {
+    if (!activeClub || !activeGarment || !activeVariant) {
+      setStatus('Choose a club, garment and colour first');
+      return;
+    }
+
+    const variantsToExport = [activeVariant, ...extraBatchVariants];
+    if (variantsToExport.length < 2) {
+      setStatus('Tick at least one extra colour to create a ZIP');
+      return;
+    }
+
+    setWorking(true);
+    setStatus(`Preparing ${variantsToExport.length} product images...`);
+
+    try {
+      const files = [];
+      const usedFilenames = new Set();
+
+      for (let index = 0; index < variantsToExport.length; index += 1) {
+        const variant = variantsToExport[index];
+        setStatus(
+          `Preparing ${variant.name} (${index + 1}/${variantsToExport.length})...`
+        );
+
+        const blob = await createProductExportBlob(
+          activeClub,
+          activeGarment,
+          variant,
+          exportSize,
+          batchFormat
+        );
+
+        const baseFilename = buildProductFilename(
+          activeClub,
+          activeGarment,
+          variant,
+          exportSize,
+          batchFormat
+        );
+        let filename = baseFilename;
+        let suffix = 2;
+
+        while (usedFilenames.has(filename)) {
+          const extensionIndex = baseFilename.lastIndexOf('.');
+          filename =
+            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
+          suffix += 1;
+        }
+
+        usedFilenames.add(filename);
+        files.push({ name: filename, blob });
+      }
+
+      setStatus('Building ZIP archive...');
+      const zipBlob = await createZipBlob(files);
+      const zipFilename = `${cleanName(activeClub.name)}-${cleanName(activeGarment.name)}-images.zip`;
+
+      downloadBlob(zipBlob, zipFilename);
+      setBatchVariantIds([]);
+      setStatus(`Exported ${files.length} images to ${zipFilename}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('ZIP export failed — your colour selections have been kept');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const target = currentTargetPlacement();
+
+  const targetLabel =
+    placementTarget === 'garment'
+      ? 'Garment'
+      : placementTarget === 'badge'
+        ? 'Club badge'
+        : activeClub?.sponsors?.find(
+            (sponsor) => `sponsor:${sponsor.id}` === placementTarget
+          )?.name || 'Sponsor';
+
+  const showWarpHandles =
+    (placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) &&
+    warpEditMode &&
+    activeLayerWarp?.enabled &&
+    !!activeLayerImageSource;
+
+  const warpCanvasPoints = showWarpHandles
+    ? getWarpCanvasPoints()
+    : [];
+
+  const warpOutline = warpCanvasPoints.length === 4
+    ? [
+        warpCanvasPoints[0],
+        warpCanvasPoints[1],
+        warpCanvasPoints[3],
+        warpCanvasPoints[2],
+        warpCanvasPoints[0],
+      ].map((point) => `${point.x},${point.y}`).join(' ')
+    : '';
+
+  return (
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''}`}>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-copy">
+            <div className="brand-name">CLUB KIT STUDIO</div>
+          </div>
+        </div>
+
+        <div className="topbar-right">
+          <span className="save-indicator">
+            <span className="save-dot" />
+            AUTO-SAVED LOCALLY
+          </span>
+          <div className="project-actions">
+            <button
+              type="button"
+              className="project-action-button project-save-button"
+              onClick={() => saveWorkspace()}
+              disabled={projectActionBusy || isRestoring}
+              title="Save all studio data locally"
+            >
+              <span className="project-action-icon">✓</span>
+              <span>Save</span>
+            </button>
+            <button
+              type="button"
+              className="project-action-button"
+              onClick={backupWorkspace}
+              disabled={projectActionBusy || isRestoring}
+              title="Download a full project backup"
+            >
+              <span className="project-action-icon">↓</span>
+              <span>Backup</span>
+            </button>
+            <button
+              type="button"
+              className="project-action-button"
+              onClick={() => backupFileInputRef.current?.click()}
+              disabled={projectActionBusy || isRestoring}
+              title="Restore a project backup"
+            >
+              <span className="project-action-icon">↑</span>
+              <span>Restore</span>
+            </button>
+          </div>
+          <input
+            ref={backupFileInputRef}
+            className="project-backup-input"
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              const selectedFile = event.target.files?.[0];
+              if (selectedFile) importWorkspaceBackup(selectedFile);
+            }}
+            aria-label="Choose a project backup to restore"
+          />
+          <span className="version-label">STUDIO 1.4</span>
+        </div>
+      </header>
+
+      <nav
+        className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
+        aria-label="Club shop workflow"
+      >
+        {workflowPage > 1 && (
+          <button
+            type="button"
+            className="workflow-back-button"
+            onClick={() => {
+              if (workflowPage === 3) {
+                returningReviewSelectionRef.current = {
+                  clubId: activeClubId,
+                  garmentId: activeGarmentId,
+                  variantId: activeVariantId,
+                };
+              } else {
+                returningReviewSelectionRef.current = null;
+              }
+              setWorkflowPage((current) => Math.max(1, current - 1));
+            }}
+            aria-label="Go back one step"
+          >
+            <span aria-hidden="true">←</span>
+            Back
+          </button>
+        )}
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 1 ? 'active' : workflowPage > 1 ? 'complete' : ''}`}
+          onClick={() => {
+            returningReviewSelectionRef.current = null;
+            setWorkflowPage(1);
+          }}
+        >
+          <span>1</span><strong>Choose club</strong>
+        </button>
+        <div className={`workflow-step-line ${workflowPage > 1 ? 'complete' : ''}`} />
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 2 ? 'active' : workflowPage > 2 ? 'complete' : ''}`}
+          disabled={!activeClub}
+          onClick={() => {
+            if (workflowPage === 3) {
+              returningReviewSelectionRef.current = {
+                clubId: activeClubId,
+                garmentId: activeGarmentId,
+                variantId: activeVariantId,
+              };
+            }
+            continueToGarments();
+          }}
+        >
+          <span>2</span><strong>Choose garments</strong>
+        </button>
+        <div className={`workflow-step-line ${workflowPage > 2 ? 'complete' : ''}`} />
+        <button
+          type="button"
+          className={`workflow-step ${workflowPage === 3 ? 'active' : ''}`}
+          disabled={!activeClub || workflowPage === 3}
+          onClick={continueToReview}
+        >
+          <span>3</span><strong>Review & export</strong>
+        </button>
+      </nav>
+
+      {workflowPage === 4 ? (
+        <main className="club-setup-stage">
+          <div className="club-setup-header">
+            <div>
+              <span className="eyebrow">CLUB PRESET</span>
+              <h1>{clubDraft?.id ? 'EDIT CLUB SETUP' : 'NEW CLUB SETUP'}</h1>
+              <p>Set up the club identity, artwork, sponsors and kit colours.</p>
+            </div>
+            <div className="club-setup-header-actions">
+              <button
+                type="button"
+                className="workflow-secondary-button"
+                onClick={cancelClubSetup}
+                disabled={clubDraftSaving}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="workflow-primary-button"
+                onClick={saveClubSetup}
+                disabled={clubDraftSaving || !clubDraft?.name?.trim()}
+              >
+                {clubDraftSaving ? 'Saving…' : 'Save Club'}
+              </button>
+            </div>
+          </div>
+
+          {clubDraft && (
+            <div className="club-setup-grid">
+              <div className="club-setup-form-list">
+                <section className="club-setup-card club-setup-details">
+                <div className="club-setup-card-heading">
+                  <span>01</span>
+                  <div>
+                    <h2>Club details</h2>
+                    <p>Give this club preset a name.</p>
+                  </div>
+                </div>
+                <label className="club-setup-field">
+                  <span>CLUB NAME</span>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={clubDraft.name || ''}
+                    onChange={(event) => updateClubDraft('name', event.target.value)}
+                    placeholder="Enter club name..."
+                    autoFocus
+                  />
+                </label>
+              </section>
+
+              <section className="club-setup-card club-setup-artwork">
+                <div className="club-setup-card-heading">
+                  <span>02</span>
+                  <div>
+                    <h2>Club artwork</h2>
+                    <p>Your background is generated from the first kit's colours. Add the club badge and sponsor logos.</p>
+                  </div>
+                </div>
+
+                <div className="club-setup-upload-grid">
+                  <div className="club-setup-upload-wrap">
+                    <label className="club-setup-upload-card">
+                      {clubDraft.badge ? (
+                        <img className="club-setup-badge-preview" src={clubDraft.badge} alt="Club badge preview" />
+                      ) : (
+                        <span className="club-setup-upload-placeholder"> <span aria-hidden="true">◇</span>Club badge</span>
+                      )}
+                      <span className="club-setup-upload-caption">
+                        <strong>{clubDraft.badge ? 'Replace badge' : 'Upload badge'}</strong>
+                        <small>{clubDraft.badge ? 'Image selected' : 'Club crest or logo'}</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) uploadClubDraftImage('badge', file);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {clubDraft.badge && (
+                      <button type="button" className="club-setup-remove-image" onClick={() => removeClubDraftImage('badge')}>
+                        Remove badge
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="club-setup-sponsors-heading">
+                  <div>
+                    <h3>Sponsor logos</h3>
+                    <p>{(clubDraft.sponsors || []).length} sponsors added</p>
+                  </div>
+                  <label className="club-setup-add-sponsor">
+                    + Add sponsors
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files || []);
+                        if (files.length) addClubDraftSponsors(files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {(clubDraft.sponsors || []).length ? (
+                  <div className="club-setup-sponsor-list">
+                    {clubDraft.sponsors.map((sponsor) => (
+                      <div className="club-setup-sponsor-row" key={sponsor.id}>
+                        <img src={sponsor.image} alt="" />
+                        <input
+                          type="text"
+                          value={sponsor.name || ''}
+                          maxLength={60}
+                          onChange={(event) => updateClubDraftSponsor(sponsor.id, event.target.value)}
+                          aria-label="Sponsor name"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeClubDraftSponsor(sponsor.id)}
+                          title="Remove sponsor"
+                          aria-label={`Remove ${sponsor.name || 'sponsor'}`}
+                        >×</button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="club-setup-empty">No sponsors added yet. You can add as many as you need.</p>
+                )}
+              </section>
+
+              <section className="club-setup-card club-setup-kits">
+                <div className="club-setup-card-heading">
+                  <span>03</span>
+                  <div>
+                    <h2>Team colours</h2>
+                    <p>Start with one kit. Add Away, Third or any extra kits when needed.</p>
+                  </div>
+                </div>
+
+                <div className="club-setup-kit-list">
+                  {(clubDraft.kitColours?.length ? clubDraft.kitColours : [createDefaultKitColour()]).map((kit, index) => (
+                    <article className="club-setup-kit-card" key={kit.id}>
+                      <div className="club-setup-kit-heading">
+                        <span className="club-setup-kit-number">{index + 1}</span>
+                        <input
+                          type="text"
+                          value={kit.name || ''}
+                          maxLength={30}
+                          onChange={(event) => updateClubDraftKit(kit.id, 'name', event.target.value)}
+                          aria-label={`Kit ${index + 1} name`}
+                        />
+                        {clubDraft.kitColours.length > 1 && (
+                          <button
+                            type="button"
+                            className="club-setup-remove-kit"
+                            onClick={() => removeClubDraftKit(kit.id)}
+                            title="Remove kit"
+                            aria-label={`Remove ${kit.name || 'kit'}`}
+                          >×</button>
+                        )}
+                      </div>
+                      <div className="club-setup-kit-colours">
+                        <label>
+                          <span>PRIMARY COLOUR</span>
+                          <span className="club-setup-colour-input">
+                            <input
+                              type="color"
+                              value={kit.primary || '#263b30'}
+                              onChange={(event) => updateClubDraftKit(kit.id, 'primary', event.target.value)}
+                            />
+                            <code>{(kit.primary || '#263b30').toUpperCase()}</code>
+                          </span>
+                        </label>
+                        <label>
+                          <span>SECONDARY COLOUR</span>
+                          <span className="club-setup-colour-input">
+                            <input
+                              type="color"
+                              value={kit.secondary || '#ffffff'}
+                              onChange={(event) => updateClubDraftKit(kit.id, 'secondary', event.target.value)}
+                            />
+                            <code>{(kit.secondary || '#ffffff').toUpperCase()}</code>
+                          </span>
+                        </label>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="club-setup-add-kit"
+                  onClick={addClubDraftKit}
+                >
+                  + Add another kit
+                </button>
+                </section>
+              </div>
+
+              <aside className="club-brand-preview-panel" aria-live="polite">
+                <div className="club-brand-preview-heading">
+                  <div>
+                    <span className="eyebrow">LIVE PREVIEW</span>
+                    <h2>Club branding</h2>
+                  </div>
+                  <span className="club-brand-preview-status">Updating live</span>
+                </div>
+
+                <div className="club-brand-preview-hero club-brand-preview-generated">
+                  <canvas
+                    ref={clubBrandPreviewRef}
+                    className="club-brand-preview-canvas"
+                    width={CANVAS_SIZE}
+                    height={CANVAS_SIZE}
+                    role="img"
+                    aria-label="Square club background preview with the club badge in the top-left corner"
+                  />
+                </div>
+
+                <section className="club-brand-preview-section">
+                  <div className="club-brand-preview-section-heading">
+                    <h3>Sponsors</h3>
+                    <span>{(clubDraft.sponsors || []).length}</span>
+                  </div>
+                  {(clubDraft.sponsors || []).length ? (
+                    <div className="club-brand-preview-sponsors">
+                      {clubDraft.sponsors.map((sponsor) => (
+                        <div className="club-brand-preview-sponsor" key={sponsor.id}>
+                          <div>
+                            <img src={sponsor.image} alt="" />
+                          </div>
+                          <small>{sponsor.name || 'Sponsor'}</small>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="club-brand-preview-empty">Sponsor logos will appear here as you add them.</p>
+                  )}
+                </section>
+
+                <section className="club-brand-preview-section club-brand-preview-kits">
+                  <div className="club-brand-preview-section-heading">
+                    <h3>Team colours</h3>
+                    <span>{(clubDraft.kitColours || []).length} {(clubDraft.kitColours || []).length === 1 ? 'kit' : 'kits'}</span>
+                  </div>
+                  {(clubDraft.kitColours || []).map((kit, index) => (
+                    <div className="club-brand-preview-kit" key={kit.id}>
+                      <div
+                        className="club-brand-preview-shirt"
+                        style={{
+                          '--kit-primary': kit.primary || '#263b30',
+                          '--kit-secondary': kit.secondary || '#ffffff',
+                        }}
+                        aria-hidden="true"
+                      >
+                        <span />
+                      </div>
+                      <div className="club-brand-preview-kit-copy">
+                        <strong>{kit.name || `Kit ${index + 1}`}</strong>
+                        <div className="club-brand-preview-swatches">
+                          <span style={{ backgroundColor: kit.primary || '#263b30' }} />
+                          <span style={{ backgroundColor: kit.secondary || '#ffffff' }} />
+                        </div>
+                      </div>
+                      <small>{(kit.primary || '#263b30').toUpperCase()} / {(kit.secondary || '#ffffff').toUpperCase()}</small>
+                    </div>
+                  ))}
+                </section>
+
+                <div className="club-brand-preview-footer">
+                  <span>Brand preview</span>
+                  <strong>{clubDraft.name?.trim() || 'New club preset'}</strong>
+                </div>
+              </aside>
+            </div>
+          )}
+        </main>
+      ) : workflowPage === 1 ? (
+        <main className="workflow-stage club-stage">
+          <div className="workflow-club-top">
+            <div className="workflow-page-heading workflow-club-intro">
+              <div>
+                <h1>CHOOSE YOUR CLUB SHOP</h1>
+                <p>Open an existing club shop or create a new club preset to get started.</p>
+              </div>
+            </div>
+
+            <section className="workflow-create-panel">
+              <div>
+                <span className="eyebrow">NEW CLUB</span>
+              </div>
+              <button
+                type="button"
+                className="workflow-secondary-button workflow-create-launch"
+                onClick={() => openClubSetup()}
+              >
+                + Set up new club
+              </button>
+            </section>
+          </div>
+
+          <section className="workflow-club-list-area" aria-label="Existing club shops">
+            {clubs.length ? (
+              <>
+                <div className="workflow-club-list-toolbar">
+                  <strong>EXISTING CLUB SHOPS</strong>
+                  <input
+                    className="workflow-club-search"
+                    type="search"
+                    value={clubSearch}
+                    onChange={(event) => setClubSearch(event.target.value)}
+                    placeholder="Search club shops..."
+                    aria-label="Search club shops by name"
+                  />
+                  <button
+                    type="button"
+                    key={activeClubId || 'no-active-club'}
+                    className={`workflow-primary-button workflow-continue-button ${activeClub ? 'continue-ready' : ''}`}
+                    disabled={!activeClub}
+                    onClick={continueToGarments}
+                  >
+                    Continue to garments <span>→</span>
+                  </button>
+                </div>
+                <div className="workflow-club-list-scroll">
+                  {filteredClubs.length ? (
+                    <div className="workflow-club-grid">
+                      {filteredClubs.map((club) => (
+                        <article
+                          className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`}
+                          key={club.id}
+                        >
+                          <button
+                            type="button"
+                            className="workflow-club-select"
+                            onClick={() => setActiveClubId(club.id)}
+                          >
+                            <span className="workflow-club-avatar">
+                              {club.badge
+                                ? <img src={club.badge} alt="" />
+                                : club.name?.slice(0, 1).toUpperCase() || 'C'}
+                            </span>
+                            <span className="workflow-club-copy">
+                              <strong>{club.name}</strong>
+                              <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
+                              <small>{(club.sponsors || []).length} sponsor logos</small>
+                            </span>
+                            {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
+                          </button>
+                          <button
+                            type="button"
+                            className="workflow-card-edit"
+                            onClick={() => openClubSetup(club)}
+                            title={`Edit ${club.name} setup`}
+                            aria-label={`Edit ${club.name} setup`}
+                          >Edit</button>
+                          <button
+                            type="button"
+                            className="workflow-card-delete"
+                            onClick={() => removeClub(club.id)}
+                            title={`Delete ${club.name}`}
+                            aria-label={`Delete ${club.name}`}
+                          >×</button>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="workflow-empty compact">
+                      <strong>No matching club shops</strong>
+                      <span>Try another club name.</span>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="workflow-empty">
+                <strong>No club shops yet</strong>
+                <span>Set up your first club above to start its shop.</span>
+              </div>
+            )}
+          </section>
+        </main>
+      ) : workflowPage === 2 ? (
+        <main className="workflow-stage garment-stage">
+          <div className="workflow-page-heading workflow-garment-heading">
+            <div>
+              <h1>SELECT YOUR BASE GARMENTS</h1>
+              <p>Select the garments you want for this club</p>
+            </div>
+            <div className="workflow-heading-actions workflow-garment-heading-actions">
+              <button
+                type="button"
+                className="workflow-primary-button workflow-garment-continue"
+                disabled={!activeClub}
+                onClick={continueToReview}
+              >
+                Customise Garments <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="workflow-garment-layout">
+            <section className="workflow-card workflow-garment-library">
+              <div className="workflow-card-heading">
+                <div>
+                  <h2>Select Garments</h2>
+                </div>
+                <span className="workflow-count">{garments.length} in library</span>
+              </div>
+
+              <div className="workflow-tools-row">
+                <div className="workflow-garment-create-row">
+                  <input
+                    className="workflow-new-garment-input"
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                    aria-label="New garment name"
+                  />
+                  <button type="button" className="workflow-secondary-button" onClick={createGarment}>
+                    + Add New Garment
+                  </button>
+                </div>
+                <input
+                  className="workflow-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garment library"
+                />
+              </div>
+
+              <div className="workflow-garment-list">
+                {filteredGarments.map((garment) => {
+                  const selectedColourCount = (activeShopVariantIds[garment.id] || []).filter(
+                    (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+                  ).length;
+                  const isInShop = selectedColourCount > 0;
+                  const isFocused = activeGarmentId === garment.id;
+                  return (
+                    <article
+                      className={`workflow-garment-card ${isInShop ? 'in-shop' : ''} ${isFocused ? 'focused' : ''}`}
+                      key={garment.id}
+                    >
+                      <button
+                        type="button"
+                        className="workflow-garment-focus"
+                        onClick={() => openGarmentForShop(garment)}
+                      >
+                        <span className="workflow-garment-icon">
+                          {garmentPreviewUrls[garment.id]
+                            ? <img src={garmentPreviewUrls[garment.id]} alt="" />
+                            : '◈'}
+                        </span>
+                        <span>
+                          <strong>{garment.name}</strong>
+                        </span>
+                        {isFocused && <span className="workflow-selected-mark">✓</span>}
+                      </button>
+                      <span className={`workflow-garment-count ${isInShop ? 'selected' : ''}`}>
+                        {isInShop
+                          ? `${selectedColourCount} colours selected`
+                          : 'Choose colours'}
+                      </span>
+                    </article>
+                  );
+                })}
+                {!garments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>Your garment library is empty</strong>
+                    <span>Create your first garment above.</span>
+                  </div>
+                )}
+                {!!garments.length && !filteredGarments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>No matching garments</strong>
+                    <span>Try another search term.</span>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="workflow-card workflow-garment-detail">
+              {activeGarment ? (
+                <>
+                  <div className="workflow-card-heading">
+                    <div>
+                      <span className="eyebrow">GARMENT DETAILS</span>
+                      <h2>{activeGarment.name}</h2>
+                      <p>Choose the shop colours below. New uploads start unchecked.</p>
+                    </div>
+                  </div>
+                  <label className="upload-dropzone garment-upload-dropzone workflow-upload-dropzone">
+                    <span className="upload-plus">+</span>
+                    <strong>Upload garment colours</strong>
+                    <small>Select one or more PNG, JPG or WebP images</small>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        addGarmentVariants(event.target.files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <div className="workflow-variant-heading">
+                    <strong>COLOUR IMAGES</strong>
+                    <span>{activeGarment.variants?.length || 0}</span>
+                  </div>
+                  <div className="workflow-variant-list">
+                    {(activeGarment.variants || []).map((variant) => {
+                      const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
+                      const editing = editingVariantId === variant.id;
+                      return (
+                        <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
+                          <div className="workflow-colour-choice">
+                            <input
+                              type="checkbox"
+                              checked={selected}
+                              onChange={(event) =>
+                                toggleShopVariant(activeGarment, variant.id, event.target.checked)
+                              }
+                              aria-label={`Include ${variant.name} in this club shop`}
+                            />
+                            <span className="workflow-colour-copy">
+                              <span className="variant-icon">▧</span>
+                              {editing ? (
+                                <input
+                                  className="workflow-colour-name-input"
+                                  type="text"
+                                  maxLength={60}
+                                  value={editingVariantName}
+                                  onChange={(event) => setEditingVariantName(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter') renameGarmentVariant(variant.id, editingVariantName);
+                                    if (event.key === 'Escape') cancelRenameVariant();
+                                  }}
+                                  aria-label={`New name for ${variant.name}`}
+                                  autoFocus
+                                />
+                              ) : (
+                                <strong>{variant.name}</strong>
+                              )}
+                            </span>
+                          </div>
+                          {editing ? (
+                            <div className="workflow-rename-actions">
+                              <button
+                                type="button"
+                                className="workflow-inline-save"
+                                onClick={() => renameGarmentVariant(variant.id, editingVariantName)}
+                                disabled={!editingVariantName.trim()}
+                              >Save</button>
+                              <button
+                                type="button"
+                                className="workflow-inline-cancel"
+                                onClick={cancelRenameVariant}
+                              >Cancel</button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="variant-rename-button"
+                              onClick={() => beginRenameVariant(variant)}
+                              title={`Rename ${variant.name}`}
+                              aria-label={`Rename ${variant.name}`}
+                            >✎</button>
+                          )}
+                          <button
+                            type="button"
+                            className="remove-button variant-delete-button"
+                            onClick={() => removeGarmentVariant(variant.id)}
+                            title={`Delete ${variant.name}`}
+                            aria-label={`Delete ${variant.name}`}
+                          >×</button>
+                        </div>
+                      );
+                    })}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded yet.</p>
+                    )}
+                  </div>
+                  <div className="workflow-detail-footer">
+                    <span>{selectedVariantIdsForActiveGarment.length} of {activeGarment.variants?.length || 0} colours selected for this club</span>
+                  </div>
+                </>
+              ) : (
+                <div className="workflow-empty">
+                  <strong>Select a garment</strong>
+                  <span>Choose a garment from the library to manage its colour images.</span>
+                </div>
+              )}
+            </aside>
+          </div>
+        </main>
+      ) : (
+      <main className="studio-main">
+        <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {leftOpen && (
+              <div className="sidebar-title-wrap">
+                <h2>SHOP ITEMS</h2>
+              </div>
+            )}
+
+            <button
+              className="edge-collapse-button edge-collapse-left"
+              onClick={() => setLeftOpen((value) => !value)}
+              title={leftOpen ? 'Collapse library' : 'Expand library'}
+              aria-label={leftOpen ? 'Collapse library' : 'Expand library'}
+            >
+              {leftOpen ? '‹' : '›'}
+            </button>
+          </div>
+
+          {leftOpen && (
+            <div className="sidebar-content">
+              <section className="panel-section library-accordion">
+                <div className="section-title-row library-section-heading">
+                  <h3>CLUBS</h3>
+                  <span className="count-pill">{clubs.length}</span>
+                </div>
+                {clubsSectionOpen ? (
+                  <div className="library-section-content">
+
+                <div className="create-row club-library-create">
+                  <button
+                    type="button"
+                    className="club-library-setup-button"
+                    onClick={() => openClubSetup()}
+                  >
+                    + Set up new club
+                  </button>
+                </div>
+
+                <input
+                  className="library-search"
+                  type="search"
+                  value={clubSearch}
+                  onChange={(event) => setClubSearch(event.target.value)}
+                  placeholder="Search clubs..."
+                  aria-label="Search clubs"
+                />
+
+                <div className="library-list club-library-list">
+                  {filteredClubs.map((club) => (
+                    <div className={`club-library-item ${activeClubId === club.id ? 'selected' : ''}`} key={club.id}>
+                      <button
+                        className={`library-item club-select-button ${activeClubId === club.id ? 'selected' : ''}`}
+                        onClick={() => setActiveClubId(club.id)}
+                      >
+                        <span className="club-avatar">
+                          {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                        </span>
+                        <span className="library-item-copy">
+                          <strong>{club.name}</strong>
+                          <small>{(club.sponsors || []).length} sponsor logos</small>
+                        </span>
+                        {activeClubId === club.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeClub(club.id)}
+                        title={`Delete ${club.name}`}
+                        aria-label={`Delete ${club.name}`}
+                      >×</button>
+                    </div>
+                  ))}
+
+                  {!clubs.length && (
+                    <p className="empty-message">
+                      Create a club to start building your product images.
+                    </p>
+                  )}
+                  {!!clubs.length && !filteredClubs.length && (
+                    <p className="empty-message compact">No clubs match that search.</p>
+                  )}
+                  </div>
+                  </div>
+                ) : null}
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setClubsSectionOpen((value) => !value)}>
+                  <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
+              </section>
+
+              <div className="sidebar-divider" />
+
+              <section className="panel-section garment-library-section library-accordion">
+                <div className="section-title-row library-section-heading">
+                  <h3>SHOP GARMENTS</h3>
+                  <span className="count-pill">{activeShopGarments.length}</span>
+                </div>
+                {garmentsSectionOpen ? (
+                  <div className="library-section-content">
+
+                <div className="create-row">
+                  <input
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                  />
+                  <button className="add-button" onClick={createGarment}>+</button>
+                </div>
+
+                <input
+                  className="library-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garments"
+                />
+
+                <div className="library-list garment-library-list">
+                  {filteredShopGarments.map((garment) => (
+                    <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
+                      <button
+                        className="library-item garment-select-button"
+                        onClick={() => openGarmentForReview(garment)}
+                      >
+                        <span className="library-item-copy">
+                          <strong>{garment.name}</strong>
+                          <small>{(garment.variants || []).length} colour images</small>
+                        </span>
+                        {activeGarmentId === garment.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeGarment(garment.id)}
+                        title={`Delete ${garment.name}`}
+                        aria-label={`Delete ${garment.name}`}
+                      >×</button>
+                    </div>
+                  ))}
+                  {!activeShopGarments.length && (
+                    <p className="empty-message">
+                      This club shop has no garments yet. Go back to Choose Garments to add some.
+                    </p>
+                  )}
+                  {!!activeShopGarments.length && !filteredShopGarments.length && (
+                    <p className="empty-message compact">No garments available in this shop.</p>
+                  )}
+                </div>
+
+                <div className="garment-colour-heading">
+                  <strong>{activeGarment ? `COLOURS · ${activeGarment.name}` : 'COLOURS'}</strong>
+                  <span className="count-pill">{selectedVariantsForActiveGarment.length}</span>
+                </div>
+
+                {!activeGarment ? (
+                  <p className="empty-message compact">Select a garment to add and manage its colours.</p>
+                ) : (
+                  <>
+                    <label className="upload-dropzone garment-upload-dropzone">
+                      <span className="upload-plus">+</span>
+                      <strong>Upload garment colours</strong>
+                      <small>Select one or more PNG, JPG or WebP images</small>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={(event) => {
+                          addGarmentVariants(event.target.files);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+
+                    {!!activeGarment.variants?.length && (
+                      <>
+                        <div className="batch-colour-list-heading">
+                          <span>COLOUR</span>
+                        </div>
+                        <div className="variant-list">
+                        {selectedVariantsForActiveGarment.map((variant) => (
+                            <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
+                              <button
+                                className="variant-item"
+                                onClick={() => setActiveVariantId(variant.id)}
+                              >
+                                <span className="variant-icon">▧</span>
+                                <span>{variant.name}</span>
+                                {activeVariantId === variant.id && <span className="variant-check">✓</span>}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                      </>
+                    )}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded for this garment yet.</p>
+                    )}
+                  </>
+                )}
+                  </div>
+                ) : null}
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                  <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
+              </section>
+            </div>
+          )}
+
+          {!leftOpen && (
+            <div className="collapsed-icons">
+              <span title="Clubs">♧</span>
+              <span title="Garments">◈</span>
+            </div>
+          )}
+        </section>
+
+        <section className="workspace">
+          <div className="preview-area">
+            <div className="preview-heading">
+              <div>
+                <h1>Product preview</h1>
+              </div>
+
+              <div className="preview-heading-actions">
+                <div className="preview-zoom-controls">
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(-0.1)}
+                    disabled={previewZoom <= 0.5}
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                  >
+                    −
+                  </button>
+                  <button
+                    className="zoom-level"
+                    onClick={resetPreviewZoom}
+                    title="Reset zoom"
+                  >
+                    {Math.round(previewZoom * 100)}%
+                  </button>
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(0.1)}
+                    disabled={previewZoom >= 2.5}
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="toolbar-actions">
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={undoPlacement}
+                    disabled={!activeGarment || !historyStatus.canUndo}
+                    title="Undo (Ctrl/Cmd + Z)"
+                    aria-label="Undo last placement change"
+                  >
+                    ↶ <span>Undo</span>
+                  </button>
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={redoPlacement}
+                    disabled={!activeGarment || !historyStatus.canRedo}
+                    title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
+                    aria-label="Redo placement change"
+                  >
+                    ↷ <span>Redo</span>
+                  </button>
+                  <button
+                    className="toolbar-button"
+                    onClick={resetPlacement}
+                    disabled={!activeGarment}
+                    aria-label="Reset position"
+                  >
+                    ↺ <span>Reset</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="canvas-stage" ref={canvasStageRef}>
+              <div
+                className="canvas-wrap"
+                style={{
+                  position: 'relative',
+                  transform: `scale(${previewZoom})`,
+                  transformOrigin: 'center center',
+                }}
+              >
+                <canvas
+                  ref={previewRef}
+                  width={CANVAS_SIZE}
+                  height={CANVAS_SIZE}
+                  className="product-canvas"
+                  onPointerDown={handlePointerDown}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={handlePointerUp}
+                />
+
+                {showWarpHandles && (
+                  <svg
+                    viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`}
+                    preserveAspectRatio="none"
+                    className="warp-overlay"
+                    onPointerMove={handleWarpPointerMove}
+                    onPointerUp={handleWarpPointerUp}
+                    onPointerCancel={handleWarpPointerUp}
+                  >
+                    <polyline
+                      points={warpOutline}
+                      fill="none"
+                      stroke="#e3222b"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+
+                    {warpCanvasPoints.map((point, index) => (
+                      <circle
+                        key={`handle-${index}`}
+                        cx={point.x}
+                        cy={point.y}
+                        r="9"
+                        fill="#ffffff"
+                        stroke="#e3222b"
+                        strokeWidth="3"
+                        vectorEffect="non-scaling-stroke"
+                        style={{
+                          pointerEvents: 'auto',
+                          cursor: 'grab',
+                          touchAction: 'none',
+                        }}
+                        onPointerDown={(event) =>
+                          handleWarpPointerDown(event, index)
+                        }
+                      />
+                    ))}
+                  </svg>
+                )}
+
+                {!previewReady && (
+                  <div className={`canvas-empty ${workflowPage === 3 ? 'canvas-empty-shop' : ''}`}>
+                    <div className="empty-symbol">◈</div>
+                    {workflowPage === 3 ? (
+                      activeShopGarments.length ? (
+                        <>
+                          <h3>Loading garment preview</h3>
+                          <p>Your first selected shop image is being prepared.</p>
+                        </>
+                      ) : (
+                        <>
+                          <h3>Select a garment to get started</h3>
+                          <p>Return to Choose Garments and tick at least one colour image for this club. Your selected garment will appear here.</p>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <h3>Your product preview</h3>
+                        <p>
+                          Select a club, add a garment image and your design will
+                          appear here.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            
+          </div>
+
+          <div className="preview-export-panel">
+            <strong className="preview-export-title">Export</strong>
+            <div className="preview-export-controls">
+              <label className="batch-format-control">
+                <span>FORMAT</span>
+                <select
+                  value={batchFormat}
+                  onChange={(event) => setBatchFormat(event.target.value)}
+                  aria-label="Export format"
+                  disabled={working}
+                >
+                  <option value="webp">WebP</option>
+                  <option value="png">PNG</option>
+                </select>
+              </label>
+              <label className="export-size-control">
+                <span>SIZE</span>
+                <select
+                  value={exportSize}
+                  onChange={(event) => setExportSize(Number(event.target.value))}
+                  aria-label="Export resolution"
+                  disabled={working}
+                >
+                  <option value="1200">1200 × 1200</option>
+                  <option value="1000">1000 × 1000</option>
+                  <option value="800">800 × 800</option>
+                  <option value="700">700 × 700</option>
+                  <option value="600">600 × 600</option>
+                  <option value="500">500 × 500</option>
+                </select>
+              </label>
+              <button
+                className="export-button export-primary preview-export-button"
+                disabled={working || !activeClub || shopExportCount < 1}
+                onClick={exportClubShopZip}
+                title="Export all selected shop images as a ZIP"
+              >
+                {working ? 'Preparing…' : 'Export'}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className={`sidebar sidebar-right ${rightOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {rightOpen && (
+              <div className="sidebar-title-wrap">
+                <h2>DESIGN CONTROLS</h2>
+              </div>
+            )}
+
+            <button
+              className="edge-collapse-button edge-collapse-right"
+              onClick={() => setRightOpen((value) => !value)}
+              title={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
+              aria-label={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
+            >
+              {rightOpen ? '›' : '‹'}
+            </button>
+          </div>
+
+          {rightOpen && (
+            <div className="sidebar-content inspector-content">
+              <div className="panel-section inspector-panel">
+                <h3 className="inspector-accordion-title">CLUB ARTWORK</h3>
+                <details className="inspector-accordion">
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
+                {!activeClub ? (
+                  <p className="empty-message">
+                    Select or create a club first.
+                  </p>
+                ) : (
+                  <>
+                    <div className="upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Club background</strong>
+                        <small>
+                          {activeClub.background
+                            ? 'Image uploaded'
+                            : 'Add a background image'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button">
+                        Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            uploadClubImage(
+                              'background',
+                              event.target.files?.[0]
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Club badge</strong>
+                        <small>
+                          {activeClub.badge
+                            ? 'Badge uploaded'
+                            : 'Add your club crest'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button">
+                        Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            uploadClubImage(
+                              'badge',
+                              event.target.files?.[0]
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="upload-card add-sponsor-upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Sponsor logos</strong>
+                        <small>
+                          {activeClub.sponsors?.length
+                            ? `${activeClub.sponsors.length} logos uploaded`
+                            : 'Add a sponsor logo'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button add-sponsor-upload-button">
+                        + Add logo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            addSponsor(event.target.files?.[0])
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    {(activeClub.sponsors || []).map((sponsor) => (
+                      <div className="sponsor-row" key={sponsor.id}>
+                        <img src={sponsor.image} alt="" />
+                        <span>{sponsor.name}</span>
+                        <button
+                          className="remove-button"
+                          onClick={() => removeSponsor(sponsor.id)}
+                          title="Remove sponsor"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+
+                    {!activeClub.sponsors?.length && (
+                      <p className="empty-message compact">
+                        Sponsor logos will appear here.
+                      </p>
+                    )}
+                  </>
+                )}
+                  </div>
+                </details>
+              </div>
+
+              <div className="panel-section positioning-section inspector-panel">
+                <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
+                <details className="inspector-accordion" open>
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
+                {!activeGarment ? (
+                  <p className="empty-message">
+                    Choose a garment to edit its position.
+                  </p>
+                ) : (
+                  <>
+                    <div className="layout-presets">
+                      <div className="layout-presets-heading">
+                        <span>MY LAYOUT PRESETS</span>
+                      </div>
+                      <div className="layout-preset-save-row">
+                        <input
+                          className="layout-preset-name"
+                          type="text"
+                          maxLength={60}
+                          value={layoutPresetName}
+                          onChange={(event) => setLayoutPresetName(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') saveLayoutPreset();
+                          }}
+                          placeholder="Name this layout..."
+                          aria-label="Name for new layout preset"
+                        />
+                        <button
+                          type="button"
+                          className="layout-preset-save-button"
+                          disabled={!layoutPresetName.trim()}
+                          onClick={saveLayoutPreset}
+                        >
+                          Save preset as
+                        </button>
+                      </div>
+                      {layoutPresets.length ? (
+                        <div className="layout-preset-list">
+                          {layoutPresets.map((preset) => (
+                            <div className="layout-preset-item" key={preset.id}>
+                              <button
+                                type="button"
+                                className="layout-preset-apply"
+                                onClick={() => applySavedLayoutPreset(preset)}
+                                title={`Apply ${preset.name}`}
+                              >
+                                <strong>{preset.name}</strong>
+                              </button>
+                              <button
+                                type="button"
+                                className="layout-preset-delete"
+                                onClick={() => deleteLayoutPreset(preset.id)}
+                                title={`Delete ${preset.name}`}
+                                aria-label={`Delete layout preset ${preset.name}`}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="layout-preset-empty">
+                          No saved layouts yet. Arrange the kit, then save it here.
+                        </p>
+                      )}
+                    </div>
+
+                    <label className="field-label">EDITING LAYER</label>
+                    <select
+                      className="layer-select"
+                      value={placementTarget}
+                      onChange={(event) => selectTarget(event.target.value)}
+                    >
+                      <option value="garment">Garment</option>
+                      <option value="badge">Club badge</option>
+                      {(activeClub?.sponsors || []).map((sponsor) => (
+                        <option
+                          key={sponsor.id}
+                          value={`sponsor:${sponsor.id}`}
+                        >
+                          Sponsor: {sponsor.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {target && (
+                      <>
+                        <div className="editing-layer-label">
+                          <span className="editing-dot" />
+                          Editing {targetLabel}
+                        </div>
+
+                        {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
+                          <div className="warp-panel badge-warp-panel">
+                            <div className="badge-warp-control-row">
+                              <button
+                                type="button"
+                                className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
+                                disabled={!activeLayerImageSource && !activeLayerWarp?.enabled}
+                                onClick={() =>
+                                  activeLayerWarp?.enabled
+                                    ? disableLayerWarp()
+                                    : enableLayerWarp()
+                                }
+                                aria-pressed={!!activeLayerWarp?.enabled}
+                                title={activeLayerWarp?.enabled ? 'Turn Badge Warp off' : 'Turn Badge Warp on'}
+                              >
+                                <span>Badge Warp</span>
+                                <strong>{activeLayerWarp?.enabled ? 'ON' : 'OFF'}</strong>
+                              </button>
+                              <button
+                                type="button"
+                                className={`toolbar-button badge-warp-action ${warpEditMode ? 'warp-editing' : ''}`}
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={() => setWarpEditMode((value) => !value)}
+                              >
+                                {warpEditMode ? 'Finish editing' : 'Edit corners'}
+                              </button>
+                              <button
+                                type="button"
+                                className="toolbar-button badge-warp-action"
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={resetLayerWarp}
+                              >
+                                Reset
+                              </button>
+                            </div>
+                            {activeLayerWarp?.enabled && warpEditMode && (
+                              <p className="warp-edit-hint badge-warp-hint">
+                                Drag the four preview corners to shape the artwork.
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="range-control range-x-position">
+                          <div className="range-heading">
+                            <label>Horizontal position</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              value={target.x}
+                              onChange={(event) =>
+                                updateTargetPlacement('x', event.target.value)
+                              }
+                              aria-label="Horizontal position in pixels"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.x, 0, 1200) }}
+                            value={target.x}
+                            onChange={(event) =>
+                              updateTargetPlacement('x', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="range-control range-y-position">
+                          <div className="range-heading">
+                            <label>Vertical position</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              value={target.y}
+                              onChange={(event) =>
+                                updateTargetPlacement('y', event.target.value)
+                              }
+                              aria-label="Vertical position in pixels"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.y, 0, 1200) }}
+                            value={target.y}
+                            onChange={(event) =>
+                              updateTargetPlacement('y', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        {placementTarget === 'garment' ? (
+                          <div className="range-control range-garment-scale">
+                            <div className="range-heading">
+                              <label>Garment scale</label>
+                              <input
+                                className="precision-number"
+                                type="number"
+                                min="30"
+                                max="150"
+                                step="1"
+                                value={Math.round(target.scale * 100)}
+                                onChange={(event) =>
+                                  updateTargetPlacement(
+                                    'scale',
+                                    event.target.value === ''
+                                      ? ''
+                                      : Number(event.target.value) / 100
+                                  )
+                                }
+                                aria-label="Garment scale percentage"
+                              />
+                            </div>
+                            <input
+                              type="range"
+                              min="0.3"
+                              max="1.5"
+                              step="0.01"
+                              style={{ '--range-progress': getRangeProgress(target.scale, 0.3, 1.5) }}
+                              value={target.scale}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'scale',
+                                  event.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        ) : (
+                          <div className="range-control range-layer-size">
+                            <div className="range-heading">
+                              <label>Layer size</label>
+                              <input
+                                className="precision-number"
+                                type="number"
+                                min="30"
+                                max="350"
+                                step="1"
+                                value={target.size}
+                                onChange={(event) =>
+                                  updateTargetPlacement(
+                                    'size',
+                                    event.target.value
+                                  )
+                                }
+                                aria-label="Layer size in pixels"
+                              />
+                            </div>
+                            <input
+                              type="range"
+                              min="30"
+                              max="350"
+                              step="1"
+                              style={{ '--range-progress': getRangeProgress(target.size, 30, 350) }}
+                              value={target.size}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'size',
+                                  event.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        )}
+
+                        <div className="range-control range-rotation">
+                          <div className="range-heading">
+                            <label>Rotation</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="-180"
+                              max="180"
+                              step="1"
+                              value={target.rotation || 0}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'rotation',
+                                  event.target.value
+                                )
+                              }
+                              aria-label="Layer rotation in degrees"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="-180"
+                            max="180"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.rotation || 0, -180, 180) }}
+                            value={target.rotation || 0}
+                            onChange={(event) =>
+                              updateTargetPlacement(
+                                'rotation',
+                                event.target.value
+                              )
+                            }
+                          />
+                        </div>
+                        {placementTarget !== 'garment' && (
+                          <>
+                            <div className="range-control range-horizontal-skew">
+                              <div className="range-heading">
+                                <label>Horizontal skew</label>
+                                <output>{Math.round(target.skewX || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewX || 0, -35, 35) }}
+                                value={target.skewX || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewX', event.target.value)
+                                }
+                                aria-label="Horizontal artwork skew in degrees"
+                              />
+                            </div>
+                            <div className="range-control range-vertical-skew">
+                              <div className="range-heading">
+                                <label>Vertical skew</label>
+                                <output>{Math.round(target.skewY || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewY || 0, -35, 35) }}
+                                value={target.skewY || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewY', event.target.value)
+                                }
+                                aria-label="Vertical artwork skew in degrees"
+                              />
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+                  </div>
+                </details>
+              </div>
+
+              <div className="inspector-note">
+                <span>✥</span>
+                <p>
+                  Tip: You can drag the selected layer directly on the product
+                  preview for quick positioning.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+      )}
+    </div>
+  );
+}
+
+export default App;
