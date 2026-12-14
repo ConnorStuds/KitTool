@@ -984,7 +984,6 @@ function App() {
   const [activeGarmentId, setActiveGarmentId] = useState('');
   const [activeVariantId, setActiveVariantId] = useState('');
 
-  const [clubName, setClubName] = useState('');
   const [clubDraft, setClubDraft] = useState(null);
   const [clubDraftSaving, setClubDraftSaving] = useState(false);
   const [garmentName, setGarmentName] = useState('');
@@ -1752,6 +1751,10 @@ function App() {
     }
   }
 
+  function removeClubDraftImage(field) {
+    updateClubDraft(field, '');
+  }
+
   async function addClubDraftSponsors(files) {
     const selectedFiles = Array.from(files || []).filter(
       (file) => file && file.type?.startsWith('image/')
@@ -1804,7 +1807,9 @@ function App() {
       if (!current) return current;
       const kits = current.kitColours || [];
       const standardNames = ['Home', 'Away', 'Third'];
-      const name = standardNames[kits.length] || `Kit ${kits.length + 1}`;
+      const name = standardNames.find((candidate) =>
+        !kits.some((kit) => String(kit.name || '').toLowerCase() === candidate.toLowerCase())
+      ) || `Kit ${kits.length + 1}`;
       return {
         ...current,
         kitColours: [...kits, createDefaultKitColour(name)],
@@ -1897,38 +1902,6 @@ function App() {
     } finally {
       setClubDraftSaving(false);
       endProjectAction();
-    }
-  }
-
-  async function createClub() {
-    const name = clubName.trim();
-
-    if (!name) {
-      setStatus('Enter a club name first');
-      return;
-    }
-
-    const club = {
-      id: makeId(),
-      name,
-      background: '',
-      badge: '',
-      sponsors: [],
-      shopGarmentIds: [],
-      shopPlacements: {},
-      shopVariantIds: {},
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      await saveRecord('clubs', club);
-      setClubs((current) => [...current, club]);
-      setActiveClubId(club.id);
-      setClubName('');
-      setStatus(`${name} added`);
-    } catch (error) {
-      console.error(error);
-      setStatus('Could not create club');
     }
   }
 
@@ -3492,47 +3465,61 @@ function App() {
                 </div>
 
                 <div className="club-setup-upload-grid">
-                  <label className="club-setup-upload-card">
-                    {clubDraft.background ? (
-                      <img className="club-setup-background-preview" src={clubDraft.background} alt="Club background preview" />
-                    ) : (
-                      <span className="club-setup-upload-placeholder"> <span aria-hidden="true">▧</span>Background image</span>
+                  <div className="club-setup-upload-wrap">
+                    <label className="club-setup-upload-card">
+                      {clubDraft.background ? (
+                        <img className="club-setup-background-preview" src={clubDraft.background} alt="Club background preview" />
+                      ) : (
+                        <span className="club-setup-upload-placeholder"> <span aria-hidden="true">▧</span>Background image</span>
+                      )}
+                      <span className="club-setup-upload-caption">
+                        <strong>{clubDraft.background ? 'Replace background' : 'Upload background'}</strong>
+                        <small>{clubDraft.background ? 'Image selected' : 'Club shop background'}</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) uploadClubDraftImage('background', file);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {clubDraft.background && (
+                      <button type="button" className="club-setup-remove-image" onClick={() => removeClubDraftImage('background')}>
+                        Remove background
+                      </button>
                     )}
-                    <span className="club-setup-upload-caption">
-                      <strong>{clubDraft.background ? 'Replace background' : 'Upload background'}</strong>
-                      <small>{clubDraft.background ? 'Image selected' : 'Club shop background'}</small>
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (file) uploadClubDraftImage('background', file);
-                        event.target.value = '';
-                      }}
-                    />
-                  </label>
+                  </div>
 
-                  <label className="club-setup-upload-card">
-                    {clubDraft.badge ? (
-                      <img className="club-setup-badge-preview" src={clubDraft.badge} alt="Club badge preview" />
-                    ) : (
-                      <span className="club-setup-upload-placeholder"> <span aria-hidden="true">◇</span>Club badge</span>
+                  <div className="club-setup-upload-wrap">
+                    <label className="club-setup-upload-card">
+                      {clubDraft.badge ? (
+                        <img className="club-setup-badge-preview" src={clubDraft.badge} alt="Club badge preview" />
+                      ) : (
+                        <span className="club-setup-upload-placeholder"> <span aria-hidden="true">◇</span>Club badge</span>
+                      )}
+                      <span className="club-setup-upload-caption">
+                        <strong>{clubDraft.badge ? 'Replace badge' : 'Upload badge'}</strong>
+                        <small>{clubDraft.badge ? 'Image selected' : 'Club crest or logo'}</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) uploadClubDraftImage('badge', file);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {clubDraft.badge && (
+                      <button type="button" className="club-setup-remove-image" onClick={() => removeClubDraftImage('badge')}>
+                        Remove badge
+                      </button>
                     )}
-                    <span className="club-setup-upload-caption">
-                      <strong>{clubDraft.badge ? 'Replace badge' : 'Upload badge'}</strong>
-                      <small>{clubDraft.badge ? 'Image selected' : 'Club crest or logo'}</small>
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (file) uploadClubDraftImage('badge', file);
-                        event.target.value = '';
-                      }}
-                    />
-                  </label>
+                  </div>
                 </div>
 
                 <div className="club-setup-sponsors-heading">
@@ -4005,16 +3992,14 @@ function App() {
                 {clubsSectionOpen ? (
                   <div className="library-section-content">
 
-                <div className="create-row">
-                  <input
-                    value={clubName}
-                    onChange={(event) => setClubName(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') createClub();
-                    }}
-                    placeholder="New club name"
-                  />
-                  <button className="add-button" onClick={createClub}>+</button>
+                <div className="create-row club-library-create">
+                  <button
+                    type="button"
+                    className="club-library-setup-button"
+                    onClick={() => openClubSetup()}
+                  >
+                    + Set up new club
+                  </button>
                 </div>
 
                 <input
