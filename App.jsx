@@ -34,6 +34,39 @@ function clonePlacementSnapshot(placement) {
   return JSON.parse(JSON.stringify(placement || defaultPlacement()));
 }
 
+function createDefaultKitColour(name = 'Home') {
+  return {
+    id: makeId(),
+    name,
+    primary: '#263b30',
+    secondary: '#ffffff',
+  };
+}
+
+function ensureSponsorPlacements(placement, sponsors = []) {
+  const base = clonePlacementSnapshot(placement);
+  const sponsorIds = new Set(sponsors.map((sponsor) => sponsor.id));
+  const positions = (base.sponsors || []).filter((position) =>
+    sponsorIds.has(position.id)
+  );
+
+  sponsors.forEach((sponsor, index) => {
+    if (!positions.some((position) => position.id === sponsor.id)) {
+      positions.push({
+        id: sponsor.id,
+        x: 600,
+        y: 570 + index * 100,
+        size: 190,
+        rotation: 0,
+        skewX: 0,
+        skewY: 0,
+      });
+    }
+  });
+
+  return { ...base, sponsors: positions };
+}
+
 function readSkewValue(position, axis, fallback = 0) {
   const value = Number(position?.[axis]);
   if (Number.isFinite(value)) return value;
@@ -952,6 +985,8 @@ function App() {
   const [activeVariantId, setActiveVariantId] = useState('');
 
   const [clubName, setClubName] = useState('');
+  const [clubDraft, setClubDraft] = useState(null);
+  const [clubDraftSaving, setClubDraftSaving] = useState(false);
   const [garmentName, setGarmentName] = useState('');
   const [clubSearch, setClubSearch] = useState('');
   const [garmentSearch, setGarmentSearch] = useState('');
@@ -1187,9 +1222,10 @@ function App() {
       : (activeClub.shopGarmentIds || []).filter((id) => id !== garment.id);
 
     const nextPlacements = { ...(activeClub.shopPlacements || {}) };
-    if (nextIds.length && !nextPlacements[garment.id]) {
-      nextPlacements[garment.id] = clonePlacementSnapshot(
-        garment.placement || defaultPlacement()
+    if (nextIds.length) {
+      nextPlacements[garment.id] = ensureSponsorPlacements(
+        nextPlacements[garment.id] || garment.placement || defaultPlacement(),
+        activeClub.sponsors || []
       );
     }
 
@@ -1674,6 +1710,195 @@ function App() {
       cancelled = true;
     };
   }, [activeClub, activeGarment, activeVariant, workflowPage]);
+
+  function openClubSetup(club = null) {
+    const defaultKitColours = [createDefaultKitColour()];
+    setClubDraft(club
+      ? {
+          ...club,
+          sponsors: Array.isArray(club.sponsors) ? club.sponsors.map((sponsor) => ({ ...sponsor })) : [],
+          kitColours: Array.isArray(club.kitColours) && club.kitColours.length
+            ? club.kitColours.map((kit) => ({ ...kit }))
+            : defaultKitColours,
+        }
+      : {
+          id: null,
+          name: '',
+          background: '',
+          badge: '',
+          sponsors: [],
+          kitColours: defaultKitColours,
+          shopGarmentIds: [],
+          shopPlacements: {},
+          shopVariantIds: {},
+          createdAt: null,
+        }
+    );
+    setWorkflowPage(4);
+  }
+
+  function updateClubDraft(field, value) {
+    setClubDraft((current) => current ? { ...current, [field]: value } : current);
+  }
+
+  async function uploadClubDraftImage(field, file) {
+    if (!file || !file.type?.startsWith('image/')) return;
+    try {
+      const image = await fileToDataUrl(file);
+      setClubDraft((current) => current ? { ...current, [field]: image } : current);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not read the selected image');
+    }
+  }
+
+  async function addClubDraftSponsors(files) {
+    const selectedFiles = Array.from(files || []).filter(
+      (file) => file && file.type?.startsWith('image/')
+    );
+    if (!selectedFiles.length) return;
+
+    try {
+      const sponsors = await Promise.all(selectedFiles.map(async (file) => ({
+        id: makeId(),
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        image: await fileToDataUrl(file),
+      })));
+      setClubDraft((current) => current
+        ? { ...current, sponsors: [...(current.sponsors || []), ...sponsors] }
+        : current
+      );
+    } catch (error) {
+      console.error(error);
+      setStatus('One or more sponsor images could not be read');
+    }
+  }
+
+  function updateClubDraftSponsor(sponsorId, name) {
+    setClubDraft((current) => current ? {
+      ...current,
+      sponsors: (current.sponsors || []).map((sponsor) =>
+        sponsor.id === sponsorId ? { ...sponsor, name } : sponsor
+      ),
+    } : current);
+  }
+
+  function removeClubDraftSponsor(sponsorId) {
+    setClubDraft((current) => current ? {
+      ...current,
+      sponsors: (current.sponsors || []).filter((sponsor) => sponsor.id !== sponsorId),
+    } : current);
+  }
+
+  function updateClubDraftKit(kitId, field, value) {
+    setClubDraft((current) => current ? {
+      ...current,
+      kitColours: (current.kitColours || []).map((kit) =>
+        kit.id === kitId ? { ...kit, [field]: value } : kit
+      ),
+    } : current);
+  }
+
+  function addClubDraftKit() {
+    setClubDraft((current) => {
+      if (!current) return current;
+      const kits = current.kitColours || [];
+      const standardNames = ['Home', 'Away', 'Third'];
+      const name = standardNames[kits.length] || `Kit ${kits.length + 1}`;
+      return {
+        ...current,
+        kitColours: [...kits, createDefaultKitColour(name)],
+      };
+    });
+  }
+
+  function removeClubDraftKit(kitId) {
+    setClubDraft((current) => {
+      if (!current || (current.kitColours || []).length <= 1) return current;
+      return {
+        ...current,
+        kitColours: current.kitColours.filter((kit) => kit.id !== kitId),
+      };
+    });
+  }
+
+  function cancelClubSetup() {
+    setClubDraft(null);
+    setWorkflowPage(1);
+  }
+
+  async function saveClubSetup() {
+    if (!clubDraft || clubDraftSaving) return;
+    const name = String(clubDraft.name || '').trim();
+    if (!name) {
+      setStatus('Enter a club name before saving');
+      return;
+    }
+
+    setClubDraftSaving(true);
+    beginProjectAction();
+    try {
+      const existingClub = clubDraft.id
+        ? clubs.find((club) => club.id === clubDraft.id)
+        : null;
+      const kitColours = (clubDraft.kitColours || []).map((kit, index) => ({
+        id: kit.id || makeId(),
+        name: String(kit.name || '').trim() || `Kit ${index + 1}`,
+        primary: kit.primary || '#263b30',
+        secondary: kit.secondary || '#ffffff',
+      }));
+      const nextClub = {
+        ...(existingClub || {}),
+        ...clubDraft,
+        id: existingClub?.id || makeId(),
+        name,
+        background: clubDraft.background || '',
+        badge: clubDraft.badge || '',
+        sponsors: (clubDraft.sponsors || []).filter((sponsor) => sponsor.image).map((sponsor) => ({
+          ...sponsor,
+          name: String(sponsor.name || '').trim() || 'Sponsor',
+        })),
+        kitColours: kitColours.length ? kitColours : [createDefaultKitColour()],
+        shopGarmentIds: existingClub?.shopGarmentIds || clubDraft.shopGarmentIds || [],
+        shopPlacements: { ...(existingClub?.shopPlacements || clubDraft.shopPlacements || {}) },
+        shopVariantIds: existingClub?.shopVariantIds || clubDraft.shopVariantIds || {},
+        createdAt: existingClub?.createdAt || clubDraft.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      // Keep each selected shop garment's sponsor placement records in step with the setup artwork.
+      const placementGarmentIds = new Set([
+        ...Object.keys(nextClub.shopPlacements),
+        ...(nextClub.shopGarmentIds || []),
+      ]);
+      placementGarmentIds.forEach((garmentId) => {
+        const garment = garments.find((item) => item.id === garmentId);
+        const sourcePlacement = nextClub.shopPlacements[garmentId] ||
+          garment?.placement ||
+          defaultPlacement();
+        nextClub.shopPlacements[garmentId] = ensureSponsorPlacements(
+          sourcePlacement,
+          nextClub.sponsors
+        );
+      });
+
+      await saveRecord('clubs', nextClub);
+      setClubs((current) => existingClub
+        ? current.map((club) => club.id === nextClub.id ? nextClub : club)
+        : [...current, nextClub]
+      );
+      setActiveClubId(nextClub.id);
+      setClubDraft(null);
+      setWorkflowPage(1);
+      setStatus(existingClub ? `${name} updated` : `${name} created`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save club setup');
+    } finally {
+      setClubDraftSaving(false);
+      endProjectAction();
+    }
+  }
 
   async function createClub() {
     const name = clubName.trim();
@@ -3141,7 +3366,10 @@ function App() {
         </div>
       </header>
 
-      <nav className="workflow-steps" aria-label="Club shop workflow">
+      <nav
+        className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
+        aria-label="Club shop workflow"
+      >
         {workflowPage > 1 && (
           <button
             type="button"
@@ -3203,7 +3431,227 @@ function App() {
         </button>
       </nav>
 
-      {workflowPage === 1 ? (
+      {workflowPage === 4 ? (
+        <main className="club-setup-stage">
+          <div className="club-setup-header">
+            <div>
+              <span className="eyebrow">CLUB PRESET</span>
+              <h1>{clubDraft?.id ? 'EDIT CLUB SETUP' : 'NEW CLUB SETUP'}</h1>
+              <p>Set up the club identity, artwork, sponsors and kit colours.</p>
+            </div>
+            <div className="club-setup-header-actions">
+              <button
+                type="button"
+                className="workflow-secondary-button"
+                onClick={cancelClubSetup}
+                disabled={clubDraftSaving}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="workflow-primary-button"
+                onClick={saveClubSetup}
+                disabled={clubDraftSaving || !clubDraft?.name?.trim()}
+              >
+                {clubDraftSaving ? 'Saving…' : 'Save Club'}
+              </button>
+            </div>
+          </div>
+
+          {clubDraft && (
+            <div className="club-setup-grid">
+              <section className="club-setup-card club-setup-details">
+                <div className="club-setup-card-heading">
+                  <span>01</span>
+                  <div>
+                    <h2>Club details</h2>
+                    <p>Give this club preset a name.</p>
+                  </div>
+                </div>
+                <label className="club-setup-field">
+                  <span>CLUB NAME</span>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={clubDraft.name || ''}
+                    onChange={(event) => updateClubDraft('name', event.target.value)}
+                    placeholder="Enter club name..."
+                    autoFocus
+                  />
+                </label>
+              </section>
+
+              <section className="club-setup-card club-setup-artwork">
+                <div className="club-setup-card-heading">
+                  <span>02</span>
+                  <div>
+                    <h2>Club artwork</h2>
+                    <p>Add the background, badge and sponsor logos.</p>
+                  </div>
+                </div>
+
+                <div className="club-setup-upload-grid">
+                  <label className="club-setup-upload-card">
+                    {clubDraft.background ? (
+                      <img className="club-setup-background-preview" src={clubDraft.background} alt="Club background preview" />
+                    ) : (
+                      <span className="club-setup-upload-placeholder"> <span aria-hidden="true">▧</span>Background image</span>
+                    )}
+                    <span className="club-setup-upload-caption">
+                      <strong>{clubDraft.background ? 'Replace background' : 'Upload background'}</strong>
+                      <small>{clubDraft.background ? 'Image selected' : 'Club shop background'}</small>
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) uploadClubDraftImage('background', file);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+
+                  <label className="club-setup-upload-card">
+                    {clubDraft.badge ? (
+                      <img className="club-setup-badge-preview" src={clubDraft.badge} alt="Club badge preview" />
+                    ) : (
+                      <span className="club-setup-upload-placeholder"> <span aria-hidden="true">◇</span>Club badge</span>
+                    )}
+                    <span className="club-setup-upload-caption">
+                      <strong>{clubDraft.badge ? 'Replace badge' : 'Upload badge'}</strong>
+                      <small>{clubDraft.badge ? 'Image selected' : 'Club crest or logo'}</small>
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) uploadClubDraftImage('badge', file);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div className="club-setup-sponsors-heading">
+                  <div>
+                    <h3>Sponsor logos</h3>
+                    <p>{(clubDraft.sponsors || []).length} sponsors added</p>
+                  </div>
+                  <label className="club-setup-add-sponsor">
+                    + Add sponsors
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files || []);
+                        if (files.length) addClubDraftSponsors(files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {(clubDraft.sponsors || []).length ? (
+                  <div className="club-setup-sponsor-list">
+                    {clubDraft.sponsors.map((sponsor) => (
+                      <div className="club-setup-sponsor-row" key={sponsor.id}>
+                        <img src={sponsor.image} alt="" />
+                        <input
+                          type="text"
+                          value={sponsor.name || ''}
+                          maxLength={60}
+                          onChange={(event) => updateClubDraftSponsor(sponsor.id, event.target.value)}
+                          aria-label="Sponsor name"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeClubDraftSponsor(sponsor.id)}
+                          title="Remove sponsor"
+                          aria-label={`Remove ${sponsor.name || 'sponsor'}`}
+                        >×</button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="club-setup-empty">No sponsors added yet. You can add as many as you need.</p>
+                )}
+              </section>
+
+              <section className="club-setup-card club-setup-kits">
+                <div className="club-setup-card-heading">
+                  <span>03</span>
+                  <div>
+                    <h2>Team colours</h2>
+                    <p>Start with one kit. Add Away, Third or any extra kits when needed.</p>
+                  </div>
+                </div>
+
+                <div className="club-setup-kit-list">
+                  {(clubDraft.kitColours?.length ? clubDraft.kitColours : [createDefaultKitColour()]).map((kit, index) => (
+                    <article className="club-setup-kit-card" key={kit.id}>
+                      <div className="club-setup-kit-heading">
+                        <span className="club-setup-kit-number">{index + 1}</span>
+                        <input
+                          type="text"
+                          value={kit.name || ''}
+                          maxLength={30}
+                          onChange={(event) => updateClubDraftKit(kit.id, 'name', event.target.value)}
+                          aria-label={`Kit ${index + 1} name`}
+                        />
+                        {clubDraft.kitColours.length > 1 && (
+                          <button
+                            type="button"
+                            className="club-setup-remove-kit"
+                            onClick={() => removeClubDraftKit(kit.id)}
+                            title="Remove kit"
+                            aria-label={`Remove ${kit.name || 'kit'}`}
+                          >×</button>
+                        )}
+                      </div>
+                      <div className="club-setup-kit-colours">
+                        <label>
+                          <span>PRIMARY COLOUR</span>
+                          <span className="club-setup-colour-input">
+                            <input
+                              type="color"
+                              value={kit.primary || '#263b30'}
+                              onChange={(event) => updateClubDraftKit(kit.id, 'primary', event.target.value)}
+                            />
+                            <code>{(kit.primary || '#263b30').toUpperCase()}</code>
+                          </span>
+                        </label>
+                        <label>
+                          <span>SECONDARY COLOUR</span>
+                          <span className="club-setup-colour-input">
+                            <input
+                              type="color"
+                              value={kit.secondary || '#ffffff'}
+                              onChange={(event) => updateClubDraftKit(kit.id, 'secondary', event.target.value)}
+                            />
+                            <code>{(kit.secondary || '#ffffff').toUpperCase()}</code>
+                          </span>
+                        </label>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="club-setup-add-kit"
+                  onClick={addClubDraftKit}
+                >
+                  + Add another kit
+                </button>
+              </section>
+            </div>
+          )}
+        </main>
+      ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
           <div className="workflow-club-top">
             <div className="workflow-page-heading workflow-club-intro">
@@ -3216,22 +3664,14 @@ function App() {
             <section className="workflow-create-panel">
               <div>
                 <span className="eyebrow">NEW CLUB</span>
-                <h2>Add a club preset</h2>
               </div>
-              <div className="workflow-create-controls">
-                <input
-                  value={clubName}
-                  onChange={(event) => setClubName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') createClub();
-                  }}
-                  placeholder="Enter club name"
-                  aria-label="New club name"
-                />
-                <button type="button" className="workflow-secondary-button" onClick={createClub}>
-                  + Create club
-                </button>
-              </div>
+              <button
+                type="button"
+                className="workflow-secondary-button workflow-create-launch"
+                onClick={() => openClubSetup()}
+              >
+                + Set up new club
+              </button>
             </section>
           </div>
 
@@ -3285,6 +3725,13 @@ function App() {
                           </button>
                           <button
                             type="button"
+                            className="workflow-card-edit"
+                            onClick={() => openClubSetup(club)}
+                            title={`Edit ${club.name} setup`}
+                            aria-label={`Edit ${club.name} setup`}
+                          >Edit</button>
+                          <button
+                            type="button"
                             className="workflow-card-delete"
                             onClick={() => removeClub(club.id)}
                             title={`Delete ${club.name}`}
@@ -3304,7 +3751,7 @@ function App() {
             ) : (
               <div className="workflow-empty">
                 <strong>No club shops yet</strong>
-                <span>Create your first club above to start its shop.</span>
+                <span>Set up your first club above to start its shop.</span>
               </div>
             )}
           </section>
