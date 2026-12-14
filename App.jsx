@@ -4171,7 +4171,7 @@ function App() {
                           </div>
                         )}
 
-                        <div className="range-control range-horizontal">
+                        <div className="range-control range-x-position">
                           <div className="range-heading">
                             <label>Horizontal position</label>
                             <input
@@ -4199,7 +4199,7 @@ function App() {
                           />
                         </div>
 
-                        <div className="range-control range-vertical">
+                        <div className="range-control range-y-position">
                           <div className="range-heading">
                             <label>Vertical position</label>
                             <input
@@ -4228,7 +4228,7 @@ function App() {
                         </div>
 
                         {placementTarget === 'garment' ? (
-                          <div className="range-control">
+                          <div className="range-control range-garment-scale">
                             <div className="range-heading">
                               <label>Garment scale</label>
                               <input
@@ -4264,7 +4264,7 @@ function App() {
                             />
                           </div>
                         ) : (
-                          <div className="range-control">
+                          <div className="range-control range-layer-size">
                             <div className="range-heading">
                               <label>Layer size</label>
                               <input
@@ -4299,7 +4299,7 @@ function App() {
                           </div>
                         )}
 
-                        <div className="range-control">
+                        <div className="range-control range-rotation">
                           <div className="range-heading">
                             <label>Rotation</label>
                             <input
@@ -4334,7 +4334,7 @@ function App() {
                         </div>
                         {placementTarget !== 'garment' && (
                           <>
-                            <div className="range-control range-horizontal">
+                            <div className="range-control range-horizontal-skew">
                               <div className="range-heading">
                                 <label>Horizontal skew</label>
                                 <output>{Math.round(target.skewX || 0)}°</output>
@@ -4351,7 +4351,7 @@ function App() {
                                 aria-label="Horizontal artwork skew in degrees"
                               />
                             </div>
-                            <div className="range-control range-vertical">
+                            <div className="range-control range-vertical-skew">
                               <div className="range-heading">
                                 <label>Vertical skew</label>
                                 <output>{Math.round(target.skewY || 0)}°</output>
