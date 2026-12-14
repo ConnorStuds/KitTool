@@ -578,13 +578,10 @@ function tintTemplateLayer(image, colour) {
 
 async function drawClubBackgroundTemplate(context, club) {
   const kits = Array.isArray(club?.kitColours) ? club.kitColours : [];
-  const homeKit =
-    kits.find((kit) => String(kit.name || '').trim().toLowerCase() === 'home') ||
-    kits[0] ||
-    null;
+  const firstKit = kits[0] || null;
 
-  const primaryColour = homeKit?.primary || '#263b30';
-  const secondaryColour = homeKit?.secondary || '#ffffff';
+  const primaryColour = firstKit?.primary || '#263b30';
+  const secondaryColour = firstKit?.secondary || '#ffffff';
 
   // Draw in stack order: bottom first, then middle, then top.
   // Every source is a square image and uses the exact same destination bounds.
@@ -602,6 +599,60 @@ async function drawClubBackgroundTemplate(context, club) {
     }
   } catch (error) {
     console.warn('Club background template could not be loaded:', error);
+  }
+}
+
+async function drawClubSetupBrandPreview(canvas, club) {
+  const context = canvas?.getContext('2d');
+  if (!context) return;
+
+  context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  await drawClubBackgroundTemplate(context, club);
+
+  if (!club?.badge) return;
+
+  try {
+    const badge = await loadImage(club.badge);
+    const badgeSize = 210;
+    const badgeInset = 64;
+    const badgeX = badgeInset;
+    const badgeY = badgeInset;
+
+    context.save();
+    context.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    context.shadowBlur = 22;
+    context.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    context.beginPath();
+    context.arc(
+      badgeX + badgeSize / 2,
+      badgeY + badgeSize / 2,
+      badgeSize / 2,
+      0,
+      Math.PI * 2
+    );
+    context.fill();
+    context.shadowColor = 'transparent';
+    context.shadowBlur = 0;
+    context.beginPath();
+    context.arc(
+      badgeX + badgeSize / 2,
+      badgeY + badgeSize / 2,
+      badgeSize / 2 - 7,
+      0,
+      Math.PI * 2
+    );
+    context.clip();
+    containImage(
+      context,
+      badge,
+      badgeX + 18,
+      badgeY + 18,
+      badgeSize - 36,
+      badgeSize - 36
+    );
+    context.restore();
+  } catch (error) {
+    console.warn('Club badge preview could not be loaded:', error);
   }
 }
 
@@ -1042,6 +1093,7 @@ async function createZipBlob(files) {
 
 function App() {
   const previewRef = useRef(null);
+  const clubBrandPreviewRef = useRef(null);
   const canvasStageRef = useRef(null);
   const dragRef = useRef(null);
   const warpDragRef = useRef(null);
@@ -1121,6 +1173,31 @@ function App() {
     stage.addEventListener('wheel', handlePreviewWheel, { passive: false });
     return () => stage.removeEventListener('wheel', handlePreviewWheel);
   }, []);
+
+  useEffect(() => {
+    if (workflowPage !== 4 || !clubDraft || !clubBrandPreviewRef.current) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const canvas = clubBrandPreviewRef.current;
+
+    async function renderClubBrandPreview() {
+      try {
+        await drawClubSetupBrandPreview(canvas, clubDraft);
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Club brand preview could not be rendered:', error);
+        }
+      }
+    }
+
+    renderClubBrandPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [workflowPage, clubDraft]);
 
   const activeClub = clubs.find((club) => club.id === activeClubId);
 
@@ -3549,39 +3626,11 @@ function App() {
                   <span>02</span>
                   <div>
                     <h2>Club artwork</h2>
-                    <p>Add the background, badge and sponsor logos.</p>
+                    <p>Your background is generated from the first kit's colours. Add the club badge and sponsor logos.</p>
                   </div>
                 </div>
 
                 <div className="club-setup-upload-grid">
-                  <div className="club-setup-upload-wrap">
-                    <label className="club-setup-upload-card">
-                      {clubDraft.background ? (
-                        <img className="club-setup-background-preview" src={clubDraft.background} alt="Club background preview" />
-                      ) : (
-                        <span className="club-setup-upload-placeholder"> <span aria-hidden="true">▧</span>Background image</span>
-                      )}
-                      <span className="club-setup-upload-caption">
-                        <strong>{clubDraft.background ? 'Replace background' : 'Upload background'}</strong>
-                        <small>{clubDraft.background ? 'Image selected' : 'Club shop background'}</small>
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          if (file) uploadClubDraftImage('background', file);
-                          event.target.value = '';
-                        }}
-                      />
-                    </label>
-                    {clubDraft.background && (
-                      <button type="button" className="club-setup-remove-image" onClick={() => removeClubDraftImage('background')}>
-                        Remove background
-                      </button>
-                    )}
-                  </div>
-
                   <div className="club-setup-upload-wrap">
                     <label className="club-setup-upload-card">
                       {clubDraft.badge ? (
@@ -3735,28 +3784,15 @@ function App() {
                   <span className="club-brand-preview-status">Updating live</span>
                 </div>
 
-                <div
-                  className={`club-brand-preview-hero ${clubDraft.background ? 'has-background' : ''}`}
-                  style={clubDraft.background ? {
-                    backgroundImage: `linear-gradient(90deg, rgba(10, 14, 18, 0.86), rgba(10, 14, 18, 0.28)), url("${clubDraft.background}")`,
-                  } : undefined}
-                >
-                  <div className="club-brand-preview-identity">
-                    <div className="club-brand-preview-badge">
-                      {clubDraft.badge ? (
-                        <img src={clubDraft.badge} alt="Club badge preview" />
-                      ) : (
-                        <span aria-hidden="true">◇</span>
-                      )}
-                    </div>
-                    <div className="club-brand-preview-name">
-                      <small>OFFICIAL CLUB SHOP</small>
-                      <h3>{clubDraft.name?.trim() || 'Your club name'}</h3>
-                    </div>
-                  </div>
-                  {!clubDraft.background && (
-                    <span className="club-brand-preview-background-hint">Club background preview</span>
-                  )}
+                <div className="club-brand-preview-hero club-brand-preview-generated">
+                  <canvas
+                    ref={clubBrandPreviewRef}
+                    className="club-brand-preview-canvas"
+                    width={CANVAS_SIZE}
+                    height={CANVAS_SIZE}
+                    role="img"
+                    aria-label="Square club background preview with the club badge in the top-left corner"
+                  />
                 </div>
 
                 <section className="club-brand-preview-section">
