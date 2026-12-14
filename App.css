@@ -306,8 +306,7 @@
   border-color: #633036;
 }
 
-.club-avatar,
-.garment-avatar {
+.club-avatar {
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
@@ -320,8 +319,7 @@
   font-weight: 850;
 }
 
-.library-item.selected .club-avatar,
-.library-item.selected .garment-avatar {
+.library-item.selected .club-avatar {
   background: #b5cc46;
   color: white;
 }
@@ -5318,5 +5316,156 @@ textarea:focus {
   }
   .workflow-garment-create-row > .workflow-secondary-button {
     width: 100%;
+  }
+}
+
+
+/* Consistent main page titles across club setup and base garment selection. */
+.workflow-page-heading h1 {
+  color: #b5cc46;
+  font-size: clamp(31px, 3.35vw, 41px);
+  font-weight: 850;
+  letter-spacing: -1.15px;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+.workflow-club-top .workflow-page-heading h1 {
+  color: #b5cc46;
+  font-size: clamp(31px, 3.35vw, 41px);
+}
+
+/* Page 2: make the new-garment input visually identical to Search Garments. */
+.workflow-garment-create-row > .workflow-new-garment-input,
+.workflow-tools-row > .workflow-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: normal;
+}
+.workflow-garment-create-row > .workflow-new-garment-input:focus,
+.workflow-tools-row > .workflow-search:focus {
+  border-color: #b5cc46;
+  outline: none;
+}
+.workflow-garment-create-row > .workflow-new-garment-input::placeholder,
+.workflow-tools-row > .workflow-search::placeholder {
+  color: #737d89;
+  opacity: 1;
+}
+
+/* Let Customise Garments span the title and supporting-copy height, slightly to the right. */
+.workflow-garment-heading {
+  align-items: stretch;
+}
+.workflow-garment-heading > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.workflow-garment-heading-actions {
+  align-self: stretch;
+  align-items: stretch;
+  margin-right: -10px;
+}
+.workflow-garment-continue {
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  padding: 0 18px;
+}
+
+/* Centre the two Page 3 sidebar titles independently of their edge-collapse controls. */
+.sidebar-left .sidebar-heading,
+.sidebar-right .sidebar-heading {
+  justify-content: center;
+  padding-left: 23px;
+  padding-right: 23px;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap,
+.sidebar-right .sidebar-heading .sidebar-title-wrap {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2,
+.sidebar-right .sidebar-heading .sidebar-title-wrap h2 {
+  text-align: center;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
+  text-transform: uppercase;
+}
+
+/* Restore consistent axis-coded slider thumbs, progress and labels across design controls. */
+.range-control {
+  --range-accent: #b5cc46;
+}
+.range-control.range-horizontal {
+  --range-accent: #b5cc46;
+}
+.range-control.range-vertical {
+  --range-accent: #66b5ff;
+}
+.range-control input[type="range"] {
+  accent-color: var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+.range-control input[type="range"]::-webkit-slider-thumb {
+  background: var(--range-accent, #b5cc46);
+  box-shadow: 0 0 0 1px var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+.range-control input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-moz-range-thumb {
+  background: var(--range-accent, #b5cc46);
+  box-shadow: 0 0 0 1px var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]:focus-visible {
+  outline: 2px solid var(--range-accent, #b5cc46);
+  outline-offset: 4px;
+}
+.range-control.range-horizontal .range-heading label {
+  color: #b5cc46;
+}
+.range-control.range-vertical .range-heading label {
+  color: #66b5ff;
+}
+
+@media (max-width: 760px) {
+  .workflow-page-heading h1,
+  .workflow-club-top .workflow-page-heading h1 {
+    font-size: clamp(27px, 6vw, 34px);
+  }
+  .workflow-garment-heading {
+    align-items: stretch;
+  }
+  .workflow-garment-heading-actions {
+    margin-right: 0;
+  }
+  .workflow-garment-continue {
+    height: auto;
+    min-height: 40px;
+    align-self: flex-start;
   }
 }
