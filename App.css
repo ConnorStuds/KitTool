@@ -5504,3 +5504,21 @@ textarea:focus {
   background: var(--range-accent) !important;
   box-shadow: 0 0 0 1px var(--range-accent) !important;
 }
+
+
+/* Fill each slider only as far as its current thumb position. */
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--range-accent) 0%,
+    var(--range-accent) var(--range-progress, 0%),
+    #454c55 var(--range-progress, 0%),
+    #454c55 100%
+  ) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-track {
+  background: #454c55 !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-progress {
+  background: var(--range-accent) !important;
+}
