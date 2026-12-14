@@ -632,6 +632,26 @@ async function makeComposition(club, garment, variant) {
   return canvas;
 }
 
+function getRangeProgress(value, min, max) {
+  const numericValue = Number(value);
+  const numericMin = Number(min);
+  const numericMax = Number(max);
+
+  if (
+    !Number.isFinite(numericValue) ||
+    !Number.isFinite(numericMin) ||
+    !Number.isFinite(numericMax) ||
+    numericMax <= numericMin
+  ) {
+    return '0%';
+  }
+
+  const percentage =
+    ((numericValue - numericMin) / (numericMax - numericMin)) * 100;
+
+  return `${Math.min(100, Math.max(0, percentage))}%`;
+}
+
 function cleanName(value) {
   const normalized = String(value || '')
     .normalize('NFKD')
@@ -4192,6 +4212,7 @@ function App() {
                             min="0"
                             max="1200"
                             step="1"
+                            style={{ '--range-progress': getRangeProgress(target.x, 0, 1200) }}
                             value={target.x}
                             onChange={(event) =>
                               updateTargetPlacement('x', event.target.value)
@@ -4220,6 +4241,7 @@ function App() {
                             min="0"
                             max="1200"
                             step="1"
+                            style={{ '--range-progress': getRangeProgress(target.y, 0, 1200) }}
                             value={target.y}
                             onChange={(event) =>
                               updateTargetPlacement('y', event.target.value)
@@ -4254,6 +4276,7 @@ function App() {
                               min="0.3"
                               max="1.5"
                               step="0.01"
+                              style={{ '--range-progress': getRangeProgress(target.scale, 0.3, 1.5) }}
                               value={target.scale}
                               onChange={(event) =>
                                 updateTargetPlacement(
@@ -4288,6 +4311,7 @@ function App() {
                               min="30"
                               max="350"
                               step="1"
+                              style={{ '--range-progress': getRangeProgress(target.size, 30, 350) }}
                               value={target.size}
                               onChange={(event) =>
                                 updateTargetPlacement(
@@ -4323,6 +4347,7 @@ function App() {
                             min="-180"
                             max="180"
                             step="1"
+                            style={{ '--range-progress': getRangeProgress(target.rotation || 0, -180, 180) }}
                             value={target.rotation || 0}
                             onChange={(event) =>
                               updateTargetPlacement(
@@ -4344,6 +4369,7 @@ function App() {
                                 min="-35"
                                 max="35"
                                 step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewX || 0, -35, 35) }}
                                 value={target.skewX || 0}
                                 onChange={(event) =>
                                   updateTargetPlacement('skewX', event.target.value)
@@ -4361,6 +4387,7 @@ function App() {
                                 min="-35"
                                 max="35"
                                 step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewY || 0, -35, 35) }}
                                 value={target.skewY || 0}
                                 onChange={(event) =>
                                   updateTargetPlacement('skewY', event.target.value)
