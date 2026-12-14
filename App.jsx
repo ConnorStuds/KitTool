@@ -2135,7 +2135,7 @@ function App() {
     if (!activeLayerImageSource) return;
     updateTargetWarp(createAutoWarp());
     setWarpEditMode(true);
-    setStatus('Four-corner warp enabled for selected artwork');
+    setStatus('Badge Warp enabled for selected artwork');
   }
 
   function disableLayerWarp() {
@@ -2147,7 +2147,7 @@ function App() {
     });
 
     setWarpEditMode(false);
-    setStatus('Four-corner warp switched off');
+    setStatus('Badge Warp switched off');
   }
 
   function resetLayerWarp() {
@@ -4115,76 +4115,45 @@ function App() {
                         </div>
 
                         {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
-                          <div className="warp-panel">
-                            <div className="warp-panel-heading">
-                              <strong>FOUR-CORNER WARP</strong>
-                              <span className={activeLayerWarp?.enabled ? 'warp-active' : ''}>
-                                {activeLayerWarp?.enabled ? 'ACTIVE' : 'OFF'}
-                              </span>
-                            </div>
-                            <details className="inspector-accordion warp-accordion">
-                              <summary className="library-blind-button accordion-footer-toggle warp-panel-toggle">
-                                <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                              </summary>
-                              <div className="warp-panel-content">
-                            {!activeLayerWarp?.enabled ? (
+                          <div className="warp-panel badge-warp-panel">
+                            <div className="badge-warp-control-row">
                               <button
-                                className="export-button export-primary warp-main-button"
-                                disabled={!activeLayerImageSource}
-                                onClick={enableLayerWarp}
+                                type="button"
+                                className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
+                                disabled={!activeLayerImageSource && !activeLayerWarp?.enabled}
+                                onClick={() =>
+                                  activeLayerWarp?.enabled
+                                    ? disableLayerWarp()
+                                    : enableLayerWarp()
+                                }
+                                aria-pressed={!!activeLayerWarp?.enabled}
+                                title={activeLayerWarp?.enabled ? 'Turn Badge Warp off' : 'Turn Badge Warp on'}
                               >
-                                Enable corner warp
+                                <span>Badge Warp</span>
+                                <strong>{activeLayerWarp?.enabled ? 'ON' : 'OFF'}</strong>
                               </button>
-                            ) : (
-                              <>
-                                <p className="warp-description">
-                                  Drag the four white handles on the preview
-                                  to shape the selected badge or logo to the garment perspective.
-                                </p>
-
-                                <div className="warp-button-grid">
-                                  <button
-                                    className={`toolbar-button warp-action-button ${warpEditMode ? 'warp-editing' : ''}`}
-                                    onClick={() =>
-                                      setWarpEditMode((value) => !value)
-                                    }
-                                  >
-                                    {warpEditMode
-                                      ? 'Finish editing'
-                                      : 'Edit corners'}
-                                  </button>
-
-                                  <button
-                                    className="toolbar-button warp-action-button"
-                                    onClick={resetLayerWarp}
-                                  >
-                                    Reset corners
-                                  </button>
-                                </div>
-
-                                <button
-                                  className="toolbar-button warp-off-button"
-                                  onClick={disableLayerWarp}
-                                >
-                                  Turn warp off
-                                </button>
-
-                                {warpEditMode && (
-                                  <p className="warp-edit-hint">
-                                    Drag the four white handles with lime outlines.
-                                    Changes are saved with this club shop item.
-                                  </p>
-                                )}
-                              </>
-                            )}
-
-                            {!activeLayerImageSource && (
-                              <p className="warp-edit-hint">
-                                Upload the selected badge or sponsor logo before enabling warp.
+                              <button
+                                type="button"
+                                className={`toolbar-button badge-warp-action ${warpEditMode ? 'warp-editing' : ''}`}
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={() => setWarpEditMode((value) => !value)}
+                              >
+                                {warpEditMode ? 'Finish editing' : 'Edit corners'}
+                              </button>
+                              <button
+                                type="button"
+                                className="toolbar-button badge-warp-action"
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={resetLayerWarp}
+                              >
+                                Reset
+                              </button>
+                            </div>
+                            {activeLayerWarp?.enabled && warpEditMode && (
+                              <p className="warp-edit-hint badge-warp-hint">
+                                Drag the four preview corners to shape the artwork.
                               </p>
                             )}
-                            </div>
-                          </details>
                           </div>
                         )}
 
