@@ -899,6 +899,7 @@ function App() {
   const fileInputRef = useRef(null);
   const backupFileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
+  const returningReviewSelectionRef = useRef(null);
   const restoreInProgressRef = useRef(false);
   const projectActionCountRef = useRef(0);
   const autosavePendingRef = useRef(false);
@@ -1196,10 +1197,15 @@ function App() {
     setEditingVariantId('');
   }
 
-  function openGarmentForReview(garment) {
+  function openGarmentForReview(garment, preferredVariantId = '') {
     if (!garment) return;
     const selectedIds = activeClub?.shopVariantIds?.[garment.id] || [];
-    const firstSelectedVariant = (garment.variants || []).find(
+    const preferredVariant = (garment.variants || []).find(
+      (variant) => variant.id === preferredVariantId &&
+        selectedIds.includes(variant.id) &&
+        !!variant.image
+    );
+    const firstSelectedVariant = preferredVariant || (garment.variants || []).find(
       (variant) => selectedIds.includes(variant.id) && !!variant.image
     );
     setActiveGarmentId(garment.id);
@@ -1245,9 +1251,17 @@ function App() {
       return;
     }
 
-    const nextGarment = selectedGarments[0];
+    const returningSelection = returningReviewSelectionRef.current;
+    const canRestoreSelection = returningSelection?.clubId === activeClub.id;
+    const nextGarment = (canRestoreSelection && selectedGarments.find(
+      (garment) => garment.id === returningSelection.garmentId
+    )) || selectedGarments[0];
 
-    openGarmentForReview(nextGarment);
+    openGarmentForReview(
+      nextGarment,
+      canRestoreSelection ? returningSelection.variantId : ''
+    );
+    returningReviewSelectionRef.current = null;
     setBatchVariantIds([]);
     setWorkflowPage(3);
   }
@@ -3076,7 +3090,18 @@ function App() {
           <button
             type="button"
             className="workflow-back-button"
-            onClick={() => setWorkflowPage((current) => Math.max(1, current - 1))}
+            onClick={() => {
+              if (workflowPage === 3) {
+                returningReviewSelectionRef.current = {
+                  clubId: activeClubId,
+                  garmentId: activeGarmentId,
+                  variantId: activeVariantId,
+                };
+              } else {
+                returningReviewSelectionRef.current = null;
+              }
+              setWorkflowPage((current) => Math.max(1, current - 1));
+            }}
             aria-label="Go back one step"
           >
             <span aria-hidden="true">←</span>
@@ -3086,7 +3111,10 @@ function App() {
         <button
           type="button"
           className={`workflow-step ${workflowPage === 1 ? 'active' : workflowPage > 1 ? 'complete' : ''}`}
-          onClick={() => setWorkflowPage(1)}
+          onClick={() => {
+            returningReviewSelectionRef.current = null;
+            setWorkflowPage(1);
+          }}
         >
           <span>1</span><strong>Choose club</strong>
         </button>
@@ -3095,7 +3123,16 @@ function App() {
           type="button"
           className={`workflow-step ${workflowPage === 2 ? 'active' : workflowPage > 2 ? 'complete' : ''}`}
           disabled={!activeClub}
-          onClick={continueToGarments}
+          onClick={() => {
+            if (workflowPage === 3) {
+              returningReviewSelectionRef.current = {
+                clubId: activeClubId,
+                garmentId: activeGarmentId,
+                variantId: activeVariantId,
+              };
+            }
+            continueToGarments();
+          }}
         >
           <span>2</span><strong>Choose garments</strong>
         </button>
