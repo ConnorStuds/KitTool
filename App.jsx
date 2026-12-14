@@ -34,6 +34,14 @@ function clonePlacementSnapshot(placement) {
   return JSON.parse(JSON.stringify(placement || defaultPlacement()));
 }
 
+function readSkewValue(position, axis, fallback = 0) {
+  const value = Number(position?.[axis]);
+  if (Number.isFinite(value)) return value;
+
+  const fallbackValue = Number(fallback);
+  return Number.isFinite(fallbackValue) ? fallbackValue : 0;
+}
+
 const MAX_HISTORY_STEPS = 80;
 
 // Four manual corners: top-left, top-right, bottom-left, bottom-right.
@@ -2478,8 +2486,8 @@ function App() {
         y: position.y,
         size: position.size,
         rotation: position.rotation || 0,
-        skewX: position.skewX || 0,
-        skewY: position.skewY || 0,
+        skewX: readSkewValue(position, 'skewX'),
+        skewY: readSkewValue(position, 'skewY'),
         warp: position.warp
           ? {
               ...position.warp,
@@ -2492,6 +2500,8 @@ function App() {
     const badge = {
       ...defaultPlacement().badge,
       ...(current.badge || {}),
+      skewX: readSkewValue(current.badge, 'skewX'),
+      skewY: readSkewValue(current.badge, 'skewY'),
       warp: current.badge?.warp
         ? {
             ...current.badge.warp,
@@ -2551,8 +2561,16 @@ function App() {
               y: savedPosition.y,
               size: savedPosition.size,
               rotation: savedPosition.rotation || 0,
-              skewX: savedPosition.skewX ?? fallback.skewX ?? 0,
-              skewY: savedPosition.skewY ?? fallback.skewY ?? 0,
+              skewX: readSkewValue(
+                savedPosition,
+                'skewX',
+                readSkewValue(fallback, 'skewX')
+              ),
+              skewY: readSkewValue(
+                savedPosition,
+                'skewY',
+                readSkewValue(fallback, 'skewY')
+              ),
               warp: savedPosition.warp
                 ? {
                     ...savedPosition.warp,
@@ -2573,6 +2591,16 @@ function App() {
           ...defaultPlacement().badge,
           ...(current.badge || {}),
           ...(savedPlacement.badge || {}),
+          skewX: readSkewValue(
+            savedPlacement.badge,
+            'skewX',
+            readSkewValue(current.badge, 'skewX')
+          ),
+          skewY: readSkewValue(
+            savedPlacement.badge,
+            'skewY',
+            readSkewValue(current.badge, 'skewY')
+          ),
         },
         sponsors: positionedSponsors,
       },
