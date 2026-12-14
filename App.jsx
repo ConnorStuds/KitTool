@@ -1,5 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import backgroundElementBot from './Background-Element-Bot.png';
+import backgroundElementMid from './Background-Element-Mid.png';
+import backgroundElementTop from './Background-Element-Top.png';
 import './index.css';
 import './App.css';
 
@@ -26,7 +29,7 @@ const makeId = () =>
 
 const defaultPlacement = () => ({
   garment: { x: 600, y: 620, scale: 1.29, rotation: 0 },
-  badge: { x: 600, y: 350, size: 110, rotation: 0, skewX: 0, skewY: 0 },
+  badge: { x: 145, y: 145, size: 150, rotation: 0, skewX: 0, skewY: 0 },
   sponsors: [],
 });
 
@@ -537,6 +540,71 @@ function drawWarpedImage(context, image, width, height, warp) {
   );
 }
 
+function getTemplateBadgePlacement(position) {
+  const defaultBadge = defaultPlacement().badge;
+  if (!position) return defaultBadge;
+
+  const isLegacyDefault =
+    Number(position.x) === 600 &&
+    Number(position.y) === 350 &&
+    Number(position.size) === 110 &&
+    Number(position.rotation || 0) === 0 &&
+    Number(position.skewX || 0) === 0 &&
+    Number(position.skewY || 0) === 0;
+
+  return isLegacyDefault
+    ? { ...defaultBadge, ...(position.warp ? { warp: position.warp } : {}) }
+    : position;
+}
+
+function tintTemplateLayer(image, colour) {
+  const tintedCanvas = document.createElement('canvas');
+  tintedCanvas.width = image.width;
+  tintedCanvas.height = image.height;
+
+  const tintedContext = tintedCanvas.getContext('2d');
+  if (!tintedContext) return image;
+
+  tintedContext.drawImage(image, 0, 0);
+  tintedContext.globalCompositeOperation = 'multiply';
+  tintedContext.fillStyle = colour;
+  tintedContext.fillRect(0, 0, image.width, image.height);
+  tintedContext.globalCompositeOperation = 'destination-in';
+  tintedContext.drawImage(image, 0, 0);
+  tintedContext.globalCompositeOperation = 'source-over';
+
+  return tintedCanvas;
+}
+
+async function drawClubBackgroundTemplate(context, club) {
+  const kits = Array.isArray(club?.kitColours) ? club.kitColours : [];
+  const homeKit =
+    kits.find((kit) => String(kit.name || '').trim().toLowerCase() === 'home') ||
+    kits[0] ||
+    null;
+
+  const primaryColour = homeKit?.primary || '#263b30';
+  const secondaryColour = homeKit?.secondary || '#ffffff';
+
+  // Draw in stack order: bottom first, then middle, then top.
+  // Every source is a square image and uses the exact same destination bounds.
+  const layers = [
+    { source: backgroundElementBot, colour: primaryColour },
+    { source: backgroundElementMid, colour: secondaryColour },
+    { source: backgroundElementTop, colour: primaryColour },
+  ];
+
+  try {
+    for (const layer of layers) {
+      const image = await loadImage(layer.source);
+      const tintedLayer = tintTemplateLayer(image, layer.colour);
+      context.drawImage(tintedLayer, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    }
+  } catch (error) {
+    console.warn('Club background template could not be loaded:', error);
+  }
+}
+
 async function makeComposition(club, garment, variant) {
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_SIZE;
@@ -552,6 +620,8 @@ async function makeComposition(club, garment, variant) {
       console.warn('Background image could not be loaded:', error);
     }
   }
+
+  await drawClubBackgroundTemplate(context, club);
 
   const placement = garment?.placement || defaultPlacement();
 
@@ -586,8 +656,7 @@ async function makeComposition(club, garment, variant) {
   if (club?.badge) {
     try {
       const badge = await loadImage(club.badge);
-      const badgePosition =
-        placement.badge || defaultPlacement().badge;
+      const badgePosition = getTemplateBadgePlacement(placement.badge);
 
       context.save();
       context.translate(badgePosition.x, badgePosition.y);
@@ -596,8 +665,27 @@ async function makeComposition(club, garment, variant) {
       const verticalSkew = Math.tan((badgePosition.skewY || 0) * Math.PI / 180);
       context.transform(1, verticalSkew, horizontalSkew, 1, 0, 0);
 
-      const badgeSize = badgePosition.size || 110;
+      const badgeSize = badgePosition.size || 150;
       const badgeDimensions = getContainedImageDimensions(badge, badgeSize);
+
+      // A light circular backing keeps the badge legible over the template art.
+      const badgeBackingRadius = badgeSize * 0.59;
+      context.save();
+      context.shadowColor = 'rgba(0, 0, 0, 0.2)';
+      context.shadowBlur = 16;
+      context.shadowOffsetY = 4;
+      context.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      context.beginPath();
+      context.arc(0, 0, badgeBackingRadius, 0, Math.PI * 2);
+      context.fill();
+      context.shadowColor = 'transparent';
+      context.shadowBlur = 0;
+      context.shadowOffsetY = 0;
+      context.lineWidth = 2;
+      context.strokeStyle = 'rgba(22, 29, 35, 0.12)';
+      context.stroke();
+      context.restore();
+
       const warp = normalizeWarp(badgePosition.warp);
 
       if (warp?.enabled && getValidWarp(warp)) {
@@ -2256,7 +2344,7 @@ function App() {
     }
 
     if (placementTarget === 'badge') {
-      return current.badge;
+      return getTemplateBadgePlacement(current.badge);
     }
 
     if (placementTarget.startsWith('sponsor:')) {
@@ -2286,7 +2374,7 @@ function App() {
       };
     } else if (placementTarget === 'badge') {
       updatedPlacement.badge = {
-        ...current.badge,
+        ...getTemplateBadgePlacement(current.badge),
         [field]: numericValue,
       };
     } else if (placementTarget.startsWith('sponsor:')) {
@@ -2322,7 +2410,7 @@ function App() {
       };
     } else if (placementTarget === 'badge') {
       updatedPlacement.badge = {
-        ...current.badge,
+        ...getTemplateBadgePlacement(current.badge),
         x,
         y,
       };
@@ -2357,7 +2445,7 @@ function App() {
 
     if (placementTarget === 'badge') {
       updatedPlacement.badge = {
-        ...current.badge,
+        ...getTemplateBadgePlacement(current.badge),
         warp: updatedWarp,
       };
     } else if (placementTarget.startsWith('sponsor:')) {
