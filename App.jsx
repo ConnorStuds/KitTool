@@ -947,6 +947,7 @@ function App() {
     canRedo: false,
   });
   const [working, setWorking] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
@@ -1254,7 +1255,7 @@ function App() {
       setActiveGarmentId('');
       setActiveVariantId('');
       setBatchVariantIds([]);
-
+      setPreviewReady(false);
       setWorkflowPage(3);
       setStatus('Select a garment colour on Page 2 to populate the preview');
       return;
@@ -1594,13 +1595,13 @@ function App() {
 
     async function drawPreview() {
       if (workflowPage !== 3) {
-
+        setPreviewReady(false);
         return;
       }
 
       const canvas = previewRef.current;
       if (!canvas) {
-
+        setPreviewReady(false);
         return;
       }
 
@@ -1608,7 +1609,7 @@ function App() {
 
       if (!activeClub || !activeGarment || !activeVariant?.image) {
         context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
+        setPreviewReady(false);
         return;
       }
 
@@ -1630,7 +1631,7 @@ function App() {
         const currentContext = previewRef.current.getContext('2d');
         currentContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
         currentContext.drawImage(composition, 0, 0);
-
+        setPreviewReady(true);
       } catch (error) {
         if (cancelled) return;
 
@@ -3740,32 +3741,33 @@ function App() {
                   </button>
                 </div>
                 <div className="toolbar-actions">
-                              <button
-                                className="toolbar-button history-button"
-                                onClick={undoPlacement}
-                                disabled={!activeGarment || !historyStatus.canUndo}
-                                title="Undo (Ctrl/Cmd + Z)"
-                                aria-label="Undo last placement change"
-                              >
-                                ↶ <span>Undo</span>
-                              </button>
-                              <button
-                                className="toolbar-button history-button"
-                                onClick={redoPlacement}
-                                disabled={!activeGarment || !historyStatus.canRedo}
-                                title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
-                                aria-label="Redo placement change"
-                              >
-                                ↷ <span>Redo</span>
-                              </button>
-                              <button
-                                className="toolbar-button"
-                                onClick={resetPlacement}
-                                disabled={!activeGarment}
-                              >
-                                ↺ <span>Reset</span>
-                              </button>
-                            </div>
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={undoPlacement}
+                    disabled={!activeGarment || !historyStatus.canUndo}
+                    title="Undo (Ctrl/Cmd + Z)"
+                    aria-label="Undo last placement change"
+                  >
+                    ↶ <span>Undo</span>
+                  </button>
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={redoPlacement}
+                    disabled={!activeGarment || !historyStatus.canRedo}
+                    title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
+                    aria-label="Redo placement change"
+                  >
+                    ↷ <span>Redo</span>
+                  </button>
+                  <button
+                    className="toolbar-button"
+                    onClick={resetPlacement}
+                    disabled={!activeGarment}
+                    aria-label="Reset position"
+                  >
+                    ↺ <span>Reset</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -3862,16 +3864,7 @@ function App() {
             
           </div>
 
-          <div className="bottom-bar">
-            <span className="bottom-status">{status}</span>
-            {activeShopGarments.length > 0 && (
-              <div className="batch-export-panel bottom-batch-export-panel">
-                <div className="batch-export-heading">
-                  <strong>CLUB SHOP EXPORT</strong>
-                  <span>{activeShopGarments.length} garments · {shopExportCount} images</span>
-                </div>
-                <div className="batch-export-controls">
-                  <label className="batch-format-<div className="preview-export-panel">
+          <div className="preview-export-panel">
             <strong className="preview-export-title">Export</strong>
             <div className="preview-export-controls">
               <label className="batch-format-control">
