@@ -5522,3 +5522,22 @@ textarea:focus {
 .range-control[class*="range-"] input[type="range"]::-moz-range-progress {
   background: var(--range-accent) !important;
 }
+
+/* Page 1 New Club panel: let the two-line heading use the space left by its removed description. */
+.workflow-club-top > .workflow-create-panel > div:first-child {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+.workflow-club-top > .workflow-create-panel .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.workflow-club-top > .workflow-create-panel h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.18;
+}
+
