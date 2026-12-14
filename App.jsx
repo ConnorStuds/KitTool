@@ -3217,7 +3217,6 @@ function App() {
               <div>
                 <span className="eyebrow">NEW CLUB</span>
                 <h2>Add a club preset</h2>
-                <p>Your club badge, background, sponsors and shop range will be saved together.</p>
               </div>
               <div className="workflow-create-controls">
                 <input
