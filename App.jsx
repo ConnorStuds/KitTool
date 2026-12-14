@@ -3160,7 +3160,7 @@ function App() {
           <div className="workflow-club-top">
             <div className="workflow-page-heading workflow-club-intro">
               <div>
-                <h1>Choose your club</h1>
+                <h1>CHOOSE YOUR CLUB SHOP</h1>
                 <p>Open an existing club shop or create a new club preset to get started.</p>
               </div>
             </div>
@@ -3264,19 +3264,19 @@ function App() {
         </main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
-          <div className="workflow-page-heading">
+          <div className="workflow-page-heading workflow-garment-heading">
             <div>
-              <h1>{activeClub?.name || 'Club'} shop garments</h1>
+              <h1>SELECT YOUR BASE GARMENTS</h1>
               <p>Select the garments you want for this club</p>
             </div>
-            <div className="workflow-heading-actions">
+            <div className="workflow-heading-actions workflow-garment-heading-actions">
               <button
                 type="button"
-                className="workflow-primary-button"
+                className="workflow-primary-button workflow-garment-continue"
                 disabled={!activeClub}
                 onClick={continueToReview}
               >
-                Continue to review <span>→</span>
+                Customise Garments <span>→</span>
               </button>
             </div>
           </div>
@@ -3487,7 +3487,7 @@ function App() {
           <div className="sidebar-heading">
             {leftOpen && (
               <div className="sidebar-title-wrap">
-                <h2>Shop items</h2>
+                <h2>SHOP ITEMS</h2>
               </div>
             )}
 
@@ -3611,7 +3611,6 @@ function App() {
                         className="library-item garment-select-button"
                         onClick={() => openGarmentForReview(garment)}
                       >
-                        <span className="garment-avatar">◈</span>
                         <span className="library-item-copy">
                           <strong>{garment.name}</strong>
                           <small>{(garment.variants || []).length} colour images</small>
@@ -3670,7 +3669,7 @@ function App() {
                         {selectedVariantsForActiveGarment.map((variant) => (
                             <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
                               <button
-                                className={`variant-item ${activeVariantId === variant.id ? 'selected' : ''}`}
+                                className="variant-item"
                                 onClick={() => setActiveVariantId(variant.id)}
                               >
                                 <span className="variant-icon">▧</span>
@@ -4335,7 +4334,7 @@ function App() {
                         </div>
                         {placementTarget !== 'garment' && (
                           <>
-                            <div className="range-control">
+                            <div className="range-control range-horizontal">
                               <div className="range-heading">
                                 <label>Horizontal skew</label>
                                 <output>{Math.round(target.skewX || 0)}°</output>
@@ -4352,7 +4351,7 @@ function App() {
                                 aria-label="Horizontal artwork skew in degrees"
                               />
                             </div>
-                            <div className="range-control">
+                            <div className="range-control range-vertical">
                               <div className="range-heading">
                                 <label>Vertical skew</label>
                                 <output>{Math.round(target.skewY || 0)}°</output>
