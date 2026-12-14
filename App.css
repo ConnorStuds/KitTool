@@ -4966,3 +4966,357 @@ textarea:focus {
     line-height: 1;
   }
 }
+
+
+/* Workflow navigation: keep the three stages fixed at centre, with Back anchored independently. */
+.workflow-steps {
+  position: relative;
+  justify-content: center;
+  gap: 20px;
+}
+.workflow-step {
+  padding: 9px 13px;
+  gap: 10px;
+  font-size: 12px;
+}
+.workflow-step > span {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  font-size: 11px;
+}
+.workflow-step strong {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.workflow-step-line {
+  width: 42px;
+  flex: 0 0 42px;
+}
+.workflow-back-button {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  border-color: #4b2028;
+  background: #35151c;
+  color: #f08b91;
+}
+.workflow-back-button:hover {
+  border-color: #a93642;
+  background: #4a1922;
+  color: #ffffff;
+}
+
+/* Page 1: equal intro/create columns, with the club shops directly below. */
+.workflow-club-top {
+  width: 100%;
+  max-width: 1420px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  flex: 0 0 auto;
+  margin: 0 auto 18px;
+}
+.workflow-club-top > .workflow-page-heading,
+.workflow-club-top > .workflow-create-panel {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 144px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid #303741;
+  border-radius: 9px;
+  background: #1a1e24;
+}
+.workflow-club-top > .workflow-page-heading {
+  align-items: center;
+}
+.workflow-club-top .workflow-page-heading h1 {
+  margin-top: 0;
+  font-size: clamp(27px, 3vw, 36px);
+}
+.workflow-club-top > .workflow-create-panel {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 15px;
+}
+.workflow-club-top .workflow-create-controls {
+  width: 100%;
+  min-width: 0;
+}
+.workflow-club-top .workflow-create-controls input {
+  flex: 1 1 auto;
+}
+.workflow-club-list-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, min(38vw, 430px)) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.workflow-club-list-toolbar > strong {
+  justify-self: start;
+}
+.workflow-club-search {
+  width: 100%;
+  max-width: 430px;
+  min-width: 0;
+  height: 40px;
+  justify-self: center;
+  font-size: 12px;
+}
+.workflow-continue-button {
+  justify-self: end;
+  min-height: 40px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.workflow-continue-button.continue-ready {
+  animation: workflowContinueGlow 1.7s ease-out 1;
+}
+@keyframes workflowContinueGlow {
+  0% { box-shadow: 0 0 0 0 rgba(181, 204, 70, 0); }
+  28% { box-shadow: 0 0 0 5px rgba(181, 204, 70, 0.25), 0 0 22px rgba(181, 204, 70, 0.38); }
+  68% { box-shadow: 0 0 0 2px rgba(181, 204, 70, 0.11), 0 0 12px rgba(181, 204, 70, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(181, 204, 70, 0); }
+}
+
+/* Page 2: a distinct create row above the search field. */
+.workflow-card-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.workflow-tools-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.workflow-garment-create-row {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-garment-create-row > input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+}
+.workflow-garment-create-row > .workflow-secondary-button {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 15px;
+  white-space: nowrap;
+}
+.workflow-tools-row > .workflow-search {
+  width: 100%;
+  height: 38px;
+  margin: 0;
+}
+
+/* Page 3: compact editor controls share one line with zoom; preview uses the freed height. */
+.preview-heading {
+  margin-bottom: 10px;
+}
+.preview-heading-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.preview-heading-actions .toolbar-actions {
+  gap: 5px;
+}
+.preview-heading-actions .toolbar-button {
+  min-height: 30px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 9px;
+}
+.preview-area {
+  padding-bottom: 8px;
+}
+.canvas-stage {
+  flex: 1 1 0;
+}
+.preview-export-panel {
+  flex: 0 0 auto;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 9px 22px;
+  border-top: 1px solid #2a2e35;
+  background: #191c21;
+}
+.preview-export-title {
+  color: #eef0f2;
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+}
+.preview-export-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.preview-export-controls .batch-format-control {
+  font-size: 9px;
+}
+.preview-export-controls .batch-format-control select {
+  width: 96px;
+  min-width: 96px;
+  height: 38px;
+  font-size: 11px;
+}
+.preview-export-controls .export-size-control {
+  font-size: 9px;
+}
+.preview-export-controls .export-size-control select {
+  height: 38px;
+  min-width: 132px;
+  font-size: 11px;
+}
+.preview-export-button {
+  min-width: 142px;
+  height: 40px;
+  padding: 0 22px;
+  border: 1px solid #b5cc46;
+  border-radius: 6px;
+  background: #b5cc46;
+  color: #171a1f;
+  font-size: 11px;
+  font-weight: 900;
+}
+.preview-export-button:hover:not(:disabled) {
+  border-color: #d4e58a;
+  background: #c6da5b;
+}
+.preview-export-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .workflow-steps {
+    gap: 5px;
+    padding: 0 7px;
+  }
+  .workflow-step {
+    gap: 5px;
+    padding: 6px 5px;
+  }
+  .workflow-step > span {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+    font-size: 10px;
+  }
+  .workflow-step strong {
+    font-size: 8px;
+  }
+  .workflow-step-line {
+    width: 12px;
+    flex-basis: 12px;
+  }
+  .workflow-back-button {
+    left: 7px;
+  }
+  .workflow-club-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .workflow-club-top > .workflow-page-heading,
+  .workflow-club-top > .workflow-create-panel {
+    min-height: 0;
+    padding: 17px;
+  }
+  .workflow-club-top > .workflow-page-heading {
+    align-items: flex-start;
+  }
+  .workflow-club-top > .workflow-create-panel {
+    align-items: stretch;
+  }
+  .workflow-club-list-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .workflow-club-search {
+    width: 100%;
+    max-width: none;
+    height: 40px;
+  }
+  .workflow-continue-button {
+    width: 100%;
+    justify-self: stretch;
+  }
+  .workflow-garment-create-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .preview-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .preview-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .preview-heading-actions .toolbar-actions {
+    gap: 4px;
+  }
+  .preview-heading-actions .toolbar-button {
+    padding: 0 6px;
+    font-size: 8px;
+  }
+  .preview-export-panel {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 13px;
+  }
+  .preview-export-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview-export-controls .batch-format-control,
+  .preview-export-controls .export-size-control {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .preview-export-controls .batch-format-control select,
+  .preview-export-controls .export-size-control select {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 auto;
+  }
+  .preview-export-button {
+    width: 100%;
+    flex: 1 0 100%;
+  }
+}
+@media (max-width: 420px) {
+  .workflow-garment-create-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workflow-garment-create-row > .workflow-secondary-button {
+    width: 100%;
+  }
+}
