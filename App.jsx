@@ -939,7 +939,7 @@ function App() {
   const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
-  const [status, setStatus] = useState('Ready');
+  const [, setStatus] = useState('Ready');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [historyStatus, setHistoryStatus] = useState({
@@ -947,7 +947,6 @@ function App() {
     canRedo: false,
   });
   const [working, setWorking] = useState(false);
-  const [previewReady, setPreviewReady] = useState(false);
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
@@ -1255,7 +1254,7 @@ function App() {
       setActiveGarmentId('');
       setActiveVariantId('');
       setBatchVariantIds([]);
-      setPreviewReady(false);
+
       setWorkflowPage(3);
       setStatus('Select a garment colour on Page 2 to populate the preview');
       return;
@@ -1595,13 +1594,13 @@ function App() {
 
     async function drawPreview() {
       if (workflowPage !== 3) {
-        setPreviewReady(false);
+
         return;
       }
 
       const canvas = previewRef.current;
       if (!canvas) {
-        setPreviewReady(false);
+
         return;
       }
 
@@ -1610,7 +1609,6 @@ function App() {
       if (!activeClub || !activeGarment || !activeVariant?.image) {
         context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-        setPreviewReady(false);
         return;
       }
 
@@ -1633,7 +1631,6 @@ function App() {
         currentContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
         currentContext.drawImage(composition, 0, 0);
 
-        setPreviewReady(true);
       } catch (error) {
         if (cancelled) return;
 
@@ -3159,43 +3156,36 @@ function App() {
 
       {workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
-          <div className="workflow-page-heading">
-            <div>
-              <span className="eyebrow">STEP 01 · CLUB PRESET</span>
-              <h1>Choose your club</h1>
-              <p>Open an existing club shop or create a new club preset to get started.</p>
+          <div className="workflow-club-top">
+            <div className="workflow-page-heading workflow-club-intro">
+              <div>
+                <h1>Choose your club</h1>
+                <p>Open an existing club shop or create a new club preset to get started.</p>
+              </div>
             </div>
-            <button
-              type="button"
-              className="workflow-primary-button"
-              disabled={!activeClub}
-              onClick={continueToGarments}
-            >
-              Continue to garments <span>→</span>
-            </button>
-          </div>
 
-          <section className="workflow-create-panel">
-            <div>
-              <span className="eyebrow">NEW CLUB</span>
-              <h2>Add a club preset</h2>
-              <p>Your club badge, background, sponsors and shop range will be saved together.</p>
-            </div>
-            <div className="workflow-create-controls">
-              <input
-                value={clubName}
-                onChange={(event) => setClubName(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') createClub();
-                }}
-                placeholder="Enter club name"
-                aria-label="New club name"
-              />
-              <button type="button" className="workflow-secondary-button" onClick={createClub}>
-                + Create club
-              </button>
-            </div>
-          </section>
+            <section className="workflow-create-panel">
+              <div>
+                <span className="eyebrow">NEW CLUB</span>
+                <h2>Add a club preset</h2>
+                <p>Your club badge, background, sponsors and shop range will be saved together.</p>
+              </div>
+              <div className="workflow-create-controls">
+                <input
+                  value={clubName}
+                  onChange={(event) => setClubName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') createClub();
+                  }}
+                  placeholder="Enter club name"
+                  aria-label="New club name"
+                />
+                <button type="button" className="workflow-secondary-button" onClick={createClub}>
+                  + Create club
+                </button>
+              </div>
+            </section>
+          </div>
 
           <section className="workflow-club-list-area" aria-label="Existing club shops">
             {clubs.length ? (
@@ -3210,6 +3200,15 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
+                  <button
+                    type="button"
+                    key={activeClubId || 'no-active-club'}
+                    className={`workflow-primary-button workflow-continue-button ${activeClub ? 'continue-ready' : ''}`}
+                    disabled={!activeClub}
+                    onClick={continueToGarments}
+                  >
+                    Continue to garments <span>→</span>
+                  </button>
                 </div>
                 <div className="workflow-club-list-scroll">
                   {filteredClubs.length ? (
@@ -3266,9 +3265,8 @@ function App() {
         <main className="workflow-stage garment-stage">
           <div className="workflow-page-heading">
             <div>
-              <span className="eyebrow">STEP 02 · SHOP RANGE</span>
               <h1>{activeClub?.name || 'Club'} shop garments</h1>
-              <p>Select the garments this club will sell. Your choices are saved to this club and can be changed whenever you return.</p>
+              <p>Select the garments you want for this club</p>
             </div>
             <div className="workflow-heading-actions">
               <button
@@ -3286,23 +3284,27 @@ function App() {
             <section className="workflow-card workflow-garment-library">
               <div className="workflow-card-heading">
                 <div>
-                  <h2>Garment library</h2>
-                  <p>Select a garment, then tick only the colour images you want to offer.</p>
+                  <h2>Select Garments</h2>
                 </div>
                 <span className="workflow-count">{garments.length} in library</span>
               </div>
 
               <div className="workflow-tools-row">
-                <input
-                  className="workflow-new-garment-input"
-                  value={garmentName}
-                  onChange={(event) => setGarmentName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') createGarment();
-                  }}
-                  placeholder="New garment name"
-                  aria-label="New garment name"
-                />
+                <div className="workflow-garment-create-row">
+                  <input
+                    className="workflow-new-garment-input"
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                    aria-label="New garment name"
+                  />
+                  <button type="button" className="workflow-secondary-button" onClick={createGarment}>
+                    + Add New Garment
+                  </button>
+                </div>
                 <input
                   className="workflow-search"
                   type="search"
@@ -3311,9 +3313,6 @@ function App() {
                   placeholder="Search garments..."
                   aria-label="Search garment library"
                 />
-                <button type="button" className="workflow-secondary-button" onClick={createGarment}>
-                  + New garment
-                </button>
               </div>
 
               <div className="workflow-garment-list">
@@ -3706,44 +3705,6 @@ function App() {
         </section>
 
         <section className="workspace">
-          <div className="workspace-toolbar">
-            <div className="breadcrumb">
-              <span>WORKSPACE</span>
-              <span className="breadcrumb-slash">/</span>
-              <strong>{activeClub?.name || 'No club selected'}</strong>
-              <span className="breadcrumb-slash">/</span>
-              <strong>{activeGarment?.name || 'No garment selected'}</strong>
-            </div>
-
-            <div className="toolbar-actions">
-              <button
-                className="toolbar-button history-button"
-                onClick={undoPlacement}
-                disabled={!activeGarment || !historyStatus.canUndo}
-                title="Undo (Ctrl/Cmd + Z)"
-                aria-label="Undo last placement change"
-              >
-                ↶ <span>Undo</span>
-              </button>
-              <button
-                className="toolbar-button history-button"
-                onClick={redoPlacement}
-                disabled={!activeGarment || !historyStatus.canRedo}
-                title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
-                aria-label="Redo placement change"
-              >
-                ↷ <span>Redo</span>
-              </button>
-              <button
-                className="toolbar-button"
-                onClick={resetPlacement}
-                disabled={!activeGarment}
-              >
-                ↺ <span>Reset position</span>
-              </button>
-            </div>
-          </div>
-
           <div className="preview-area">
             <div className="preview-heading">
               <div>
@@ -3778,7 +3739,33 @@ function App() {
                     +
                   </button>
                 </div>
-                <div className="canvas-size">1200 × 1200 PX</div>
+                <div className="toolbar-actions">
+                              <button
+                                className="toolbar-button history-button"
+                                onClick={undoPlacement}
+                                disabled={!activeGarment || !historyStatus.canUndo}
+                                title="Undo (Ctrl/Cmd + Z)"
+                                aria-label="Undo last placement change"
+                              >
+                                ↶ <span>Undo</span>
+                              </button>
+                              <button
+                                className="toolbar-button history-button"
+                                onClick={redoPlacement}
+                                disabled={!activeGarment || !historyStatus.canRedo}
+                                title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
+                                aria-label="Redo placement change"
+                              >
+                                ↷ <span>Redo</span>
+                              </button>
+                              <button
+                                className="toolbar-button"
+                                onClick={resetPlacement}
+                                disabled={!activeGarment}
+                              >
+                                ↺ <span>Reset</span>
+                              </button>
+                            </div>
               </div>
             </div>
 
@@ -3872,18 +3859,7 @@ function App() {
               </div>
             </div>
 
-            <div className="canvas-footer">
-              <div className="drag-hint">
-                <span className="drag-icon">✥</span>
-                {showWarpHandles
-                  ? 'Drag one of the four corners to shape the badge.'
-                  : 'Select a layer in the controls, then drag it on the canvas.'}
-              </div>
-              <div className="canvas-status">
-                <span className="status-light" />
-                {previewReady ? 'PREVIEW UPDATED' : 'WAITING FOR IMAGES'}
-              </div>
-            </div>
+            
           </div>
 
           <div className="bottom-bar">
@@ -3895,36 +3871,28 @@ function App() {
                   <span>{activeShopGarments.length} garments · {shopExportCount} images</span>
                 </div>
                 <div className="batch-export-controls">
-                  <label className="batch-format-control">
-                    <span>FORMAT</span>
-                    <select
-                      value={batchFormat}
-                      onChange={(event) => setBatchFormat(event.target.value)}
-                      aria-label="Batch export image format"
-                      disabled={working}
-                    >
-                      <option value="webp">WebP</option>
-                      <option value="png">PNG</option>
-                    </select>
-                  </label>
-                  <button
-                    className="export-button export-batch"
-                    disabled={working || !activeClub || shopExportCount < 1}
-                    onClick={exportClubShopZip}
-                    title={shopExportCount < 1 ? 'Add colour images to the selected shop garments' : `Export all ${shopExportCount} shop images as a ZIP`}
-                  >
-                    {working ? 'Preparing ZIP…' : 'Export shop ZIP'}
-                  </button>
-                </div>
-              </div>
-            )}
-            <div className="export-actions">
+                  <label className="batch-format-<div className="preview-export-panel">
+            <strong className="preview-export-title">Export</strong>
+            <div className="preview-export-controls">
+              <label className="batch-format-control">
+                <span>FORMAT</span>
+                <select
+                  value={batchFormat}
+                  onChange={(event) => setBatchFormat(event.target.value)}
+                  aria-label="Export format"
+                  disabled={working}
+                >
+                  <option value="webp">WebP</option>
+                  <option value="png">PNG</option>
+                </select>
+              </label>
               <label className="export-size-control">
                 <span>SIZE</span>
                 <select
                   value={exportSize}
                   onChange={(event) => setExportSize(Number(event.target.value))}
                   aria-label="Export resolution"
+                  disabled={working}
                 >
                   <option value="1200">1200 × 1200</option>
                   <option value="1000">1000 × 1000</option>
@@ -3934,7 +3902,14 @@ function App() {
                   <option value="500">500 × 500</option>
                 </select>
               </label>
-
+              <button
+                className="export-button export-primary preview-export-button"
+                disabled={working || !activeClub || shopExportCount < 1}
+                onClick={exportClubShopZip}
+                title="Export all selected shop images as a ZIP"
+              >
+                {working ? 'Preparing…' : 'Export'}
+              </button>
             </div>
           </div>
         </section>
