@@ -6013,3 +6013,304 @@ textarea:focus {
   background: rgba(181, 204, 70, 0.18);
 }
 
+/* Club setup workspace: left-hand editing list with a live brand preview alongside it. */
+.club-setup-grid {
+  grid-template-columns: minmax(0, 0.96fr) minmax(360px, 1.04fr);
+  align-items: start;
+  gap: 20px;
+}
+.club-setup-form-list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.club-setup-form-list .club-setup-card {
+  padding: 17px 18px;
+}
+.club-setup-form-list .club-setup-card-heading {
+  margin-bottom: 13px;
+}
+.club-setup-form-list .club-setup-artwork,
+.club-setup-form-list .club-setup-kits {
+  grid-column: auto;
+  grid-row: auto;
+}
+.club-brand-preview-panel {
+  position: sticky;
+  top: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #303741;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1c2229, #151a20);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
+}
+.club-brand-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.club-brand-preview-heading h2 {
+  margin: 3px 0 0;
+  color: #eef1f3;
+  font-size: 16px;
+  font-weight: 850;
+}
+.club-brand-preview-status {
+  padding: 5px 8px;
+  border: 1px solid rgba(181, 204, 70, 0.28);
+  border-radius: 999px;
+  background: rgba(181, 204, 70, 0.08);
+  color: #c8dc72;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.club-brand-preview-hero {
+  position: relative;
+  min-height: 215px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid #3a424c;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 78% 15%, rgba(181, 204, 70, 0.2), transparent 37%),
+    linear-gradient(135deg, #303a32, #182126 60%, #11151a);
+  background-position: center;
+  background-size: cover;
+}
+.club-brand-preview-hero.has-background {
+  background-position: center;
+  background-size: cover;
+}
+.club-brand-preview-identity {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.club-brand-preview-badge {
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(11, 16, 19, 0.72);
+  color: #d8e78c;
+  font-size: 38px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+}
+.club-brand-preview-badge img {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+.club-brand-preview-name {
+  min-width: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.club-brand-preview-name small {
+  display: block;
+  margin-bottom: 5px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+}
+.club-brand-preview-name h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(19px, 2.2vw, 27px);
+  font-weight: 950;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.club-brand-preview-background-hint {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  background: rgba(10, 14, 18, 0.5);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+}
+.club-brand-preview-section {
+  margin-top: 17px;
+}
+.club-brand-preview-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.club-brand-preview-section-heading h3 {
+  margin: 0;
+  color: #eef1f3;
+  font-size: 12px;
+  font-weight: 850;
+}
+.club-brand-preview-section-heading > span {
+  color: #929ba6;
+  font-size: 9px;
+  font-weight: 750;
+}
+.club-brand-preview-sponsors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.club-brand-preview-sponsor {
+  width: 76px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.club-brand-preview-sponsor > div {
+  width: 76px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid #3b444f;
+  border-radius: 6px;
+  background: #f0f1ed;
+}
+.club-brand-preview-sponsor img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.club-brand-preview-sponsor small {
+  width: 100%;
+  overflow: hidden;
+  color: #aeb7c1;
+  font-size: 8px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-brand-preview-empty {
+  margin: 0;
+  padding: 13px;
+  border: 1px dashed #3e4853;
+  border-radius: 6px;
+  color: #7f8995;
+  font-size: 10px;
+  text-align: center;
+}
+.club-brand-preview-kit {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 0;
+  border-top: 1px solid #303741;
+}
+.club-brand-preview-shirt {
+  position: relative;
+  width: 43px;
+  height: 45px;
+  flex: 0 0 43px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(28% 0, 43% 0, 50% 9%, 57% 0, 72% 0, 100% 20%, 84% 43%, 73% 36%, 73% 100%, 27% 100%, 27% 36%, 16% 43%, 0 20%);
+  background: linear-gradient(120deg, var(--kit-primary) 0 50%, var(--kit-secondary) 50% 100%);
+}
+.club-brand-preview-shirt span {
+  width: 5px;
+  height: 65%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.48);
+}
+.club-brand-preview-kit-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.club-brand-preview-kit-copy strong {
+  color: #eef1f3;
+  font-size: 10px;
+  font-weight: 850;
+}
+.club-brand-preview-swatches {
+  display: flex;
+  gap: 5px;
+}
+.club-brand-preview-swatches span {
+  width: 27px;
+  height: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+}
+.club-brand-preview-kit > small {
+  color: #87919d;
+  font-size: 8px;
+  text-align: right;
+}
+.club-brand-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid #303741;
+  color: #77818d;
+  font-size: 9px;
+}
+.club-brand-preview-footer strong {
+  overflow: hidden;
+  color: #c8dc72;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .club-setup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .club-brand-preview-panel {
+    position: static;
+    grid-row: 1;
+  }
+  .club-setup-form-list {
+    grid-row: 2;
+  }
+}
+@media (max-width: 600px) {
+  .club-brand-preview-panel {
+    padding: 13px;
+  }
+  .club-brand-preview-hero {
+    min-height: 170px;
+    padding: 14px;
+  }
+  .club-brand-preview-badge {
+    width: 63px;
+    height: 63px;
+    flex-basis: 63px;
+  }
+  .club-brand-preview-kit > small {
+    display: none;
+  }
+}
+
