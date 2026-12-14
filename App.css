@@ -4951,3 +4951,18 @@ textarea:focus {
 .export-size-control {
   margin-left: auto;
 }
+
+
+@media (max-width: 420px) {
+  .workflow-back-button {
+    width: 30px;
+    min-width: 30px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .workflow-back-button > span {
+    font-size: 16px;
+    line-height: 1;
+  }
+}
