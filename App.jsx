@@ -3016,13 +3016,7 @@ function App() {
         <div className="brand">
           <div className="brand-copy">
             <div className="brand-name">CLUB KIT STUDIO</div>
-            <div className="brand-subtitle">KIT DESIGN WORKSPACE</div>
           </div>
-        </div>
-
-        <div className="topbar-centre">
-          <span className="topbar-dot" />
-          CLUB KIT STUDIO WORKSPACE
         </div>
 
         <div className="topbar-right">
@@ -3078,6 +3072,17 @@ function App() {
       </header>
 
       <nav className="workflow-steps" aria-label="Club shop workflow">
+        {workflowPage > 1 && (
+          <button
+            type="button"
+            className="workflow-back-button"
+            onClick={() => setWorkflowPage((current) => Math.max(1, current - 1))}
+            aria-label="Go back one step"
+          >
+            <span aria-hidden="true">←</span>
+            Back
+          </button>
+        )}
         <button
           type="button"
           className={`workflow-step ${workflowPage === 1 ? 'active' : workflowPage > 1 ? 'complete' : ''}`}
@@ -3123,47 +3128,6 @@ function App() {
             </button>
           </div>
 
-          {clubs.length ? (
-            <div className="workflow-club-grid">
-              {clubs.map((club) => (
-                <article
-                  className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`}
-                  key={club.id}
-                >
-                  <button
-                    type="button"
-                    className="workflow-club-select"
-                    onClick={() => setActiveClubId(club.id)}
-                  >
-                    <span className="workflow-club-avatar">
-                      {club.badge
-                        ? <img src={club.badge} alt="" />
-                        : club.name?.slice(0, 1).toUpperCase() || 'C'}
-                    </span>
-                    <span className="workflow-club-copy">
-                      <strong>{club.name}</strong>
-                      <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
-                      <small>{(club.sponsors || []).length} sponsor logos</small>
-                    </span>
-                    {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
-                  </button>
-                  <button
-                    type="button"
-                    className="workflow-card-delete"
-                    onClick={() => removeClub(club.id)}
-                    title={`Delete ${club.name}`}
-                    aria-label={`Delete ${club.name}`}
-                  >×</button>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="workflow-empty">
-              <strong>No club presets yet</strong>
-              <span>Create your first club below to start its shop.</span>
-            </div>
-          )}
-
           <section className="workflow-create-panel">
             <div>
               <span className="eyebrow">NEW CLUB</span>
@@ -3185,6 +3149,71 @@ function App() {
               </button>
             </div>
           </section>
+
+          <section className="workflow-club-list-area" aria-label="Existing club shops">
+            {clubs.length ? (
+              <>
+                <div className="workflow-club-list-toolbar">
+                  <strong>EXISTING CLUB SHOPS</strong>
+                  <input
+                    className="workflow-club-search"
+                    type="search"
+                    value={clubSearch}
+                    onChange={(event) => setClubSearch(event.target.value)}
+                    placeholder="Search club shops..."
+                    aria-label="Search club shops by name"
+                  />
+                </div>
+                <div className="workflow-club-list-scroll">
+                  {filteredClubs.length ? (
+                    <div className="workflow-club-grid">
+                      {filteredClubs.map((club) => (
+                        <article
+                          className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`}
+                          key={club.id}
+                        >
+                          <button
+                            type="button"
+                            className="workflow-club-select"
+                            onClick={() => setActiveClubId(club.id)}
+                          >
+                            <span className="workflow-club-avatar">
+                              {club.badge
+                                ? <img src={club.badge} alt="" />
+                                : club.name?.slice(0, 1).toUpperCase() || 'C'}
+                            </span>
+                            <span className="workflow-club-copy">
+                              <strong>{club.name}</strong>
+                              <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
+                              <small>{(club.sponsors || []).length} sponsor logos</small>
+                            </span>
+                            {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
+                          </button>
+                          <button
+                            type="button"
+                            className="workflow-card-delete"
+                            onClick={() => removeClub(club.id)}
+                            title={`Delete ${club.name}`}
+                            aria-label={`Delete ${club.name}`}
+                          >×</button>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="workflow-empty compact">
+                      <strong>No matching club shops</strong>
+                      <span>Try another club name.</span>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="workflow-empty">
+                <strong>No club shops yet</strong>
+                <span>Create your first club above to start its shop.</span>
+              </div>
+            )}
+          </section>
         </main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
@@ -3195,9 +3224,6 @@ function App() {
               <p>Select the garments this club will sell. Your choices are saved to this club and can be changed whenever you return.</p>
             </div>
             <div className="workflow-heading-actions">
-              <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
-                ← Back to clubs
-              </button>
               <button
                 type="button"
                 className="workflow-primary-button"
@@ -3207,11 +3233,6 @@ function App() {
                 Continue to review <span>→</span>
               </button>
             </div>
-          </div>
-
-          <div className="workflow-range-summary">
-            <strong>{activeShopGarments.length} garments selected</strong>
-            <span>{shopExportCount} colour images ready for review and export</span>
           </div>
 
           <div className="workflow-garment-layout">
@@ -3272,7 +3293,6 @@ function App() {
                         </span>
                         <span>
                           <strong>{garment.name}</strong>
-                          <small>{(garment.variants || []).length} colour images</small>
                         </span>
                         {isFocused && <span className="workflow-selected-mark">✓</span>}
                       </button>
@@ -3650,13 +3670,6 @@ function App() {
 
             <div className="toolbar-actions">
               <button
-                className="toolbar-button"
-                onClick={() => setWorkflowPage(2)}
-                title="Return to the club shop garment list"
-              >
-                ← <span>Garments</span>
-              </button>
-              <button
                 className="toolbar-button history-button"
                 onClick={undoPlacement}
                 disabled={!activeGarment || !historyStatus.canUndo}
@@ -3687,7 +3700,6 @@ function App() {
           <div className="preview-area">
             <div className="preview-heading">
               <div>
-                <span className="eyebrow">LIVE CANVAS</span>
                 <h1>Product preview</h1>
               </div>
 
@@ -3875,20 +3887,7 @@ function App() {
                   <option value="500">500 × 500</option>
                 </select>
               </label>
-              <button
-                className="export-button export-secondary"
-                disabled={working || !activeVariant}
-                onClick={() => exportImage('webp')}
-              >
-                Export WebP
-              </button>
-              <button
-                className="export-button export-primary"
-                disabled={working || !activeVariant}
-                onClick={() => exportImage('png')}
-              >
-                {working ? 'Exporting…' : 'Export PNG'} <span>↗</span>
-              </button>
+
             </div>
           </div>
         </section>
@@ -3974,9 +3973,16 @@ function App() {
                       </label>
                     </div>
 
-                    <div className="sponsor-heading">
-                      <strong>Sponsor logos</strong>
-                      <label className="text-upload-button">
+                    <div className="upload-card add-sponsor-upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Sponsor logos</strong>
+                        <small>
+                          {activeClub.sponsors?.length
+                            ? `${activeClub.sponsors.length} logos uploaded`
+                            : 'Add a sponsor logo'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button add-sponsor-upload-button">
                         + Add logo
                         <input
                           type="file"
