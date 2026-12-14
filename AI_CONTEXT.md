@@ -95,6 +95,14 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - The latest relevant GitHub commit recorded in this conversation is `798f468a77dff2d2fd336b53ee7220d00ac92242`.
 - User reported that the image-path issue appeared fixed.
 
+### Alternative full-app redesign (not activated)
+- Created `AppRedesign.jsx` as a separate copy of the current complete React application, retaining the existing application logic, state, workflows, IndexedDB persistence, image handling, placement tools, undo/redo, backup/restore, and export behaviour.
+- Created `AppRedesign.css` as a separate stylesheet. It includes the existing component styling plus a clean, light visual system: white surfaces, restrained green/lime accents, clearer hierarchy, softer borders, more spacious controls, and a product-focused editor treatment.
+- `App.jsx` and `App.css` were not changed for this redesign. The redesign is not wired into the app entry point and will not become active unless the user chooses to switch to it.
+- To try it later, the app entry point can import the default component from `./AppRedesign.jsx` instead of `./App.jsx`. Keep both files and their CSS together.
+- Design references reviewed: CLICK-KIT sports customisation UX (https://www.onioncreative.com/our-work/click-kit); Nike uniform customisation workflow (https://fuselabcreative.com/our-projects/nike/); Macron kit customiser flow (https://www.macron.com/en/my-kit); Unmade kit designer (https://www.unmade.com/solutions/kit-designer). The redesign uses general interaction principles from these references, not copied branding or assets.
+- This alternative has not yet been run in the user's local Vite environment or visually QA-tested across screen sizes. Treat it as a first-pass redesign for user review, not a verified release.
+
 ### Open tasks
 - No other active coding task has been specified yet.
 - Wait for the user's next request; do not invent a roadmap or start unrelated refactoring.
