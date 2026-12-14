@@ -85,6 +85,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 ## 5. Current status
 
 ### Recently completed
+- Replaced the New Club Setup background-upload control with an automatically generated brand background preview.
+- The preview uses the three square background template layers: bottom and top tinted with the first kit's primary colour; middle tinted with the first kit's secondary colour.
+- The uploaded club badge is composited into a circular white-backed badge at the top-left of the generated preview.
+- The generated preview is rendered to a square 1200×1200 canvas and displayed at 1:1 under the existing Club branding live preview. It redraws when the club draft changes, including badge and kit colour edits.
+- Related commits: App.jsx `217f5f7ca1a268eba11c63d70bb4e3645fd0c296`; App.css `acc2ffc2dbdc57b0f6dcc507f64f0b7fba0f824a`.
+
 - Fixed the background image import paths to use the local `src/assets` location relative to the running `src/App.jsx`.
 - The latest relevant GitHub commit recorded in this conversation is `798f468a77dff2d2fd336b53ee7220d00ac92242`.
 - User reported that the image-path issue appeared fixed.
