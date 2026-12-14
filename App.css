@@ -5668,7 +5668,7 @@ textarea:focus {
 }
 .club-setup-upload-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
 }
 .club-setup-upload-card {
@@ -6083,6 +6083,20 @@ textarea:focus {
     linear-gradient(135deg, #303a32, #182126 60%, #11151a);
   background-position: center;
   background-size: cover;
+}
+.club-brand-preview-hero.club-brand-preview-generated {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  background: #171d22;
+}
+.club-brand-preview-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
 }
 .club-brand-preview-hero.has-background {
   background-position: center;
