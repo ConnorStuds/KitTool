@@ -1,8 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import backgroundElementBot from './Background-Element-Bot.png';
-import backgroundElementMid from './Background-Element-Mid.png';
-import backgroundElementTop from './Background-Element-Top.png';
+import backgroundElementBot from './src/assets/Background-Element-Bot.png';
+import backgroundElementMid from './src/assets/Background-Element-Mid.png';
+import backgroundElementTop from './src/assets/Background-Element-Top.png';
 import './index.css';
 import './App.css';
 
