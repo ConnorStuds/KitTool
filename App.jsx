@@ -3434,7 +3434,8 @@ function App() {
 
           {clubDraft && (
             <div className="club-setup-grid">
-              <section className="club-setup-card club-setup-details">
+              <div className="club-setup-form-list">
+                <section className="club-setup-card club-setup-details">
                 <div className="club-setup-card-heading">
                   <span>01</span>
                   <div>
@@ -3634,7 +3635,97 @@ function App() {
                 >
                   + Add another kit
                 </button>
-              </section>
+                </section>
+              </div>
+
+              <aside className="club-brand-preview-panel" aria-live="polite">
+                <div className="club-brand-preview-heading">
+                  <div>
+                    <span className="eyebrow">LIVE PREVIEW</span>
+                    <h2>Club branding</h2>
+                  </div>
+                  <span className="club-brand-preview-status">Updating live</span>
+                </div>
+
+                <div
+                  className={`club-brand-preview-hero ${clubDraft.background ? 'has-background' : ''}`}
+                  style={clubDraft.background ? {
+                    backgroundImage: `linear-gradient(90deg, rgba(10, 14, 18, 0.86), rgba(10, 14, 18, 0.28)), url("${clubDraft.background}")`,
+                  } : undefined}
+                >
+                  <div className="club-brand-preview-identity">
+                    <div className="club-brand-preview-badge">
+                      {clubDraft.badge ? (
+                        <img src={clubDraft.badge} alt="Club badge preview" />
+                      ) : (
+                        <span aria-hidden="true">◇</span>
+                      )}
+                    </div>
+                    <div className="club-brand-preview-name">
+                      <small>OFFICIAL CLUB SHOP</small>
+                      <h3>{clubDraft.name?.trim() || 'Your club name'}</h3>
+                    </div>
+                  </div>
+                  {!clubDraft.background && (
+                    <span className="club-brand-preview-background-hint">Club background preview</span>
+                  )}
+                </div>
+
+                <section className="club-brand-preview-section">
+                  <div className="club-brand-preview-section-heading">
+                    <h3>Sponsors</h3>
+                    <span>{(clubDraft.sponsors || []).length}</span>
+                  </div>
+                  {(clubDraft.sponsors || []).length ? (
+                    <div className="club-brand-preview-sponsors">
+                      {clubDraft.sponsors.map((sponsor) => (
+                        <div className="club-brand-preview-sponsor" key={sponsor.id}>
+                          <div>
+                            <img src={sponsor.image} alt="" />
+                          </div>
+                          <small>{sponsor.name || 'Sponsor'}</small>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="club-brand-preview-empty">Sponsor logos will appear here as you add them.</p>
+                  )}
+                </section>
+
+                <section className="club-brand-preview-section club-brand-preview-kits">
+                  <div className="club-brand-preview-section-heading">
+                    <h3>Team colours</h3>
+                    <span>{(clubDraft.kitColours || []).length} {(clubDraft.kitColours || []).length === 1 ? 'kit' : 'kits'}</span>
+                  </div>
+                  {(clubDraft.kitColours || []).map((kit, index) => (
+                    <div className="club-brand-preview-kit" key={kit.id}>
+                      <div
+                        className="club-brand-preview-shirt"
+                        style={{
+                          '--kit-primary': kit.primary || '#263b30',
+                          '--kit-secondary': kit.secondary || '#ffffff',
+                        }}
+                        aria-hidden="true"
+                      >
+                        <span />
+                      </div>
+                      <div className="club-brand-preview-kit-copy">
+                        <strong>{kit.name || `Kit ${index + 1}`}</strong>
+                        <div className="club-brand-preview-swatches">
+                          <span style={{ backgroundColor: kit.primary || '#263b30' }} />
+                          <span style={{ backgroundColor: kit.secondary || '#ffffff' }} />
+                        </div>
+                      </div>
+                      <small>{(kit.primary || '#263b30').toUpperCase()} / {(kit.secondary || '#ffffff').toUpperCase()}</small>
+                    </div>
+                  ))}
+                </section>
+
+                <div className="club-brand-preview-footer">
+                  <span>Brand preview</span>
+                  <strong>{clubDraft.name?.trim() || 'New club preset'}</strong>
+                </div>
+              </aside>
             </div>
           )}
         </main>
