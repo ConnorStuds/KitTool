@@ -1,8 +1,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import backgroundElementBot from './Background-Element-Bot.png';
-import backgroundElementMid from './Background-Element-Mid.png';
-import backgroundElementTop from './Background-Element-Top.png';
+// Keep template layers as public URLs so the app builds before the PNGs are added.
+// Add these files to the public/ folder when they are ready.
+const backgroundElementBot = '/Background-Element-Bot.png';
+const backgroundElementMid = '/Background-Element-Mid.png';
+const backgroundElementTop = '/Background-Element-Top.png';
 import './index.css';
 import './App.css';
 
