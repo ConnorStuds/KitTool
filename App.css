@@ -5469,3 +5469,38 @@ textarea:focus {
     align-self: flex-start;
   }
 }
+
+
+/* Individual slider accents: every control has its own unmistakable colour. */
+.range-control.range-x-position { --range-accent: #b5cc46; }
+.range-control.range-y-position { --range-accent: #58b7ff; }
+.range-control.range-garment-scale { --range-accent: #b58aff; }
+.range-control.range-layer-size { --range-accent: #ffad66; }
+.range-control.range-rotation { --range-accent: #f078a5; }
+.range-control.range-horizontal-skew { --range-accent: #43c8b2; }
+.range-control.range-vertical-skew { --range-accent: #e5c34f; }
+
+.range-control[class*="range-"] .range-heading label {
+  color: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"] {
+  accent-color: var(--range-accent) !important;
+  border-color: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--range-accent) !important;
+  box-shadow: 0 0 0 1px var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-track {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-progress {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-thumb {
+  background: var(--range-accent) !important;
+  box-shadow: 0 0 0 1px var(--range-accent) !important;
+}
