@@ -155,3 +155,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - **Delete selected** is disabled until at least one garment is selected and requires one explicit confirmation before deletion.
 - Bulk deletion removes the selected garment records and clears their garment, colour-selection, and placement references from all club records. If the active garment is deleted, the editor selects the first remaining garment.
 - Updated directly in GitHub; not locally Vite-tested. Local functional and visual verification remains outstanding.
+
+
+### 2026-12-15 Page 2 colour list refinements
+- New colour uploads now derive their display name from the final hyphen-separated part of the source filename, with the extension removed (for example, `Club-Shirt-Red.png` becomes `Red`).
+- New colour uploads sample the exact centre pixel of the source image and store its RGB value as the colour swatch. The implementation uses `createImageBitmap` with an image-loading fallback.
+- Replaced the visible green checkbox at the left of each colour name with an accessible, keyboard-operable row selection control. The adjacent preview square is now a sampled-colour swatch.
+- The Page 2 colour list has its own constrained-height vertical scrollbar so long lists no longer extend the garment detail panel beyond the available screen.
+- Colour deletion now updates the visible list and selection immediately, then persists the updated garment and club records in the background. If persistence fails, the previous UI state is restored.
+- Updated directly in GitHub; not locally Vite-tested. Local visual/functional verification remains outstanding.
