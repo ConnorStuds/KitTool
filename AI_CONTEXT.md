@@ -203,3 +203,20 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Garments now render at the canvas centre (600,600) regardless of any old saved garment coordinates. Garment horizontal/vertical position controls are disabled, pointer dragging is blocked, and programmatic position updates are ignored. Garment scale remains adjustable.
 - On the review/export stage, the active variant must also be present in the club's selected shop colour IDs. A stale/unselected variant ID therefore cannot render behind or instead of the shop-selected colour.
 - Updated directly in GitHub; not locally Vite-tested. Verify new/edit club save, background badge permanence, separate garment badge placement, centre lock, switching shop colours, and exports locally.
+
+
+### 2026-12-15 designer simplification and performance review
+- Removed the Garment option from the designer's Editing Layer selector and removed the now-unused garment scale/position control branch. Garment positioning remains fixed; designer controls are for the club badge and sponsor layers only.
+- Moved the Badge Warp controls beneath the layer position, size, rotation, and skew sliders.
+- In the right-hand inspector, removed the Club background and Club badge upload cards. The inspector accordion is now titled **SPONSOR LOGOS** and retains sponsor upload/list management. Existing club background and badge data are not deleted; the badge layer remains available to edit. The Club Setup badge upload remains the source for creating/updating a club badge.
+- Removed the now-unused inspector upload handler. No persisted club artwork was deleted.
+- Static performance review (no code changes made for performance):
+  - Preview regeneration currently creates and redraws a fresh 1200×1200 composition canvas whenever active club, garment, variant, or workflow page dependencies change. Layer image decoding is cached, but repeated composition/drawing and canvas allocation during slider/drag interactions are likely a major responsiveness cost.
+  - `updateGarment` performs JSON deep clones/string comparisons of placement snapshots and updates broad garment/club state during high-frequency interactions. This can add CPU and React render work while dragging warp points or adjusting sliders.
+  - The main application is a large single React component. Frequent state changes can re-render substantial parts of the studio, including library lists and inspector UI; splitting/memoizing stable sections is a likely improvement.
+  - IndexedDB is reopened for each helper operation and connections are closed after each transaction. Reusing a single database connection and batching related writes could reduce interaction/save overhead.
+  - Original images and thumbnails are stored inline with records (including data URLs for generated thumbnails). Large base64 strings increase storage and serialization costs; storing image Blobs separately and using object URLs where practical could reduce memory/CPU overhead.
+  - First-time thumbnail generation is sequential for all missing variants of the active garment and persists the updated garment after generation. It avoids decoding everything simultaneously but may still make first entry to a large colour list feel slow; a visible progressive/idle thumbnail queue could improve perceived speed.
+  - Image composition and export are sequential for shop ZIP jobs. This is memory-safe but can make large exports take time; bounded concurrency, progress reporting, and avoiding repeated shared-layer work could improve throughput.
+  - No browser performance profile, real device timings, bundle analysis, or local Vite build was run. These are code-inspection findings and hypotheses, not measured bottleneck timings. Prioritise profiling the preview effect and pointer/slider update path before changing architecture.
+- GitHub changes were committed directly. Local Vite/browser verification remains outstanding.
