@@ -614,7 +614,7 @@ async function drawClubSetupBrandPreview(canvas, club) {
   try {
     const badge = await loadImage(club.badge);
     const badgeSize = 168;
-    const badgeInset = 48;
+    const badgeInset = 36;
     const badgeX = badgeInset;
     const badgeY = badgeInset;
 
@@ -3897,7 +3897,6 @@ function App() {
                             <span className="workflow-club-copy">
                               <strong>{club.name}</strong>
                               <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
-                              <small>{(club.sponsors || []).length} sponsor logos</small>
                             </span>
                             {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
                           </button>
@@ -3944,7 +3943,7 @@ function App() {
             <div className="workflow-heading-actions workflow-garment-heading-actions">
               <button
                 type="button"
-                className={`workflow-primary-button workflow-garment-continue ${activeShopGarments.length ? 'has-selection' : ''}`}
+                className={`workflow-primary-button workflow-garment-continue ${activeShopGarments.length ? 'has-selection continue-ready' : ''}`}
                 disabled={!activeClub || activeShopGarments.length === 0}
                 onClick={continueToReview}
               >
