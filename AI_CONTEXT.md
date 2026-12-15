@@ -141,3 +141,9 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Updated the Page 2 Customise Garments button to match the title/supporting-copy row height, added horizontal separation from the heading, and increased its width. The existing Continue-to-garments glow animation is reused only while the action is active.
 - Removed the sponsor-logo total from the Page 1 club list summary; the garment count remains.
 - Not locally Vite-tested; local visual verification remains outstanding.
+
+
+### 2026-12-15 follow-up — Page 1 club list and Page 2 button
+- Removed the remaining sponsor-logo count subtext from each Page 1 club-list card; garment count information elsewhere is retained.
+- Set the Page 2 Customise Garments button to a fixed 50px height on desktop and mobile, retaining its current width, spacing, enabled/disabled styling, and active pulse animation.
+- Not locally Vite-tested; the user will visually review the updated layout in their local app.
