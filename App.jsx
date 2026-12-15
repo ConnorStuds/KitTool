@@ -4213,7 +4213,7 @@ function App() {
                         </span>
                         <span className="library-item-copy">
                           <strong>{club.name}</strong>
-                          <small>{(club.sponsors || []).length} sponsor logos</small>
+
                         </span>
                         {activeClubId === club.id && <span className="selected-mark">●</span>}
                       </button>
