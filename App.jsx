@@ -1328,21 +1328,77 @@ function App() {
   }, [garments]);
 
   useEffect(() => {
+    let cancelled = false;
+    const variants = activeGarmentLibrary?.variants || [];
     const nextUrls = {};
-    const createdUrls = [];
-    (activeGarment?.variants || []).forEach((variant) => {
-      if (!variant.image) return;
-      if (typeof variant.image === 'string') {
-        nextUrls[variant.id] = variant.image;
-      } else if (typeof Blob !== 'undefined' && variant.image instanceof Blob) {
-        const objectUrl = URL.createObjectURL(variant.image);
-        nextUrls[variant.id] = objectUrl;
-        createdUrls.push(objectUrl);
-      }
+    variants.forEach((variant) => {
+      if (variant.thumbnail) nextUrls[variant.id] = variant.thumbnail;
     });
     setVariantPreviewUrls(nextUrls);
-    return () => createdUrls.forEach((url) => URL.revokeObjectURL(url));
-  }, [activeGarment]);
+
+    const variantsNeedingThumbnails = variants.filter(
+      (variant) => variant.image && !variant.thumbnail
+    );
+    if (!variantsNeedingThumbnails.length) return () => { cancelled = true; };
+
+    async function createVariantThumbnail(variant) {
+      let bitmap;
+      let image;
+      try {
+        if (typeof Blob !== 'undefined' && variant.image instanceof Blob) {
+          bitmap = await createImageBitmap(variant.image);
+        } else {
+          image = await loadImage(variant.image);
+        }
+        const sourceWidth = bitmap?.width || image?.naturalWidth || image?.width || 1;
+        const sourceHeight = bitmap?.height || image?.naturalHeight || image?.height || 1;
+        const scale = Math.min(1, 96 / Math.max(sourceWidth, sourceHeight));
+        const width = Math.max(1, Math.round(sourceWidth * scale));
+        const height = Math.max(1, Math.round(sourceHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) return null;
+        context.drawImage(bitmap || image, 0, 0, width, height);
+        return canvas.toDataURL('image/webp', 0.68);
+      } catch (error) {
+        console.warn('Could not create garment colour thumbnail:', error);
+        return null;
+      } finally {
+        bitmap?.close?.();
+      }
+    }
+
+    async function generateMissingThumbnails() {
+      const generated = {};
+      for (const variant of variantsNeedingThumbnails) {
+        const thumbnail = await createVariantThumbnail(variant);
+        if (thumbnail) generated[variant.id] = thumbnail;
+        if (cancelled) return;
+      }
+      if (cancelled || !Object.keys(generated).length) return;
+
+      setVariantPreviewUrls((current) => ({ ...current, ...generated }));
+      const updatedVariants = variants.map((variant) => (
+        generated[variant.id]
+          ? { ...variant, thumbnail: generated[variant.id] }
+          : variant
+      ));
+      try {
+        await saveRecord('garments', {
+          ...activeGarmentLibrary,
+          variants: updatedVariants,
+          placement: activeGarmentLibrary.placement || defaultPlacement(),
+        });
+      } catch (error) {
+        console.warn('Could not cache garment colour thumbnails:', error);
+      }
+    }
+
+    generateMissingThumbnails();
+    return () => { cancelled = true; };
+  }, [activeGarmentLibrary]);
 
   useEffect(() => {
     if (!activeVariantId) return;
