@@ -3726,6 +3726,16 @@ textarea:focus {
   gap: 22px;
 }
 
+.workflow-create-panel .workflow-create-heading {
+  display: block;
+  margin: 8px 0 7px;
+  color: #f4f5f6;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  line-height: 1.12;
+}
+
 .workflow-create-panel h2,
 .workflow-card-heading h2 {
   margin: 5px 0 4px;
