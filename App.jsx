@@ -5170,8 +5170,7 @@ function App() {
                               min="0"
                               max="1200"
                               step="1"
-                              disabled={placementTarget === 'garment'}
-                              value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x}
+                              value={target.x}
                               onChange={(event) =>
                                 updateTargetPlacement('x', event.target.value)
                               }
@@ -5184,7 +5183,7 @@ function App() {
                             max="1200"
                             step="1"
                             disabled={placementTarget === 'garment'}
-                            style={{ '--range-progress': getRangeProgress(placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x, 0, 1200) }}
+                            style={{ '--range-progress': getRangeProgress(target.x, 0, 1200) }}
                             value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x}
                             onChange={(event) =>
                               updateTargetPlacement('x', event.target.value)
@@ -5202,7 +5201,7 @@ function App() {
                               max="1200"
                               step="1"
                               disabled={placementTarget === 'garment'}
-                              value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y}
+                              value={target.y}
                               onChange={(event) =>
                                 updateTargetPlacement('y', event.target.value)
                               }
@@ -5215,7 +5214,7 @@ function App() {
                             max="1200"
                             step="1"
                             disabled={placementTarget === 'garment'}
-                            style={{ '--range-progress': getRangeProgress(placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y, 0, 1200) }}
+                            style={{ '--range-progress': getRangeProgress(target.y, 0, 1200) }}
                             value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y}
                             onChange={(event) =>
                               updateTargetPlacement('y', event.target.value)
@@ -5223,79 +5222,34 @@ function App() {
                           />
                         </div>
 
-                        {placementTarget === 'garment' ? (
-                          <div className="range-control range-garment-scale">
-                            <div className="range-heading">
-                              <label>Garment scale</label>
-                              <input
-                                className="precision-number"
-                                type="number"
-                                min="30"
-                                max="150"
-                                step="1"
-                                value={Math.round(target.scale * 100)}
-                                onChange={(event) =>
-                                  updateTargetPlacement(
-                                    'scale',
-                                    event.target.value === ''
-                                      ? ''
-                                      : Number(event.target.value) / 100
-                                  )
-                                }
-                                aria-label="Garment scale percentage"
-                              />
-                            </div>
+                        <div className="range-control range-layer-size">
+                          <div className="range-heading">
+                            <label>Layer size</label>
                             <input
-                              type="range"
-                              min="0.3"
-                              max="1.5"
-                              step="0.01"
-                              style={{ '--range-progress': getRangeProgress(target.scale, 0.3, 1.5) }}
-                              value={target.scale}
-                              onChange={(event) =>
-                                updateTargetPlacement(
-                                  'scale',
-                                  event.target.value
-                                )
-                              }
-                            />
-                          </div>
-                        ) : (
-                          <div className="range-control range-layer-size">
-                            <div className="range-heading">
-                              <label>Layer size</label>
-                              <input
-                                className="precision-number"
-                                type="number"
-                                min="30"
-                                max="350"
-                                step="1"
-                                value={target.size}
-                                onChange={(event) =>
-                                  updateTargetPlacement(
-                                    'size',
-                                    event.target.value
-                                  )
-                                }
-                                aria-label="Layer size in pixels"
-                              />
-                            </div>
-                            <input
-                              type="range"
+                              className="precision-number"
+                              type="number"
                               min="30"
                               max="350"
                               step="1"
-                              style={{ '--range-progress': getRangeProgress(target.size, 30, 350) }}
                               value={target.size}
                               onChange={(event) =>
-                                updateTargetPlacement(
-                                  'size',
-                                  event.target.value
-                                )
+                                updateTargetPlacement('size', event.target.value)
                               }
+                              aria-label="Layer size in pixels"
                             />
                           </div>
-                        )}
+                          <input
+                            type="range"
+                            min="30"
+                            max="350"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.size, 30, 350) }}
+                            value={target.size}
+                            onChange={(event) =>
+                              updateTargetPlacement('size', event.target.value)
+                            }
+                          />
+                        </div>
 
                         <div className="range-control range-rotation">
                           <div className="range-heading">
