@@ -164,3 +164,10 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - The Page 2 colour list has its own constrained-height vertical scrollbar so long lists no longer extend the garment detail panel beyond the available screen.
 - Colour deletion now updates the visible list and selection immediately, then persists the updated garment and club records in the background. If persistence fails, the previous UI state is restored.
 - Updated directly in GitHub; not locally Vite-tested. Local visual/functional verification remains outstanding.
+
+
+### 2026-12-15 Page 2 colour-list layout
+- Removed the small selected-colour count footer beneath the colour image list so its vertical space is available to the list.
+- Changed the colour image list to a compact two-column grid, retaining each colour's selection, rename, and delete controls.
+- Increased the list's maximum visible height to use more of the available detail panel space while keeping its scrollbar.
+- Updated directly in GitHub; not locally Vite-tested.
