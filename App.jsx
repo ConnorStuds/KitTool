@@ -28,7 +28,7 @@ const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 const defaultPlacement = () => ({
-  garment: { x: 600, y: 620, scale: 1.29, rotation: 0 },
+  garment: { x: 600, y: 600, scale: 1.29, rotation: 0 },
   badge: { x: 145, y: 145, size: 150, rotation: 0, skewX: 0, skewY: 0 },
   sponsors: [],
 });
@@ -670,6 +670,7 @@ async function makeComposition(club, garment, variant) {
 
   const context = canvas.getContext('2d');
 
+  const hasBakedClubBackground = !!club?.backgroundIncludesTemplateBadge && !!club?.background;
   if (club?.background) {
     try {
       const background = await loadImage(club.background);
@@ -679,15 +680,23 @@ async function makeComposition(club, garment, variant) {
     }
   }
 
-  await drawClubBackgroundTemplate(context, club);
+  // New club backgrounds already contain the generated artwork and background badge.
+  // Older clubs retain the previous uploaded-background + generated-template behaviour.
+  if (!hasBakedClubBackground) {
+    await drawClubBackgroundTemplate(context, club);
+  }
 
   const placement = garment?.placement || defaultPlacement();
 
   if (variant?.image) {
     try {
       const garmentImage = await loadImage(variant.image);
-      const garmentPosition =
-        placement.garment || defaultPlacement().garment;
+      const garmentPosition = {
+        ...(placement.garment || defaultPlacement().garment),
+        // Customer-facing product previews always keep the garment centred.
+        x: CANVAS_SIZE / 2,
+        y: CANVAS_SIZE / 2,
+      };
 
       context.save();
       context.translate(garmentPosition.x, garmentPosition.y);
@@ -1271,7 +1280,12 @@ function App() {
   );
 
   const activeVariant = activeGarment?.variants?.find(
-    (variant) => variant.id === activeVariantId
+    (variant) =>
+      variant.id === activeVariantId &&
+      (
+        workflowPage !== 3 ||
+        selectedVariantIdsForActiveGarment.includes(variant.id)
+      )
   );
 
   useEffect(() => {
@@ -2090,12 +2104,23 @@ function App() {
         primary: kit.primary || '#263b30',
         secondary: kit.secondary || '#ffffff',
       }));
+        const generatedBackgroundCanvas = document.createElement('canvas');
+      generatedBackgroundCanvas.width = CANVAS_SIZE;
+      generatedBackgroundCanvas.height = CANVAS_SIZE;
+      await drawClubSetupBrandPreview(generatedBackgroundCanvas, {
+        ...clubDraft,
+        kitColours,
+      });
+      const generatedBackground = generatedBackgroundCanvas.toDataURL('image/webp', 0.94);
+
       const nextClub = {
         ...(existingClub || {}),
         ...clubDraft,
         id: existingClub?.id || makeId(),
         name,
-        background: clubDraft.background || '',
+        // Store the generated artwork, including its background badge, as one fixed image.
+        background: generatedBackground,
+        backgroundIncludesTemplateBadge: true,
         badge: clubDraft.badge || '',
         sponsors: (clubDraft.sponsors || []).filter((sponsor) => sponsor.image).map((sponsor) => ({
           ...sponsor,
@@ -2679,6 +2704,7 @@ function App() {
     const updatedPlacement = { ...current };
 
     if (placementTarget === 'garment') {
+      if (field === 'x' || field === 'y') return;
       updatedPlacement.garment = {
         ...current.garment,
         [field]: numericValue,
@@ -2713,9 +2739,11 @@ function App() {
     const current = activeGarment.placement || defaultPlacement();
     const updatedPlacement = { ...current };
 
-    if (placementTarget === 'garment') {
-      updatedPlacement.garment = {
-        ...current.garment,
+    if (placementTarget === 'garment') return;
+
+    if (placementTarget === 'badge') {
+      updatedPlacement.badge = {
+        ...getTemplateBadgePlacement(current.badge),
         x,
         y,
       };
@@ -2908,7 +2936,7 @@ function App() {
   }
 
   function handlePointerDown(event) {
-    if (!activeGarment || !activeVariant || warpEditMode) return;
+    if (!activeGarment || !activeVariant || warpEditMode || placementTarget === 'garment') return;
 
     const position = getPointerPosition(event);
     const target = currentTargetPlacement();
@@ -5239,7 +5267,8 @@ function App() {
                               min="0"
                               max="1200"
                               step="1"
-                              value={target.x}
+                              disabled={placementTarget === 'garment'}
+                              value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x}
                               onChange={(event) =>
                                 updateTargetPlacement('x', event.target.value)
                               }
@@ -5251,8 +5280,9 @@ function App() {
                             min="0"
                             max="1200"
                             step="1"
-                            style={{ '--range-progress': getRangeProgress(target.x, 0, 1200) }}
-                            value={target.x}
+                            disabled={placementTarget === 'garment'}
+                            style={{ '--range-progress': getRangeProgress(placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x, 0, 1200) }}
+                            value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x}
                             onChange={(event) =>
                               updateTargetPlacement('x', event.target.value)
                             }
@@ -5268,7 +5298,8 @@ function App() {
                               min="0"
                               max="1200"
                               step="1"
-                              value={target.y}
+                              disabled={placementTarget === 'garment'}
+                              value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y}
                               onChange={(event) =>
                                 updateTargetPlacement('y', event.target.value)
                               }
@@ -5280,8 +5311,9 @@ function App() {
                             min="0"
                             max="1200"
                             step="1"
-                            style={{ '--range-progress': getRangeProgress(target.y, 0, 1200) }}
-                            value={target.y}
+                            disabled={placementTarget === 'garment'}
+                            style={{ '--range-progress': getRangeProgress(placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y, 0, 1200) }}
+                            value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y}
                             onChange={(event) =>
                               updateTargetPlacement('y', event.target.value)
                             }
