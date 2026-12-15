@@ -4843,8 +4843,24 @@ textarea:focus {
   }
 }
 
+/* Badge Warp is a distinct section beneath the layer adjustment sliders. */
+.badge-warp-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #343a43;
+}
+
+.badge-warp-section-heading {
+  margin-bottom: 9px;
+  color: #aeb5be;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+}
+
 /* Compact Badge Warp toggle; the original corner-edit and reset actions remain available inline. */
 .badge-warp-panel {
+  margin-bottom: 0;
   padding: 0;
   overflow: visible;
 }
