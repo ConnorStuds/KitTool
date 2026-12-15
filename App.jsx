@@ -3069,7 +3069,7 @@ function App() {
     const rotatedY = -worldX * sine + worldY * cosine;
     const determinant = 1 - horizontalSkew * verticalSkew;
     const localX = (rotatedX - horizontalSkew * rotatedY) / determinant;
-    const localY = (-verticalSkew * rotatedX + verticalSkew * rotatedX + rotatedY) / determinant;
+    const localY = (-verticalSkew * rotatedX + rotatedY) / determinant;
     const normalizedX = Math.max(-0.25, Math.min(1.25, localX / width + 0.5));
     const normalizedY = Math.max(-0.25, Math.min(1.25, localY / height + 0.5));
 
