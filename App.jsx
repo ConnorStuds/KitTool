@@ -613,8 +613,8 @@ async function drawClubSetupBrandPreview(canvas, club) {
 
   try {
     const badge = await loadImage(club.badge);
-    const badgeSize = 210;
-    const badgeInset = 64;
+    const badgeSize = 168;
+    const badgeInset = 48;
     const badgeX = badgeInset;
     const badgeY = badgeInset;
 
@@ -3825,10 +3825,6 @@ function App() {
                   ))}
                 </section>
 
-                <div className="club-brand-preview-footer">
-                  <span>Brand preview</span>
-                  <strong>{clubDraft.name?.trim() || 'New club preset'}</strong>
-                </div>
               </aside>
             </div>
           )}
@@ -3948,11 +3944,12 @@ function App() {
             <div className="workflow-heading-actions workflow-garment-heading-actions">
               <button
                 type="button"
-                className="workflow-primary-button workflow-garment-continue"
-                disabled={!activeClub}
+                className={`workflow-primary-button workflow-garment-continue ${activeShopGarments.length ? 'has-selection' : ''}`}
+                disabled={!activeClub || activeShopGarments.length === 0}
                 onClick={continueToReview}
               >
-                Customise Garments <span>→</span>
+                <span className="workflow-garment-continue-label">Customise<br />Garments</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
@@ -4047,9 +4044,8 @@ function App() {
                 <>
                   <div className="workflow-card-heading">
                     <div>
-                      <span className="eyebrow">GARMENT DETAILS</span>
                       <h2>{activeGarment.name}</h2>
-                      <p>Choose the shop colours below. New uploads start unchecked.</p>
+                      <p>Choose the garment colours below</p>
                     </div>
                   </div>
                   <label className="upload-dropzone garment-upload-dropzone workflow-upload-dropzone">
