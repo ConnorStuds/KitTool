@@ -2747,12 +2747,6 @@ function App() {
         x,
         y,
       };
-    } else if (placementTarget === 'badge') {
-      updatedPlacement.badge = {
-        ...getTemplateBadgePlacement(current.badge),
-        x,
-        y,
-      };
     } else if (placementTarget.startsWith('sponsor:')) {
       const sponsorId = placementTarget.split(':')[1];
 
