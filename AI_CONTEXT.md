@@ -189,3 +189,9 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Variant image previews use temporary object URLs for Blob-backed images and revoke them when the active garment preview set changes or unmounts.
 - Updated directly in GitHub; not locally Vite-tested. Local visual, keyboard, rename, delete, and selection verification remains outstanding.
 
+### 2026-12-15 Page 2 colour thumbnail performance
+- The Page 2 colour picker now generates compact 96px maximum-dimension WebP thumbnails from the original garment colour images, preserving transparency and aspect ratio.
+- Thumbnails are stored on each garment variant as a `thumbnail` data URL in IndexedDB, so they are generated once for existing colours and reused on later visits/reloads. Newly uploaded colours are also picked up by the same generation flow.
+- The original full-resolution `image` remains unchanged and continues to be used for garment editing and exports; the small thumbnail is only used in the colour picker and its management list.
+- Thumbnail generation is asynchronous and sequential to avoid decoding many large source images simultaneously. If thumbnail generation fails, the picker falls back to its existing placeholder rather than blocking the page.
+- Updated directly in GitHub; not locally Vite-tested. Verify first-time thumbnail generation, reload speed, transparency, rename/delete, and export quality locally.
