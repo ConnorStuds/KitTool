@@ -87,21 +87,13 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 ### Recently completed
 - Replaced the New Club Setup background-upload control with an automatically generated brand background preview.
 - The preview uses the three square background template layers: bottom and top tinted with the first kit's primary colour; middle tinted with the first kit's secondary colour.
-- The uploaded club badge is composited into a circular white-backed badge at the top-left of the generated preview.
+- The uploaded club badge is drawn directly at the top-left of the generated preview; the original PNG transparency is preserved without a backing, shadow, fill, or circular mask.
 - The generated preview is rendered to a square 1200×1200 canvas and displayed at 1:1 under the existing Club branding live preview. It redraws when the club draft changes, including badge and kit colour edits.
 - Related commits: App.jsx `217f5f7ca1a268eba11c63d70bb4e3645fd0c296`; App.css `acc2ffc2dbdc57b0f6dcc507f64f0b7fba0f824a`.
 
 - Fixed the background image import paths to use the local `src/assets` location relative to the running `src/App.jsx`.
 - The latest relevant GitHub commit recorded in this conversation is `798f468a77dff2d2fd336b53ee7220d00ac92242`.
 - User reported that the image-path issue appeared fixed.
-
-### Alternative full-app redesign (not activated)
-- Created `AppRedesign.jsx` as a separate copy of the current complete React application, retaining the existing application logic, state, workflows, IndexedDB persistence, image handling, placement tools, undo/redo, backup/restore, and export behaviour.
-- Created `AppRedesign.css` as a separate stylesheet. It includes the existing component styling plus a clean, light visual system: white surfaces, restrained green/lime accents, clearer hierarchy, softer borders, more spacious controls, and a product-focused editor treatment.
-- `App.jsx` and `App.css` were not changed for this redesign. The redesign is not wired into the app entry point and will not become active unless the user chooses to switch to it.
-- To try it later, the app entry point can import the default component from `./AppRedesign.jsx` instead of `./App.jsx`. Keep both files and their CSS together.
-- Design references reviewed: CLICK-KIT sports customisation UX (https://www.onioncreative.com/our-work/click-kit); Nike uniform customisation workflow (https://fuselabcreative.com/our-projects/nike/); Macron kit customiser flow (https://www.macron.com/en/my-kit); Unmade kit designer (https://www.unmade.com/solutions/kit-designer). The redesign uses general interaction principles from these references, not copied branding or assets.
-- This alternative has not yet been run in the user's local Vite environment or visually QA-tested across screen sizes. Treat it as a first-pass redesign for user review, not a verified release.
 
 ### Open tasks
 - No other active coding task has been specified yet.
@@ -126,3 +118,10 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 3. Treat the user's latest message as the authority for current priorities.
 4. Check recent commits before editing so changes build on the latest state.
 5. Update the **Current status** section when a task is completed or a new durable task is agreed.
+
+
+### 2026-12-15 iteration
+- Removed the generated-background badge backing and circular clipping in both the New Club generated preview and the saved composition rendering. The supplied badge PNG is now drawn directly, retaining its original transparency.
+- Moved Save, Backup, and Restore into a native keyboard-accessible Project dropdown in the existing dark top bar. The underlying save, backup, and restore handlers are unchanged.
+- Removed the unused light redesign files `AppRedesign.jsx` and `AppRedesign.css`; the active dark `App.jsx` and `App.css` remain in place.
+- This iteration has not been run through the user's local Vite environment; local visual/functional verification remains outstanding.
