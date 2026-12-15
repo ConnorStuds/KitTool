@@ -2376,7 +2376,7 @@ function App() {
     if (!selectedFiles.length) return;
 
     const variants = await Promise.all(selectedFiles.map(async (file) => {
-      const baseName = file.name.replace(/\\.[^.]+$/, '').trim();
+      const baseName = file.name.replace(/\.[^.]+$/, '').trim();
       const finalNamePart = baseName.split('-').pop()?.trim();
       const name = finalNamePart
         ? finalNamePart.charAt(0).toUpperCase() + finalNamePart.slice(1)
@@ -2404,7 +2404,28 @@ function App() {
         previewColor = `rgb(${red}, ${green}, ${blue})`;
         bitmap.close?.();
       } catch (error) {
-        console.warn('Could not sample garment colour image:', error);
+        try {
+          const image = await loadImage(file);
+          const sampleCanvas = document.createElement('canvas');
+          sampleCanvas.width = 1;
+          sampleCanvas.height = 1;
+          const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
+          sampleContext.drawImage(
+            image,
+            Math.floor(image.width / 2),
+            Math.floor(image.height / 2),
+            1,
+            1,
+            0,
+            0,
+            1,
+            1
+          );
+          const [red, green, blue] = sampleContext.getImageData(0, 0, 1, 1).data;
+          previewColor = `rgb(${red}, ${green}, ${blue})`;
+        } catch (fallbackError) {
+          console.warn('Could not sample garment colour image:', fallbackError);
+        }
       }
 
       return {
