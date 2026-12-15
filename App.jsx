@@ -5009,7 +5009,7 @@ function App() {
           {rightOpen && (
             <div className="sidebar-content inspector-content">
               <div className="panel-section inspector-panel">
-                <h3 className="inspector-accordion-title">CLUB ARTWORK</h3>
+                <h3 className="inspector-accordion-title">SPONSOR LOGOS</h3>
                 <details className="inspector-accordion">
                   <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
                     <span className="accordion-chevron" aria-hidden="true">⌄</span>
@@ -5021,54 +5021,6 @@ function App() {
                   </p>
                 ) : (
                   <>
-                    <div className="upload-card">
-                      <div className="upload-card-copy">
-                        <strong>Club background</strong>
-                        <small>
-                          {activeClub.background
-                            ? 'Image uploaded'
-                            : 'Add a background image'}
-                        </small>
-                      </div>
-                      <label className="small-upload-button">
-                        Upload
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(event) =>
-                            uploadClubImage(
-                              'background',
-                              event.target.files?.[0]
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-
-                    <div className="upload-card">
-                      <div className="upload-card-copy">
-                        <strong>Club badge</strong>
-                        <small>
-                          {activeClub.badge
-                            ? 'Badge uploaded'
-                            : 'Add your club crest'}
-                        </small>
-                      </div>
-                      <label className="small-upload-button">
-                        Upload
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(event) =>
-                            uploadClubImage(
-                              'badge',
-                              event.target.files?.[0]
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-
                     <div className="upload-card add-sponsor-upload-card">
                       <div className="upload-card-copy">
                         <strong>Sponsor logos</strong>
@@ -5191,7 +5143,6 @@ function App() {
                       value={placementTarget}
                       onChange={(event) => selectTarget(event.target.value)}
                     >
-                      <option value="garment">Garment</option>
                       <option value="badge">Club badge</option>
                       {(activeClub?.sponsors || []).map((sponsor) => (
                         <option
@@ -5209,49 +5160,6 @@ function App() {
                           <span className="editing-dot" />
                           Editing {targetLabel}
                         </div>
-
-                        {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
-                          <div className="warp-panel badge-warp-panel">
-                            <div className="badge-warp-control-row">
-                              <button
-                                type="button"
-                                className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
-                                disabled={!activeLayerImageSource && !activeLayerWarp?.enabled}
-                                onClick={() =>
-                                  activeLayerWarp?.enabled
-                                    ? disableLayerWarp()
-                                    : enableLayerWarp()
-                                }
-                                aria-pressed={!!activeLayerWarp?.enabled}
-                                title={activeLayerWarp?.enabled ? 'Turn Badge Warp off' : 'Turn Badge Warp on'}
-                              >
-                                <span>Badge Warp</span>
-                                <strong>{activeLayerWarp?.enabled ? 'ON' : 'OFF'}</strong>
-                              </button>
-                              <button
-                                type="button"
-                                className={`toolbar-button badge-warp-action ${warpEditMode ? 'warp-editing' : ''}`}
-                                disabled={!activeLayerWarp?.enabled}
-                                onClick={() => setWarpEditMode((value) => !value)}
-                              >
-                                {warpEditMode ? 'Finish editing' : 'Edit corners'}
-                              </button>
-                              <button
-                                type="button"
-                                className="toolbar-button badge-warp-action"
-                                disabled={!activeLayerWarp?.enabled}
-                                onClick={resetLayerWarp}
-                              >
-                                Reset
-                              </button>
-                            </div>
-                            {activeLayerWarp?.enabled && warpEditMode && (
-                              <p className="warp-edit-hint badge-warp-hint">
-                                Drag the four preview corners to shape the artwork.
-                              </p>
-                            )}
-                          </div>
-                        )}
 
                         <div className="range-control range-x-position">
                           <div className="range-heading">
@@ -5462,6 +5370,49 @@ function App() {
                               />
                             </div>
                           </>
+                        )}
+
+                        {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
+                          <div className="warp-panel badge-warp-panel">
+                            <div className="badge-warp-control-row">
+                              <button
+                                type="button"
+                                className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
+                                disabled={!activeLayerImageSource && !activeLayerWarp?.enabled}
+                                onClick={() =>
+                                  activeLayerWarp?.enabled
+                                    ? disableLayerWarp()
+                                    : enableLayerWarp()
+                                }
+                                aria-pressed={!!activeLayerWarp?.enabled}
+                                title={activeLayerWarp?.enabled ? 'Turn Badge Warp off' : 'Turn Badge Warp on'}
+                              >
+                                <span>Badge Warp</span>
+                                <strong>{activeLayerWarp?.enabled ? 'ON' : 'OFF'}</strong>
+                              </button>
+                              <button
+                                type="button"
+                                className={`toolbar-button badge-warp-action ${warpEditMode ? 'warp-editing' : ''}`}
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={() => setWarpEditMode((value) => !value)}
+                              >
+                                {warpEditMode ? 'Finish editing' : 'Edit corners'}
+                              </button>
+                              <button
+                                type="button"
+                                className="toolbar-button badge-warp-action"
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={resetLayerWarp}
+                              >
+                                Reset
+                              </button>
+                            </div>
+                            {activeLayerWarp?.enabled && warpEditMode && (
+                              <p className="warp-edit-hint badge-warp-hint">
+                                Drag the four preview corners to shape the artwork.
+                              </p>
+                            )}
+                          </div>
                         )}
                       </>
                     )}
