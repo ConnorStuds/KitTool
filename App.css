@@ -6508,3 +6508,20 @@ textarea:focus {
     min-height: 54px;
   }
 }
+
+
+/* Set the Page 2 Customise Garments action to a fixed 50px height. */
+.workflow-garment-continue {
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  box-sizing: border-box;
+  align-self: center;
+}
+@media (max-width: 760px) {
+  .workflow-garment-continue {
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
+  }
+}
