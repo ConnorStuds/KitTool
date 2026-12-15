@@ -23,6 +23,7 @@ async function trackDatabaseWrite(operation) {
 
 const imageCache = new Map();
 const blobImageCache = new WeakMap();
+const tintedTemplateCache = new WeakMap();
 
 const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -588,6 +589,16 @@ function getTemplateBadgePlacement(position) {
 }
 
 function tintTemplateLayer(image, colour) {
+  let colourCache = tintedTemplateCache.get(image);
+  if (!colourCache) {
+    colourCache = new Map();
+    tintedTemplateCache.set(image, colourCache);
+  }
+
+  const cacheKey = String(colour || '').trim().toLowerCase();
+  const cachedLayer = colourCache.get(cacheKey);
+  if (cachedLayer) return cachedLayer;
+
   const tintedCanvas = document.createElement('canvas');
   tintedCanvas.width = image.width;
   tintedCanvas.height = image.height;
@@ -603,6 +614,12 @@ function tintTemplateLayer(image, colour) {
   tintedContext.drawImage(image, 0, 0);
   tintedContext.globalCompositeOperation = 'source-over';
 
+  // Keep the cache bounded if users experiment with many kit colours.
+  if (colourCache.size >= 24) {
+    const oldestKey = colourCache.keys().next().value;
+    colourCache.delete(oldestKey);
+  }
+  colourCache.set(cacheKey, tintedCanvas);
   return tintedCanvas;
 }
 
@@ -1096,6 +1113,10 @@ function App() {
   const canvasStageRef = useRef(null);
   const dragRef = useRef(null);
   const warpDragRef = useRef(null);
+  const dragFrameRef = useRef(null);
+  const pendingDragPositionRef = useRef(null);
+  const warpFrameRef = useRef(null);
+  const pendingWarpPointRef = useRef(null);
   const fileInputRef = useRef(null);
   const backupFileInputRef = useRef(null);
   const previewRequestRef = useRef(0);
@@ -1114,6 +1135,11 @@ function App() {
     lastGroupKey: null,
     lastChangedAt: 0,
   });
+
+  useEffect(() => () => {
+    if (dragFrameRef.current !== null) window.cancelAnimationFrame(dragFrameRef.current);
+    if (warpFrameRef.current !== null) window.cancelAnimationFrame(warpFrameRef.current);
+  }, []);
 
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
@@ -2934,17 +2960,41 @@ function App() {
     const position = getPointerPosition(event);
     if (!position) return;
 
-    const drag = dragRef.current;
+    pendingDragPositionRef.current = position;
+    if (dragFrameRef.current !== null) return;
 
-    updateTargetPosition(
-      drag.originalX + position.x - drag.startX,
-      drag.originalY + position.y - drag.startY
-    );
+    dragFrameRef.current = window.requestAnimationFrame(() => {
+      dragFrameRef.current = null;
+      const latestPosition = pendingDragPositionRef.current;
+      pendingDragPositionRef.current = null;
+      const drag = dragRef.current;
+      if (!drag || !latestPosition) return;
+
+      updateTargetPosition(
+        drag.originalX + latestPosition.x - drag.startX,
+        drag.originalY + latestPosition.y - drag.startY
+      );
+    });
   }
 
   function handlePointerUp() {
-    if (dragRef.current?.historyGroupKey) {
-      endHistoryGroup(dragRef.current.historyGroupKey);
+    if (dragFrameRef.current !== null) {
+      window.cancelAnimationFrame(dragFrameRef.current);
+      dragFrameRef.current = null;
+    }
+
+    const latestPosition = pendingDragPositionRef.current;
+    const drag = dragRef.current;
+    pendingDragPositionRef.current = null;
+    if (drag && latestPosition) {
+      updateTargetPosition(
+        drag.originalX + latestPosition.x - drag.startX,
+        drag.originalY + latestPosition.y - drag.startY
+      );
+    }
+
+    if (drag?.historyGroupKey) {
+      endHistoryGroup(drag.historyGroupKey);
     }
     dragRef.current = null;
   }
@@ -3004,7 +3054,6 @@ function App() {
     if (!position) return;
 
     const { pointIndex } = warpDragRef.current;
-
     const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
     const cosine = Math.cos(rotation);
     const sine = Math.sin(rotation);
@@ -3016,26 +3065,44 @@ function App() {
 
     const worldX = position.x - activeLayerPlacement.x;
     const worldY = position.y - activeLayerPlacement.y;
-
     const rotatedX = worldX * cosine + worldY * sine;
     const rotatedY = -worldX * sine + worldY * cosine;
     const determinant = 1 - horizontalSkew * verticalSkew;
     const localX = (rotatedX - horizontalSkew * rotatedY) / determinant;
-    const localY = (-verticalSkew * rotatedX + rotatedY) / determinant;
+    const localY = (-verticalSkew * rotatedX + verticalSkew * rotatedX + rotatedY) / determinant;
+    const normalizedX = Math.max(-0.25, Math.min(1.25, localX / width + 0.5));
+    const normalizedY = Math.max(-0.25, Math.min(1.25, localY / height + 0.5));
 
-    const normalizedX = Math.max(
-      -0.25,
-      Math.min(1.25, localX / width + 0.5)
-    );
+    pendingWarpPointRef.current = { pointIndex, x: normalizedX, y: normalizedY };
+    if (warpFrameRef.current !== null) return;
 
-    const normalizedY = Math.max(
-      -0.25,
-      Math.min(1.25, localY / height + 0.5)
-    );
-
-    updateWarpPoint(pointIndex, normalizedX, normalizedY);
+    warpFrameRef.current = window.requestAnimationFrame(() => {
+      warpFrameRef.current = null;
+      const pendingPoint = pendingWarpPointRef.current;
+      pendingWarpPointRef.current = null;
+      if (pendingPoint) {
+        updateWarpPoint(pendingPoint.pointIndex, pendingPoint.x, pendingPoint.y);
+      }
+    });
   }
 
+  function handleWarpPointerUp() {
+    if (warpFrameRef.current !== null) {
+      window.cancelAnimationFrame(warpFrameRef.current);
+      warpFrameRef.current = null;
+    }
+
+    const pendingPoint = pendingWarpPointRef.current;
+    pendingWarpPointRef.current = null;
+    if (pendingPoint) {
+      updateWarpPoint(pendingPoint.pointIndex, pendingPoint.x, pendingPoint.y);
+    }
+
+    if (warpDragRef.current?.historyGroupKey) {
+      endHistoryGroup(warpDragRef.current.historyGroupKey);
+    }
+    warpDragRef.current = null;
+  }
   function handleWarpPointerUp() {
     if (warpDragRef.current?.historyGroupKey) {
       endHistoryGroup(warpDragRef.current.historyGroupKey);
