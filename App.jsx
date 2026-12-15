@@ -4348,9 +4348,6 @@ function App() {
                       <p className="empty-message compact">No colours uploaded yet.</p>
                     )}
                   </div>
-                  <div className="workflow-detail-footer">
-                    <span>{selectedVariantIdsForActiveGarment.length} of {activeGarment.variants?.length || 0} colours selected for this club</span>
-                  </div>
                 </>
               ) : (
                 <div className="workflow-empty">
