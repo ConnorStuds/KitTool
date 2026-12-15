@@ -250,6 +250,36 @@ async function deleteRecord(storeName, id) {
   });
 }
 
+async function deleteGarmentsAndSaveClubs(garmentIds, updatedClubs) {
+  return trackDatabaseWrite(async () => {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(['garments', 'clubs'], 'readwrite');
+      const garmentStore = transaction.objectStore('garments');
+      const clubStore = transaction.objectStore('clubs');
+
+      garmentIds.forEach((id) => garmentStore.delete(id));
+      updatedClubs.forEach((club) => clubStore.put(club));
+
+      transaction.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error || new Error('Could not delete garments'));
+      };
+
+      transaction.onabort = () => {
+        db.close();
+        reject(transaction.error || new Error('Garment deletion was cancelled'));
+      };
+    });
+  });
+}
+
 async function writeRecordCollections(recordsByStore, replaceExisting = false) {
   return trackDatabaseWrite(async () => {
     const db = await openDatabase();
@@ -2144,42 +2174,78 @@ function App() {
 
     if (!window.confirm(`Delete ${confirmationLabel} and all associated colour images? This cannot be undone.`)) return;
 
-    try {
-      const remaining = garments.filter((garment) => !selectedIds.includes(garment.id));
-      const updatedClubs = clubs.map((club) => {
-        const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
-        const nextShopPlacements = { ...(club.shopPlacements || {}) };
-        selectedIds.forEach((id) => {
-          delete nextShopVariantIds[id];
-          delete nextShopPlacements[id];
-        });
-        return {
-          ...club,
-          shopGarmentIds: (club.shopGarmentIds || []).filter((id) => !selectedIds.includes(id)),
-          shopVariantIds: nextShopVariantIds,
-          shopPlacements: nextShopPlacements,
-        };
+    const originalGarments = garments;
+    const originalClubs = clubs;
+    const originalActiveGarmentId = activeGarmentId;
+    const originalActiveVariantId = activeVariantId;
+    const deletedActiveGarment = selectedIds.includes(activeGarmentId);
+    const remaining = garments.filter((garment) => !selectedIds.includes(garment.id));
+    const updatedClubs = clubs.map((club) => {
+      const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
+      const nextShopPlacements = { ...(club.shopPlacements || {}) };
+      selectedIds.forEach((id) => {
+        delete nextShopVariantIds[id];
+        delete nextShopPlacements[id];
       });
+      return {
+        ...club,
+        shopGarmentIds: (club.shopGarmentIds || []).filter((id) => !selectedIds.includes(id)),
+        shopVariantIds: nextShopVariantIds,
+        shopPlacements: nextShopPlacements,
+      };
+    });
+    const affectedClubs = updatedClubs.filter((club, index) =>
+      JSON.stringify(club) !== JSON.stringify(originalClubs[index])
+    );
 
-      await Promise.all(selectedIds.map((id) => deleteRecord('garments', id)));
-      await Promise.all(updatedClubs.map((club) => saveRecord('clubs', club)));
+    // Invalidate any scheduled autosave of the garment being removed, then
+    // update the React state before waiting for IndexedDB.
+    autosaveVersionRef.current += 1;
+    autosavePendingRef.current = false;
+    setGarments(remaining);
+    setClubs(updatedClubs);
+    setSelectedGarmentIdsForDeletion([]);
+    setGarmentListEditOpen(false);
+    setEditingVariantId('');
+    setEditingVariantName('');
+    setBatchVariantIds([]);
 
-      setGarments(remaining);
-      setClubs(updatedClubs);
-      setSelectedGarmentIdsForDeletion([]);
-      setGarmentListEditOpen(false);
+    if (deletedActiveGarment) {
+      const clubAfterDeletion = updatedClubs.find((club) => club.id === activeClubId);
+      const nextClubGarment = (clubAfterDeletion?.shopGarmentIds || [])
+        .map((id) => remaining.find((garment) => garment.id === id))
+        .find(Boolean);
+      const nextGarment = nextClubGarment || remaining[0];
+      setActiveGarmentId(nextGarment?.id || '');
+      setActiveVariantId(nextGarment?.variants?.[0]?.id || '');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+      placementHistoryRef.current = {
+        garmentId: nextGarment ? `${activeClubId}:${nextGarment.id}` : '',
+        past: [],
+        future: [],
+        snapshot: null,
+        activeGroupKey: null,
+        lastGroupKey: null,
+        lastChangedAt: 0,
+      };
+      setHistoryStatus({ canUndo: false, canRedo: false });
+    }
 
-      if (selectedIds.includes(activeGarmentId)) {
-        const nextGarment = remaining[0];
-        setActiveGarmentId(nextGarment?.id || '');
-        setActiveVariantId(nextGarment?.variants?.[0]?.id || '');
-        setPlacementTarget('badge');
-        setWarpEditMode(false);
-      }
+    setStatus(`Deleting ${selectedIds.length} garment${selectedIds.length === 1 ? '' : 's'}…`);
 
+    try {
+      // One IndexedDB transaction keeps garment deletion and club-reference
+      // cleanup atomic, instead of opening a transaction for every record.
+      await deleteGarmentsAndSaveClubs(selectedIds, affectedClubs);
       setStatus(`${selectedIds.length} garment${selectedIds.length === 1 ? '' : 's'} deleted`);
     } catch (error) {
       console.error(error);
+      // Restore the previous visible state if the database transaction fails.
+      setGarments(originalGarments);
+      setClubs(originalClubs);
+      setActiveGarmentId(originalActiveGarmentId);
+      setActiveVariantId(originalActiveVariantId);
       setStatus('Could not delete the selected garments');
     }
   }
