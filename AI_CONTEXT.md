@@ -134,3 +134,10 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Moved Save, Backup, and Restore into a native keyboard-accessible Project dropdown in the existing dark top bar. The underlying save, backup, and restore handlers are unchanged.
 - Removed the unused light redesign files `AppRedesign.jsx` and `AppRedesign.css`; the active dark `App.jsx` and `App.css` remain in place.
 - This iteration has not been run through the user's local Vite environment; local visual/functional verification remains outstanding.
+
+
+### 2026-12-15 New iteration — preview, Page 2 action, and club list
+- Kept the generated background-preview badge at 168px and moved it further into the top-left corner by reducing its inset from 48px to 36px; artwork and alpha transparency remain unchanged.
+- Updated the Page 2 Customise Garments button to match the title/supporting-copy row height, added horizontal separation from the heading, and increased its width. The existing Continue-to-garments glow animation is reused only while the action is active.
+- Removed the sponsor-logo total from the Page 1 club list summary; the garment count remains.
+- Not locally Vite-tested; local visual verification remains outstanding.
