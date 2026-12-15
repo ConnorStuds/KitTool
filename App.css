@@ -6423,3 +6423,61 @@ textarea:focus {
     display: inline;
   }
 }
+
+
+/* Page 2 garment library refinements. */
+.workflow-garment-card,
+.workflow-garment-card.focused {
+  background: transparent;
+}
+.workflow-garment-icon {
+  background: transparent;
+}
+.workflow-garment-icon img {
+  padding: 0;
+  background: transparent;
+}
+.workflow-garment-library .workflow-card-heading h2,
+.workflow-garment-detail .workflow-card-heading h2 {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.workflow-garment-detail .workflow-card-heading p {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.workflow-garment-continue {
+  height: auto;
+  min-height: 36px;
+  align-self: center;
+  padding: 7px 16px;
+  gap: 10px;
+  border-color: #454d58;
+  background: #242a32;
+  color: #929ba6;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.12;
+  text-align: center;
+}
+.workflow-garment-continue:disabled {
+  border-color: #454d58;
+  background: #242a32;
+  color: #929ba6;
+  opacity: 1;
+}
+.workflow-garment-continue.has-selection:not(:disabled) {
+  border-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+.workflow-garment-continue.has-selection:not(:disabled):hover {
+  background: #36404a;
+  color: #f4f6e9;
+}
+.workflow-garment-continue-label {
+  display: block;
+  white-space: nowrap;
+}
