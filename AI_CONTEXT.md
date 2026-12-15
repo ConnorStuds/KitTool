@@ -166,6 +166,14 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Updated directly in GitHub; not locally Vite-tested. Local visual/functional verification remains outstanding.
 
 
+### 2026-12-15 garment deletion responsiveness and state reset
+- Bulk garment deletion now removes garments from React state immediately after confirmation instead of waiting for IndexedDB operations to finish.
+- Garment record deletion and cleanup of affected club references are persisted together in one read/write transaction across the `garments` and `clubs` stores, reducing separate database transactions and preventing partially applied cleanup.
+- The deletion flow invalidates scheduled autosaves for the previously active garment, clears transient colour-rename and batch-selection state, and resets placement history when the active garment is removed.
+- When the active garment is deleted, the editor chooses a remaining garment linked to the active club where possible, then falls back to the first remaining library garment.
+- If the database transaction fails, the previous garment and club data and active selection are restored.
+- Updated directly in GitHub; not locally Vite-tested. Local interaction and persistence verification remains outstanding.
+
 ### 2026-12-15 Page 2 colour-list layout
 - Removed the small selected-colour count footer beneath the colour image list so its vertical space is available to the list.
 - Changed the colour image list to a compact two-column grid, retaining each colour's selection, rename, and delete controls.
