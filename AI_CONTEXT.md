@@ -120,6 +120,15 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 5. Update the **Current status** section when a task is completed or a new durable task is agreed.
 
 
+
+### 2026-12-15 Page 2 and badge refinement
+- Reduced the generated New Club background-preview badge from 210px to 168px and moved its inset from 64px to 48px, preserving the PNG artwork and alpha transparency.
+- Removed the Brand preview footer containing the label and club name, including its associated spacing.
+- Page 2 garment library cards and preview image containers now have transparent fills; the existing selected-garment border/highlight remains.
+- The Customise Garments action is now two lines, slightly shorter, and remains neutral/disabled until at least one garment and one colour image are selected. It uses the existing activeShopGarments derived selection state.
+- Removed the GARMENT DETAILS eyebrow, updated the instruction to “Choose the garment colours below”, and aligned/increased the two Page 2 section titles to the same typography.
+- Not locally Vite-tested; local visual verification remains outstanding.
+
 ### 2026-12-15 iteration
 - Removed the generated-background badge backing and circular clipping in both the New Club generated preview and the saved composition rendering. The supplied badge PNG is now drawn directly, retaining its original transparency.
 - Moved Save, Backup, and Restore into a native keyboard-accessible Project dropdown in the existing dark top bar. The underlying save, backup, and restore handlers are unchanged.
