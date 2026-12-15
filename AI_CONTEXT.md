@@ -220,3 +220,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
   - Image composition and export are sequential for shop ZIP jobs. This is memory-safe but can make large exports take time; bounded concurrency, progress reporting, and avoiding repeated shared-layer work could improve throughput.
   - No browser performance profile, real device timings, bundle analysis, or local Vite build was run. These are code-inspection findings and hypotheses, not measured bottleneck timings. Prioritise profiling the preview effect and pointer/slider update path before changing architecture.
 - GitHub changes were committed directly. Local Vite/browser verification remains outstanding.
+
+
+### 2026-12-15 conservative performance improvements
+- Added a bounded per-source-image tint cache for the three static club background template layers. Repeated compositions for legacy/unbaked clubs now reuse tinted canvases for previously seen kit colours rather than recreating them every preview render. The cache is held in a WeakMap keyed by the loaded source image and caps each image's colour entries at 24.
+- Coalesced canvas badge/sponsor dragging updates with requestAnimationFrame. Multiple pointermove events within a display frame now produce at most one placement/state update; the latest pointer position is flushed on pointerup/pointercancel so the final location is retained.
+- Applied the same frame-coalescing approach to badge/sponsor warp-corner dragging. The last pending corner position is flushed before ending the history group.
+- Added unmount cleanup for queued pointer animation frames.
+- These are targeted changes; no storage schema, persisted records, export formats, or image source assets were changed.
+- Verification: latest GitHub source was re-fetched and inspected for the tint cache, bounded cache size, pointer/warp frame scheduling, final-position flushes, and unmount cleanup. No local Vite build, automated test suite, or browser performance profile was run, so runtime speedups and interaction regressions still need local testing.
