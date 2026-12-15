@@ -1079,6 +1079,8 @@ function App() {
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
   const [workflowPage, setWorkflowPage] = useState(1);
+  const [garmentListEditOpen, setGarmentListEditOpen] = useState(false);
+  const [selectedGarmentIdsForDeletion, setSelectedGarmentIdsForDeletion] = useState([]);
 
   const [activeClubId, setActiveClubId] = useState('');
   const [activeGarmentId, setActiveGarmentId] = useState('');
@@ -2124,6 +2126,61 @@ function App() {
     } catch (error) {
       console.error(error);
       setStatus('Could not delete garment');
+    }
+  }
+
+  async function deleteSelectedGarments() {
+    const selectedIds = selectedGarmentIdsForDeletion.filter((id) =>
+      garments.some((garment) => garment.id === id)
+    );
+    if (!selectedIds.length) return;
+
+    const selectedNames = garments
+      .filter((garment) => selectedIds.includes(garment.id))
+      .map((garment) => garment.name);
+    const confirmationLabel = selectedNames.length === 1
+      ? `"${selectedNames[0]}"`
+      : `${selectedNames.length} garments`;
+
+    if (!window.confirm(`Delete ${confirmationLabel} and all associated colour images? This cannot be undone.`)) return;
+
+    try {
+      const remaining = garments.filter((garment) => !selectedIds.includes(garment.id));
+      const updatedClubs = clubs.map((club) => {
+        const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
+        const nextShopPlacements = { ...(club.shopPlacements || {}) };
+        selectedIds.forEach((id) => {
+          delete nextShopVariantIds[id];
+          delete nextShopPlacements[id];
+        });
+        return {
+          ...club,
+          shopGarmentIds: (club.shopGarmentIds || []).filter((id) => !selectedIds.includes(id)),
+          shopVariantIds: nextShopVariantIds,
+          shopPlacements: nextShopPlacements,
+        };
+      });
+
+      await Promise.all(selectedIds.map((id) => deleteRecord('garments', id)));
+      await Promise.all(updatedClubs.map((club) => saveRecord('clubs', club)));
+
+      setGarments(remaining);
+      setClubs(updatedClubs);
+      setSelectedGarmentIdsForDeletion([]);
+      setGarmentListEditOpen(false);
+
+      if (selectedIds.includes(activeGarmentId)) {
+        const nextGarment = remaining[0];
+        setActiveGarmentId(nextGarment?.id || '');
+        setActiveVariantId(nextGarment?.variants?.[0]?.id || '');
+        setPlacementTarget('badge');
+        setWarpEditMode(false);
+      }
+
+      setStatus(`${selectedIds.length} garment${selectedIds.length === 1 ? '' : 's'} deleted`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not delete the selected garments');
     }
   }
 
@@ -4034,6 +4091,74 @@ function App() {
                   <div className="workflow-empty compact">
                     <strong>No matching garments</strong>
                     <span>Try another search term.</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="workflow-garment-list-editor">
+                <button
+                  type="button"
+                  className="workflow-garment-edit-list-button"
+                  onClick={() => {
+                    setGarmentListEditOpen((open) => !open);
+                    setSelectedGarmentIdsForDeletion([]);
+                  }}
+                  aria-expanded={garmentListEditOpen}
+                >
+                  {garmentListEditOpen ? 'Close edit list' : 'Edit list'}
+                </button>
+
+                {garmentListEditOpen && (
+                  <div className="workflow-garment-edit-panel">
+                    <div className="workflow-garment-edit-heading">
+                      <strong>MANAGE GARMENT LIST</strong>
+                      <button
+                        type="button"
+                        className="workflow-garment-select-all"
+                        onClick={() => setSelectedGarmentIdsForDeletion(
+                          selectedGarmentIdsForDeletion.length === garments.length
+                            ? []
+                            : garments.map((garment) => garment.id)
+                        )}
+                      >
+                        {selectedGarmentIdsForDeletion.length === garments.length ? 'Clear selection' : 'Select all'}
+                      </button>
+                    </div>
+                    <div className="workflow-garment-edit-items">
+                      {garments.map((garment) => (
+                        <label className="workflow-garment-edit-item" key={garment.id}>
+                          <input
+                            type="checkbox"
+                            checked={selectedGarmentIdsForDeletion.includes(garment.id)}
+                            onChange={(event) => setSelectedGarmentIdsForDeletion((current) =>
+                              event.target.checked
+                                ? [...current, garment.id]
+                                : current.filter((id) => id !== garment.id)
+                            )}
+                          />
+                          <span className="workflow-garment-edit-thumb">
+                            {garmentPreviewUrls[garment.id]
+                              ? <img src={garmentPreviewUrls[garment.id]} alt="" />
+                              : '◈'}
+                          </span>
+                          <span className="workflow-garment-edit-name">{garment.name}</span>
+                          <span className="workflow-garment-edit-count">
+                            {garment.variants?.length || 0} colours
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="workflow-garment-edit-actions">
+                      <span>{selectedGarmentIdsForDeletion.length} selected</span>
+                      <button
+                        type="button"
+                        className="workflow-garment-delete-selected"
+                        disabled={!selectedGarmentIdsForDeletion.length}
+                        onClick={deleteSelectedGarments}
+                      >
+                        Delete selected
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
