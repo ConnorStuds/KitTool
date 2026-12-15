@@ -3869,7 +3869,7 @@ function App() {
                   <button
                     type="button"
                     key={activeClubId || 'no-active-club'}
-                    className={`workflow-primary-button workflow-continue-button ${activeClub ? 'continue-ready' : ''}`}
+                    className={`workflow-primary-button workflow-continue-button workflow-garment-continue ${activeClub ? 'has-selection continue-ready' : ''}`}
                     disabled={!activeClub}
                     onClick={continueToGarments}
                   >
