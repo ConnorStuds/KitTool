@@ -222,6 +222,10 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - GitHub changes were committed directly. Local Vite/browser verification remains outstanding.
 
 
+### 2026-12-15 Badge Warp section separation
+- Gave Badge Warp its own clearly labelled section beneath the layer position, size, rotation, and skew sliders. Added a subtle divider, section spacing, and a dedicated “BADGE WARP” heading; the existing enable/disable, corner editing, reset, and hint controls are unchanged.
+- Updated directly in GitHub. No local Vite build or browser visual test was run.
+
 ### 2026-12-15 conservative performance improvements
 - Added a bounded per-source-image tint cache for the three static club background template layers. Repeated compositions for legacy/unbaked clubs now reuse tinted canvases for previously seen kit colours rather than recreating them every preview render. The cache is held in a WeakMap keyed by the loaded source image and caps each image's colour entries at 24.
 - Coalesced canvas badge/sponsor dragging updates with requestAnimationFrame. Multiple pointermove events within a display frame now produce at most one placement/state update; the latest pointer position is flushed on pointerup/pointercancel so the final location is retained.
