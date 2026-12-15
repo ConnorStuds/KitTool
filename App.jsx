@@ -618,39 +618,16 @@ async function drawClubSetupBrandPreview(canvas, club) {
     const badgeX = badgeInset;
     const badgeY = badgeInset;
 
-    context.save();
-    context.shadowColor = 'rgba(0, 0, 0, 0.28)';
-    context.shadowBlur = 22;
-    context.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    context.beginPath();
-    context.arc(
-      badgeX + badgeSize / 2,
-      badgeY + badgeSize / 2,
-      badgeSize / 2,
-      0,
-      Math.PI * 2
-    );
-    context.fill();
-    context.shadowColor = 'transparent';
-    context.shadowBlur = 0;
-    context.beginPath();
-    context.arc(
-      badgeX + badgeSize / 2,
-      badgeY + badgeSize / 2,
-      badgeSize / 2 - 7,
-      0,
-      Math.PI * 2
-    );
-    context.clip();
+    // Draw the supplied PNG directly: preserve its original alpha channel.
+    // Do not add a backing, shadow, circular mask, or generated fill.
     containImage(
       context,
       badge,
-      badgeX + 18,
-      badgeY + 18,
-      badgeSize - 36,
-      badgeSize - 36
+      badgeX,
+      badgeY,
+      badgeSize,
+      badgeSize
     );
-    context.restore();
   } catch (error) {
     console.warn('Club badge preview could not be loaded:', error);
   }
@@ -719,24 +696,7 @@ async function makeComposition(club, garment, variant) {
       const badgeSize = badgePosition.size || 150;
       const badgeDimensions = getContainedImageDimensions(badge, badgeSize);
 
-      // A light circular backing keeps the badge legible over the template art.
-      const badgeBackingRadius = badgeSize * 0.59;
-      context.save();
-      context.shadowColor = 'rgba(0, 0, 0, 0.2)';
-      context.shadowBlur = 16;
-      context.shadowOffsetY = 4;
-      context.fillStyle = 'rgba(255, 255, 255, 0.94)';
-      context.beginPath();
-      context.arc(0, 0, badgeBackingRadius, 0, Math.PI * 2);
-      context.fill();
-      context.shadowColor = 'transparent';
-      context.shadowBlur = 0;
-      context.shadowOffsetY = 0;
-      context.lineWidth = 2;
-      context.strokeStyle = 'rgba(22, 29, 35, 0.12)';
-      context.stroke();
-      context.restore();
-
+      // Keep the badge PNG untouched so transparent pixels remain transparent.
       const warp = normalizeWarp(badgePosition.warp);
 
       if (warp?.enabled && getValidWarp(warp)) {
@@ -3457,38 +3417,58 @@ function App() {
             <span className="save-dot" />
             AUTO-SAVED LOCALLY
           </span>
-          <div className="project-actions">
-            <button
-              type="button"
-              className="project-action-button project-save-button"
-              onClick={() => saveWorkspace()}
-              disabled={projectActionBusy || isRestoring}
-              title="Save all studio data locally"
+          <details className="project-actions">
+            <summary
+              className="project-actions-trigger"
+              aria-label="Open project actions"
+              title="Save, backup or restore project data"
             >
-              <span className="project-action-icon">✓</span>
-              <span>Save</span>
-            </button>
-            <button
-              type="button"
-              className="project-action-button"
-              onClick={backupWorkspace}
-              disabled={projectActionBusy || isRestoring}
-              title="Download a full project backup"
-            >
-              <span className="project-action-icon">↓</span>
-              <span>Backup</span>
-            </button>
-            <button
-              type="button"
-              className="project-action-button"
-              onClick={() => backupFileInputRef.current?.click()}
-              disabled={projectActionBusy || isRestoring}
-              title="Restore a project backup"
-            >
-              <span className="project-action-icon">↑</span>
-              <span>Restore</span>
-            </button>
-          </div>
+              <span className="project-action-icon">☰</span>
+              <span>Project</span>
+              <span className="project-actions-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div className="project-actions-menu" aria-label="Project actions">
+              <button
+                type="button"
+                className="project-action-button project-save-button"
+                onClick={(event) => {
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  saveWorkspace();
+                }}
+                disabled={projectActionBusy || isRestoring}
+                title="Save all studio data locally"
+              >
+                <span className="project-action-icon">✓</span>
+                <span>Save</span>
+              </button>
+              <button
+                type="button"
+                className="project-action-button"
+                onClick={(event) => {
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  backupWorkspace();
+                }}
+                disabled={projectActionBusy || isRestoring}
+                title="Download a full project backup"
+              >
+                <span className="project-action-icon">↓</span>
+                <span>Backup</span>
+              </button>
+              <button
+                type="button"
+                className="project-action-button"
+                onClick={(event) => {
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  backupFileInputRef.current?.click();
+                }}
+                disabled={projectActionBusy || isRestoring}
+                title="Restore a project backup"
+              >
+                <span className="project-action-icon">↑</span>
+                <span>Restore</span>
+              </button>
+            </div>
+          </details>
           <input
             ref={backupFileInputRef}
             className="project-backup-input"
