@@ -1249,6 +1249,12 @@ function App() {
   const [variantListEditOpen, setVariantListEditOpen] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState('');
   const [editingVariantName, setEditingVariantName] = useState('');
+
+  useEffect(() => {
+    setVariantListEditOpen(false);
+    setEditingVariantId('');
+    setEditingVariantName('');
+  }, [activeGarmentId]);
   const activeGarment = useMemo(() => {
     if (!activeGarmentLibrary) return undefined;
     const shopPlacement = activeClub?.shopPlacements?.[activeGarmentLibrary.id];
