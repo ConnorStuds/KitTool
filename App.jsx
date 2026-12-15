@@ -3873,7 +3873,8 @@ function App() {
                     disabled={!activeClub}
                     onClick={continueToGarments}
                   >
-                    Continue to garments <span>→</span>
+                    <span className="workflow-garment-continue-label">Continue<br />to garments</span>
+                    <span aria-hidden="true">→</span>
                   </button>
                 </div>
                 <div className="workflow-club-list-scroll">
