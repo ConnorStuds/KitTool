@@ -6495,13 +6495,3 @@ textarea:focus {
 .workflow-club-search {
   height: 50px;
 }
-@media (max-width: 700px) {
-  .workflow-club-search {
-    height: 50px;
-  }
-  .workflow-continue-button {
-    width: 150px;
-    min-width: 150px;
-    align-self: flex-end;
-  }
-}
