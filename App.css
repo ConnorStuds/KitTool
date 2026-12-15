@@ -5377,13 +5377,6 @@ textarea:focus {
   align-items: stretch;
   margin-right: -10px;
 }
-.workflow-garment-continue {
-  height: 100%;
-  min-height: 0;
-  align-self: stretch;
-  padding: 0 18px;
-}
-
 /* Centre the two Page 3 sidebar titles independently of their edge-collapse controls. */
 .sidebar-left .sidebar-heading,
 .sidebar-right .sidebar-heading {
@@ -5462,11 +5455,6 @@ textarea:focus {
   }
   .workflow-garment-heading-actions {
     margin-right: 0;
-  }
-  .workflow-garment-continue {
-    height: auto;
-    min-height: 40px;
-    align-self: flex-start;
   }
 }
 
@@ -6449,10 +6437,14 @@ textarea:focus {
   line-height: 1.45;
 }
 .workflow-garment-continue {
-  height: auto;
-  min-height: 36px;
+  width: 222px;
+  min-width: 222px;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  box-sizing: border-box;
   align-self: center;
-  padding: 7px 16px;
+  padding: 8px 18px;
   gap: 10px;
   border-color: #454d58;
   background: #242a32;
@@ -6482,46 +6474,18 @@ textarea:focus {
   white-space: nowrap;
 }
 
-
-/* New iteration: align and emphasise the active garment customisation action. */
+/* Keep the Page 2 action spacing responsive; button dimensions are defined once above. */
 .workflow-garment-heading-actions {
   margin-left: 26px;
-}
-.workflow-garment-continue {
-  width: 222px;
-  min-width: 222px;
-  height: 100%;
-  min-height: 54px;
-  align-self: stretch;
-  padding: 8px 18px;
-}
-.workflow-garment-continue.has-selection.continue-ready {
-  animation: workflowContinueGlow 1.7s ease-out 1;
 }
 @media (max-width: 760px) {
   .workflow-garment-heading-actions {
     margin-left: 12px;
   }
-  .workflow-garment-continue {
-    width: 207px;
-    min-width: 207px;
-    min-height: 54px;
-  }
+}
+.workflow-garment-continue.has-selection.continue-ready {
+  animation: workflowContinueGlow 1.7s ease-out 1;
 }
 
 
-/* Set the Page 2 Customise Garments action to a fixed 50px height. */
-.workflow-garment-continue {
-  height: 50px;
-  min-height: 50px;
-  max-height: 50px;
-  box-sizing: border-box;
-  align-self: center;
-}
-@media (max-width: 760px) {
-  .workflow-garment-continue {
-    height: 50px;
-    min-height: 50px;
-    max-height: 50px;
-  }
-}
+
