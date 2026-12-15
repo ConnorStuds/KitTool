@@ -147,3 +147,11 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Removed the remaining sponsor-logo count subtext from each Page 1 club-list card; garment count information elsewhere is retained.
 - Set the Page 2 Customise Garments button to a fixed 50px height on desktop and mobile, retaining its current width, spacing, enabled/disabled styling, and active pulse animation.
 - Not locally Vite-tested; the user will visually review the updated layout in their local app.
+
+
+### 2026-12-15 garment library management
+- Added a small **Edit list** control at the bottom of the Page 2 garment library; normal garment cards remain free of delete controls.
+- The edit panel shows a compact, scrollable list of all garments with thumbnail, name, colour-image count, checkboxes, and Select all/Clear selection.
+- **Delete selected** is disabled until at least one garment is selected and requires one explicit confirmation before deletion.
+- Bulk deletion removes the selected garment records and clears their garment, colour-selection, and placement references from all club records. If the active garment is deleted, the editor selects the first remaining garment.
+- Updated directly in GitHub; not locally Vite-tested. Local functional and visual verification remains outstanding.
