@@ -1245,6 +1245,8 @@ function App() {
       )
     : [];
   const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
+  const [variantPreviewUrls, setVariantPreviewUrls] = useState({});
+  const [variantListEditOpen, setVariantListEditOpen] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState('');
   const [editingVariantName, setEditingVariantName] = useState('');
   const activeGarment = useMemo(() => {
@@ -1318,6 +1320,23 @@ function App() {
     setGarmentPreviewUrls(nextUrls);
     return () => createdUrls.forEach((url) => URL.revokeObjectURL(url));
   }, [garments]);
+
+  useEffect(() => {
+    const nextUrls = {};
+    const createdUrls = [];
+    (activeGarment?.variants || []).forEach((variant) => {
+      if (!variant.image) return;
+      if (typeof variant.image === 'string') {
+        nextUrls[variant.id] = variant.image;
+      } else if (typeof Blob !== 'undefined' && variant.image instanceof Blob) {
+        const objectUrl = URL.createObjectURL(variant.image);
+        nextUrls[variant.id] = objectUrl;
+        createdUrls.push(objectUrl);
+      }
+    });
+    setVariantPreviewUrls(nextUrls);
+    return () => createdUrls.forEach((url) => URL.revokeObjectURL(url));
+  }, [activeGarment]);
 
   useEffect(() => {
     if (!activeVariantId) return;
@@ -4331,7 +4350,6 @@ function App() {
                   <div className="workflow-variant-list">
                     {(activeGarment.variants || []).map((variant) => {
                       const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
-                      const editing = editingVariantId === variant.id;
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
                           <div
@@ -4341,77 +4359,115 @@ function App() {
                             aria-label={`${selected ? 'Remove' : 'Include'} ${variant.name} in this club shop`}
                             tabIndex={0}
                             onClick={(event) => {
-                              if (event.target.closest('input')) return;
+                              if (event.target.closest('input, button')) return;
                               toggleShopVariant(activeGarment, variant.id, !selected);
                             }}
                             onKeyDown={(event) => {
-                              if (event.target.closest('input')) return;
+                              if (event.target.closest('input, button')) return;
                               if (event.key === ' ' || event.key === 'Enter') {
                                 event.preventDefault();
                                 toggleShopVariant(activeGarment, variant.id, !selected);
                               }
                             }}
                           >
-                            <span className="workflow-colour-copy">
-                              <span
-                                className="variant-icon"
-                                style={{ backgroundColor: variant.previewColor || '#303741' }}
-                                aria-hidden="true"
-                              />
-                              {editing ? (
-                                <input
-                                  className="workflow-colour-name-input"
-                                  type="text"
-                                  maxLength={60}
-                                  value={editingVariantName}
-                                  onChange={(event) => setEditingVariantName(event.target.value)}
-                                  onKeyDown={(event) => {
-                                    if (event.key === 'Enter') renameGarmentVariant(variant.id, editingVariantName);
-                                    if (event.key === 'Escape') cancelRenameVariant();
-                                  }}
-                                  aria-label={`New name for ${variant.name}`}
-                                  autoFocus
-                                />
-                              ) : (
-                                <strong>{variant.name}</strong>
-                              )}
+                            <span className="workflow-colour-image">
+                              {variantPreviewUrls[variant.id]
+                                ? <img src={variantPreviewUrls[variant.id]} alt="" />
+                                : <span aria-hidden="true">◈</span>}
                             </span>
+                            <strong>{variant.name}</strong>
                           </div>
-                          {editing ? (
-                            <div className="workflow-rename-actions">
-                              <button
-                                type="button"
-                                className="workflow-inline-save"
-                                onClick={() => renameGarmentVariant(variant.id, editingVariantName)}
-                                disabled={!editingVariantName.trim()}
-                              >Save</button>
-                              <button
-                                type="button"
-                                className="workflow-inline-cancel"
-                                onClick={cancelRenameVariant}
-                              >Cancel</button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="variant-rename-button"
-                              onClick={() => beginRenameVariant(variant)}
-                              title={`Rename ${variant.name}`}
-                              aria-label={`Rename ${variant.name}`}
-                            >✎</button>
-                          )}
-                          <button
-                            type="button"
-                            className="remove-button variant-delete-button"
-                            onClick={() => removeGarmentVariant(variant.id)}
-                            title={`Delete ${variant.name}`}
-                            aria-label={`Delete ${variant.name}`}
-                          >×</button>
                         </div>
                       );
                     })}
                     {!activeGarment.variants?.length && (
                       <p className="empty-message compact">No colours uploaded yet.</p>
+                    )}
+                  </div>
+                  <div className="workflow-variant-list-editor">
+                    <button
+                      type="button"
+                      className="workflow-garment-edit-list-button"
+                      onClick={() => {
+                        setVariantListEditOpen((open) => !open);
+                        setEditingVariantId('');
+                        setEditingVariantName('');
+                      }}
+                      aria-expanded={variantListEditOpen}
+                    >
+                      {variantListEditOpen ? 'Close edit list' : 'Edit colour list'}
+                    </button>
+                    {variantListEditOpen && (
+                      <div className="workflow-garment-edit-panel workflow-variant-edit-panel">
+                        <div className="workflow-garment-edit-heading">
+                          <strong>MANAGE COLOURS</strong>
+                          <span>{activeGarment.variants?.length || 0} colours</span>
+                        </div>
+                        <div className="workflow-garment-edit-items">
+                          {(activeGarment.variants || []).map((variant) => {
+                            const editing = editingVariantId === variant.id;
+                            return (
+                              <div className="workflow-variant-edit-item" key={variant.id}>
+                                <span className="workflow-garment-edit-thumb">
+                                  {variantPreviewUrls[variant.id]
+                                    ? <img src={variantPreviewUrls[variant.id]} alt="" />
+                                    : '◈'}
+                                </span>
+                                {editing ? (
+                                  <input
+                                    className="workflow-colour-name-input"
+                                    type="text"
+                                    maxLength={60}
+                                    value={editingVariantName}
+                                    onChange={(event) => setEditingVariantName(event.target.value)}
+                                    onKeyDown={(event) => {
+                                      if (event.key === 'Enter') renameGarmentVariant(variant.id, editingVariantName);
+                                      if (event.key === 'Escape') cancelRenameVariant();
+                                    }}
+                                    aria-label={`New name for ${variant.name}`}
+                                    autoFocus
+                                  />
+                                ) : (
+                                  <span className="workflow-garment-edit-name">{variant.name}</span>
+                                )}
+                                {editing ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="workflow-inline-save"
+                                      onClick={() => renameGarmentVariant(variant.id, editingVariantName)}
+                                      disabled={!editingVariantName.trim()}
+                                    >Save</button>
+                                    <button
+                                      type="button"
+                                      className="workflow-inline-cancel"
+                                      onClick={cancelRenameVariant}
+                                    >Cancel</button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="variant-rename-button"
+                                    onClick={() => beginRenameVariant(variant)}
+                                    title={`Rename ${variant.name}`}
+                                    aria-label={`Rename ${variant.name}`}
+                                  >✎</button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="remove-button variant-delete-button"
+                                  onClick={() => removeGarmentVariant(variant.id)}
+                                  title={`Delete ${variant.name}`}
+                                  aria-label={`Delete ${variant.name}`}
+                                >×</button>
+                              </div>
+                            );
+                          })}
+                          {!activeGarment.variants?.length && (
+                            <p className="empty-message compact">No colours to manage.</p>
+                          )}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </>
