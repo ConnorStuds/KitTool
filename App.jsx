@@ -2433,6 +2433,7 @@ function App() {
       await updateClub({
         ...activeClub,
         [field]: image,
+        ...(field === 'background' ? { backgroundIncludesTemplateBadge: false } : {}),
       });
 
       setStatus(
