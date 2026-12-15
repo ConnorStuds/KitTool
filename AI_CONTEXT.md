@@ -179,3 +179,13 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Changed the colour image list to a compact two-column grid, retaining each colour's selection, rename, and delete controls.
 - Increased the list's maximum visible height to use more of the available detail panel space while keeping its scrollbar.
 - Updated directly in GitHub; not locally Vite-tested.
+
+
+### 2026-12-15 Page 2 colour thumbnail grid and management menu
+- Replaced the sampled-colour swatches in the Page 2 colour picker with small previews of each uploaded garment colour image. The thumbnail is 48px square on desktop and 44px on narrow screens, with the colour name displayed beneath it.
+- Changed the picker to a three-column grid. Clicking or keyboard-activating a tile still toggles whether that colour is included in the current club shop.
+- Removed rename and delete controls from the visible colour tiles. Added a compact `Edit colour list` control beneath the grid; its separate management panel retains rename and delete functionality.
+- The management panel closes and any in-progress rename is cleared when the active garment changes.
+- Variant image previews use temporary object URLs for Blob-backed images and revoke them when the active garment preview set changes or unmounts.
+- Updated directly in GitHub; not locally Vite-tested. Local visual, keyboard, rename, delete, and selection verification remains outstanding.
+
