@@ -4279,6 +4279,7 @@ function App() {
                               toggleShopVariant(activeGarment, variant.id, !selected);
                             }}
                             onKeyDown={(event) => {
+                              if (event.target.closest('input')) return;
                               if (event.key === ' ' || event.key === 'Enter') {
                                 event.preventDefault();
                                 toggleShopVariant(activeGarment, variant.id, !selected);
