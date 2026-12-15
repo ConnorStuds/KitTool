@@ -5068,15 +5068,7 @@ textarea:focus {
   justify-self: center;
   font-size: 12px;
 }
-.workflow-continue-button {
-  justify-self: end;
-  min-height: 40px;
-  padding: 0 14px;
-  white-space: nowrap;
-}
-.workflow-continue-button.continue-ready {
-  animation: workflowContinueGlow 1.7s ease-out 1;
-}
+/* Continue buttons share one visual treatment across workflow pages. */
 @keyframes workflowContinueGlow {
   0% { box-shadow: 0 0 0 0 rgba(181, 204, 70, 0); }
   28% { box-shadow: 0 0 0 5px rgba(181, 204, 70, 0.25), 0 0 22px rgba(181, 204, 70, 0.38); }
@@ -5259,8 +5251,10 @@ textarea:focus {
     height: 40px;
   }
   .workflow-continue-button {
-    width: 100%;
-    justify-self: stretch;
+    width: 150px;
+    min-width: 150px;
+    justify-self: end;
+    align-self: flex-end;
   }
   .workflow-garment-create-row {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -6413,7 +6407,7 @@ textarea:focus {
 }
 
 
-/* Page 2 garment library refinements. */
+/* Workflow page refinements: shared Continue button and Page 2 garment library. */
 .workflow-garment-card,
 .workflow-garment-card.focused {
   background: transparent;
@@ -6436,6 +6430,9 @@ textarea:focus {
   font-size: 12px;
   line-height: 1.45;
 }
+
+/* Page 1 and Page 2 Continue buttons use the same dimensions and states. */
+.workflow-continue-button,
 .workflow-garment-continue {
   width: 150px;
   min-width: 150px;
@@ -6443,7 +6440,6 @@ textarea:focus {
   min-height: 50px;
   max-height: 50px;
   box-sizing: border-box;
-  align-self: center;
   padding: 8px 18px;
   gap: 10px;
   border-color: #454d58;
@@ -6453,28 +6449,39 @@ textarea:focus {
   font-weight: 850;
   line-height: 1.12;
   text-align: center;
+  white-space: nowrap;
 }
+.workflow-continue-button:disabled,
 .workflow-garment-continue:disabled {
   border-color: #454d58;
   background: #242a32;
   color: #929ba6;
   opacity: 1;
 }
+.workflow-continue-button.has-selection:not(:disabled),
 .workflow-garment-continue.has-selection:not(:disabled) {
   border-color: #b5cc46;
   background: #293039;
   color: #b5cc46;
 }
+.workflow-continue-button.has-selection:not(:disabled):hover,
 .workflow-garment-continue.has-selection:not(:disabled):hover {
   background: #36404a;
   color: #f4f6e9;
+}
+.workflow-continue-button.continue-ready,
+.workflow-garment-continue.has-selection.continue-ready {
+  animation: workflowContinueGlow 1.7s ease-out 1;
+}
+.workflow-garment-continue {
+  align-self: center;
 }
 .workflow-garment-continue-label {
   display: block;
   white-space: nowrap;
 }
 
-/* Keep the Page 2 action spacing responsive; button dimensions are defined once above. */
+/* Keep Page 2's established action spacing separate from button sizing. */
 .workflow-garment-heading-actions {
   margin-left: 100px;
 }
@@ -6483,9 +6490,18 @@ textarea:focus {
     margin-left: 12px;
   }
 }
-.workflow-garment-continue.has-selection.continue-ready {
-  animation: workflowContinueGlow 1.7s ease-out 1;
+
+/* The Page 1 club search field matches the shared Continue button height. */
+.workflow-club-search {
+  height: 50px;
 }
-
-
-
+@media (max-width: 700px) {
+  .workflow-club-search {
+    height: 50px;
+  }
+  .workflow-continue-button {
+    width: 150px;
+    min-width: 150px;
+    align-self: flex-end;
+  }
+}
