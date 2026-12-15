@@ -2423,30 +2423,6 @@ function App() {
     }
   }
 
-  async function uploadClubImage(field, file) {
-    if (!activeClub || !file) return;
-
-    beginProjectAction();
-    try {
-      const image = await fileToDataUrl(file);
-
-      await updateClub({
-        ...activeClub,
-        [field]: image,
-        ...(field === 'background' ? { backgroundIncludesTemplateBadge: false } : {}),
-      });
-
-      setStatus(
-        field === 'background' ? 'Background uploaded' : 'Badge uploaded'
-      );
-    } catch (error) {
-      console.error(error);
-      setStatus('Image upload failed');
-    } finally {
-      endProjectAction();
-    }
-  }
-
   async function addSponsor(file) {
     if (!activeClub || !file) return;
 
