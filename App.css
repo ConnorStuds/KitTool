@@ -6488,8 +6488,8 @@ textarea:focus {
   margin-left: 26px;
 }
 .workflow-garment-continue {
-  width: 148px;
-  min-width: 148px;
+  width: 222px;
+  min-width: 222px;
   height: 100%;
   min-height: 54px;
   align-self: stretch;
@@ -6503,8 +6503,8 @@ textarea:focus {
     margin-left: 12px;
   }
   .workflow-garment-continue {
-    width: 138px;
-    min-width: 138px;
+    width: 207px;
+    min-width: 207px;
     min-height: 54px;
   }
 }
