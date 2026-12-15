@@ -233,3 +233,8 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Added unmount cleanup for queued pointer animation frames.
 - These are targeted changes; no storage schema, persisted records, export formats, or image source assets were changed.
 - Verification: latest GitHub source was re-fetched and inspected for the tint cache, bounded cache size, pointer/warp frame scheduling, final-position flushes, and unmount cleanup. No local Vite build, automated test suite, or browser performance profile was run, so runtime speedups and interaction regressions still need local testing.
+
+
+### 2026-12-15 Page 1 New Club heading styling
+- Updated the “NEW CLUB” label above the Page 1 setup button to match the “CHOOSE YOUR CLUB SHOP” title typography: same responsive font sizing, weight, colour, letter spacing, and line height. The label remains in its existing position and the setup button behaviour is unchanged.
+- Updated directly in GitHub; no local Vite build or browser visual test was run.
