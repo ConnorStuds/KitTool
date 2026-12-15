@@ -2190,48 +2190,62 @@ function App() {
     if (!variant) return;
     if (!window.confirm(`Delete the colour image "${variant.name}"?`)) return;
 
+    const originalGarment = activeGarment;
     const remainingVariants = activeGarment.variants.filter((item) => item.id !== variantId);
     const updatedGarment = { ...activeGarment, variants: remainingVariants };
+    const linkedClub = activeClub?.shopVariantIds?.[activeGarment.id]?.includes(variantId)
+      ? activeClub
+      : null;
+    let updatedClub = null;
+
+    if (linkedClub) {
+      const remainingShopVariantIds = linkedClub.shopVariantIds[activeGarment.id]
+        .filter((id) => id !== variantId);
+      const nextShopVariantIds = { ...(linkedClub.shopVariantIds || {}) };
+      if (remainingShopVariantIds.length) {
+        nextShopVariantIds[activeGarment.id] = remainingShopVariantIds;
+      } else {
+        delete nextShopVariantIds[activeGarment.id];
+      }
+      updatedClub = {
+        ...linkedClub,
+        shopVariantIds: nextShopVariantIds,
+        shopGarmentIds: remainingShopVariantIds.length
+          ? (linkedClub.shopGarmentIds || [])
+          : (linkedClub.shopGarmentIds || []).filter((id) => id !== activeGarment.id),
+      };
+    }
+
+    // Update the visible list immediately; IndexedDB writes happen after the UI responds.
+    updateGarment(updatedGarment);
+    setBatchVariantIds((current) => current.filter((id) => id !== variantId));
+    if (activeVariantId === variantId) {
+      setActiveVariantId(remainingVariants[0]?.id || '');
+    }
+    if (updatedClub) {
+      setClubs((current) => current.map((club) =>
+        club.id === updatedClub.id ? updatedClub : club
+      ));
+    }
+    setStatus(`Deleting ${variant.name}…`);
 
     try {
       await saveRecord('garments', {
         ...updatedGarment,
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
-      updateGarment(updatedGarment);
-      setBatchVariantIds((current) =>
-        current.filter((id) => id !== variantId)
-      );
-
-      if (activeClub?.shopVariantIds?.[activeGarment.id]?.includes(variantId)) {
-        const remainingShopVariantIds = activeClub.shopVariantIds[activeGarment.id]
-          .filter((id) => id !== variantId);
-        const nextShopVariantIds = { ...(activeClub.shopVariantIds || {}) };
-        if (remainingShopVariantIds.length) {
-          nextShopVariantIds[activeGarment.id] = remainingShopVariantIds;
-        } else {
-          delete nextShopVariantIds[activeGarment.id];
-        }
-        const updatedClub = {
-          ...activeClub,
-          shopVariantIds: nextShopVariantIds,
-          shopGarmentIds: remainingShopVariantIds.length
-            ? (activeClub.shopGarmentIds || [])
-            : (activeClub.shopGarmentIds || []).filter((id) => id !== activeGarment.id),
-        };
-        setClubs((current) => current.map((club) =>
-          club.id === updatedClub.id ? updatedClub : club
-        ));
-        await saveRecord('clubs', updatedClub);
-      }
-
-      if (activeVariantId === variantId) {
-        setActiveVariantId(remainingVariants[0]?.id || '');
-      }
-
+      if (updatedClub) await saveRecord('clubs', updatedClub);
       setStatus(`${variant.name} deleted`);
     } catch (error) {
       console.error(error);
+      // Restore the previous visible state if persistence fails.
+      updateGarment(originalGarment);
+      if (linkedClub) {
+        setClubs((current) => current.map((club) =>
+          club.id === linkedClub.id ? linkedClub : club
+        ));
+      }
+      if (activeVariantId === variantId) setActiveVariantId(variantId);
       setStatus('Could not delete colour image');
     }
   }
@@ -2360,11 +2374,45 @@ function App() {
     );
     if (!selectedFiles.length) return;
 
-    const variants = selectedFiles.map((file) => ({
-      id: makeId(),
-      name: 'New Colour',
-      image: file,
-      createdAt: new Date().toISOString(),
+    const variants = await Promise.all(selectedFiles.map(async (file) => {
+      const baseName = file.name.replace(/\\.[^.]+$/, '').trim();
+      const finalNamePart = baseName.split('-').pop()?.trim();
+      const name = finalNamePart
+        ? finalNamePart.charAt(0).toUpperCase() + finalNamePart.slice(1)
+        : baseName || 'New Colour';
+
+      let previewColor = '#303741';
+      try {
+        const bitmap = await createImageBitmap(file);
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 1;
+        sampleCanvas.height = 1;
+        const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        sampleContext.drawImage(
+          bitmap,
+          Math.floor(bitmap.width / 2),
+          Math.floor(bitmap.height / 2),
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        );
+        const [red, green, blue] = sampleContext.getImageData(0, 0, 1, 1).data;
+        previewColor = `rgb(${red}, ${green}, ${blue})`;
+        bitmap.close?.();
+      } catch (error) {
+        console.warn('Could not sample garment colour image:', error);
+      }
+
+      return {
+        id: makeId(),
+        name,
+        image: file,
+        previewColor,
+        createdAt: new Date().toISOString(),
+      };
     }));
 
     const updatedGarment = {
@@ -4198,17 +4246,21 @@ function App() {
                       const editing = editingVariantId === variant.id;
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
-                          <div className="workflow-colour-choice">
-                            <input
-                              type="checkbox"
-                              checked={selected}
-                              onChange={(event) =>
-                                toggleShopVariant(activeGarment, variant.id, event.target.checked)
-                              }
-                              aria-label={`Include ${variant.name} in this club shop`}
-                            />
+                          <button
+                            type="button"
+                            className="workflow-colour-choice"
+                            onClick={() =>
+                              toggleShopVariant(activeGarment, variant.id, !selected)
+                            }
+                            aria-pressed={selected}
+                            aria-label={`${selected ? 'Remove' : 'Include'} ${variant.name} in this club shop`}
+                          >
                             <span className="workflow-colour-copy">
-                              <span className="variant-icon">▧</span>
+                              <span
+                                className="variant-icon"
+                                style={{ backgroundColor: variant.previewColor || '#303741' }}
+                                aria-hidden="true"
+                              />
                               {editing ? (
                                 <input
                                   className="workflow-colour-name-input"
@@ -4227,7 +4279,7 @@ function App() {
                                 <strong>{variant.name}</strong>
                               )}
                             </span>
-                          </div>
+                          </button>
                           {editing ? (
                             <div className="workflow-rename-actions">
                               <button
