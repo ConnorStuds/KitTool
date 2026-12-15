@@ -4181,7 +4181,7 @@ function App() {
 
             <section className="workflow-create-panel">
               <div>
-                <span className="eyebrow">NEW CLUB</span>
+                <span className="eyebrow workflow-create-heading">NEW CLUB</span>
               </div>
               <button
                 type="button"
