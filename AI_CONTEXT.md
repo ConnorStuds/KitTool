@@ -195,3 +195,11 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - The original full-resolution `image` remains unchanged and continues to be used for garment editing and exports; the small thumbnail is only used in the colour picker and its management list.
 - Thumbnail generation is asynchronous and sequential to avoid decoding many large source images simultaneously. If thumbnail generation fails, the picker falls back to its existing placeholder rather than blocking the page.
 - Updated directly in GitHub; not locally Vite-tested. Verify first-time thumbnail generation, reload speed, transparency, rename/delete, and export quality locally.
+
+### 2026-12-15 club background, garment placement and shop preview corrections
+- Saving New/Edit Club Setup now renders the three-layer club background and current club badge together into a single 1200px WebP background image. The saved club record marks this with `backgroundIncludesTemplateBadge: true`; the background badge is therefore fixed artwork and is not the garment badge layer.
+- The original `club.badge` remains available as a separate transparent image and is drawn independently onto the garment in the design/review composition. This allows the shirt badge to be positioned/warped without moving or duplicating the badge baked into the background.
+- Product composition loads a baked background as-is and does not redraw the template over it. Legacy clubs without the marker retain the previous uploaded-background plus generated-template rendering. Uploading a custom background clears the baked-background marker so custom backgrounds continue to use the legacy layering path.
+- Garments now render at the canvas centre (600,600) regardless of any old saved garment coordinates. Garment horizontal/vertical position controls are disabled, pointer dragging is blocked, and programmatic position updates are ignored. Garment scale remains adjustable.
+- On the review/export stage, the active variant must also be present in the club's selected shop colour IDs. A stale/unselected variant ID therefore cannot render behind or instead of the shop-selected colour.
+- Updated directly in GitHub; not locally Vite-tested. Verify new/edit club save, background badge permanence, separate garment badge placement, centre lock, switching shop colours, and exports locally.
