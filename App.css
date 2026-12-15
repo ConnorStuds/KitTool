@@ -6481,3 +6481,30 @@ textarea:focus {
   display: block;
   white-space: nowrap;
 }
+
+
+/* New iteration: align and emphasise the active garment customisation action. */
+.workflow-garment-heading-actions {
+  margin-left: 26px;
+}
+.workflow-garment-continue {
+  width: 148px;
+  min-width: 148px;
+  height: 100%;
+  min-height: 54px;
+  align-self: stretch;
+  padding: 8px 18px;
+}
+.workflow-garment-continue.has-selection.continue-ready {
+  animation: workflowContinueGlow 1.7s ease-out 1;
+}
+@media (max-width: 760px) {
+  .workflow-garment-heading-actions {
+    margin-left: 12px;
+  }
+  .workflow-garment-continue {
+    width: 138px;
+    min-width: 138px;
+    min-height: 54px;
+  }
+}
