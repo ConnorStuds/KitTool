@@ -2191,6 +2191,7 @@ function App() {
     if (!window.confirm(`Delete the colour image "${variant.name}"?`)) return;
 
     const originalGarment = activeGarment;
+    const originalActiveVariantId = activeVariantId;
     const remainingVariants = activeGarment.variants.filter((item) => item.id !== variantId);
     const updatedGarment = { ...activeGarment, variants: remainingVariants };
     const linkedClub = activeClub?.shopVariantIds?.[activeGarment.id]?.includes(variantId)
@@ -2245,7 +2246,7 @@ function App() {
           club.id === linkedClub.id ? linkedClub : club
         ));
       }
-      if (activeVariantId === variantId) setActiveVariantId(variantId);
+      setActiveVariantId(originalActiveVariantId);
       setStatus('Could not delete colour image');
     }
   }
@@ -4246,14 +4247,22 @@ function App() {
                       const editing = editingVariantId === variant.id;
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
-                          <button
-                            type="button"
+                          <div
                             className="workflow-colour-choice"
-                            onClick={() =>
-                              toggleShopVariant(activeGarment, variant.id, !selected)
-                            }
-                            aria-pressed={selected}
+                            role="checkbox"
+                            aria-checked={selected}
                             aria-label={`${selected ? 'Remove' : 'Include'} ${variant.name} in this club shop`}
+                            tabIndex={0}
+                            onClick={(event) => {
+                              if (event.target.closest('input')) return;
+                              toggleShopVariant(activeGarment, variant.id, !selected);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === ' ' || event.key === 'Enter') {
+                                event.preventDefault();
+                                toggleShopVariant(activeGarment, variant.id, !selected);
+                              }
+                            }}
                           >
                             <span className="workflow-colour-copy">
                               <span
@@ -4279,7 +4288,7 @@ function App() {
                                 <strong>{variant.name}</strong>
                               )}
                             </span>
-                          </button>
+                          </div>
                           {editing ? (
                             <div className="workflow-rename-actions">
                               <button
