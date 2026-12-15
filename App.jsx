@@ -5370,8 +5370,10 @@ function App() {
                         )}
 
                         {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
-                          <div className="warp-panel badge-warp-panel">
-                            <div className="badge-warp-control-row">
+                          <section className="badge-warp-section" aria-label="Badge Warp settings">
+                            <div className="badge-warp-section-heading">BADGE WARP</div>
+                            <div className="warp-panel badge-warp-panel">
+                              <div className="badge-warp-control-row">
                               <button
                                 type="button"
                                 className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
@@ -5409,7 +5411,8 @@ function App() {
                                 Drag the four preview corners to shape the artwork.
                               </p>
                             )}
-                          </div>
+                            </div>
+                          </section>
                         )}
                       </>
                     )}
