@@ -6720,3 +6720,131 @@ textarea:focus {
     padding: 3px;
   }
 }
+
+
+/* Page 2 colour picker: compact shirt thumbnails with names underneath. */
+.workflow-garment-detail .workflow-variant-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(46vh, 480px);
+  padding: 3px 4px 4px 0;
+}
+.workflow-garment-detail .workflow-variant-row {
+  min-width: 0;
+  min-height: 0;
+  display: block;
+  padding: 4px;
+  border: 1px solid #343b45;
+  border-radius: 6px;
+  background: #1b2027;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.workflow-garment-detail .workflow-variant-row.selected {
+  border-color: #b5cc46;
+  background: #242a2e;
+}
+.workflow-garment-detail .workflow-colour-choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: center;
+}
+.workflow-garment-detail .workflow-colour-choice:focus-visible {
+  outline: 1px solid #b5cc46;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.workflow-garment-detail .workflow-colour-image {
+  width: 48px;
+  height: 48px;
+  max-width: 100%;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #8c96a2;
+  font-size: 22px;
+}
+.workflow-garment-detail .workflow-colour-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+.workflow-garment-detail .workflow-colour-choice > strong {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-variant-list-editor {
+  margin-top: 8px;
+}
+.workflow-variant-list-editor > .workflow-garment-edit-list-button {
+  margin-left: auto;
+}
+.workflow-variant-edit-panel .workflow-garment-edit-heading > span {
+  color: #89939f;
+  font-size: 9px;
+}
+.workflow-variant-edit-panel .workflow-garment-edit-items {
+  max-height: 210px;
+}
+.workflow-variant-edit-item {
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border: 1px solid #2c343e;
+  border-radius: 5px;
+  background: #1b2129;
+}
+.workflow-variant-edit-item .workflow-garment-edit-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-variant-edit-item .workflow-colour-name-input {
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 100%;
+}
+.workflow-variant-edit-item .variant-rename-button,
+.workflow-variant-edit-item .variant-delete-button {
+  flex: 0 0 25px;
+}
+@media (max-width: 520px) {
+  .workflow-garment-detail .workflow-variant-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .workflow-garment-detail .workflow-variant-row {
+    padding: 3px;
+  }
+  .workflow-garment-detail .workflow-colour-image {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}
