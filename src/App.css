@@ -6238,3 +6238,24 @@ small,
   line-height: 1.2;
 }
 
+/* Centre the wordmark horizontally in the page, independent of the right-side controls. */
+.topbar {
+  position: relative;
+}
+
+.topbar > .brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 0;
+  align-self: auto;
+  height: auto;
+  z-index: 1;
+}
+
+.topbar > .brand > .brand-copy {
+  height: auto;
+  justify-content: center;
+}
+
