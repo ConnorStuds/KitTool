@@ -6549,3 +6549,66 @@ small,
     padding: 0 0 25px;
   }
 }
+
+
+/* Page 1: more balanced title breathing room, translucent panels and toolbar order. */
+.club-stage {
+  --club-title-space: clamp(36px, 5.2vw, 68px);
+  padding-top: var(--club-title-space);
+  padding-bottom: var(--club-title-space);
+}
+
+.workflow-club-page-heading {
+  padding-bottom: var(--club-title-space);
+}
+
+.workflow-club-page-heading p {
+  font-size: 19.2px;
+  line-height: 1.6;
+}
+
+.workflow-club-list-panel,
+.workflow-create-panel-compact {
+  background: rgba(5, 8, 5, 0.8);
+}
+
+.workflow-club-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.workflow-club-list-toolbar > strong {
+  order: 1;
+  margin-left: auto;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+.workflow-club-search {
+  order: 0;
+  margin-right: auto;
+}
+
+@media (max-width: 760px) {
+  .club-stage {
+    --club-title-space: 30px;
+  }
+
+  .workflow-club-list-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workflow-club-list-toolbar > strong {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+
+  .workflow-club-search {
+    width: 100%;
+  }
+}
