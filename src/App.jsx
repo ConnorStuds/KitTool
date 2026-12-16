@@ -2690,6 +2690,13 @@ function App() {
       .filter((result) => result.status === 'fulfilled')
       .map((result) => result.value);
 
+    if (libraryAssetsWritten > 0) {
+      setDesktopLibraryInfo((current) => current
+        ? { ...current, assetCount: current.assetCount + libraryAssetsWritten }
+        : current
+      );
+    }
+
     if (failedUploads.length) {
       console.error('One or more garment image uploads failed:', failedUploads.map((result) => result.reason));
       setStatus(
@@ -2712,12 +2719,6 @@ function App() {
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
       updateGarment(updatedGarment);
-      if (libraryAssetsWritten > 0) {
-        setDesktopLibraryInfo((current) => current
-          ? { ...current, assetCount: current.assetCount + libraryAssetsWritten }
-          : current
-        );
-      }
       setActiveVariantId(variants[variants.length - 1].id);
       setStatus(
         variants.length === 1
