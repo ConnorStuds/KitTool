@@ -2132,20 +2132,49 @@ function App() {
     );
     if (!selectedFiles.length) return;
 
-    try {
-      const sponsors = await Promise.all(selectedFiles.map(async (file) => ({
+    const results = await Promise.allSettled(selectedFiles.map(async (file) => {
+      const image = await fileToDataUrl(file);
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      return {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
-        image: await fileToDataUrl(file),
-      })));
-      setClubDraft((current) => current
-        ? { ...current, sponsors: [...(current.sponsors || []), ...sponsors] }
+        image,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
+      };
+    }));
+
+    const sponsors = results
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+    const failedCount = results.length - sponsors.length;
+    const libraryAssetsWritten = sponsors.filter((sponsor) => sponsor.libraryAssetId).length;
+
+    if (libraryAssetsWritten) {
+      setDesktopLibraryInfo((current) => current
+        ? { ...current, assetCount: current.assetCount + libraryAssetsWritten }
         : current
       );
-    } catch (error) {
-      console.error(error);
-      setStatus('One or more sponsor images could not be read');
     }
+
+    if (failedCount) {
+      console.error('Sponsor image ingestion failed:', results.filter((result) => result.status === 'rejected'));
+      setStatus(
+        sponsors.length
+          ? `${sponsors.length} sponsor logo(s) added; ${failedCount} failed. Any library copies were kept.`
+          : 'Sponsor upload failed. Existing club setup was left unchanged.'
+      );
+      return;
+    }
+
+    setClubDraft((current) => current
+      ? { ...current, sponsors: [...(current.sponsors || []), ...sponsors] }
+      : current
+    );
+    setStatus(`${sponsors.length} sponsor logo(s) added`);
   }
 
   function updateClubDraftSponsor(sponsorId, name) {
@@ -2543,16 +2572,22 @@ function App() {
   }
 
   async function addSponsor(file) {
-    if (!activeClub || !file) return;
+    if (!activeClub || !file || !file.type?.startsWith('image/')) return;
 
     beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
 
       const sponsor = {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
         image,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
       };
 
       const updatedClub = {
@@ -2575,6 +2610,13 @@ function App() {
 
       await updateClub(updatedClub);
 
+      if (libraryAsset) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+      }
+
       if (activeGarment) {
         const updatedGarment = {
           ...activeGarment,
@@ -2592,10 +2634,10 @@ function App() {
 
       setPlacementTarget(`sponsor:${sponsor.id}`);
       setWarpEditMode(false);
-      setStatus('Sponsor logo added');
+      setStatus(libraryAsset ? 'Sponsor logo added to club and image library' : 'Sponsor logo added');
     } catch (error) {
       console.error(error);
-      setStatus('Sponsor upload failed');
+      setStatus(error.message || 'Sponsor upload failed');
     } finally {
       endProjectAction();
     }
