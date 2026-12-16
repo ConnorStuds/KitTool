@@ -1,3 +1,30 @@
+/*
+ * CLUBKITSTUDIO STYLESHEET GUIDE
+ * ------------------------------
+ * This file intentionally keeps desktop-only layout rules. Do not add mobile
+ * breakpoints unless the product's target platform changes.
+ *
+ * Section map (rule families remain in cascade order; later refinements may
+ * override earlier base rules, so do not reorder blocks casually):
+ *  1. Studio shell, header, sidebars and workspace             lines ~1-460
+ *  2. Preview canvas, controls, uploads and warp tools          lines ~460-1190
+ *  3. Shared studio theme and interaction refinements           lines ~1191-1724
+ *  4. Library, colour management and sidebar controls           lines ~1725-2381
+ *  5. Export, layout presets, placement and project actions     lines ~2382-3057
+ *  6. Three-stage workflow foundation                           lines ~3058-3692
+ *  7. Page 1 and Page 2 layout / garment selection               lines ~3693-4210
+ *  8. Workflow navigation, badge warp and artwork controls       lines ~4211-4486
+ *  9. Page headings, sliders and club setup                      lines ~4487-5508
+ * 10. Project menu, shared buttons and library refinements       lines ~5509-end
+ *
+ * Maintenance rules:
+ * - Keep existing visual behaviour and desktop sizing unless explicitly asked.
+ * - Prefer editing the original component rule over adding another override.
+ * - Keep intentional state/interaction overrides close to their component.
+ * - Only merge repeated selectors after checking the full cascade and specificity.
+ * - No broad selector deletion or block reordering without a visual regression check.
+ */
+
 
 #root {
   width: 100%;
