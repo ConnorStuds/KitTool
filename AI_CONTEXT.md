@@ -133,7 +133,7 @@ Key implementation commits on `main`:
 - `288c99a`, `06c1198`, `64c543b`, `ec91e46` — compact health indicator and UI refinements.
 - `16ad70a` — diagnostic library log viewer.
 
-Latest known code commit on `main` before the documentation handover is `16ad70aee5844d792c3df6e420dbde639f779dd3`. Documentation commits may be newer. Always inspect the latest branch head before coding.
+Recent UI commits on `main` include `560e044` (centred wordmark), `857087a` (approved Project-menu position), `bc6b3b3` (white New Club Shop preview background), `ac390cf` and `ed03e1d` (live-preview heading cleanup). The current code baseline is therefore newer than the portable-library commits listed above. Always inspect the latest branch head and relevant source before coding.
 
 Portable catalogue technical details and current behaviour: `docs/PORTABLE_CATALOGUE_SPEC.md`.
 
