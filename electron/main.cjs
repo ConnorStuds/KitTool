@@ -27,7 +27,7 @@ function assertTrustedRenderer(event) {
     && parsed.hostname === '127.0.0.1'
     && parsed.port === '5173';
   const isPackagedApp = parsed.protocol === 'file:';
-  if (!isDevelopmentApp && !isPackagedApp) {
+  if (event.senderFrame !== event.sender.mainFrame || (!isDevelopmentApp && !isPackagedApp)) {
     throw new Error('Untrusted window cannot access the image library.');
   }
 }
@@ -66,6 +66,39 @@ async function readOrCreateLibraryManifest(rootPath) {
   return manifest;
 }
 
+async function saveSelectedLibraryPath(rootPath) {
+  const settingsPath = path.join(app.getPath('userData'), 'library-location.json');
+  const temporaryPath = settingsPath + '.' + randomUUID() + '.tmp';
+  await fs.mkdir(path.dirname(settingsPath), { recursive: true });
+  await fs.writeFile(temporaryPath, JSON.stringify({ rootPath }, null, 2), { flag: 'wx' });
+  await fs.rename(temporaryPath, settingsPath);
+}
+
+async function getSelectedLibraryPath() {
+  const settingsPath = path.join(app.getPath('userData'), 'library-location.json');
+  try {
+    const settings = JSON.parse(await fs.readFile(settingsPath, 'utf8'));
+    return typeof settings.rootPath === 'string' ? path.resolve(settings.rootPath) : null;
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+ipcMain.handle('library:get-current', async (event) => {
+  assertTrustedRenderer(event);
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) return null;
+  try {
+    const stats = await fs.stat(rootPath);
+    if (!stats.isDirectory()) return null;
+    const manifest = await readOrCreateLibraryManifest(rootPath);
+    return { rootPath, libraryId: manifest.libraryId, assetCount: manifest.assets.length, formatVersion: manifest.formatVersion };
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'EACCES') return null;
+    throw error;
+  }
+});
 ipcMain.handle('library:choose-folder', async (event) => {
   assertTrustedRenderer(event);
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
@@ -85,6 +118,7 @@ ipcMain.handle('library:choose-folder', async (event) => {
   }
 
   const manifest = await readOrCreateLibraryManifest(rootPath);
+  await saveSelectedLibraryPath(rootPath);
   return {
     cancelled: false,
     rootPath,
