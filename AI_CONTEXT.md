@@ -92,6 +92,9 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 ## 4A. Deferred technical work
 
 - **Image storage improvement (deferred):** Current project records may contain image data URLs. At a later stage, assess migrating full-resolution image assets to Blob values in IndexedDB, referenced by stable asset IDs, while keeping lightweight metadata and small thumbnails on the records where useful. Use managed object URLs for display and revoke them when no longer needed. Preserve backup/restore compatibility, existing user data, and quota/error handling. Do not start this migration until there is a tested migration plan and backup/restore regression coverage.
+- Preferred first implementation to evaluate: keep IndexedDB as the metadata/database layer and store original image `Blob` values in a dedicated asset object store, referenced by stable IDs. Use object URLs only for display and revoke them when replaced/unmounted. Keep thumbnails small and separate. Avoid moving to OPFS initially unless measurements show a file-oriented workload or IndexedDB limitations justify the extra complexity.
+- Include storage quota/error handling (`navigator.storage.estimate()`), request persistent storage where appropriate (`navigator.storage.persist()`), and clearly communicate that browser storage is not a substitute for user backups. Browser storage is normally best-effort and can be evicted under storage pressure.
+- Research references: MDN Storage quotas/eviction (https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), MDN Storage API (https://developer.mozilla.org/en-US/docs/Web/API/Storage_API), MDN OPFS (https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), web.dev Storage for the web (https://web.dev/articles/storage-for-the-web).
 
 ## 5. Current status
 
