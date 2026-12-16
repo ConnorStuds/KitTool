@@ -171,6 +171,104 @@ async function addImageAssetToLibrary(rootPath, asset) {
   });
 }
 
+
+async function verifyLibraryIntegrity(rootPath) {
+  return queueLibraryWrite(async () => {
+    const manifest = await readExistingLibraryManifest(rootPath);
+    const realRoot = await fs.realpath(rootPath);
+    const results = [];
+    const hashes = new Map();
+
+    for (const asset of manifest.assets) {
+      const relativePath = asset?.relativePath;
+      if (
+        typeof relativePath !== 'string'
+        || !relativePath
+        || path.posix.isAbsolute(relativePath)
+        || relativePath.includes('\\\\')
+      ) {
+        results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'invalid-path' });
+        continue;
+      }
+
+      const absolutePath = path.resolve(rootPath, ...relativePath.split('/'));
+      const relativeFromRoot = path.relative(realRoot, absolutePath);
+      if (
+        relativeFromRoot.startsWith('..' + path.sep)
+        || relativeFromRoot === '..'
+        || path.isAbsolute(relativeFromRoot)
+      ) {
+        results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'invalid-path' });
+        continue;
+      }
+
+      try {
+        const realAssetPath = await fs.realpath(absolutePath);
+        const realRelative = path.relative(realRoot, realAssetPath);
+        if (
+          realRelative.startsWith('..' + path.sep)
+          || realRelative === '..'
+          || path.isAbsolute(realRelative)
+        ) {
+          results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'invalid-path' });
+          continue;
+        }
+
+        const stats = await fs.stat(realAssetPath);
+        if (!stats.isFile()) {
+          results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'not-a-file' });
+          continue;
+        }
+        if (stats.size !== asset.sizeBytes) {
+          results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'size-mismatch', expectedBytes: asset.sizeBytes, actualBytes: stats.size });
+          continue;
+        }
+
+        const digest = createHash('sha256');
+        const fileBytes = await fs.readFile(realAssetPath);
+        const actualHash = digest.update(fileBytes).digest('hex');
+        if (actualHash !== asset.sha256) {
+          results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'hash-mismatch' });
+          continue;
+        }
+
+        const previous = hashes.get(actualHash);
+        if (previous) {
+          results.push({ id: asset.id, filename: asset.originalFilename, status: 'valid-duplicate-content', duplicateOf: previous });
+        } else {
+          hashes.set(actualHash, asset.id);
+          results.push({ id: asset.id, filename: asset.originalFilename, status: 'valid' });
+        }
+      } catch (error) {
+        results.push({
+          id: asset?.id || null,
+          filename: asset?.originalFilename || null,
+          status: error.code === 'ENOENT' ? 'missing' : 'unreadable',
+        });
+      }
+    }
+
+    const counts = results.reduce((summary, item) => {
+      summary[item.status] = (summary[item.status] || 0) + 1;
+      return summary;
+    }, {});
+    return {
+      libraryId: manifest.libraryId,
+      assetCount: manifest.assets.length,
+      checkedAt: new Date().toISOString(),
+      counts,
+      results,
+    };
+  });
+}
+
+ipcMain.handle('library:verify', async (event) => {
+  assertTrustedRenderer(event);
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before checking it.');
+  return verifyLibraryIntegrity(rootPath);
+});
+
 ipcMain.handle('library:add-image', async (event, asset) => {
   assertTrustedRenderer(event);
   if (!asset || typeof asset !== 'object' || !(asset.bytes instanceof Uint8Array)) {
