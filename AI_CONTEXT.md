@@ -48,6 +48,19 @@ Do not default to giving the user manual code-edit instructions. Do not inspect 
 - The user is currently spending time using the app and collecting QOL ideas. Do not start the future Admin Catalogue work until explicitly asked.
 - When a task is agreed, make the smallest coherent change that satisfies it. Ask one focused clarification if an essential detail is missing.
 
+## 4. Agreed visual branding direction
+
+Apply these as the standing visual-design rules for future branding/UI work. They record the user's preferences; they are not permission to make further changes without a specific request.
+
+- **App name:** Keep `CLUB KIT STUDIO` in the top-left brand area, use the existing Bitcount Grid Double typeface, set the lettering to the app's lime green accent, and centre it vertically within the top bar.
+- **Studio version:** Do not keep the version label permanently visible in the top bar. Place it as small, understated text at the bottom of the Project dropdown, separated from the menu actions by a thin hairline divider.
+- **Three-stage workflow bar:** Use a near-black background (the selected reference was Option B, approximately `#050805`). Preserve the existing bar dimensions and the numbered 1–2–3 stage indicators unless the user asks otherwise.
+- **Club selection panels:** The two equal-width panels on the club-selection screen should use a very dark green-black surface with a restrained, soft green gradient that fades in as a subtle wave. Keep the effect understated, like a faint glow behind dark glass; retain the existing two-column layout and dimensions.
+- **Overall palette:** Keep the near-black, green-toned direction already established. Avoid introducing unrelated grey/blue-grey surfaces or making the glow/texture stronger than the user-approved reference.
+- **Reference layout:** The user liked the dropdown/menu layout shown in the HTML mockup, but asked to defer any further changes to that layout. Treat it as a saved design reference, not a task to implement now.
+
+Do not make additional visual changes simply because these rules are documented. Make only the specific branding change the user requests, then check the CSS cascade for later overrides before reporting completion.
+
 ## 4. Technology and persistence cautions
 
 - React hooks are used in the app.
