@@ -356,6 +356,18 @@ function fileToDataUrl(file) {
   });
 }
 
+function canvasToFile(canvas, filename, type = 'image/webp', quality = 0.94) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Could not prepare the generated background image'));
+        return;
+      }
+      resolve(new File([blob], filename, { type }));
+    }, type, quality);
+  });
+}
+
 function loadImage(source) {
   if (!source) {
     return Promise.reject(new Error('No image was supplied'));
@@ -2132,19 +2144,48 @@ function App() {
     );
     if (!selectedFiles.length) return;
 
-    try {
-      const sponsors = await Promise.all(selectedFiles.map(async (file) => ({
+    const results = await Promise.allSettled(selectedFiles.map(async (file) => {
+      const image = await fileToDataUrl(file);
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      return {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
-        image: await fileToDataUrl(file),
-      })));
+        image,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
+      };
+    }));
+    const sponsors = results
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+    const failed = results.filter((result) => result.status === 'rejected');
+
+    if (sponsors.length) {
       setClubDraft((current) => current
         ? { ...current, sponsors: [...(current.sponsors || []), ...sponsors] }
         : current
       );
-    } catch (error) {
-      console.error(error);
-      setStatus('One or more sponsor images could not be read');
+      const libraryCount = sponsors.filter((sponsor) => sponsor.libraryAssetId).length;
+      if (libraryCount) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + libraryCount }
+          : current
+        );
+      }
+    }
+
+    if (failed.length) {
+      console.error('One or more sponsor uploads failed:', failed.map((result) => result.reason));
+      setStatus(
+        sponsors.some((sponsor) => sponsor.libraryAssetId)
+          ? 'Some sponsor uploads failed. Successfully saved library files were kept; check the club setup before continuing.'
+          : failed[0].reason?.message || 'One or more sponsor images could not be saved'
+      );
+    } else if (sponsors.length) {
+      setStatus('Sponsor logos added');
     }
   }
 
@@ -2231,6 +2272,31 @@ function App() {
         kitColours,
       });
       const generatedBackground = generatedBackgroundCanvas.toDataURL('image/webp', 0.94);
+      let backgroundLibraryAsset = null;
+
+      // Reuse the library reference if the generated background has not changed.
+      if (window.clubKitDesktop?.isDesktop && desktopLibraryInfo) {
+        if (
+          existingClub?.background === generatedBackground
+          && existingClub?.backgroundLibraryAssetId
+        ) {
+          backgroundLibraryAsset = {
+            id: existingClub.backgroundLibraryAssetId,
+            originalFilename: existingClub.backgroundLibraryOriginalFilename,
+            relativePath: existingClub.backgroundLibraryRelativePath,
+            reused: true,
+          };
+        } else {
+          const backgroundFile = await canvasToFile(
+            generatedBackgroundCanvas,
+            `${cleanName(name)}-background.webp`
+          );
+          backgroundLibraryAsset = await addImageToDesktopLibrary(backgroundFile, 'Backgrounds');
+          if (!backgroundLibraryAsset) {
+            throw new Error('The generated club background could not be saved to the selected image library.');
+          }
+        }
+      }
 
       const nextClub = {
         ...(existingClub || {}),
@@ -2240,6 +2306,11 @@ function App() {
         // Store the generated artwork, including its background badge, as one fixed image.
         background: generatedBackground,
         backgroundIncludesTemplateBadge: true,
+        ...(backgroundLibraryAsset ? {
+          backgroundLibraryAssetId: backgroundLibraryAsset.id,
+          backgroundLibraryOriginalFilename: backgroundLibraryAsset.originalFilename,
+          backgroundLibraryRelativePath: backgroundLibraryAsset.relativePath,
+        } : {}),
         badge: clubDraft.badge || '',
         sponsors: (clubDraft.sponsors || []).filter((sponsor) => sponsor.image).map((sponsor) => ({
           ...sponsor,
@@ -2270,6 +2341,12 @@ function App() {
       });
 
       await saveRecord('clubs', nextClub);
+      if (backgroundLibraryAsset && !backgroundLibraryAsset.reused) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+      }
       setClubs((current) => existingClub
         ? current.map((club) => club.id === nextClub.id ? nextClub : club)
         : [...current, nextClub]
@@ -2548,12 +2625,24 @@ function App() {
     beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
 
       const sponsor = {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
         image,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
       };
+      if (libraryAsset) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+      }
 
       const updatedClub = {
         ...activeClub,
