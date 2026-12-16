@@ -4579,11 +4579,8 @@ function App() {
 
               <aside className="club-brand-preview-panel" aria-live="polite">
                 <div className="club-brand-preview-heading">
-                  <div>
-                    <span className="eyebrow">LIVE PREVIEW</span>
-                    <h2>Club branding</h2>
-                  </div>
-                  <span className="club-brand-preview-status">Updating live</span>
+                  <h2>Club branding</h2>
+                  <span className="eyebrow club-brand-preview-label">LIVE PREVIEW</span>
                 </div>
 
                 <div className="club-brand-preview-hero club-brand-preview-generated">
