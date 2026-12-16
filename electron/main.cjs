@@ -172,6 +172,103 @@ async function addImageAssetToLibrary(rootPath, asset) {
 }
 
 
+async function writeGarmentCatalogue(rootPath, garments) {
+  return queueLibraryWrite(async () => {
+    if (!Array.isArray(garments)) throw new Error('Invalid garment catalogue data.');
+    const manifest = await readExistingLibraryManifest(rootPath);
+    const manifestAssetIds = new Set(
+      manifest.assets
+        .map((asset) => asset?.id)
+        .filter((id) => typeof id === 'string' && id)
+    );
+    const cataloguePath = path.join(rootPath, 'catalogue.json');
+    let previousCatalogue = null;
+    try {
+      previousCatalogue = JSON.parse(await fs.readFile(cataloguePath, 'utf8'));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+
+    const unresolvedReferences = [];
+    const safeGarments = garments.map((garment) => {
+      const garmentId = typeof garment?.id === 'string' ? garment.id : '';
+      if (!garmentId) throw new Error('A garment is missing its stable ID.');
+      const variants = (Array.isArray(garment.variants) ? garment.variants : []).map((variant) => {
+        const variantId = typeof variant?.id === 'string' ? variant.id : '';
+        if (!variantId) throw new Error(`A variant in garment "${garmentId}" is missing its stable ID.`);
+        const suppliedAssetId = typeof variant.libraryAssetId === 'string' && variant.libraryAssetId
+          ? variant.libraryAssetId
+          : null;
+        const assetExists = suppliedAssetId && manifestAssetIds.has(suppliedAssetId);
+        if (!assetExists) {
+          unresolvedReferences.push({
+            garmentId,
+            variantId,
+            reason: suppliedAssetId ? 'asset-not-in-manifest' : 'missing-library-asset-id',
+            imageAssetId: suppliedAssetId,
+          });
+        }
+        return {
+          id: variantId,
+          name: typeof variant.name === 'string' ? variant.name : '',
+          imageAssetId: assetExists ? suppliedAssetId : null,
+          originalFilename: typeof variant.libraryOriginalFilename === 'string'
+            ? variant.libraryOriginalFilename
+            : null,
+          ...(typeof variant.previewColor === 'string' ? { previewColor: variant.previewColor } : {}),
+          ...(Array.isArray(variant.swatchColors)
+            ? { swatchColors: variant.swatchColors.filter((color) => typeof color === 'string') }
+            : {}),
+          ...(typeof variant.createdAt === 'string' ? { createdAt: variant.createdAt } : {}),
+        };
+      });
+      return {
+        id: garmentId,
+        name: typeof garment.name === 'string' ? garment.name : '',
+        variants,
+        ...(typeof garment.createdAt === 'string' ? { createdAt: garment.createdAt } : {}),
+      };
+    });
+
+    const now = new Date().toISOString();
+    const catalogue = {
+      format: 'clubkitstudio-garment-catalogue',
+      formatVersion: 1,
+      catalogueId: previousCatalogue?.format === 'clubkitstudio-garment-catalogue'
+        && previousCatalogue?.formatVersion === 1
+        && typeof previousCatalogue.catalogueId === 'string'
+        ? previousCatalogue.catalogueId
+        : randomUUID(),
+      createdAt: typeof previousCatalogue?.createdAt === 'string'
+        ? previousCatalogue.createdAt
+        : now,
+      updatedAt: now,
+      sourceLibraryId: manifest.libraryId,
+      complete: unresolvedReferences.length === 0,
+      garments: safeGarments,
+      unresolvedReferences,
+    };
+
+    const temporaryPath = path.join(rootPath, `.catalogue-${randomUUID()}.tmp`);
+    try {
+      await fs.writeFile(temporaryPath, JSON.stringify(catalogue, null, 2), { flag: 'wx' });
+      await fs.rename(temporaryPath, cataloguePath);
+    } catch (error) {
+      await fs.rm(temporaryPath, { force: true }).catch(() => {});
+      throw error;
+    }
+
+    return {
+      catalogueId: catalogue.catalogueId,
+      garmentCount: safeGarments.length,
+      variantCount: safeGarments.reduce((count, garment) => count + garment.variants.length, 0),
+      unresolvedCount: unresolvedReferences.length,
+      complete: catalogue.complete,
+    };
+  });
+}
+
+
 async function verifyLibraryIntegrity(rootPath) {
   return queueLibraryWrite(async () => {
     const manifest = await readExistingLibraryManifest(rootPath);
@@ -267,6 +364,13 @@ ipcMain.handle('library:verify', async (event) => {
   const rootPath = await getSelectedLibraryPath();
   if (!rootPath) throw new Error('Choose an image library folder before checking it.');
   return verifyLibraryIntegrity(rootPath);
+});
+
+ipcMain.handle('library:write-catalogue', async (event, garments) => {
+  assertTrustedRenderer(event);
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before indexing the catalogue.');
+  return writeGarmentCatalogue(rootPath, garments);
 });
 
 ipcMain.handle('library:add-image', async (event, asset) => {
