@@ -2164,7 +2164,7 @@ function App() {
       console.error('Sponsor image ingestion failed:', results.filter((result) => result.status === 'rejected'));
       setStatus(
         sponsors.length
-          ? `${sponsors.length} sponsor logo(s) added; ${failedCount} failed. Any library copies were kept.`
+          ? `${sponsors.length} sponsor image(s) processed, but the batch was not added because ${failedCount} failed. Any library copies were kept.`
           : 'Sponsor upload failed. Existing club setup was left unchanged.'
       );
       return;
