@@ -40,3 +40,18 @@ Do not delete unlinked library files during testing. No migration or destructive
 - [ ] Replace the badge and confirm the new badge is linked to the club; the previous library asset is retained.
 - [ ] Remove the badge and confirm it disappears from the club; the library asset is retained (no automatic deletion).
 - [ ] With a disposable test library, make the folder unavailable and confirm the badge upload reports an error without replacing the current draft badge.
+
+
+## Sponsor logo uploads
+
+- [ ] With `KitStudioLib` selected, add one sponsor logo during club setup.
+- [ ] Confirm the sponsor preview appears and the club can still be saved.
+- [ ] Confirm the original file exists under `Images/Sponsors/<asset-id>/<original-filename>`.
+- [ ] Confirm the sponsor record still renders from its existing image data and includes the library asset reference.
+- [ ] Add multiple sponsor logos in one club-setup selection and confirm each original is stored without filename changes.
+- [ ] Add a sponsor logo to an existing club and confirm its placement and warp/editing controls still work.
+- [ ] Edit the sponsor's display name and confirm the original library filename is unchanged.
+- [ ] Remove a sponsor from the club and confirm its library file is retained.
+- [ ] With a disposable library, make the folder unavailable during upload and confirm the app reports failure without adding a broken sponsor to the club.
+- [ ] If a club-save failure can be safely simulated, confirm the app reports that the copied library file remains unlinked; do not delete it during testing.
+- [ ] Confirm browser mode or desktop mode with no selected library still supports the previous sponsor upload behaviour.
