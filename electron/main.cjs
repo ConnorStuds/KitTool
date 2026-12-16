@@ -206,6 +206,7 @@ async function writeGarmentCatalogue(rootPath, garments) {
             variantId,
             reason: suppliedAssetId ? 'asset-not-in-manifest' : 'missing-library-asset-id',
             imageAssetId: suppliedAssetId,
+            originalFilename: typeof variant.libraryOriginalFilename === 'string' ? variant.libraryOriginalFilename : null,
           });
         }
         return {
@@ -263,6 +264,7 @@ async function writeGarmentCatalogue(rootPath, garments) {
       garmentCount: safeGarments.length,
       variantCount: safeGarments.reduce((count, garment) => count + garment.variants.length, 0),
       unresolvedCount: unresolvedReferences.length,
+      unresolvedReferences,
       complete: catalogue.complete,
     };
   });

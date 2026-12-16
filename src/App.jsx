@@ -1215,6 +1215,8 @@ function App() {
   const [, setStatus] = useState('');
   const [libraryHealth, setLibraryHealth] = useState('working');
   const [catalogueHasIssues, setCatalogueHasIssues] = useState(false);
+  const [libraryLog, setLibraryLog] = useState([]);
+  const [libraryLogOpen, setLibraryLogOpen] = useState(false);
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
@@ -1943,16 +1945,28 @@ function App() {
         const result = await window.clubKitDesktop.writeCatalogue(indexGarments);
         const hasUnresolvedReferences = result.unresolvedCount > 0;
         setCatalogueHasIssues(hasUnresolvedReferences);
+        const unresolvedEntries = (result.unresolvedReferences || []).map((item) => ({
+          source: 'Catalogue reference',
+          status: item.reason,
+          name: item.originalFilename || item.imageAssetId || 'Image reference',
+          details: `Garment ${item.garmentId}; variant ${item.variantId}`,
+        }));
+        setLibraryLog((current) => [
+          ...current.filter((item) => item.source === 'Library file'),
+          ...unresolvedEntries,
+        ]);
         if (hasUnresolvedReferences) {
-          console.warn(
-            `Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`
-          );
+          console.warn(`Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`);
           setLibraryHealth('error');
         } else {
           setLibraryHealth('ok');
         }
       } catch (error) {
         console.error('Could not refresh the portable garment catalogue:', error);
+        setLibraryLog((current) => [
+          ...current.filter((item) => item.source !== 'Catalogue index'),
+          { source: 'Catalogue index', status: 'refresh-failed', name: 'catalogue.json', details: error.message || 'Could not refresh the catalogue index.' },
+        ]);
         setLibraryHealth('error');
         setStatus('Garments are saved, but the library catalogue index could not be refreshed');
       }
@@ -3687,6 +3701,20 @@ function App() {
       const issueCount = issueEntries.reduce((total, [, count]) => total + count, 0);
       const issueSummary = issueEntries.map(([status, count]) => `${status}: ${count}`).join(', ');
       const duplicateNote = duplicateContent ? `; ${duplicateContent} duplicate-content match(es) to review` : '';
+      const fileIssueEntries = (report.results || [])
+        .filter((item) => !['valid', 'valid-duplicate-content'].includes(item.status))
+        .map((item) => ({
+          source: 'Library file',
+          status: item.status,
+          name: item.filename || item.id || 'Unknown asset',
+          details: item.expectedBytes !== undefined
+            ? `Expected ${item.expectedBytes} bytes; found ${item.actualBytes} bytes.`
+            : item.id ? `Asset ID: ${item.id}` : 'The library could not validate this entry.',
+        }));
+      setLibraryLog((current) => [
+        ...fileIssueEntries,
+        ...current.filter((item) => item.source !== 'Library file'),
+      ]);
       setLibraryHealth(issueCount || catalogueHasIssues ? 'error' : 'ok');
       if (!quiet) {
         setStatus(
@@ -3697,6 +3725,10 @@ function App() {
       }
     } catch (error) {
       console.error('Image library verification failed:', error);
+      setLibraryLog((current) => [
+        ...current.filter((item) => item.source !== 'Verification'),
+        { source: 'Verification', status: 'verification-failed', name: 'Library check', details: error.message || 'Could not verify the image library.' },
+      ]);
       setLibraryHealth('error');
       if (!quiet) setStatus(error.message || 'Could not verify the image library');
     } finally {
@@ -4116,29 +4148,33 @@ function App() {
 
         <div className="topbar-right">
           {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
-            <button
-              type="button"
-              className={`library-health-indicator library-health-${libraryHealth}`}
-              onClick={() => {
-                if (libraryHealth === 'error') verifyDesktopLibrary({ quiet: true });
-              }}
-              disabled={libraryHealth !== 'error' || projectActionBusy}
-              aria-label={libraryHealth === 'error' ? 'Verify image library' : 'Image library status'}
-              title={
-                libraryHealth === 'ok'
-                  ? 'Portable image library is up to date'
-                  : libraryHealth === 'error'
-                    ? 'A portable image library issue was detected'
-                    : 'Portable image library is updating'
-              }
-            >
-              <span className="library-health-dot" />
-              {libraryHealth === 'ok'
-                ? 'LIBRARY UP TO DATE'
-                : libraryHealth === 'error'
-                  ? 'LIBRARY ISSUE'
-                  : 'LIBRARY WORKING'}
-            </button>
+            <div className="library-health-wrap">
+              <button
+                type="button"
+                className={`library-health-indicator library-health-${libraryHealth}`}
+                onClick={() => {
+                  if (libraryHealth === 'error') verifyDesktopLibrary({ quiet: true });
+                }}
+                disabled={libraryHealth !== 'error' || projectActionBusy}
+                aria-label={libraryHealth === 'error' ? 'Verify image library' : 'Image library status'}
+                title={
+                  libraryHealth === 'ok'
+                    ? 'Portable image library is up to date'
+                    : libraryHealth === 'error'
+                      ? 'A portable image library issue was detected'
+                      : 'Portable image library is updating'
+                }
+              >
+                <span className="library-health-dot" />
+                {libraryHealth === 'ok' ? 'LIBRARY UP TO DATE' : libraryHealth === 'error' ? 'LIBRARY ISSUE' : 'LIBRARY WORKING'}
+              </button>
+              <div className="library-health-hover-menu">
+                <button type="button" onClick={() => setLibraryLogOpen(true)}>
+                  Open library log
+                  {libraryLog.length > 0 && <span>{libraryLog.length}</span>}
+                </button>
+              </div>
+            </div>
           )}
           <details className="project-actions">
             <summary
@@ -4236,6 +4272,33 @@ function App() {
           <span className="version-label">STUDIO 1.4</span>
         </div>
       </header>
+
+      {libraryLogOpen && (
+        <div className="library-log-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setLibraryLogOpen(false);
+        }}>
+          <section className="library-log-panel" role="dialog" aria-modal="true" aria-labelledby="library-log-title">
+            <div className="library-log-heading">
+              <div><span className="eyebrow">IMAGE LIBRARY</span><h2 id="library-log-title">Library log</h2></div>
+              <button type="button" onClick={() => setLibraryLogOpen(false)} aria-label="Close library log">×</button>
+            </div>
+            {libraryLog.length ? (
+              <div className="library-log-list">
+                {libraryLog.map((entry, index) => (
+                  <article className="library-log-entry" key={`${entry.source}-${entry.status}-${entry.name}-${index}`}>
+                    <div className="library-log-entry-top"><strong>{entry.name}</strong><span>{entry.status}</span></div>
+                    <small>{entry.source}</small><p>{entry.details}</p>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="library-log-empty">No library problems are currently recorded.</p>}
+            <div className="library-log-actions">
+              <button type="button" onClick={() => verifyDesktopLibrary({ quiet: true })} disabled={projectActionBusy}>Run check again</button>
+              <button type="button" onClick={() => setLibraryLogOpen(false)}>Close</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <nav
         className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
