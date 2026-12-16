@@ -68,3 +68,10 @@ Only after that should badge/sponsor/background ingestion be added through the s
 - No deletion or rewriting of current project image fields.
 - No changes to filename-derived colour parsing.
 - No change to `main`; all work remains on `feature/portable-image-library`.
+
+
+## Follow-up: non-destructive library integrity check
+
+The `feature/library-integrity-check` branch adds a desktop Project-menu action to verify the currently selected library. The Electron main process checks each manifest asset for a safe relative path (including symlink escape protection), file presence/readability, recorded byte size, and SHA-256 content hash. It also flags identical content stored under multiple asset IDs for review. It does not modify the manifest or files.
+
+This is an integrity check of the portable library only. It does not yet inventory embedded image data in IndexedDB, migrate project records, change image loading, or remove duplicate full-size data. Those remain separate steps; the current app continues to keep its existing project image data for compatibility.
