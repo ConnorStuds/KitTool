@@ -75,6 +75,7 @@
   font-weight: 950;
   letter-spacing: 2.2px;
   line-height: 1;
+  color: #b5cc46;
 }
 
 .brand-subtitle {
@@ -113,13 +114,6 @@
 }
 
 .save-indicator,
-.version-label {
-  color: #8c9c7e;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-}
-
 .save-indicator,
 .library-health-indicator {
   display: flex;
@@ -3369,6 +3363,23 @@ textarea:focus {
   background: #182315;
 }
 
+.workflow-club-top > .workflow-club-intro,
+.workflow-club-top > .workflow-create-panel {
+  border: 1px solid #3e4538;
+  border-radius: 9px;
+  background: #1a2616;
+}
+
+.workflow-club-top > .workflow-club-intro {
+  margin: 0;
+  padding: 19px 21px;
+  align-items: center;
+}
+
+.workflow-club-top > .workflow-create-panel {
+  background: #1a2616;
+}
+
 .workflow-create-panel {
   max-width: 1420px;
   margin: 0 auto;
@@ -5601,6 +5612,16 @@ textarea:focus {
   border-radius: 7px;
   background: #1a2616;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.project-actions-version {
+  margin: 5px 4px 1px;
+  padding: 8px 6px 2px;
+  border-top: 1px solid #424b38;
+  color: #89987b;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 1.2px;
 }
 .project-actions-menu .project-action-button {
   width: 100%;
