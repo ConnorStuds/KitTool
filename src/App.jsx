@@ -1169,6 +1169,7 @@ function App() {
   const autosavePendingRef = useRef(false);
   const autosaveInFlightRef = useRef(false);
   const autosaveVersionRef = useRef(0);
+  const libraryAutoVerifyAttemptedRef = useRef(false);
   const placementHistoryRef = useRef({
     garmentId: '',
     past: [],
@@ -3703,10 +3704,15 @@ function App() {
   }
 
   // When the health indicator first turns red, run one quiet integrity check.
-  // If the check still finds a problem, leave the indicator red without retrying
-  // continuously; clicking the red indicator lets the user run another check.
+  // If the check still finds a problem, leave it red without retrying continuously;
+  // clicking the red indicator lets the user run another check.
   useEffect(() => {
-    if (libraryHealth !== 'error' || !desktopLibraryInfo) return undefined;
+    if (libraryHealth !== 'error') {
+      if (libraryHealth === 'ok') libraryAutoVerifyAttemptedRef.current = false;
+      return undefined;
+    }
+    if (!desktopLibraryInfo || libraryAutoVerifyAttemptedRef.current) return undefined;
+    libraryAutoVerifyAttemptedRef.current = true;
     const timer = window.setTimeout(() => {
       verifyDesktopLibrary({ quiet: true });
     }, 0);
