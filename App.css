@@ -1154,141 +1154,14 @@
   line-height: 1.6;
 }
 
-@media (max-width: 1150px) {
-  .sidebar-left {
-    flex-basis: 235px;
-    width: 235px;
-  }
 
-  .sidebar-right {
-    flex-basis: 285px;
-    width: 285px;
-  }
 
-  .preview-area {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
 
-  .topbar-centre {
-    display: none;
-  }
-}
 
-@media (max-width: 900px) {
-  .sidebar-left {
-    flex-basis: 48px;
-    width: 48px;
-  }
 
-  .sidebar-left .sidebar-heading {
-    padding-left: 9px;
-    padding-right: 9px;
-  }
 
-  .sidebar-left .sidebar-heading > div,
-  .sidebar-left .sidebar-content {
-    display: none;
-  }
 
-  .sidebar-left .collapsed-icons {
-    display: flex;
-  }
-}
 
-@media (max-width: 700px) {
-  .topbar {
-    height: 60px;
-    flex-basis: 60px;
-    padding: 0 13px;
-  }
-
-  .brand {
-    min-width: 0;
-  }
-
-  .topbar-right {
-    min-width: 0;
-  }
-
-  .version-label {
-    display: none;
-  }
-
-  .sidebar-right {
-    position: absolute;
-    top: 60px;
-    right: 0;
-    bottom: 0;
-    z-index: 4;
-    width: min(310px, 88vw);
-    flex-basis: min(310px, 88vw);
-    box-shadow: -12px 0 35px #0007;
-  }
-
-  .sidebar-right.collapsed {
-    width: 42px;
-    flex-basis: 42px;
-    box-shadow: none;
-  }
-
-  .workspace-toolbar {
-    padding: 0 12px;
-  }
-
-  .toolbar-button span {
-    display: none;
-  }
-
-  .preview-area {
-    padding: 12px 10px 8px;
-  }
-
-  .preview-heading {
-    margin-bottom: 9px;
-  }
-
-  .preview-heading h1 {
-    font-size: 17px;
-  }
-
-  .preview-heading-actions {
-    gap: 6px;
-  }
-
-  .canvas-size {
-    display: none;
-  }
-
-  .canvas-wrap {
-    width: min(100%, calc(100vw - 90px));
-  }
-
-  .canvas-footer {
-    align-items: flex-start;
-    padding-top: 9px;
-  }
-
-  .drag-hint {
-    font-size: 9px;
-  }
-
-  .bottom-bar {
-    min-height: 61px;
-    flex-basis: 61px;
-    padding: 0 10px;
-  }
-
-  .bottom-status {
-    max-width: 38%;
-    font-size: 9px;
-  }
-
-  .export-button {
-    padding: 0 9px;
-    font-size: 9px;
-  }
-}
 
 @media (max-height: 650px) {
   .preview-area {
@@ -1609,11 +1482,8 @@ select {
   border-color: #b94b54;
 }
 
-@media (max-width: 900px) {
-  .panel-section {
-    padding: 10px;
-  }
-}
+
+
 
 
 /* Club Kit Studio colour correction – black and white with restrained lime accents */
@@ -2051,16 +1921,8 @@ select {
   border-color: #b5cc46;
 }
 
-@media (max-width: 700px) {
-  .export-size-control {
-    gap: 4px;
-  }
 
-  .export-size-control select {
-    min-width: 92px;
-    padding: 0 5px;
-  }
-}
+
 
 
 /* Library and sidebar blind-style navigation polish */
@@ -2246,12 +2108,8 @@ textarea:focus {
   background: rgba(181, 204, 70, 0.35);
   color: #ffffff;
 }
-@media (max-width: 900px) {
-  .sidebar-left .sidebar-heading > div,
-  .sidebar-left .sidebar-content {
-    display: block;
-  }
-}
+
+
 
 
 /* Sidebar arrow controls and flush Library accordion footers */
@@ -2397,12 +2255,8 @@ textarea:focus {
   color: #b5cc46;
 }
 
-@media (max-width: 700px) {
-  .sidebar-right.collapsed .edge-collapse-button {
-    left: 4px;
-    right: 4px;
-  }
-}
+
+
 
 
 /* Reusable accordion footer control – shared by the Library and Inspector */
@@ -2589,41 +2443,11 @@ textarea:focus {
   cursor: not-allowed;
 }
 
-@media (max-width: 1150px) {
-  .export-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
-    max-width: 78%;
-  }
 
-  .batch-format-control select {
-    min-width: 76px;
-  }
 
-  .export-batch {
-    padding: 0 9px;
-  }
-}
 
-@media (max-width: 700px) {
-  .export-actions {
-    max-width: 78%;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
 
-  .export-actions .export-button,
-  .export-batch {
-    height: 32px;
-    padding: 0 8px;
-    font-size: 8px;
-  }
 
-  .batch-format-control select {
-    min-width: 70px;
-  }
-}
 
 
 /* ClubKitStudio final workflow fixes: arrow-only toggles, visible batch export */
@@ -2762,24 +2586,8 @@ textarea:focus {
   opacity: 1;
 }
 
-@media (max-width: 700px) {
-  .sidebar-right .sidebar-heading {
-    padding-left: 30px;
-  }
 
-  .batch-export-panel {
-    padding: 8px;
-  }
 
-  .batch-export-controls {
-    gap: 6px;
-  }
-
-  .batch-format-control select {
-    width: 68px;
-    min-width: 68px;
-  }
-}
 
 
 /* Transparent product canvas – show the stage checkerboard through empty pixels. */
@@ -2980,19 +2788,8 @@ textarea:focus {
   line-height: 1.45;
 }
 
-@media (max-width: 700px) {
-  .layout-presets {
-    padding: 9px;
-  }
 
-  .layout-preset-save-row {
-    flex-direction: column;
-  }
 
-  .layout-preset-save-button {
-    width: 100%;
-  }
-}
 
 
 /* Direct numeric fields for precise layer positioning */
@@ -3026,12 +2823,8 @@ textarea:focus {
   margin-left: auto;
 }
 
-@media (max-width: 700px) {
-  .precision-number {
-    flex-basis: 68px;
-    width: 68px;
-  }
-}
+
+
 
 
 /* Placement history controls beside the reset action */
@@ -3044,21 +2837,8 @@ textarea:focus {
   opacity: 0.35;
 }
 
-@media (max-width: 700px) {
-  .toolbar-actions {
-    gap: 4px;
-  }
 
-  .toolbar-actions .toolbar-button {
-    gap: 4px;
-    padding: 0 7px;
-    font-size: 9px;
-  }
 
-  .history-button {
-    min-width: 51px;
-  }
-}
 
 
 /* Project save, backup, restore and close actions */
@@ -3123,49 +2903,11 @@ textarea:focus {
   display: none;
 }
 
-@media (max-width: 1150px) {
-  .topbar-right {
-    gap: 7px;
-  }
 
-  .project-actions {
-    gap: 4px;
-  }
 
-  .project-action-button {
-    padding: 0 7px;
-  }
-}
 
-@media (max-width: 700px) {
-  .topbar-right {
-    flex: 0 0 auto;
-    gap: 5px;
-  }
 
-  .topbar-right .save-indicator,
-  .topbar-right .version-label {
-    display: none;
-  }
 
-  .project-actions {
-    gap: 4px;
-  }
-
-  .project-action-button {
-    width: 31px;
-    min-height: 31px;
-    padding: 0;
-  }
-
-  .project-action-button > span:not(.project-action-icon) {
-    display: none;
-  }
-
-  .project-action-icon {
-    font-size: 15px;
-  }
-}
 
 
 /* Club Kit Studio change-log refinements */
@@ -3278,98 +3020,11 @@ textarea:focus {
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .bottom-status {
-    flex-basis: 120px;
-  }
 
-  .bottom-batch-export-panel {
-    gap: 7px;
-    padding: 0 7px;
-  }
 
-  .bottom-batch-export-panel .batch-export-heading {
-    gap: 4px;
-  }
-}
 
-@media (max-width: 700px) {
-  .bottom-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "status batch"
-      "exports exports";
-    align-items: center;
-    gap: 5px 8px;
-    min-height: 88px;
-    flex-basis: 88px;
-    padding: 6px 10px;
-  }
 
-  .bottom-status {
-    grid-area: status;
-    max-width: 100%;
-    min-width: 0;
-    font-size: 8px;
-  }
 
-  .bottom-batch-export-panel {
-    grid-area: batch;
-    justify-content: flex-end;
-    gap: 6px;
-    padding: 0;
-    border: 0;
-  }
-
-  .bottom-batch-export-panel .batch-export-heading strong {
-    font-size: 8px;
-  }
-
-  .bottom-batch-export-panel .batch-export-heading span,
-  .bottom-batch-export-panel .batch-format-control > span {
-    display: none;
-  }
-
-  .bottom-batch-export-panel .batch-format-control select {
-    width: 62px;
-    min-width: 62px;
-    height: 30px;
-  }
-
-  .bottom-batch-export-panel .export-batch {
-    height: 30px;
-    padding: 0 7px;
-    font-size: 8px;
-  }
-
-  .export-actions {
-    grid-area: exports;
-    width: 100%;
-    justify-content: flex-end;
-    gap: 5px;
-  }
-
-  .export-actions .export-size-control {
-    margin-right: auto;
-  }
-
-  .export-actions .export-button {
-    height: 31px;
-    padding: 0 8px;
-    font-size: 8px;
-  }
-
-  .brand-name {
-    font-size: 13px;
-    letter-spacing: 1.2px;
-  }
-
-  .brand-subtitle {
-    font-size: 7px;
-    letter-spacing: 1px;
-  }
-}
 
 
 /* Final wordmark and intermediate-width bottom-bar fit */
@@ -3380,51 +3035,14 @@ textarea:focus {
   letter-spacing: -0.4px;
 }
 
-@media (max-width: 900px) and (min-width: 701px) {
-  .bottom-bar {
-    flex-wrap: wrap;
-    min-height: 88px;
-    flex-basis: 88px;
-    padding: 7px 14px;
-    gap: 6px 10px;
-  }
 
-  .bottom-status {
-    flex: 0 0 125px;
-    max-width: 125px;
-  }
 
-  .bottom-batch-export-panel {
-    flex: 1 1 260px;
-    justify-content: center;
-  }
 
-  .export-actions {
-    flex: 1 1 100%;
-    max-width: 100%;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-  }
-}
 
-@media (max-width: 700px) {
-  .brand-mark {
-    width: 34px;
-    flex-basis: 34px;
-    height: 34px;
-    font-size: 12px;
-  }
 
-  .brand {
-    gap: 8px;
-  }
-}
 
-@media (max-width: 700px) {
-  .export-actions {
-    max-width: 100%;
-  }
-}
+
+
 
 
 
@@ -3537,14 +3155,7 @@ textarea:focus {
   margin: 0 auto 28px;
 }
 
-.workflow-page-heading h1 {
-  margin: 8px 0 7px;
-  color: #f4f5f6;
-  font-size: clamp(25px, 3vw, 36px);
-  font-weight: 850;
-  letter-spacing: -1px;
-  line-height: 1.12;
-}
+
 
 .workflow-page-heading p {
   max-width: 690px;
@@ -3726,9 +3337,7 @@ textarea:focus {
   gap: 22px;
 }
 
-.workflow-create-panel .workflow-create-heading {
-  margin: 0;
-}
+
 
 .workflow-create-panel h2,
 .workflow-card-heading h2 {
@@ -4071,158 +3680,14 @@ textarea:focus {
   display: none;
 }
 
-@media (max-width: 1050px) {
-  .workflow-garment-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(270px, 0.85fr);
-  }
 
-  .workflow-stage {
-    padding: 24px;
-  }
 
-  .workflow-page-heading {
-    align-items: flex-start;
-  }
 
-  .workflow-heading-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-}
 
-@media (max-width: 760px) {
-  .workflow-steps {
-    flex-basis: 55px;
-    min-height: 55px;
-    gap: 5px;
-    padding: 0 8px;
-  }
 
-  .workflow-step {
-    gap: 5px;
-    padding: 6px 4px;
-  }
 
-  .workflow-step > span {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 22px;
-  }
 
-  .workflow-step strong {
-    font-size: 8px;
-    letter-spacing: 0;
-  }
 
-  .workflow-step-line {
-    width: 10px;
-    flex: 0 0 10px;
-  }
-
-  .workflow-stage {
-    padding: 18px 13px 24px;
-  }
-
-  .workflow-page-heading,
-  .workflow-create-panel {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .workflow-page-heading {
-    gap: 16px;
-    margin-bottom: 19px;
-  }
-
-  .workflow-page-heading h1 {
-    font-size: 26px;
-  }
-
-  .workflow-primary-button,
-  .workflow-secondary-button {
-    min-height: 38px;
-  }
-
-  .workflow-heading-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    justify-content: stretch;
-  }
-
-  .workflow-heading-actions button {
-    white-space: nowrap;
-  }
-
-  .workflow-create-panel {
-    padding: 15px;
-  }
-
-  .workflow-create-controls {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .workflow-club-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .workflow-club-select {
-    min-height: 86px;
-  }
-
-  .workflow-range-summary {
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .workflow-garment-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workflow-card {
-    padding: 13px;
-  }
-
-  .workflow-garment-list {
-    max-height: 42vh;
-  }
-
-  .workflow-garment-create {
-    flex-direction: column;
-  }
-
-  .workflow-garment-create .workflow-secondary-button {
-    width: 100%;
-  }
-
-  .workflow-detail-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .topbar-centre {
-    display: none;
-  }
-}
-
-@media (max-width: 420px) {
-  .workflow-step strong {
-    max-width: 58px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .workflow-garment-card {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .workflow-shop-toggle {
-    align-self: flex-end;
-  }
-}
 
 
 /* Page 1 club badge containment */
@@ -4473,44 +3938,12 @@ textarea:focus {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
-@media (max-width: 1100px) {
-  .workflow-garment-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 760px) {
-  .workflow-tools-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .workflow-tools-row .workflow-new-garment-input {
-    grid-column: 1;
-  }
-  .workflow-tools-row .workflow-search {
-    grid-column: 2;
-  }
-  .workflow-tools-row .workflow-secondary-button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .workflow-garment-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: none;
-  }
-}
-@media (max-width: 520px) {
-  .workflow-garment-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .workflow-tools-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workflow-tools-row .workflow-new-garment-input,
-  .workflow-tools-row .workflow-search,
-  .workflow-tools-row .workflow-secondary-button {
-    grid-column: 1;
-  }
-}
+
+
+
+
+
+
 
 
 .workflow-tools-row .workflow-search {
@@ -4580,22 +4013,8 @@ textarea:focus {
 }
 
 /* Keep the library scrollable on shorter and narrower windows. */
-@media (max-width: 1100px), (max-height: 649px) {
-  .garment-stage {
-    display: block;
-    overflow-y: auto;
-  }
 
-  .workflow-garment-layout {
-    flex: none;
-    min-height: 0;
-  }
 
-  .workflow-garment-list {
-    min-height: 0;
-    max-height: 70vh;
-  }
-}
 
 /* Slightly stronger garment-name legibility without changing the card grid. */
 .workflow-garment-focus strong {
@@ -4785,67 +4204,8 @@ textarea:focus {
   color: #ffffff;
 }
 
-@media (max-width: 760px) {
-  .club-stage {
-    display: block;
-    overflow-y: auto;
-  }
 
-  .workflow-club-list-area {
-    min-height: 0;
-    margin-top: 14px;
-  }
 
-  .workflow-club-list-toolbar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    margin-bottom: 9px;
-  }
-
-  .workflow-club-list-toolbar > strong {
-    color: #aeb6c0;
-    font-size: 10px;
-    font-weight: 850;
-    letter-spacing: 0.1em;
-  }
-
-  .workflow-club-search {
-    width: 100%;
-    min-width: 0;
-    height: 37px;
-    padding: 0 10px;
-    border: 1px solid #414955;
-    border-radius: 5px;
-    outline: none;
-    background: #11151a;
-    color: #eef1f3;
-    font-size: 10px;
-  }
-
-  .workflow-club-search:focus {
-    border-color: #b5cc46;
-  }
-
-  .workflow-club-list-scroll {
-    max-height: 55vh;
-    overflow-y: auto;
-    padding-right: 3px;
-  }
-
-  .workflow-club-grid {
-    margin-bottom: 0;
-  }
-
-  .workflow-back-button {
-    min-height: 29px;
-    gap: 4px;
-    margin-right: 0;
-    padding: 0 7px;
-    font-size: 9px;
-  }
-}
 
 /* Badge Warp is a distinct section beneath the layer adjustment sliders. */
 .badge-warp-section {
@@ -4971,19 +4331,8 @@ textarea:focus {
 }
 
 
-@media (max-width: 420px) {
-  .workflow-back-button {
-    width: 30px;
-    min-width: 30px;
-    padding: 0;
-    font-size: 0;
-  }
 
-  .workflow-back-button > span {
-    font-size: 16px;
-    line-height: 1;
-  }
-}
+
 
 
 /* Workflow navigation: keep the three stages fixed at centre, with Back anchored independently. */
@@ -5054,10 +4403,7 @@ textarea:focus {
 .workflow-club-top > .workflow-page-heading {
   align-items: center;
 }
-.workflow-club-top .workflow-page-heading h1 {
-  margin-top: 0;
-  font-size: clamp(27px, 3vw, 36px);
-}
+
 .workflow-club-top > .workflow-create-panel {
   flex-direction: column;
   align-items: stretch;
@@ -5217,121 +4563,10 @@ textarea:focus {
   cursor: not-allowed;
 }
 
-@media (max-width: 760px) {
-  .workflow-steps {
-    gap: 5px;
-    padding: 0 7px;
-  }
-  .workflow-step {
-    gap: 5px;
-    padding: 6px 5px;
-  }
-  .workflow-step > span {
-    width: 25px;
-    height: 25px;
-    flex-basis: 25px;
-    font-size: 10px;
-  }
-  .workflow-step strong {
-    font-size: 8px;
-  }
-  .workflow-step-line {
-    width: 12px;
-    flex-basis: 12px;
-  }
-  .workflow-back-button {
-    left: 7px;
-  }
-  .workflow-club-top {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .workflow-club-top > .workflow-page-heading,
-  .workflow-club-top > .workflow-create-panel {
-    min-height: 0;
-    padding: 17px;
-  }
-  .workflow-club-top > .workflow-page-heading {
-    align-items: flex-start;
-  }
-  .workflow-club-top > .workflow-create-panel {
-    align-items: stretch;
-  }
-  .workflow-club-list-toolbar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .workflow-club-search {
-    width: 100%;
-    max-width: none;
-    height: 40px;
-  }
-  .workflow-continue-button {
-    width: 150px;
-    min-width: 150px;
-    justify-self: end;
-    align-self: flex-end;
-  }
-  .workflow-garment-create-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .preview-heading {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .preview-heading-actions {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .preview-heading-actions .toolbar-actions {
-    gap: 4px;
-  }
-  .preview-heading-actions .toolbar-button {
-    padding: 0 6px;
-    font-size: 8px;
-  }
-  .preview-export-panel {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 13px;
-  }
-  .preview-export-controls {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .preview-export-controls .batch-format-control,
-  .preview-export-controls .export-size-control {
-    flex: 1 1 auto;
-    justify-content: space-between;
-  }
-  .preview-export-controls .batch-format-control select,
-  .preview-export-controls .export-size-control select {
-    min-width: 0;
-    width: 100%;
-    flex: 1 1 auto;
-  }
-  .preview-export-button {
-    width: 100%;
-    flex: 1 0 100%;
-  }
-}
-@media (max-width: 420px) {
-  .workflow-garment-create-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workflow-garment-create-row > .workflow-secondary-button {
-    width: 100%;
-  }
-}
+
+
+
+
 
 
 /* Standardised main titles: both Page 1 panels use this exact title treatment. */
@@ -5457,19 +4692,8 @@ textarea:focus {
   color: #66b5ff;
 }
 
-@media (max-width: 760px) {
-  .workflow-page-heading h1,
-  .workflow-club-top .workflow-page-heading h1,
-  .workflow-club-top .workflow-create-panel .workflow-create-heading {
-    font-size: clamp(27px, 6vw, 34px);
-  }
-  .workflow-garment-heading {
-    align-items: stretch;
-  }
-  .workflow-garment-heading-actions {
-    margin-right: 0;
-  }
-}
+
+
 
 
 /* Individual slider accents: every control has its own unmistakable colour. */
@@ -5945,39 +5169,10 @@ textarea:focus {
   border-color: #b5cc46;
   color: #d7e79a;
 }
-@media (max-width: 900px) {
-  .club-setup-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .club-setup-artwork,
-  .club-setup-kits {
-    grid-column: auto;
-    grid-row: auto;
-  }
-}
-@media (max-width: 600px) {
-  .club-setup-stage {
-    padding: 16px 12px 24px;
-  }
-  .club-setup-header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .club-setup-header-actions {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-  }
-  .club-setup-card {
-    padding: 15px;
-  }
-  .club-setup-upload-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .club-setup-kit-colours {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+
+
+
+
 
 .club-setup-upload-wrap {
   min-width: 0;
@@ -6299,35 +5494,10 @@ textarea:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 900px) {
-  .club-setup-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .club-brand-preview-panel {
-    position: static;
-    grid-row: 1;
-  }
-  .club-setup-form-list {
-    grid-row: 2;
-  }
-}
-@media (max-width: 600px) {
-  .club-brand-preview-panel {
-    padding: 13px;
-  }
-  .club-brand-preview-hero {
-    min-height: 170px;
-    padding: 14px;
-  }
-  .club-brand-preview-badge {
-    width: 63px;
-    height: 63px;
-    flex-basis: 63px;
-  }
-  .club-brand-preview-kit > small {
-    display: none;
-  }
-}
+
+
+
+
 
 
 
@@ -6405,25 +5575,8 @@ textarea:focus {
   background: rgba(181, 204, 70, 0.08);
   color: #b5cc46;
 }
-@media (max-width: 700px) {
-  .project-actions-trigger {
-    width: auto;
-    min-width: 34px;
-    min-height: 31px;
-    padding: 0 8px;
-  }
-  .project-actions-trigger > span:not(.project-action-icon) {
-    display: none;
-  }
-  .project-actions-menu .project-action-button {
-    width: 100%;
-    min-height: 34px;
-    padding: 0 10px;
-  }
-  .project-actions-menu .project-action-button > span:not(.project-action-icon) {
-    display: inline;
-  }
-}
+
+
 
 
 /* Workflow page refinements: shared Continue button and Page 2 garment library. */
@@ -6504,11 +5657,8 @@ textarea:focus {
 .workflow-garment-heading-actions {
   margin-left: 100px;
 }
-@media (max-width: 760px) {
-  .workflow-garment-heading-actions {
-    margin-left: 12px;
-  }
-}
+
+
 
 /* The Page 1 club search field matches the shared Continue button height. */
 .workflow-club-search {
@@ -6729,16 +5879,8 @@ textarea:focus {
 .workflow-garment-detail .variant-delete-button {
   flex: 0 0 auto;
 }
-@media (max-width: 520px) {
-  .workflow-garment-detail .workflow-variant-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .workflow-garment-detail .workflow-variant-row {
-    gap: 2px;
-    padding: 3px;
-  }
-}
+
+
 
 
 /* Page 2 colour picker: compact shirt thumbnails with names underneath. */
@@ -6853,17 +5995,5 @@ textarea:focus {
 .workflow-variant-edit-item .variant-delete-button {
   flex: 0 0 25px;
 }
-@media (max-width: 520px) {
-  .workflow-garment-detail .workflow-variant-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .workflow-garment-detail .workflow-variant-row {
-    padding: 3px;
-  }
-  .workflow-garment-detail .workflow-colour-image {
-    width: 44px;
-    height: 44px;
-    flex-basis: 44px;
-  }
-}
+
+
