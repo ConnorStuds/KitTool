@@ -3673,6 +3673,7 @@ function App() {
     }
 
     beginProjectAction();
+    libraryAutoVerifyAttemptedRef.current = true;
     setLibraryHealth('working');
     if (!quiet) setStatus('Checking image library files...');
     try {
