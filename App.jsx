@@ -1238,11 +1238,26 @@ function App() {
     }
 
     let cancelled = false;
-    const canvas = clubBrandPreviewRef.current;
+    const visibleCanvas = clubBrandPreviewRef.current;
+    const renderCanvas = document.createElement('canvas');
+    renderCanvas.width = CANVAS_SIZE;
+    renderCanvas.height = CANVAS_SIZE;
 
     async function renderClubBrandPreview() {
       try {
-        await drawClubSetupBrandPreview(canvas, clubDraft);
+        // Render off-screen so an older, slower image load cannot partially
+        // overwrite the visible preview while a newer draft is being rendered.
+        await drawClubSetupBrandPreview(renderCanvas, clubDraft);
+
+        if (cancelled || clubBrandPreviewRef.current !== visibleCanvas) {
+          return;
+        }
+
+        const visibleContext = visibleCanvas.getContext('2d');
+        if (!visibleContext) return;
+
+        visibleContext.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        visibleContext.drawImage(renderCanvas, 0, 0);
       } catch (error) {
         if (!cancelled) {
           console.error('Club brand preview could not be rendered:', error);
