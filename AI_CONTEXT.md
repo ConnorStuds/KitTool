@@ -238,3 +238,14 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 ### 2026-12-15 Page 1 New Club heading styling
 - Updated the “NEW CLUB” label above the Page 1 setup button to match the “CHOOSE YOUR CLUB SHOP” title typography: same responsive font sizing, weight, colour, letter spacing, and line height. The label remains in its existing position and the setup button behaviour is unchanged.
 - Updated directly in GitHub; no local Vite build or browser visual test was run.
+
+### 2026-12-16 Page 1 title correction and typography standards
+- Corrected the right-hand Page 1 “NEW CLUB” heading by changing it from an eyebrow-style span into a semantic H1 and applying the same shared main-title rules as “CHOOSE YOUR CLUB SHOP”. Both now use the same lime colour (#b5cc46), responsive font size, weight, letter spacing, line height, uppercase treatment, and mobile sizing. The create panel layout and button behaviour are unchanged.
+- Typography standards to use consistently for future UI work:
+  - **Main title / H1:** Page or major panel heading; uppercase, lime #b5cc46, 850 weight, responsive clamp(31px, 3.35vw, 41px) desktop and clamp(27px, 6vw, 34px) mobile, -1.15px letter spacing, 1.08 line height. Reuse the shared .workflow-page-heading h1 / .workflow-create-heading treatment.
+  - **Section heading / H2:** Secondary content heading; use semantic h2, generally 15px, 850 weight, near-white #eef0f2 (see .workflow-create-panel h2 and .workflow-card-heading h2).
+  - **Eyebrow / kicker:** Small uppercase contextual label above a title; retain .eyebrow styling. It is not interchangeable with a main title.
+  - **Supporting text:** Explanatory copy below a heading; muted grey #969faa, 12px, line-height 1.6 via .workflow-page-heading p.
+  - **Control / card labels:** Compact UI labels, not headings; use existing component-specific label rules and avoid promoting them to H1 styling.
+- Treat these as the default hierarchy; when adding a new heading, reuse the appropriate shared class and only introduce a new variant when there is a clear design reason.
+- Updated directly in GitHub. No local Vite build or browser visual test was run.
