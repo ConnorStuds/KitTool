@@ -369,3 +369,13 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Deferred user-requested housekeeping: extend Verify Library later to report unassigned assets and offer explicit, revalidated cleanup. Never auto-delete assets. This is deliberately not part of the current catalogue-indexing work.
 - User locally tested the recent sponsor/background saving changes successfully. The catalogue-index/export code has not yet been implemented or locally tested.
 
+## 2026-12-16 automatic catalogue index implementation
+
+- User clarified that current garment upload/edit/rename/delete workflow is already the catalogue management workflow. Do not add catalogue controls or Stage 2 management UI now; future categories/descriptions/tags/advanced organisation belong in the future admin panel.
+- Implemented automatic `catalogue.json` refresh from existing garment records, debounced after saved app state changes and enabled only when a desktop image library is selected.
+- `src/App.jsx` maps existing garment/variant IDs, names, created dates, library asset IDs/original filenames, and optional preview/swatch metadata into a minimal index payload. It intentionally excludes image data, placement/editor state, club/project data, and absolute paths.
+- `electron/preload.cjs` exposes `writeCatalogue`; `electron/main.cjs` validates the manifest references and atomically writes the version-1 catalogue, preserving catalogue ID/createdAt for the same library. Unresolved variant references are represented explicitly; `complete` is false until all resolve.
+- Commits: `04a0569` (catalogue writer), `76d5ed0` (preload bridge), `29b65d1` (automatic refresh), `33757fa` (spec updated to document behaviour).
+- Code has been reviewed for presence of the expected hooks/IPC/docs but has NOT been locally built or run by the assistant. User should pull latest main and test create/edit/rename/delete plus unresolved image references. Existing IndexedDB saves should remain independent of index-refresh failures.
+- Deferred: Verify Library report of unassigned assets and deliberate explicit cleanup only. No auto-deletion.
+
