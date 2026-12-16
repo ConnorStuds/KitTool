@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club Kit Studio — Header & Workflow Bar Concepts</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+:root{--green:#b5cc46;--text:#f2f3f5;--muted:#91a183;--line:#34432a;--page:#080d08;--top:#0d140b;--menu:#1a2616}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#10150f;color:var(--text);font-family:Poppins,Arial,sans-serif}
+h1{font-size:18px;font-weight:500;margin:0 0 6px}.intro{font-size:12px;color:#aab49f;font-weight:300;margin:0 0 22px}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.sample{min-width:0}.sample h2{font-size:13px;font-weight:500;margin:0 0 9px;color:var(--green)}
+.frame{height:560px;border:1px solid #35422d;border-radius:9px;overflow:hidden;background:var(--page);box-shadow:0 18px 45px #0008;display:flex;flex-direction:column}
+.topbar{height:72px;flex:0 0 72px;background:rgba(13,20,11,.98);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:relative}
+.brand{display:flex;align-items:center;min-width:230px;height:100%}.brand-name{font-family:'Bitcount Grid Double',monospace;font-size:17px;letter-spacing:1px;color:var(--green);line-height:1}
+.top-right{min-width:230px;display:flex;align-items:center;justify-content:flex-end;gap:16px;color:#8c9c7e;font-size:9px;letter-spacing:1px}.health{display:flex;align-items:center;gap:7px}.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px #b5cc4666}
+.project{position:relative}.project summary{list-style:none;cursor:default;border:1px solid #3e4538;border-radius:5px;background:#272b23;color:#e0e4e8;padding:8px 11px;font-size:10px;font-weight:500}.project summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:39px;z-index:4;width:188px;padding:6px;border:1px solid #3e4538;border-radius:7px;background:var(--menu);box-shadow:0 12px 28px #0009}.menu button{display:block;width:100%;border:0;border-radius:4px;background:transparent;color:#e0e4e8;text-align:left;padding:9px 10px;font:400 10px Poppins;cursor:default}.menu button:first-child{color:var(--green);background:#b5cc4610}
+.menu-foot{margin:5px 4px 1px;padding:8px 6px 2px;border-top:1px solid #424b38;color:#89987b;font-size:9px;letter-spacing:1.2px}
+.stagebar{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 24px;border-bottom:1px solid #34432a}
+.a .stagebar{background:#0c120b}.b .stagebar{background:#050805;border-bottom-color:#293522;box-shadow:inset 0 -1px #20291b}
+.step{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid transparent;border-radius:7px;color:#7d8971;font-size:10px;white-space:nowrap}.step strong{font-size:10px;font-weight:500;letter-spacing:.35px}
+.num{width:25px;height:25px;border:1px solid #515a49;border-radius:50%;display:grid;place-items:center;color:#96a787;font-size:10px}
+.step.active{border-color:var(--green);background:#1a2115;color:var(--green)}.step.active .num{border-color:var(--green);background:var(--green);color:#141e11;font-weight:600}.step.done{color:var(--green)}.step.done .num{border-color:#829735;color:var(--green)}.connector{width:clamp(22px,4vw,60px);height:1px;background:#3a4034}.connector.done{background:var(--green)}
+.content{flex:1;min-height:0;padding:35px 42px;background:radial-gradient(ellipse 90% 65% at 50% 0%,#b5cc4610,transparent 72%),#080d08}.content h3{font-size:17px;font-weight:500;letter-spacing:.5px;margin:0 0 7px}.content p{font-size:11px;font-weight:300;color:#91a183;margin:0}.mock-card{margin-top:28px;width:min(100%,540px);height:190px;border:1px solid #303b29;border-radius:8px;background:#0b110a;padding:18px}.mock-lines{height:8px;width:38%;border-radius:8px;background:#293523;margin:5px 0 18px}.mock-row{display:flex;gap:12px}.tile{height:105px;flex:1;border:1px solid #263121;border-radius:6px;background:linear-gradient(145deg,#111a0f,#0b100a)}.note{font-size:10px;color:#9aa78e;margin-top:10px;font-weight:300}
+@media(max-width:900px){.samples{grid-template-columns:1fr}.frame{height:520px}body{padding:18px}}
+</style></head>
+<body>
+<h1>Header & three-stage bar — two visual options</h1>
+<p class="intro">Both previews keep the current 72px top bar and 62px workflow bar. The app name is green and vertically centred; the Project menu shows the version as a quiet footer below a hairline.</p>
+<div class="samples">
+<section class="sample a"><h2>Option A — Deep forest charcoal</h2><div class="frame">
+<header class="topbar"><div class="brand"><div class="brand-name">CLUB KIT STUDIO</div></div><div class="top-right"><span class="health"><i class="dot"></i>LIBRARY UP TO DATE</span><details class="project" open><summary>☰ &nbsp; Project &nbsp;⌄</summary><div class="menu"><button>✓ &nbsp; Save</button><button>▣ &nbsp; Change image library</button><button>⇧ &nbsp; Export backup</button><button>↻ &nbsp; Restore backup</button><div class="menu-foot">STUDIO 1.4</div></div></details></div></header>
+<nav class="stagebar"><div class="step active"><span class="num">1</span><strong>Choose club</strong></div><i class="connector"></i><div class="step"><span class="num">2</span><strong>Choose kit</strong></div><i class="connector"></i><div class="step"><span class="num">3</span><strong>Build shop</strong></div></nav>
+<main class="content"><h3>CHOOSE YOUR CLUB SHOP</h3><p>Open an existing club shop or create a new club preset to get started.</p><div class="mock-card"><div class="mock-lines"></div><div class="mock-row"><div class="tile"></div><div class="tile"></div><div class="tile"></div></div></div></main></div><p class="note">A little darker than the current bar, but still visibly green-toned.</p></section>
+<section class="sample b"><h2>Option B — Near-black, restrained</h2><div class="frame">
+<header class="topbar"><div class="brand"><div class="brand-name">CLUB KIT STUDIO</div></div><div class="top-right"><span class="health"><i class="dot"></i>LIBRARY UP TO DATE</span><details class="project" open><summary>☰ &nbsp; Project &nbsp;⌄</summary><div class="menu"><button>✓ &nbsp; Save</button><button>▣ &nbsp; Change image library</button><button>⇧ &nbsp; Export backup</button><button>↻ &nbsp; Restore backup</button><div class="menu-foot">STUDIO 1.4</div></div></details></div></header>
+<nav class="stagebar"><div class="step active"><span class="num">1</span><strong>Choose club</strong></div><i class="connector"></i><div class="step"><span class="num">2</span><strong>Choose kit</strong></div><i class="connector"></i><div class="step"><span class="num">3</span><strong>Build shop</strong></div></nav>
+<main class="content"><h3>CHOOSE YOUR CLUB SHOP</h3><p>Open an existing club shop or create a new club preset to get started.</p><div class="mock-card"><div class="mock-lines"></div><div class="mock-row"><div class="tile"></div><div class="tile"></div><div class="tile"></div></div></div></main></div><p class="note">More contrast against the workspace; the stage bar becomes a quiet, almost-black strip.</p></section>
+</div></body></html>
