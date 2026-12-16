@@ -82,6 +82,10 @@ Confirmed from current repository files:
 
 Avoid changing the IndexedDB database name, version, object-store names, or persisted data shapes casually. Consider existing user data and migration compatibility before modifying persistence.
 
+## 4A. Deferred technical work
+
+- **Image storage improvement (deferred):** Current project records may contain image data URLs. At a later stage, assess migrating full-resolution image assets to Blob values in IndexedDB, referenced by stable asset IDs, while keeping lightweight metadata and small thumbnails on the records where useful. Use managed object URLs for display and revoke them when no longer needed. Preserve backup/restore compatibility, existing user data, and quota/error handling. Do not start this migration until there is a tested migration plan and backup/restore regression coverage.
+
 ## 5. Current status
 
 ### Recently completed
