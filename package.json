@@ -1,4 +1,3 @@
-
 {
   "name": "club-kit-studio",
   "private": true,
@@ -27,5 +26,10 @@
     "globals": "^16.0.0",
     "vite": "^8.0.0",
     "wait-on": "^8.0.0"
+  },
+  "allowScripts": {
+    "electron@40.10.6": true,
+    "electron-winstaller@5.4.0": true,
+    "sharp@0.34.5": true
   }
 }
