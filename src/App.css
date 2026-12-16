@@ -6259,3 +6259,9 @@ small,
   justify-content: center;
 }
 
+
+/* Keep Project controls on the right, clear of the centred wordmark. */
+.topbar-right {
+  position: relative;
+  z-index: 2;
+}
