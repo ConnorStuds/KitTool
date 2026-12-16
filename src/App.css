@@ -119,16 +119,42 @@
   letter-spacing: 1.2px;
 }
 
-.save-indicator {
+.save-indicator,
+.library-health-indicator {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.save-dot {
-  background: #b5cc46;
+.save-dot,
+.library-health-dot {
   width: 6px;
   height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #b5cc46;
+}
+
+.library-health-indicator {
+  color: #9299a3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.library-health-working .library-health-dot {
+  background: #efa642;
+  box-shadow: 0 0 7px rgb(239 166 66 / 35%);
+}
+
+.library-health-error .library-health-dot {
+  background: #e45b62;
+  box-shadow: 0 0 7px rgb(228 91 98 / 35%);
+}
+
+.library-health-ok .library-health-dot {
+  background: #b5cc46;
 }
 
 .version-label {
