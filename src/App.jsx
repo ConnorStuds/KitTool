@@ -1199,7 +1199,7 @@ function App() {
   const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
-  const [, setStatus] = useState('Ready');
+  const [status, setStatus] = useState('');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -4045,6 +4045,17 @@ function App() {
           <span className="version-label">STUDIO 1.4</span>
         </div>
       </header>
+
+      {status && (
+        <div
+          className="studio-status-message"
+          role="status"
+          aria-live="polite"
+          style={{ padding: '9px 18px', background: '#202a38', color: '#f3f6fb', borderBottom: '1px solid #354255', fontSize: '13px' }}
+        >
+          {status}
+        </div>
+      )}
 
       <nav
         className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
