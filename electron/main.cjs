@@ -191,7 +191,7 @@ async function verifyLibraryIntegrity(rootPath) {
         continue;
       }
 
-      const absolutePath = path.resolve(rootPath, ...relativePath.split('/'));
+      const absolutePath = path.resolve(realRoot, ...relativePath.split('/'));
       const relativeFromRoot = path.relative(realRoot, absolutePath);
       if (
         relativeFromRoot.startsWith('..' + path.sep)
