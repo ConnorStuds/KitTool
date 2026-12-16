@@ -1,18 +1,18 @@
-# Portable Garment Catalogue Format — Design Baseline
+# Portable Garment Catalogue Format — Design and Current Behaviour
 
-Status: design only. This document defines the next portable-data layer; it does not implement catalogue import/export or change IndexedDB.
+Status: the version-1 catalogue index is implemented and user-tested. This document describes the portable image/catalogue data layer. It is separate from the planned Admin Catalogue UI, which is recorded in `docs/ADMIN_CATALOGUE_PLAN.md`.
 
-## Why the catalogue is separate from the image manifest
+## Purpose and separation of responsibilities
 
-The image library and garment catalogue solve different problems:
+The portable library uses separate files for separate jobs:
 
-- `manifest.json` is the inventory of physical image files. It records stable asset IDs, exact original filenames, relative paths, categories, MIME types, sizes, hashes, and timestamps.
-- `catalogue.json` is the structured list of garments and their variants. It records what each catalogue item is called and which image asset IDs belong to it.
-- Club projects remain separate. Club badges, sponsor selections, generated club backgrounds, placements, shop selections, and other club-specific state belong to project/club records, not to the global garment catalogue.
+- `manifest.json` inventories physical image files, stable asset IDs, relative paths, original filenames, categories, MIME types, sizes, hashes, and timestamps.
+- `catalogue.json` indexes garment listings and colour variants, linking each variant to an image asset ID.
+- Club/project records remain separate and retain club-specific badges, sponsors, generated backgrounds, placements, shop selections, and other design state.
 
-This separation lets a library be copied or shared without accidentally transferring or overwriting a user's clubs and designs.
+A copied library should not accidentally transfer or overwrite a user's clubs and designs.
 
-## Proposed folder layout
+## Library folder layout
 
 ```text
 KitStudioLib/
@@ -28,106 +28,89 @@ KitStudioLib/
     <asset-id>.webp
 ```
 
-## Catalogue file shape
+The user's confirmed local library folder is `D:\\KitStudioLib`.
 
-The version-1 catalogue is UTF-8 JSON. The first exporter must reflect fields that actually exist in current saved records rather than inventing catalogue metadata:
+## Version-1 catalogue format
 
-```json
-{
-  "format": "clubkitstudio-garment-catalogue",
-  "formatVersion": 1,
-  "catalogueId": "stable-catalogue-uuid",
-  "createdAt": "ISO-8601 timestamp",
-  "updatedAt": "ISO-8601 timestamp",
-  "garments": [
-    {
-      "id": "existing-garment-id",
-      "name": "Example Match Shirt",
-      "variants": [
-        {
-          "id": "existing-variant-id",
-          "name": "Red",
-          "imageAssetId": "asset-id-from-manifest",
-          "originalFilename": "Example-Shirt-Red.png",
-          "previewColor": "#...",
-          "swatchColors": []
-        }
-      ]
-    }
-  ]
-}
-```
+The UTF-8 JSON catalogue contains:
+- Format identifier and format version.
+- Stable catalogue ID and created/updated timestamps.
+- Garment records using the existing garment IDs.
+- Variant records using existing variant IDs.
+- Variant image references through `imageAssetId`, matching an ID in `manifest.json`.
+- Original filenames and optional presentation metadata such as preview colour and swatch colours.
 
-Current IndexedDB garment records contain a stable `id`, `name`, `variants`, and designer `placement`. Each current variant contains a stable `id`, editable `name`, original image data in `image`, optional library reference fields (`libraryAssetId`, `libraryOriginalFilename`, `libraryRelativePath`), and display metadata such as `previewColor` and `swatchColors`.
+The exporter must never include image Blob/File/data URL content, absolute filesystem paths, club records, garment placement, or live editor state.
 
-The portable catalogue exporter should:
-- Preserve existing garment and variant IDs exactly.
-- Export only the portable image reference (`libraryAssetId` as `imageAssetId`) and original filename; never serialize the Blob/File/data URL from `image`.
-- Keep editable variant display names separate from original filenames. Do not rerun filename parsing during export.
-- Include `previewColor` and `swatchColors` as optional presentation metadata where present.
-- Exclude designer placement and other live editor state from the global catalogue.
-- Report variants with no library asset ID or a missing manifest reference rather than silently dropping them or pretending they are portable.
-- Leave description, category, tags, and additional image roles for a later catalogue-editor stage; do not populate them with guessed values.
+## Existing record relationships
 
-This first export is an index of the data the app already has. It is not yet a full catalogue editor or import workflow.
+The current IndexedDB garment records have a stable garment ID, name, variants, and designer placement. Variants have stable IDs, editable display names, original image data, optional portable-library reference fields (`libraryAssetId`, `libraryOriginalFilename`, `libraryRelativePath`), and optional presentation metadata.
 
-## Image-to-catalogue relationships
+Keep editable variant display names separate from original filenames. The original source filename remains important for traceability and existing filename-derived colour naming.
 
-- A garment catalogue item has a stable garment ID.
-- Each colour/variant has its own stable variant ID.
-- Each variant points to its original image through `imageAssetId`, which must match an asset ID in `manifest.json`.
-- Additional views (front, back, side, detail) can later be represented as named image roles, each referencing an asset ID. Do not infer view roles from filenames alone.
-- The original filename is retained for traceability and existing colour-name parsing, but the asset ID is the authoritative relationship.
-- Do not store absolute paths such as `D:\\KitStudioLib\\...` in portable catalogue data. Resolve the manifest's safe relative path against whichever library folder is currently selected.
+## Current implemented indexing behaviour
 
-## Sponsor, badge, and background relationships
+The desktop app automatically refreshes `catalogue.json` from saved garment records after a short debounce when a portable library is selected.
 
-Sponsor logos, club badges, and generated club backgrounds are stored in the image inventory under their respective categories. Their current club records retain asset IDs and the existing image data needed by the app.
+- Existing create, edit, rename, and delete actions remain the source of truth for garment records; the index adds no separate editing controls.
+- Garment and variant IDs are preserved.
+- The index contains metadata and portable asset references only.
+- A variant without a library asset ID, or whose ID is absent from the manifest, remains represented with a null image reference and an explicit unresolved-reference report.
+- The catalogue ID and creation timestamp are retained when refreshing the same library.
+- Index refresh is best-effort and must not block or roll back the existing IndexedDB garment save.
+- The catalogue's `complete` state means all variant image references resolve to manifest asset IDs. It does not replace Verify Library's file/hash integrity check.
 
-These are not global garment catalogue entries. Club/project transfer should later package the relevant club metadata and referenced assets as a separate operation.
+Implementation commits:
+- `04a0569` — Electron catalogue writer.
+- `76d5ed0` — preload bridge.
+- `29b65d1` — automatic refresh from the app.
+- `33757fa` — original catalogue spec baseline.
 
-## Import/export safety
+User testing confirmed:
+- `catalogue.json` is created in the selected library.
+- Existing garments appear in the index.
+- Newly added garments appear automatically.
+- Deleted garments disappear from the index.
+- A few older test garments created before portable-library ingestion had unresolved asset references; deleting and recreating those listings through the normal upload workflow registered the images correctly.
 
-- Validate both format identifiers and supported versions before reading.
-- Validate every referenced asset ID against the manifest.
-- Validate safe relative paths, file presence, byte size, and SHA-256 before accepting assets.
-- Show a preview of garments, variants, missing references, duplicates, and conflicts before import.
-- Imports are additive by default. Never silently replace a garment, variant, image, club, or project with a matching display name.
-- Preserve stable IDs when copying an unchanged catalogue. Resolve ID conflicts explicitly when combining catalogues.
-- Keep original image bytes and filenames unchanged.
-- Never delete unreferenced images automatically; report them for review.
-- Do not change IndexedDB schema/version or existing backup/restore formats as part of the first catalogue implementation. Add migration only after a dry-run, backup, rollback plan, and regression tests.
+## Image integrity and safety
 
-## Current indexing behaviour
+- Validate format identifiers and supported versions before reading catalogue data.
+- Validate referenced asset IDs against the manifest.
+- For file verification, validate safe relative paths, file presence, byte size, and SHA-256.
+- Never store absolute paths in portable catalogue data.
+- Never automatically delete unassigned or unreferenced images.
+- Any future cleanup must be report-only first, then re-check references immediately before deletion and require explicit confirmation.
+- Do not change IndexedDB schema/version or existing backup/restore formats casually. Any migration needs a dry run, verified backup, rollback plan, and regression coverage.
 
-The first catalogue index is maintained automatically by the existing garment workflow. It adds no new controls.
+## Verify Library and diagnostic logging
 
-- When saved garment or variant records change, the desktop app refreshes `catalogue.json` in the selected library after a short debounce.
-- Existing create, edit, rename, and delete actions remain the only way to manage catalogue entries.
-- The index preserves existing garment and variant IDs and contains metadata plus asset references only. It never embeds image bytes, data URLs, Blob/File objects, absolute paths, or editor placement state.
-- Variants without a library asset ID, or whose ID is absent from `manifest.json`, remain visible in the index with a null image reference and an explicit unresolved-reference entry.
-- The app retains the existing catalogue ID and creation timestamp when refreshing the same library.
-- Index refresh is best-effort and must not block or roll back the existing IndexedDB garment save. A refresh failure is reported separately.
-- `complete` means all variant image references resolve to manifest asset IDs; it does not replace Verify Library's file/hash integrity check.
+The desktop app has a compact library health indicator:
+- Green: library up to date.
+- Orange: library working.
+- Red: library issue.
 
-## Remaining implementation sequence
+Verification runs after relevant deletion operations and when a library issue is detected. The user can click the red indicator to rerun a check. A diagnostic log can be opened from the hover menu on the health indicator; it records unresolved catalogue references and verification failures with relevant source, status, filename/asset ID, and available details.
 
-1. Test automatic index creation and refresh after garment/variant create, edit, rename, and delete operations.
-2. Build a non-destructive catalogue preview/import flow that resolves variant image IDs against the library manifest.
-3. Test a genuinely fresh app installation using only a copied library folder; confirm it can rebuild the garment catalogue without relying on the old IndexedDB database.
-4. Defer catalogue categories, descriptions, tags, extra image roles, and advanced catalogue management to the future admin panel. Do not add new catalogue controls to the current workflow.
+The diagnostic viewer was added in commit `16ad70a`. The user opened it and identified old test garment references; recreating those test listings fixed the reported issue. The user has reported that the health indicator appears to be working. Do not assume every possible filesystem failure case has been exhaustively tested.
+
+## Future catalogue editor
+
+The version-1 portable index is not the Admin Catalogue UI. The user has agreed a future admin catalogue direction, including listings, dynamic sport/type categories, colour variants, default images, one SKU and shared GBP price per listing, duplicate checks, and reference-aware deletion. Full requirements and exclusions are maintained separately in `docs/ADMIN_CATALOGUE_PLAN.md`.
+
+Do not add admin catalogue controls to the current upload/edit workflow or start the admin catalogue implementation until the user explicitly says they are ready.
 
 ## Deferred library housekeeping — unassigned assets
 
-Do not implement this during the first catalogue-indexing pass.
+A future Verify Library enhancement may compare manifest assets against all live references and report assets that appear unassigned. It must remain non-destructive by default.
 
-Later, extend **Verify Library** to compare every manifest asset ID against all live references in the library catalogue and saved club/project records. Report assets with no references as **unassigned**. This should catch superseded generated backgrounds (for example, after a kit-colour change), replaced sponsor logos, removed badges, and garment images left behind by failed project saves.
-
-Safety requirements:
-- Verification is report-only; it must not delete files or manifest entries automatically.
-- Show the unassigned asset list, category, original filename, and age/created date where available.
-- Before any cleanup, re-check references immediately and require a separate explicit confirmation.
+- Report category, original filename, and created date where available.
+- Re-check references immediately before any cleanup.
+- Require explicit confirmation.
 - Delete only the selected asset's file and manifest entry together, with safe-path validation and recoverable error handling.
-- Never treat an asset as unassigned if it is referenced by any garment variant, catalogue view, club badge, sponsor, background, or other project data.
-- Keep cleanup separate from catalogue import/export; an asset can be intentionally stored for later use even when currently unassigned.
+- Never classify an asset as unassigned if referenced by a garment variant, catalogue view, club badge, sponsor, background, or other project data.
+- An asset may be intentionally stored for later use even when currently unassigned.
 
+## Next work
+
+No further portable-catalogue implementation is currently requested. The user is using the app and collecting QOL ideas before deciding what to build next.
