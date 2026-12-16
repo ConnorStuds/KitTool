@@ -1256,34 +1256,11 @@
 }
 
 
-/* Version 1.4 – clearer workspace hierarchy and preview-wheel zoom */
-.studio-shell {
-  background: #10170f;
-}
-
-.topbar {
-  background: linear-gradient(180deg, #1c2618 0%, #151e12 100%);
-  border-bottom-color: #343941;
-}
-
 .version-label {
   border: 1px solid #454b55;
   background: #293522;
   color: #f0f1f3;
   letter-spacing: 0.12em;
-}
-
-.sidebar {
-  background: #192316;
-  border-color: #343a43;
-}
-
-.sidebar-left {
-  background: #172015;
-}
-
-.sidebar-right {
-  background: #1c2618;
 }
 
 .sidebar-heading {
@@ -1377,18 +1354,14 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-.workspace {
-  background: #121a10;
-}
-
 .workspace-toolbar {
   background: #1a2417;
-  border-bottom: 1px solid #303740;
+  border-bottom: 1px solid #34432a;
 }
 
 .preview-area {
   background:
-    radial-gradient(ellipse at 50% 42%, rgba(72, 80, 91, 0.17), transparent 62%),
+    radial-gradient(ellipse at 50% 42%, rgba(112, 143, 43, 0.10), transparent 62%),
     #121a10;
 }
 
@@ -3210,7 +3183,7 @@ textarea:focus {
   background:
     radial-gradient(ellipse 88% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.065) 42%, rgba(17, 25, 15, 0) 82%), #11190f;
   scrollbar-width: thin;
-  scrollbar-color: #3b414b #111317;
+  scrollbar-color: #404b34 #11190f;
 }
 
 .workflow-page-heading {
