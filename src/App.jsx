@@ -2611,7 +2611,10 @@ function App() {
     );
     if (!selectedFiles.length) return;
 
-    const variants = await Promise.all(selectedFiles.map(async (file) => {
+    beginProjectAction();
+    let libraryAssetsWritten = 0;
+
+    const variantResults = await Promise.allSettled(selectedFiles.map(async (file) => {
       const baseName = file.name.replace(/\.[^.]+$/, '').trim();
       const finalNamePart = baseName.split('-').pop()?.trim();
       const name = finalNamePart
@@ -2665,6 +2668,7 @@ function App() {
       }
 
       const libraryAsset = await addImageToDesktopLibrary(file, 'Garments');
+      if (libraryAsset) libraryAssetsWritten += 1;
 
       return {
         id: makeId(),
@@ -2681,21 +2685,36 @@ function App() {
       };
     }));
 
+    const failedUploads = variantResults.filter((result) => result.status === 'rejected');
+    const variants = variantResults
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+
+    if (failedUploads.length) {
+      console.error('One or more garment image uploads failed:', failedUploads.map((result) => result.reason));
+      setStatus(
+        libraryAssetsWritten > 0
+          ? `Upload incomplete. ${libraryAssetsWritten} image(s) were copied to the library but are not linked to this project; the files have been kept.`
+          : failedUploads[0].reason?.message || 'Could not add garment colour images'
+      );
+      endProjectAction();
+      return;
+    }
+
     const updatedGarment = {
       ...activeGarment,
       variants: [...(activeGarment.variants || []), ...variants],
     };
 
-    beginProjectAction();
     try {
       await saveRecord('garments', {
         ...updatedGarment,
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
       updateGarment(updatedGarment);
-      if (variants.some((variant) => variant.libraryAssetId)) {
+      if (libraryAssetsWritten > 0) {
         setDesktopLibraryInfo((current) => current
-          ? { ...current, assetCount: current.assetCount + variants.filter((variant) => variant.libraryAssetId).length }
+          ? { ...current, assetCount: current.assetCount + libraryAssetsWritten }
           : current
         );
       }
@@ -2707,7 +2726,11 @@ function App() {
       );
     } catch (error) {
       console.error(error);
-      setStatus('Could not save garment colours');
+      setStatus(
+        libraryAssetsWritten > 0
+          ? `Project save failed. ${libraryAssetsWritten} image(s) were copied to the library but are not linked to this project; the files have been kept.`
+          : 'Could not save garment colours'
+      );
     } finally {
       endProjectAction();
     }
