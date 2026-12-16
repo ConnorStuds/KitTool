@@ -6494,3 +6494,9 @@ small,
     width: auto;
   }
 }
+
+
+/* Keep the Page 1 continue action in place for later reactivation, but hidden for now. */
+.workflow-page-one-continue-hidden {
+  display: none !important;
+}
