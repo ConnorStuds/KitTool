@@ -50,3 +50,29 @@ Do not delete unlinked library files during testing. No migration or destructive
 - [ ] In a disposable test library, alter a copy of an asset without changing its manifest entry; confirm verification reports a size or hash mismatch.
 - [ ] In a disposable test library, copy identical file bytes into a second asset entry with a different ID; confirm verification reports duplicate content for review, not an automatic deletion.
 - [ ] Confirm verification never changes the manifest, renames files, or deletes files.
+
+
+## Sponsor logo storage
+
+- [ ] In a disposable test library, add a sponsor logo while creating a new club.
+- [ ] Confirm the original file exists under `Images/Sponsors/<asset-id>/<original-filename>`.
+- [ ] Confirm the sponsor record retains its existing preview image and also stores `libraryAssetId`, `libraryOriginalFilename`, and `libraryRelativePath`.
+- [ ] Edit the sponsor display name and confirm the original filename and library asset reference remain unchanged.
+- [ ] Add a sponsor logo to an already-saved club and confirm the same library storage and reference behaviour.
+- [ ] Remove a sponsor from a club and confirm its library file is retained; no automatic file deletion occurs.
+
+## Generated club background storage
+
+- [ ] Create a club with a selected library folder.
+- [ ] Confirm the generated background is saved under `Images/Backgrounds/<asset-id>/<club-name>-background.webp` (the cleaned club name may be used in the filename).
+- [ ] Confirm the club record retains its existing generated background preview and stores the background library asset ID, original filename, and relative path.
+- [ ] Save the club again without changing its generated background; confirm the existing background asset reference is reused and no duplicate asset is added.
+- [ ] Change a kit colour or badge, save again, and confirm a new background asset is added and linked while the previous asset remains untouched.
+- [ ] Confirm the saved club background, badge rendering, sponsor rendering, and project backup/restore continue to work.
+
+## Future catalogue relationship contract
+
+- [ ] Every garment variant continues to store its own stable `libraryAssetId` and original filename/path metadata.
+- [ ] Catalogue records must reference image assets by stable asset ID, not by absolute machine-specific paths.
+- [ ] A catalogue export/import must preserve garment IDs, variant IDs, display names, variant-to-image relationships, and source filenames.
+- [ ] Importing a library or catalogue must be additive and must not overwrite club projects or delete unreferenced image assets.
