@@ -52,7 +52,7 @@ Do not default to giving the user manual code-edit instructions. Do not inspect 
 
 Apply these as the standing visual-design rules for future branding/UI work. They record the user's preferences; they are not permission to make further changes without a specific request.
 
-- **App name:** Keep `CLUB KIT STUDIO` in the top-left brand area, use the existing Bitcount Grid Double typeface, set the lettering to the app's lime green accent, and centre it vertically within the top bar.
+- **App name:** Keep `CLUB KIT STUDIO` horizontally centred in the top bar (not in the left brand area), use the existing Bitcount Grid Double typeface, and set the lettering to the app's lime green accent. The wordmark is absolutely centred independently of the right-hand controls.
 - **Studio version:** Do not keep the version label permanently visible in the top bar. Place it as small, understated text at the bottom of the Project dropdown, separated from the menu actions by a thin hairline divider.
 - **Three-stage workflow bar:** Use a near-black background (the selected reference was Option B, approximately `#050805`). Preserve the existing bar dimensions and the numbered 1–2–3 stage indicators unless the user asks otherwise.
 - **Club selection panels:** The two equal-width panels on the club-selection screen should use a very dark green-black surface with a restrained, soft green gradient that fades in as a subtle wave. Keep the effect understated, like a faint glow behind dark glass; retain the existing two-column layout and dimensions.
@@ -60,6 +60,22 @@ Apply these as the standing visual-design rules for future branding/UI work. The
 - **Reference layout:** The user liked the dropdown/menu layout shown in the HTML mockup, but asked to defer any further changes to that layout. Treat it as a saved design reference, not a task to implement now.
 
 Do not make additional visual changes simply because these rules are documented. Make only the specific branding change the user requests, then check the CSS cascade for later overrides before reporting completion.
+
+
+### Current top-bar layout (user-confirmed)
+
+- The app wordmark is horizontally centred in the top bar.
+- The Project dropdown and library-health indicator sit at the right, anchored at the same 25px right margin used by the former Studio version label. They must not be moved inward or allowed to compete with the centred wordmark.
+- This layout was corrected by comparing the old version-label position in the backup branch after the user explicitly requested that reference. Treat the current placement as approved; do not adjust it without a specific request.
+- Relevant commits: `560e044` (centre wordmark), `fd06213` (intermediate z-index attempt; superseded), `857087a` (correct Project controls placement). The final approved position is in `857087a`.
+
+### New Club Shop live preview panel (user-confirmed)
+
+- In the New Club Shop page's right-hand **LIVE PREVIEW / Club branding** panel, the generated square canvas has a white background behind the preview: `.club-brand-preview-hero.club-brand-preview-generated { background: #ffffff; }`.
+- The panel heading now places **Club branding** on the left and **LIVE PREVIEW** on the right. The old **Updating live** pill/status has been removed.
+- **LIVE PREVIEW** keeps the existing eyebrow font styling but is enlarged to 16px to match the Club branding heading's text size.
+- This is the exact panel around the `clubBrandPreviewRef` canvas in `src/App.jsx`. Avoid changing unrelated preview panels or stale selectors.
+- Latest focused commits: `bc6b3b3` (white preview background), `ac390cf` (heading layout/status removal), `ed03e1d` (label size). User confirmed the latest result is correct.
 
 ## 4. Technology and persistence cautions
 
