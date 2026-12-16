@@ -1214,6 +1214,7 @@ function App() {
   const [status, setStatus] = useState('');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [historyStatus, setHistoryStatus] = useState({
     canUndo: false,
@@ -1876,6 +1877,7 @@ function App() {
         setClubs(upgradedClubs);
         setGarments(upgradedGarments);
         setLayoutPresets(storedLayoutPresets);
+        setWorkspaceLoaded(true);
 
         if (upgradedClubs.length) {
           setActiveClubId(upgradedClubs[0].id);
@@ -1905,6 +1907,49 @@ function App() {
       cancelled = true;
     };
   }, []);
+
+  // Keep the portable catalogue index in step with the existing garment workflow.
+  // The catalogue contains references and metadata only; original image data stays
+  // in the image library and the existing IndexedDB records.
+  useEffect(() => {
+    if (
+      !workspaceLoaded ||
+      !window.clubKitDesktop?.isDesktop ||
+      !desktopLibraryInfo ||
+      isRestoring ||
+      restoreInProgressRef.current
+    ) return undefined;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const indexGarments = garments.map((garment) => ({
+          id: garment.id,
+          name: garment.name,
+          createdAt: garment.createdAt,
+          variants: (garment.variants || []).map((variant) => ({
+            id: variant.id,
+            name: variant.name,
+            libraryAssetId: variant.libraryAssetId || null,
+            libraryOriginalFilename: variant.libraryOriginalFilename || null,
+            previewColor: variant.previewColor,
+            swatchColors: variant.swatchColors,
+            createdAt: variant.createdAt,
+          })),
+        }));
+        const result = await window.clubKitDesktop.writeCatalogue(indexGarments);
+        if (result.unresolvedCount > 0) {
+          console.warn(
+            `Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`
+          );
+        }
+      } catch (error) {
+        console.error('Could not refresh the portable garment catalogue:', error);
+        setStatus('Garments are saved, but the library catalogue index could not be refreshed');
+      }
+    }, 500);
+
+    return () => window.clearTimeout(timer);
+  }, [garments, desktopLibraryInfo, workspaceLoaded, isRestoring]);
 
   useEffect(() => {
     if (!activeGarment || !activeGarmentLibrary || !activeClub || isRestoring || restoreInProgressRef.current) return;
