@@ -95,3 +95,18 @@ These are not global garment catalogue entries. Club/project transfer should lat
 3. Build catalogue export from existing garment/variant records into `catalogue.json`.
 4. Build a non-destructive catalogue preview/import flow that resolves variant image IDs against the library manifest.
 5. Test a genuinely fresh app installation using only a copied library folder; confirm it can rebuild the garment catalogue without relying on the old IndexedDB database.
+
+## Deferred library housekeeping — unassigned assets
+
+Do not implement this during the first catalogue-indexing pass.
+
+Later, extend **Verify Library** to compare every manifest asset ID against all live references in the library catalogue and saved club/project records. Report assets with no references as **unassigned**. This should catch superseded generated backgrounds (for example, after a kit-colour change), replaced sponsor logos, removed badges, and garment images left behind by failed project saves.
+
+Safety requirements:
+- Verification is report-only; it must not delete files or manifest entries automatically.
+- Show the unassigned asset list, category, original filename, and age/created date where available.
+- Before any cleanup, re-check references immediately and require a separate explicit confirmation.
+- Delete only the selected asset's file and manifest entry together, with safe-path validation and recoverable error handling.
+- Never treat an asset as unassigned if it is referenced by any garment variant, catalogue view, club badge, sponsor, background, or other project data.
+- Keep cleanup separate from catalogue import/export; an asset can be intentionally stored for later use even when currently unassigned.
+
