@@ -21,7 +21,7 @@ The user should be able to download the installer, run it, install ClubKitStudio
 
 ## Portable library and user-data protection
 
-The portable image library is user data and must remain separate from the installed application.
+The portable image library is user data and must remain separate from the installed application. During development, keep the app and library independently manageable; do not combine them into one install/package yet.
 
 - Do not package the user's live library inside the installer.
 - Do not place the library inside an application folder that may be replaced during upgrades or removed during uninstall.
@@ -29,6 +29,18 @@ The portable image library is user data and must remain separate from the instal
 - Confirm that installing, upgrading, repairing, or uninstalling ClubKitStudio does not silently delete or overwrite the portable library.
 - Confirm first-run behaviour on a clean PC, including selecting or creating a library and handling a library stored on another drive.
 - Keep application binaries/resources and user-owned library data clearly separate.
+
+### New-PC library connection requirements (planned; not implemented)
+
+When the app and portable library are installed or copied separately on a new PC, provide a safe way to identify and connect the existing library. The library should remain a separate folder for now, rather than requiring a ZIP/archive import. The connection flow must cover:
+
+1. **First-run onboarding:** clearly explain that the app needs an image library and offer the relevant next step.
+2. **Find an existing library:** let the user browse to and select the separately stored library folder on any suitable drive.
+3. **Identify before connecting:** show the selected folder and useful library details, including its library ID, asset count, and verification status, before committing to use it.
+4. **Separate connect from create:** make it unmistakable whether the user is connecting an existing library or creating a brand-new empty one.
+5. **Explicit confirmation and protection:** require confirmation before connecting/creating; never create a fresh manifest in a folder that appears to contain an existing but unrecognised library, and do not overwrite or discard existing library data.
+
+These are planning notes only. Do not implement this flow until the user explicitly asks. Work on it as a focused, incremental task.
 
 ## Release build and verification checklist
 
