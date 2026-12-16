@@ -6581,3 +6581,21 @@ small,
     width: 100%;
   }
 }
+
+
+/* Page 1 title breathing room without changing the heading block's layout height. */
+.workflow-club-page-heading h1 {
+  position: relative;
+  top: -3px;
+}
+
+.workflow-club-page-heading p {
+  position: relative;
+  top: 3px;
+}
+
+/* Keep 40% transparency, with a clearer forest-green tint against the page background. */
+.workflow-club-list-panel,
+.workflow-create-panel-compact {
+  background: rgba(20, 30, 14, 0.6);
+}
