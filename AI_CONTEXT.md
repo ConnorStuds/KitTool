@@ -292,3 +292,51 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Swatch colours are generated from the name when a garment colour is uploaded or renamed and stored on that variant. Existing variants without stored swatch metadata are resolved through a memoized lookup when the selected variant collection changes, avoiding repeated name parsing on every render.
 - Unknown colour words fall back to a neutral slate swatch; common colour names and aliases (including gray/grey) are mapped to fixed hex values.
 - Updated directly in GitHub. No local Vite build or browser visual test was run.
+
+
+### 2026-12-16 portable image library design baseline
+- Created `docs/PORTABLE_LIBRARY_SPEC.md` on branch `feature/portable-image-library`.
+- The library is a separate, portable folder/ZIP containing original image files, thumbnails, and a versioned `manifest.json`; projects remain separate.
+- Original source filenames (including extension and case) and original image bytes must be preserved. Existing garment colour-name parsing must continue to use the original source filename, not a generated storage name or editable display name.
+- Assets use stable IDs for references. Each asset is stored in its own ID-named folder so duplicate original filenames can coexist without renaming or overwriting either source.
+- Imports are additive and support whole-library, category, or individual-asset selection. Validate manifest versions, safe relative paths, file presence, sizes, and SHA-256 hashes before accepting assets.
+- No existing IndexedDB data migration or schema change is authorised by this design step. Keep DB name/version/stores and existing backup/restore compatibility unchanged until a dry-run, verified copy, rollback, and regression coverage exist.
+- Electron main process must own filesystem access; expose only a narrow validated preload API. Do not enable renderer Node integration or expose unrestricted filesystem access.
+- Current work branch: `feature/portable-image-library`. The specification commit is `3ce888c064a8b6d830347057900f11df646c4b64`. This is not merged to `main` and has not been locally built or tested.
+
+
+### 2026-12-16 portable library first desktop foundation
+- Added `electron/preload.cjs` with a narrow `window.clubKitDesktop` API; renderer Node integration remains disabled and context isolation remains enabled.
+- Updated `electron/main.cjs` to let the trusted main app window select a library directory, create the standard category/thumbnail folders, and create or validate a version-1 `manifest.json`.
+- The selected library root path is saved in Electron's `userData/library-location.json`; the app can retrieve it on next launch. If the selected folder or manifest is missing/unreadable, startup does not silently recreate an empty manifest.
+- Added a desktop-only **Choose image library** action to the Project menu. Browser-only runs do not show this control. The current action selects/initialises the folder and reports its existing asset count; it does not yet copy existing IndexedDB images, import/export assets, or redirect project image reads/writes.
+- Existing IndexedDB schema and project records remain unchanged. Existing image upload and filename-derived garment colour naming remain unchanged.
+- Work is on `feature/portable-image-library`, not merged to `main`. No local build, lint, Electron runtime, folder-permission, or Windows filesystem test has been run. User verification is required before further filesystem operations are added.
+
+
+### 2026-12-16 image storage first-pass audit
+- Added `docs/IMAGE_STORAGE_AUDIT.md` after a read-only inspection of the upload and persistence paths.
+- Current desktop library ingestion is already partially wired for garment colour uploads only: the app copies original bytes to the selected library, while retaining the File/Blob in IndexedDB as a transitional duplicate. It records `libraryAssetId`, `libraryOriginalFilename`, and `libraryRelativePath`.
+- Garment colour naming uses the original `file.name` (extension removed, then final hyphen-separated segment). Preserve this exact behaviour.
+- Club badges and sponsor uploads still use data URLs in club records and do not yet register in the portable library. Generated club backgrounds need separate inventory/handling.
+- Library write currently happens before IndexedDB garment save, so a later IndexedDB failure can leave an unreferenced library asset. Do not auto-delete such files; add safe reconciliation/reporting.
+- Library manifest currently stores hashes and `thumbnailPath: null`; duplicate-content detection and thumbnails are not implemented.
+- Recommended next small task: harden the existing garment-only ingestion path and define repeatable checks before extending ingestion to badge/sponsor/background uploads.
+
+
+### 2026-12-16 garment library ingestion hardening
+- Updated `addGarmentVariants()` to wait for all selected-file processing to settle before deciding whether to save the project record. This avoids an early rejected `Promise.all` leaving other uploads silently running in the background.
+- Library asset counts now reflect files successfully written even when a later upload or IndexedDB project save fails.
+- Failed batches and failed project saves now explicitly report when files were copied to the library but were not linked to the project. Such files are deliberately kept; no automatic deletion is attempted.
+- Electron library writes now remove the new asset's unique directory and temporary files if writing/replacing the manifest fails, preventing an unregistered partial file from being left behind by that failure path.
+- Existing IndexedDB schema, garment image field, original filename handling, and filename-derived colour-name parsing are unchanged.
+- Added `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md` for local verification. No local build, lint, or Electron runtime test has been run by ChatGPT; the branch still requires user testing before merge.
+
+
+### 2026-12-16 portable image library — club badge ingestion
+- Club Setup badge uploads now copy the original image bytes into the selected desktop library under `Images/Badges/<asset-id>/<original-filename>`.
+- The existing badge data URL remains in the club draft/record for current preview, rendering, and backup compatibility. The club record also carries `badgeLibraryAssetId`, `badgeLibraryOriginalFilename`, and `badgeLibraryRelativePath` when a desktop library asset is created.
+- Replacing a badge creates a new library asset and updates the club's reference; the previous library file is retained. Removing a badge clears its club reference but does not delete the library asset.
+- If the selected library write fails, the new badge is not applied to the draft and the error is reported. Browser-only mode and desktop mode without a selected library retain the existing data-URL-only behaviour.
+- Updated `src/App.jsx` and added badge cases to `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md`. Commit: `186e1a6` for app code; `361bfd0` for checklist.
+- No local build, lint, or Electron runtime test was run. Main remains untouched; work remains on `feature/portable-image-library`.

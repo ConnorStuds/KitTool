@@ -1201,6 +1201,7 @@ function App() {
 
   const [, setStatus] = useState('Ready');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
+  const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [isRestoring, setIsRestoring] = useState(false);
   const [historyStatus, setHistoryStatus] = useState({
     canUndo: false,
@@ -1211,6 +1212,23 @@ function App() {
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
+
+  useEffect(() => {
+    if (!window.clubKitDesktop?.isDesktop) return undefined;
+    let cancelled = false;
+
+    window.clubKitDesktop.getCurrentLibrary()
+      .then((libraryInfo) => {
+        if (!cancelled && libraryInfo) setDesktopLibraryInfo(libraryInfo);
+      })
+      .catch((error) => {
+        console.error('Could not load the selected image library:', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const stage = canvasStageRef.current;
@@ -2064,15 +2082,47 @@ function App() {
   async function uploadClubDraftImage(field, file) {
     if (!file || !file.type?.startsWith('image/')) return;
     try {
+      // Read the preview first. If the portable-library write fails, keep the
+      // current draft image unchanged rather than showing an unregistered badge.
       const image = await fileToDataUrl(file);
-      setClubDraft((current) => current ? { ...current, [field]: image } : current);
+      const libraryAsset = field === 'badge'
+        ? await addImageToDesktopLibrary(file, 'Badges')
+        : null;
+
+      setClubDraft((current) => current ? {
+        ...current,
+        [field]: image,
+        ...(field === 'badge' ? {
+          badgeLibraryAssetId: libraryAsset?.id || null,
+          badgeLibraryOriginalFilename: libraryAsset?.originalFilename || null,
+          badgeLibraryRelativePath: libraryAsset?.relativePath || null,
+        } : {}),
+      } : current);
+
+      if (libraryAsset) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+        setStatus('Club badge added to the image library');
+      }
     } catch (error) {
       console.error(error);
-      setStatus('Could not read the selected image');
+      setStatus(error.message || 'Could not add the selected badge image');
     }
   }
 
   function removeClubDraftImage(field) {
+    if (field === 'badge') {
+      setClubDraft((current) => current ? {
+        ...current,
+        [field]: '',
+        badgeLibraryAssetId: null,
+        badgeLibraryOriginalFilename: null,
+        badgeLibraryRelativePath: null,
+      } : current);
+      return;
+    }
     updateClubDraft(field, '');
   }
 
@@ -2593,7 +2643,10 @@ function App() {
     );
     if (!selectedFiles.length) return;
 
-    const variants = await Promise.all(selectedFiles.map(async (file) => {
+    beginProjectAction();
+    let libraryAssetsWritten = 0;
+
+    const variantResults = await Promise.allSettled(selectedFiles.map(async (file) => {
       const baseName = file.name.replace(/\.[^.]+$/, '').trim();
       const finalNamePart = baseName.split('-').pop()?.trim();
       const name = finalNamePart
@@ -2646,22 +2699,52 @@ function App() {
         }
       }
 
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Garments');
+      if (libraryAsset) libraryAssetsWritten += 1;
+
       return {
         id: makeId(),
         name,
         image: file,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
         previewColor,
         swatchColors: getGarmentColourSwatch(name),
         createdAt: new Date().toISOString(),
       };
     }));
 
+    const failedUploads = variantResults.filter((result) => result.status === 'rejected');
+    const variants = variantResults
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+
+    if (libraryAssetsWritten > 0) {
+      setDesktopLibraryInfo((current) => current
+        ? { ...current, assetCount: current.assetCount + libraryAssetsWritten }
+        : current
+      );
+    }
+
+    if (failedUploads.length) {
+      console.error('One or more garment image uploads failed:', failedUploads.map((result) => result.reason));
+      setStatus(
+        libraryAssetsWritten > 0
+          ? `Upload incomplete. ${libraryAssetsWritten} image(s) were copied to the library but are not linked to this project; the files have been kept.`
+          : failedUploads[0].reason?.message || 'Could not add garment colour images'
+      );
+      endProjectAction();
+      return;
+    }
+
     const updatedGarment = {
       ...activeGarment,
       variants: [...(activeGarment.variants || []), ...variants],
     };
 
-    beginProjectAction();
     try {
       await saveRecord('garments', {
         ...updatedGarment,
@@ -2676,7 +2759,11 @@ function App() {
       );
     } catch (error) {
       console.error(error);
-      setStatus('Could not save garment colours');
+      setStatus(
+        libraryAssetsWritten > 0
+          ? `Project save failed. ${libraryAssetsWritten} image(s) were copied to the library but are not linked to this project; the files have been kept.`
+          : 'Could not save garment colours'
+      );
     } finally {
       endProjectAction();
     }
@@ -3404,6 +3491,33 @@ function App() {
     }
   }
 
+  async function addImageToDesktopLibrary(file, category) {
+    if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return window.clubKitDesktop.addImageAsset({
+      filename: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      category,
+      bytes,
+    });
+  }
+  async function chooseDesktopLibraryFolder() {
+    if (!window.clubKitDesktop?.isDesktop) {
+      setStatus('Image library folders are available in the desktop app');
+      return;
+    }
+
+    try {
+      const result = await window.clubKitDesktop.chooseLibraryFolder();
+      if (result?.cancelled) return;
+      setDesktopLibraryInfo(result);
+      setStatus(`Image library ready — ${result.assetCount} assets`);
+    } catch (error) {
+      console.error('Could not open the image library folder:', error);
+      setStatus(error.message || 'Could not open the image library folder');
+    }
+  }
+
   async function backupWorkspace() {
     beginProjectAction();
     setStatus('Preparing project backup...');
@@ -3827,6 +3941,21 @@ function App() {
                 <span className="project-action-icon">✓</span>
                 <span>Save</span>
               </button>
+              {window.clubKitDesktop?.isDesktop && (
+                <button
+                  type="button"
+                  className="project-action-button"
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    chooseDesktopLibraryFolder();
+                  }}
+                  disabled={projectActionBusy || isRestoring}
+                  title="Choose or create your portable image library folder"
+                >
+                  <span className="project-action-icon">▣</span>
+                  <span>{desktopLibraryInfo ? 'Change image library' : 'Choose image library'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="project-action-button"

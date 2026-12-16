@@ -1,5 +1,228 @@
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { randomUUID, createHash } = require('node:crypto');
 
-const { app, BrowserWindow } = require('electron');
+const LIBRARY_FORMAT = 'clubkitstudio-image-library';
+const LIBRARY_VERSION = 1;
+const LIBRARY_DIRECTORIES = [
+  'Images/Garments',
+  'Images/Badges',
+  'Images/Sponsors',
+  'Images/Backgrounds',
+  'Images/Other',
+  'Thumbnails',
+];
+
+function assertTrustedRenderer(event) {
+  const url = event.senderFrame?.url || '';
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Library access is only available to the ClubKitStudio window.');
+  }
+
+  const isDevelopmentApp = parsed.protocol === 'http:'
+    && parsed.hostname === '127.0.0.1'
+    && parsed.port === '5173';
+  const isPackagedApp = parsed.protocol === 'file:';
+  if (event.senderFrame !== event.sender.mainFrame || (!isDevelopmentApp && !isPackagedApp)) {
+    throw new Error('Untrusted window cannot access the image library.');
+  }
+}
+
+async function readOrCreateLibraryManifest(rootPath) {
+  const manifestPath = path.join(rootPath, 'manifest.json');
+  let manifest;
+
+  try {
+    const raw = await fs.readFile(manifestPath, 'utf8');
+    manifest = JSON.parse(raw);
+    if (
+      manifest?.format !== LIBRARY_FORMAT
+      || manifest?.formatVersion !== LIBRARY_VERSION
+      || typeof manifest.libraryId !== 'string'
+      || !Array.isArray(manifest.assets)
+    ) {
+      throw new Error('This folder contains an unsupported or invalid ClubKitStudio library manifest.');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    const now = new Date().toISOString();
+    manifest = {
+      format: LIBRARY_FORMAT,
+      formatVersion: LIBRARY_VERSION,
+      libraryId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+      assets: [],
+    };
+    const temporaryPath = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
+    await fs.writeFile(temporaryPath, JSON.stringify(manifest, null, 2), { flag: 'wx' });
+    await fs.rename(temporaryPath, manifestPath);
+  }
+
+  return manifest;
+}
+
+async function readExistingLibraryManifest(rootPath) {
+  const manifestPath = path.join(rootPath, 'manifest.json');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  if (
+    manifest?.format !== LIBRARY_FORMAT
+    || manifest?.formatVersion !== LIBRARY_VERSION
+    || typeof manifest.libraryId !== 'string'
+    || !Array.isArray(manifest.assets)
+  ) {
+    throw new Error('This folder contains an unsupported or invalid ClubKitStudio library manifest.');
+  }
+  return manifest;
+}
+async function saveSelectedLibraryPath(rootPath) {
+  const settingsPath = path.join(app.getPath('userData'), 'library-location.json');
+  const temporaryPath = settingsPath + '.' + randomUUID() + '.tmp';
+  await fs.mkdir(path.dirname(settingsPath), { recursive: true });
+  await fs.writeFile(temporaryPath, JSON.stringify({ rootPath }, null, 2), { flag: 'wx' });
+  await fs.rename(temporaryPath, settingsPath);
+}
+
+async function getSelectedLibraryPath() {
+  const settingsPath = path.join(app.getPath('userData'), 'library-location.json');
+  try {
+    const settings = JSON.parse(await fs.readFile(settingsPath, 'utf8'));
+    return typeof settings.rootPath === 'string' ? path.resolve(settings.rootPath) : null;
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+let libraryWriteQueue = Promise.resolve();
+
+function queueLibraryWrite(operation) {
+  const next = libraryWriteQueue.then(operation, operation);
+  libraryWriteQueue = next.catch(() => {});
+  return next;
+}
+
+function validateOriginalFilename(filename) {
+  if (
+    typeof filename !== 'string'
+    || !filename.trim()
+    || filename === '.'
+    || filename === '..'
+    || /[\\\\/\\0]/.test(filename)
+  ) {
+    throw new Error('The selected image has an invalid filename.');
+  }
+  return filename;
+}
+
+async function addImageAssetToLibrary(rootPath, asset) {
+  return queueLibraryWrite(async () => {
+    const manifest = await readExistingLibraryManifest(rootPath);
+    const category = ['Garments', 'Badges', 'Sponsors', 'Backgrounds', 'Other'].includes(asset.category)
+      ? asset.category
+      : 'Other';
+    const originalFilename = validateOriginalFilename(asset.filename);
+    const bytes = Buffer.from(asset.bytes);
+    if (!bytes.length) throw new Error('The selected image file is empty.');
+    if (bytes.length > 250 * 1024 * 1024) throw new Error('Images larger than 250 MB cannot be added to the library.');
+    const id = randomUUID();
+    const relativePath = path.posix.join('Images', category, id, originalFilename);
+    const assetDirectory = path.join(rootPath, 'Images', category, id);
+    const destination = path.join(assetDirectory, originalFilename);
+    const temporaryPath = path.join(assetDirectory, '.asset-' + id + '.tmp');
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    await fs.mkdir(assetDirectory, { recursive: true });
+    let manifestTemporaryPath = null;
+    try {
+      await fs.writeFile(temporaryPath, bytes, { flag: 'wx' });
+      await fs.rename(temporaryPath, destination);
+      const now = new Date().toISOString();
+      const entry = {
+        id,
+        originalFilename,
+        relativePath,
+        category,
+        mimeType: typeof asset.mimeType === 'string' ? asset.mimeType : 'application/octet-stream',
+        sizeBytes: bytes.length,
+        sha256,
+        thumbnailPath: null,
+        addedAt: now,
+      };
+      const nextManifest = { ...manifest, updatedAt: now, assets: [...manifest.assets, entry] };
+      const manifestPath = path.join(rootPath, 'manifest.json');
+      manifestTemporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
+      await fs.writeFile(manifestTemporaryPath, JSON.stringify(nextManifest, null, 2), { flag: 'wx' });
+      await fs.rename(manifestTemporaryPath, manifestPath);
+      return entry;
+    } catch (error) {
+      // Each new asset has a unique directory. If its manifest entry cannot be
+      // committed, remove the unregistered file and temporary files as well.
+      await fs.rm(temporaryPath, { force: true }).catch(() => {});
+      if (manifestTemporaryPath) {
+        await fs.rm(manifestTemporaryPath, { force: true }).catch(() => {});
+      }
+      await fs.rm(assetDirectory, { recursive: true, force: true }).catch(() => {});
+      throw error;
+    }
+  });
+}
+
+ipcMain.handle('library:add-image', async (event, asset) => {
+  assertTrustedRenderer(event);
+  if (!asset || typeof asset !== 'object' || !(asset.bytes instanceof Uint8Array)) {
+    throw new Error('Invalid image data supplied to the image library.');
+  }
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before adding images.');
+  const manifest = await readExistingLibraryManifest(rootPath);
+  return addImageAssetToLibrary(rootPath, asset);
+});
+ipcMain.handle('library:get-current', async (event) => {
+  assertTrustedRenderer(event);
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) return null;
+  try {
+    const stats = await fs.stat(rootPath);
+    if (!stats.isDirectory()) return null;
+    const manifest = await readExistingLibraryManifest(rootPath);
+    return { rootPath, libraryId: manifest.libraryId, assetCount: manifest.assets.length, formatVersion: manifest.formatVersion };
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'EACCES') return null;
+    throw error;
+  }
+});
+ipcMain.handle('library:choose-folder', async (event) => {
+  assertTrustedRenderer(event);
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Choose ClubKitStudio image library folder',
+    buttonLabel: 'Use this library folder',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+
+  if (result.canceled || !result.filePaths[0]) {
+    return { cancelled: true };
+  }
+
+  const rootPath = path.resolve(result.filePaths[0]);
+  await fs.mkdir(rootPath, { recursive: true });
+  for (const relativeDirectory of LIBRARY_DIRECTORIES) {
+    await fs.mkdir(path.join(rootPath, relativeDirectory), { recursive: true });
+  }
+
+  const manifest = await readOrCreateLibraryManifest(rootPath);
+  await saveSelectedLibraryPath(rootPath);
+  return {
+    cancelled: false,
+    rootPath,
+    libraryId: manifest.libraryId,
+    assetCount: manifest.assets.length,
+    formatVersion: manifest.formatVersion,
+  };
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -10,9 +233,10 @@ function createWindow() {
     title: 'Club Kit Studio',
     backgroundColor: '#17191f',
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
-      nodeIntegration: false
-    }
+      nodeIntegration: false,
+    },
   });
 
   win.loadURL('http://127.0.0.1:5173');
