@@ -249,3 +249,9 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
   - **Control / card labels:** Compact UI labels, not headings; use existing component-specific label rules and avoid promoting them to H1 styling.
 - Treat these as the default hierarchy; when adding a new heading, reuse the appropriate shared class and only introduce a new variant when there is a clear design reason.
 - Updated directly in GitHub. No local Vite build or browser visual test was run.
+
+### 2026-12-16 desktop-only CSS cleanup
+- Removed all max-width media-query blocks from App.css because the product is desktop-only; no mobile layout support is being maintained. Kept desktop-oriented min-width and max-height rules where they govern larger screens or short desktop windows.
+- Removed the older standalone Page 1 heading rules and the separate New Club heading margin override. Page 1 “CHOOSE YOUR CLUB SHOP” and “NEW CLUB” now rely on one shared desktop title rule for colour, font size, weight, letter spacing, line height, uppercase treatment, and margins.
+- This was a targeted cleanup of responsive CSS and the Page 1 heading cascade, not a wholesale rewrite of all 6,000+ lines. Other repeated selectors were not automatically removed where their intent could be component- or state-specific.
+- Updated directly in GitHub. No local Vite build or browser visual test was run; check desktop layouts, especially the garment stage and designer at different window widths/heights.
