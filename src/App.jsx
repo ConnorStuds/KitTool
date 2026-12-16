@@ -4659,7 +4659,6 @@ function App() {
             <section className="workflow-club-list-area" aria-label="Existing club shops">
               <div className="workflow-club-list-panel">
                 <div className="workflow-club-list-toolbar">
-                  <strong>EXISTING CLUB SHOPS</strong>
                   <input
                     className="workflow-club-search"
                     type="search"
@@ -4668,6 +4667,7 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
+                  <strong>EXISTING CLUB SHOPS</strong>
                   <button
                     type="button"
                     key={activeClubId || 'no-active-club'}
