@@ -331,3 +331,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Electron library writes now remove the new asset's unique directory and temporary files if writing/replacing the manifest fails, preventing an unregistered partial file from being left behind by that failure path.
 - Existing IndexedDB schema, garment image field, original filename handling, and filename-derived colour-name parsing are unchanged.
 - Added `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md` for local verification. No local build, lint, or Electron runtime test has been run by ChatGPT; the branch still requires user testing before merge.
+
+
+### 2026-12-16 portable image library — club badge ingestion
+- Club Setup badge uploads now copy the original image bytes into the selected desktop library under `Images/Badges/<asset-id>/<original-filename>`.
+- The existing badge data URL remains in the club draft/record for current preview, rendering, and backup compatibility. The club record also carries `badgeLibraryAssetId`, `badgeLibraryOriginalFilename`, and `badgeLibraryRelativePath` when a desktop library asset is created.
+- Replacing a badge creates a new library asset and updates the club's reference; the previous library file is retained. Removing a badge clears its club reference but does not delete the library asset.
+- If the selected library write fails, the new badge is not applied to the draft and the error is reported. Browser-only mode and desktop mode without a selected library retain the existing data-URL-only behaviour.
+- Updated `src/App.jsx` and added badge cases to `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md`. Commit: `186e1a6` for app code; `361bfd0` for checklist.
+- No local build, lint, or Electron runtime test was run. Main remains untouched; work remains on `feature/portable-image-library`.
