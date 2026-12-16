@@ -4667,7 +4667,7 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
-                  <strong>EXISTING CLUB SHOPS</strong>
+                  
                   <button
                     type="button"
                     key={activeClubId || 'no-active-club'}
