@@ -4650,31 +4650,14 @@ function App() {
         </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
-          <div className="workflow-club-top">
-            <div className="workflow-page-heading workflow-club-intro">
-              <div>
-                <h1>CHOOSE YOUR CLUB SHOP</h1>
-                <p>Open an existing club shop or create a new club preset to get started.</p>
-              </div>
-            </div>
+          <header className="workflow-club-page-heading">
+            <h1>CHOOSE YOUR CLUB SHOP</h1>
+            <p>Open an existing club shop or create a new club preset to get started.</p>
+          </header>
 
-            <section className="workflow-create-panel">
-              <div>
-                <h1 className="workflow-create-heading">NEW CLUB</h1>
-              </div>
-              <button
-                type="button"
-                className="workflow-secondary-button workflow-create-launch"
-                onClick={() => openClubSetup()}
-              >
-                + Set up new club
-              </button>
-            </section>
-          </div>
-
-          <section className="workflow-club-list-area" aria-label="Existing club shops">
-            {clubs.length ? (
-              <>
+          <div className="workflow-club-content">
+            <section className="workflow-club-list-area" aria-label="Existing club shops">
+              <div className="workflow-club-list-panel">
                 <div className="workflow-club-list-toolbar">
                   <strong>EXISTING CLUB SHOPS</strong>
                   <input
@@ -4685,16 +4668,6 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
-                  <button
-                    type="button"
-                    key={activeClubId || 'no-active-club'}
-                    className={`workflow-primary-button workflow-continue-button workflow-garment-continue ${activeClub ? 'has-selection continue-ready' : ''}`}
-                    disabled={!activeClub}
-                    onClick={continueToGarments}
-                  >
-                    <span className="workflow-garment-continue-label">Continue<br />to garments</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
                 </div>
                 <div className="workflow-club-list-scroll">
                   {filteredClubs.length ? (
@@ -4739,19 +4712,26 @@ function App() {
                     </div>
                   ) : (
                     <div className="workflow-empty compact">
-                      <strong>No matching club shops</strong>
-                      <span>Try another club name.</span>
+                      <strong>{clubs.length ? 'No matching club shops' : 'No club shops yet'}</strong>
+                      <span>{clubs.length ? 'Try another club name.' : 'Set up your first club to start its shop.'}</span>
                     </div>
                   )}
                 </div>
-              </>
-            ) : (
-              <div className="workflow-empty">
-                <strong>No club shops yet</strong>
-                <span>Set up your first club above to start its shop.</span>
               </div>
-            )}
-          </section>
+            </section>
+
+            <aside className="workflow-create-panel workflow-create-panel-compact">
+              <h2>NEW CLUB</h2>
+              <p>Create a new club preset to add it to your club shops.</p>
+              <button
+                type="button"
+                className="workflow-secondary-button workflow-create-launch"
+                onClick={() => openClubSetup()}
+              >
+                + Set up new club
+              </button>
+            </aside>
+          </div>
         </main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
