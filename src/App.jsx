@@ -2575,9 +2575,16 @@ function App() {
     if (!activeClub || !file || !file.type?.startsWith('image/')) return;
 
     beginProjectAction();
+    let libraryAsset = null;
     try {
       const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      if (libraryAsset) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+      }
 
       const sponsor = {
         id: makeId(),
@@ -2610,13 +2617,6 @@ function App() {
 
       await updateClub(updatedClub);
 
-      if (libraryAsset) {
-        setDesktopLibraryInfo((current) => current
-          ? { ...current, assetCount: current.assetCount + 1 }
-          : current
-        );
-      }
-
       if (activeGarment) {
         const updatedGarment = {
           ...activeGarment,
@@ -2637,7 +2637,9 @@ function App() {
       setStatus(libraryAsset ? 'Sponsor logo added to club and image library' : 'Sponsor logo added');
     } catch (error) {
       console.error(error);
-      setStatus(error.message || 'Sponsor upload failed');
+      setStatus(libraryAsset
+        ? 'Sponsor image was copied to the library but could not be linked to the club'
+        : (error.message || 'Sponsor upload failed'));
     } finally {
       endProjectAction();
     }
