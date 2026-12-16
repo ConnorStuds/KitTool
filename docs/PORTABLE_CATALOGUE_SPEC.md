@@ -1,0 +1,97 @@
+# Portable Garment Catalogue Format — Design Baseline
+
+Status: design only. This document defines the next portable-data layer; it does not implement catalogue import/export or change IndexedDB.
+
+## Why the catalogue is separate from the image manifest
+
+The image library and garment catalogue solve different problems:
+
+- `manifest.json` is the inventory of physical image files. It records stable asset IDs, exact original filenames, relative paths, categories, MIME types, sizes, hashes, and timestamps.
+- `catalogue.json` is the structured list of garments and their variants. It records what each catalogue item is called and which image asset IDs belong to it.
+- Club projects remain separate. Club badges, sponsor selections, generated club backgrounds, placements, shop selections, and other club-specific state belong to project/club records, not to the global garment catalogue.
+
+This separation lets a library be copied or shared without accidentally transferring or overwriting a user's clubs and designs.
+
+## Proposed folder layout
+
+```text
+KitStudioLib/
+  manifest.json
+  catalogue.json
+  Images/
+    Garments/<asset-id>/<original-filename>
+    Badges/<asset-id>/<original-filename>
+    Sponsors/<asset-id>/<original-filename>
+    Backgrounds/<asset-id>/<original-filename>
+    Other/<asset-id>/<original-filename>
+  Thumbnails/
+    <asset-id>.webp
+```
+
+## Catalogue file shape
+
+The proposed version-1 catalogue is UTF-8 JSON:
+
+```json
+{
+  "format": "clubkitstudio-garment-catalogue",
+  "formatVersion": 1,
+  "catalogueId": "stable-catalogue-uuid",
+  "createdAt": "ISO-8601 timestamp",
+  "updatedAt": "ISO-8601 timestamp",
+  "garments": [
+    {
+      "id": "stable-garment-id",
+      "name": "Example Match Shirt",
+      "description": "",
+      "category": "Shirts",
+      "tags": [],
+      "variants": [
+        {
+          "id": "stable-variant-id",
+          "name": "Red",
+          "imageAssetId": "asset-id-from-manifest",
+          "originalFilename": "Example-Shirt-Red.png"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The shape is a starting contract, not an instruction to add every optional field immediately. Existing garment and variant IDs should be retained when exporting current records. Existing filename-derived colour naming must remain unchanged; editable display names must remain separate from original source filenames.
+
+## Image-to-catalogue relationships
+
+- A garment catalogue item has a stable garment ID.
+- Each colour/variant has its own stable variant ID.
+- Each variant points to its original image through `imageAssetId`, which must match an asset ID in `manifest.json`.
+- Additional views (front, back, side, detail) can later be represented as named image roles, each referencing an asset ID. Do not infer view roles from filenames alone.
+- The original filename is retained for traceability and existing colour-name parsing, but the asset ID is the authoritative relationship.
+- Do not store absolute paths such as `D:\\KitStudioLib\\...` in portable catalogue data. Resolve the manifest's safe relative path against whichever library folder is currently selected.
+
+## Sponsor, badge, and background relationships
+
+Sponsor logos, club badges, and generated club backgrounds are stored in the image inventory under their respective categories. Their current club records retain asset IDs and the existing image data needed by the app.
+
+These are not global garment catalogue entries. Club/project transfer should later package the relevant club metadata and referenced assets as a separate operation.
+
+## Import/export safety
+
+- Validate both format identifiers and supported versions before reading.
+- Validate every referenced asset ID against the manifest.
+- Validate safe relative paths, file presence, byte size, and SHA-256 before accepting assets.
+- Show a preview of garments, variants, missing references, duplicates, and conflicts before import.
+- Imports are additive by default. Never silently replace a garment, variant, image, club, or project with a matching display name.
+- Preserve stable IDs when copying an unchanged catalogue. Resolve ID conflicts explicitly when combining catalogues.
+- Keep original image bytes and filenames unchanged.
+- Never delete unreferenced images automatically; report them for review.
+- Do not change IndexedDB schema/version or existing backup/restore formats as part of the first catalogue implementation. Add migration only after a dry-run, backup, rollback plan, and regression tests.
+
+## Implementation sequence
+
+1. Complete saving all image categories to the library and keep stable asset references in current records.
+2. Verify the original image bytes, manifest entries, and references for garments, badges, sponsors, and generated backgrounds.
+3. Build catalogue export from existing garment/variant records into `catalogue.json`.
+4. Build a non-destructive catalogue preview/import flow that resolves variant image IDs against the library manifest.
+5. Test a genuinely fresh app installation using only a copied library folder; confirm it can rebuild the garment catalogue without relying on the old IndexedDB database.
