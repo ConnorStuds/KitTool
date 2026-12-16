@@ -139,7 +139,23 @@ Current note:
 - Consider privacy, consent, data minimisation, and retention when the idea is revisited.
 - This is a future idea only. Do not add tracking or analytics to the current desktop app.
 
-## 8. Current priority and next-session guidance
+## 8. Agreed final-delivery target — standalone Windows installer
+
+The user has explicitly agreed that the finished product should be delivered as a standalone Windows application. A person using the installer on a clean Windows PC must not need Node.js, npm, VS Code, GitHub Desktop, or other development tools.
+
+Planning requirements:
+- Package the Electron app, built Vite renderer, main/preload processes, runtime dependencies, required resources, and native modules (including Sharp) into a Windows installer.
+- Inspect the existing `electron-builder` dependency/configuration and use a single clear packaging route. Check whether `electron-winstaller` is actually used before retaining or removing it.
+- Provide a normal install/launch experience (Start menu and preferably desktop shortcut); keep development commands separate from end-user use.
+- Keep the portable image library outside the application installation. Install, upgrade, repair, and uninstall must not silently overwrite or delete the user's library.
+- Test on a clean Windows PC/environment with no Node.js/npm or development tools installed. Verify launch, key app workflows, image processing, portable-library access, upgrade/reinstall, uninstall, paths with spaces, and libraries on another drive.
+- Consider code signing and SmartScreen behaviour before public distribution; keep signing secrets out of the repository.
+- Define versioning and a repeatable installer/release process.
+- Do not claim the standalone build works until the clean-PC installation and regression checks have actually passed.
+
+No packaging implementation has started yet. Full checklist and release considerations: `docs/STANDALONE_RELEASE_PLAN.md`. This is a final-delivery workstream, not permission to start implementation immediately.
+
+## 9. Current priority and next-session guidance
 
 - No new coding task is currently authorised.
 - User is using the app and collecting QOL ideas.
