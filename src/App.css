@@ -40,7 +40,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #111317;
+  background: #11190f;
+  background-image: radial-gradient(ellipse 78% 48% at 50% 0%, rgba(181, 204, 70, 0.16) 0%, rgba(112, 143, 43, 0.09) 34%, rgba(16, 25, 15, 0) 76%);
   color: #f2f3f5;
 }
 
@@ -51,7 +52,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 25px;
-  background: #191c21;
+  background: rgba(22, 31, 18, 0.96);
+  box-shadow: 0 8px 34px rgba(181, 204, 70, 0.055);
   border-bottom: 1px solid #2a2e35;
   z-index: 5;
 }
@@ -189,7 +191,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #191c21;
+  background: #151e13;
   transition: width 180ms ease, flex-basis 180ms ease;
   overflow: hidden;
 }
@@ -451,7 +453,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #111317;
+  background: #11190f;
+  background-image: radial-gradient(ellipse 92% 40% at 50% 0%, rgba(181, 204, 70, 0.075), transparent 78%);
 }
 
 .workspace-toolbar {
@@ -463,7 +466,8 @@
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid #282d34;
-  background: #171a1f;
+  background: rgba(24, 34, 19, 0.94);
+  box-shadow: 0 7px 28px rgba(181, 204, 70, 0.045);
 }
 
 .breadcrumb {
@@ -777,7 +781,7 @@
   justify-content: space-between;
   gap: 12px;
   border-top: 1px solid #2a2e35;
-  background: #191c21;
+  background: #151e13;
 }
 
 .bottom-status {
