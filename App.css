@@ -4404,6 +4404,11 @@ textarea:focus {
   align-items: center;
 }
 
+/* Raise the left Page 1 title block to align with NEW CLUB on the right. */
+.workflow-club-top .workflow-club-intro > div {
+  transform: translateY(-12px);
+}
+
 .workflow-club-top > .workflow-create-panel {
   flex-direction: column;
   align-items: stretch;
