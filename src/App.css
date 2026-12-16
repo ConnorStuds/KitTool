@@ -6260,8 +6260,11 @@ small,
 }
 
 
-/* Keep Project controls on the right, clear of the centred wordmark. */
+/* Anchor the Project controls in the former Studio version-label position. */
 .topbar-right {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  right: 25px;
   z-index: 2;
+  transform: translateY(-50%);
 }
