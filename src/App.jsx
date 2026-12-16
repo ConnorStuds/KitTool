@@ -4668,6 +4668,18 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
+                  <button
+                    type="button"
+                    key={activeClubId || 'no-active-club'}
+                    className="workflow-primary-button workflow-continue-button workflow-garment-continue workflow-page-one-continue-hidden"
+                    disabled={!activeClub}
+                    onClick={continueToGarments}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                  >
+                    <span className="workflow-garment-continue-label">Continue<br />to garments</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
                 <div className="workflow-club-list-scroll">
                   {filteredClubs.length ? (
