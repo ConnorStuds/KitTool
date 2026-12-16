@@ -136,11 +136,23 @@
 }
 
 .library-health-indicator {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #9299a3;
+  font: inherit;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.2px;
   white-space: nowrap;
+}
+
+.library-health-indicator:disabled {
+  cursor: default;
+}
+
+.library-health-error:not(:disabled) {
+  cursor: pointer;
 }
 
 .library-health-working .library-health-dot {
