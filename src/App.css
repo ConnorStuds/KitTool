@@ -240,7 +240,7 @@
   border: 1px solid #363c31;
   border-radius: 6px;
   background: #242820;
-  color: #c9dfb5;
+  color: #d8dce1;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -358,7 +358,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #d5edc0;
+  color: #e8eaed;
   text-align: left;
   cursor: pointer;
 }
@@ -400,7 +400,7 @@
 
 .library-item-copy strong {
   overflow: hidden;
-  color: #d4ecbf;
+  color: #e6e9ed;
   font-size: 11px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -486,7 +486,7 @@
 
 .breadcrumb strong {
   overflow: hidden;
-  color: #c9e0b5;
+  color: #d9dde2;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0;
@@ -592,7 +592,7 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #d3ebbf;
+  color: #e5e8ec;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -674,7 +674,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #d4ebbf;
+  background: #e9e9e9;
   box-shadow: 0 12px 45px #0006;
   transition: transform 120ms ease-out;
 }
@@ -709,7 +709,7 @@
   align-items: center;
   justify-content: center;
   padding: 25px;
-  background: #d4ebbf;
+  background: #e9e9e9;
   color: #343a2f;
   text-align: center;
   pointer-events: none;
@@ -817,7 +817,7 @@
 .export-secondary {
   border: 1px solid #3b4236;
   background: #272b23;
-  color: #cfe6ba;
+  color: #e0e3e7;
 }
 
 .export-secondary:hover:not(:disabled) {
@@ -864,7 +864,7 @@
 }
 
 .upload-card-copy strong {
-  color: #d1e8bc;
+  color: #e2e5e9;
   font-size: 10px;
 }
 
@@ -891,7 +891,7 @@
   padding: 0 9px;
   border: 1px solid #454d3f;
   background: #2d3229;
-  color: #d3eabe;
+  color: #e4e7eb;
   font-size: 9px;
   font-weight: 750;
 }
@@ -950,7 +950,7 @@
 .sponsor-row span {
   flex: 1;
   overflow: hidden;
-  color: #c6dcb2;
+  color: #d5d9df;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -999,7 +999,7 @@
 }
 
 .upload-dropzone strong {
-  color: #cce3b8;
+  color: #dce0e5;
   font-size: 10px;
 }
 
@@ -1066,7 +1066,7 @@
   border: 1px solid #3b4235;
   border-radius: 5px;
   background: #22261f;
-  color: #d4ecbf;
+  color: #e6e9ed;
   font-size: 10px;
 }
 
@@ -1075,7 +1075,7 @@
   align-items: center;
   gap: 7px;
   margin-top: 3px;
-  color: #c4dab1;
+  color: #d2d7de;
   font-size: 10px;
   font-weight: 700;
 }
@@ -1599,7 +1599,7 @@ select {
 
 .export-primary:hover:not(:disabled),
 .export-button:not(.export-secondary):hover:not(:disabled) {
-  background: #cee4b9;
+  background: #dfe2e5;
   border-color: #b5cc46;
 }
 
@@ -2005,7 +2005,7 @@ select {
   border: 1px solid #596350;
   border-radius: 5px;
   background: #272b23;
-  color: #c9e0b5;
+  color: #d9dde2;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -2078,7 +2078,7 @@ select {
   border: 1px solid #606a56;
   border-radius: 4px;
   background: #2b3027;
-  color: #c8deb4;
+  color: #d7dce1;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -2192,7 +2192,7 @@ textarea:focus {
   border-left: 1px solid #474e40;
   border-radius: 0;
   background: #272b23;
-  color: #c9e0b5;
+  color: #d9dde2;
   font-size: 21px;
   font-weight: 400;
   letter-spacing: 0;
@@ -2278,7 +2278,7 @@ textarea:focus {
   border-top: 1px solid #3d4437;
   border-radius: 0 0 9px 9px;
   background: #2b3027;
-  color: #c8deb4;
+  color: #d7dce1;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -2352,7 +2352,7 @@ textarea:focus {
   border-top: 1px solid #3d4437;
   border-radius: 0 0 9px 9px;
   background: #2b3027;
-  color: #c8deb4;
+  color: #d7dce1;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -2906,7 +2906,7 @@ textarea:focus {
   border: 1px solid #3e4538;
   border-radius: 5px;
   background: #272b23;
-  color: #cfe6bb;
+  color: #e0e4e8;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -3235,7 +3235,7 @@ textarea:focus {
 .workflow-secondary-button {
   border-color: #474f40;
   background: #272b23;
-  color: #c9e0b5;
+  color: #d9dde2;
 }
 
 .workflow-secondary-button:hover:not(:disabled) {
@@ -3445,7 +3445,7 @@ textarea:focus {
 }
 
 .workflow-empty strong {
-  color: #c9e0b5;
+  color: #d9dde2;
   font-size: 13px;
 }
 
@@ -3616,7 +3616,7 @@ textarea:focus {
   border: 1px solid #4f5747;
   border-radius: 5px;
   background: #292d25;
-  color: #c3d8b0;
+  color: #d0d6dd;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -3669,7 +3669,7 @@ textarea:focus {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #d0e7bc;
+  color: #e1e5e9;
   font-size: 10px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -3923,7 +3923,7 @@ textarea:focus {
 .workflow-colour-copy strong {
   min-width: 0;
   overflow: hidden;
-  color: #d0e7bc;
+  color: #e1e5e9;
   font-size: 11px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -4289,7 +4289,7 @@ textarea:focus {
   border: 1px solid #474f40;
   border-radius: 5px;
   background: #272b23;
-  color: #d1e8bc;
+  color: #e2e5e9;
   font-size: 10px;
   font-weight: 850;
   cursor: pointer;
@@ -5168,7 +5168,7 @@ textarea:focus {
   cursor: pointer;
 }
 .club-setup-colour-input code {
-  color: #c8deb4;
+  color: #d7dce1;
   font-size: 9px;
   font-weight: 800;
 }
@@ -5362,7 +5362,7 @@ textarea:focus {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 50%;
-  background: rgba(11, 16, 19, 0.72);
+  background: rgba(7, 13, 6, 0.72);
   color: #d8e78c;
   font-size: 38px;
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
@@ -5401,7 +5401,7 @@ textarea:focus {
   padding: 5px 8px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 4px;
-  background: rgba(10, 14, 18, 0.5);
+  background: rgba(8, 14, 7, 0.5);
   color: rgba(255, 255, 255, 0.65);
   font-size: 9px;
 }
@@ -5563,7 +5563,7 @@ textarea:focus {
   border: 1px solid #3e4538;
   border-radius: 5px;
   background: #272b23;
-  color: #cfe6bb;
+  color: #e0e4e8;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -5609,7 +5609,7 @@ textarea:focus {
   padding: 0 10px;
   border-color: transparent;
   background: transparent;
-  color: #cfe6bb;
+  color: #e0e4e8;
   font-size: 10px;
 }
 .project-actions-menu .project-action-button:hover:not(:disabled) {
@@ -5811,7 +5811,7 @@ textarea:focus {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #d4ebbf;
+  color: #e9e9e9;
   font-size: 11px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -5993,7 +5993,7 @@ textarea:focus {
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  color: #d0e7bc;
+  color: #e1e5e9;
   font-size: 10px;
   font-weight: 750;
   line-height: 1.25;
@@ -6028,7 +6028,7 @@ textarea:focus {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #d0e7bc;
+  color: #e1e5e9;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6104,7 +6104,7 @@ textarea:focus {
 .library-health-hover-menu button {
   width: 100%; display: flex; justify-content: space-between; align-items: center;
   gap: 12px; padding: 8px 9px; border: 0; border-radius: 4px;
-  background: transparent; color: #cfe6bb; font-size: 10px; text-align: left; cursor: pointer;
+  background: transparent; color: #e0e4e8; font-size: 10px; text-align: left; cursor: pointer;
 }
 .library-health-hover-menu button:hover { background: #31362c; color: #b5cc46; }
 .library-health-hover-menu button span { color: #e45b62; font-weight: 800; }
@@ -6125,7 +6125,7 @@ textarea:focus {
 .library-log-heading h2 { margin: 5px 0 0; color: #eef1f3; font-size: 18px; }
 .library-log-heading > button {
   width: 30px; height: 30px; border: 1px solid #3e4538; border-radius: 5px;
-  background: #272b23; color: #cde3b9; font-size: 20px; cursor: pointer;
+  background: #272b23; color: #dce1e6; font-size: 20px; cursor: pointer;
 }
 .library-log-list { min-height: 0; overflow: auto; padding: 12px 18px; }
 .library-log-entry { padding: 11px 2px; border-bottom: 1px solid #33392e; }
@@ -6143,7 +6143,7 @@ textarea:focus {
 }
 .library-log-actions button {
   min-height: 32px; padding: 0 12px; border: 1px solid #3e4538; border-radius: 5px;
-  background: #272b23; color: #cfe6bb; font-size: 10px; font-weight: 700; cursor: pointer;
+  background: #272b23; color: #e0e4e8; font-size: 10px; font-weight: 700; cursor: pointer;
 }
 .library-log-actions button:hover:not(:disabled) { border-color: #b5cc46; color: #b5cc46; }
 .library-log-actions button:disabled { opacity: 0.55; cursor: default; }
