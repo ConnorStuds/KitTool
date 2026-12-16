@@ -4261,6 +4261,7 @@ function App() {
                 <span className="project-action-icon">↑</span>
                 <span>Restore</span>
               </button>
+              <div className="project-actions-version">STUDIO 1.4</div>
             </div>
           </details>
           <input
@@ -4274,7 +4275,7 @@ function App() {
             }}
             aria-label="Choose a project backup to restore"
           />
-          <span className="version-label">STUDIO 1.4</span>
+          
         </div>
       </header>
 
