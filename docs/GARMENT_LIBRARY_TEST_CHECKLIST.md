@@ -40,3 +40,13 @@ Do not delete unlinked library files during testing. No migration or destructive
 - [ ] Replace the badge and confirm the new badge is linked to the club; the previous library asset is retained.
 - [ ] Remove the badge and confirm it disappears from the club; the library asset is retained (no automatic deletion).
 - [ ] With a disposable test library, make the folder unavailable and confirm the badge upload reports an error without replacing the current draft badge.
+
+
+## Library integrity verification
+
+- [ ] With a library containing known-good uploads, open Project → Verify image library.
+- [ ] Confirm the result reports all manifest assets as verified.
+- [ ] In a disposable test library, rename one asset file and run verification; confirm it reports a missing file without changing anything.
+- [ ] In a disposable test library, alter a copy of an asset without changing its manifest entry; confirm verification reports a size or hash mismatch.
+- [ ] In a disposable test library, copy identical file bytes into a second asset entry with a different ID; confirm verification reports duplicate content for review, not an automatic deletion.
+- [ ] Confirm verification never changes the manifest, renames files, or deletes files.
