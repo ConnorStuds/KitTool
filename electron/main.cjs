@@ -185,7 +185,7 @@ async function verifyLibraryIntegrity(rootPath) {
         typeof relativePath !== 'string'
         || !relativePath
         || path.posix.isAbsolute(relativePath)
-        || relativePath.includes('\\\\')
+        || relativePath.includes('\\')
       ) {
         results.push({ id: asset?.id || null, filename: asset?.originalFilename || null, status: 'invalid-path' });
         continue;
