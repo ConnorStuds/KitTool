@@ -41,7 +41,6 @@
   flex-direction: column;
   overflow: hidden;
   background: #11190f;
-  background-image: radial-gradient(ellipse 78% 48% at 50% 0%, rgba(181, 204, 70, 0.16) 0%, rgba(112, 143, 43, 0.09) 34%, rgba(16, 25, 15, 0) 76%);
   color: #f2f3f5;
 }
 
@@ -54,7 +53,7 @@
   padding: 0 25px;
   background: rgba(22, 31, 18, 0.96);
   box-shadow: 0 8px 34px rgba(181, 204, 70, 0.055);
-  border-bottom: 1px solid #2a2e35;
+  border-bottom: 1px solid #34432a;
   z-index: 5;
 }
 
@@ -191,19 +190,19 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #151e13;
+  background: #172116;
   transition: width 180ms ease, flex-basis 180ms ease;
   overflow: hidden;
 }
 
 .sidebar-left {
-  border-right: 1px solid #2b2f36;
+  border-right: 1px solid #34432a;
 }
 
 .sidebar-right {
   flex: 0 0 320px;
   width: 320px;
-  border-left: 1px solid #2b2f36;
+  border-left: 1px solid #34432a;
 }
 
 .sidebar.collapsed {
@@ -240,7 +239,7 @@
   flex: 0 0 29px;
   border: 1px solid #353a43;
   border-radius: 6px;
-  background: #22262d;
+  background: #26311f;
   color: #d8dce1;
   font-size: 22px;
   line-height: 1;
@@ -268,11 +267,11 @@
 }
 
 .sidebar-content::-webkit-scrollbar-track {
-  background: #191c21;
+  background: #1c2618;
 }
 
 .sidebar-content::-webkit-scrollbar-thumb {
-  background: #3b414b;
+  background: #404b34;
   border-radius: 8px;
 }
 
@@ -299,7 +298,7 @@
 .count-pill {
   padding: 3px 7px;
   border-radius: 20px;
-  background: #2a2e35;
+  background: #303b27;
   color: #b6bdc6;
   font-size: 10px;
   font-weight: 800;
@@ -315,7 +314,7 @@
   min-width: 0;
   height: 35px;
   padding: 0 10px;
-  background: #111419;
+  background: #141c11;
   border: 1px solid #343a43;
   border-radius: 5px;
   color: #f2f3f5;
@@ -365,7 +364,7 @@
 }
 
 .library-item:hover {
-  background: #22262d;
+  background: #26311f;
 }
 
 .library-item.selected {
@@ -421,7 +420,7 @@
 .sidebar-divider {
   height: 1px;
   margin: 21px 0;
-  background: #2d323a;
+  background: #323d29;
 }
 
 .empty-message {
@@ -454,7 +453,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #11190f;
-  background-image: radial-gradient(ellipse 92% 40% at 50% 0%, rgba(181, 204, 70, 0.075), transparent 78%);
+  background-image: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.06) 44%, rgba(17, 25, 15, 0) 82%);
 }
 
 .workspace-toolbar {
@@ -511,7 +510,7 @@
   gap: 7px;
   border: 1px solid #343a43;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
   color: #c7cbd1;
   font-size: 10px;
   cursor: pointer;
@@ -580,7 +579,7 @@
   padding: 2px;
   border: 1px solid #343a43;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .zoom-button {
@@ -598,7 +597,7 @@
 }
 
 .zoom-button:hover:not(:disabled) {
-  background: #343a43;
+  background: #39452e;
   color: white;
 }
 
@@ -622,7 +621,7 @@
 }
 
 .zoom-level:hover {
-  background: #343a43;
+  background: #39452e;
   color: white;
 }
 
@@ -637,7 +636,7 @@
   overscroll-behavior: contain;
   border: 1px solid #2d323a;
   border-radius: 9px;
-  background-color: #191d23;
+  background-color: #1c2618;
   background-image:
     linear-gradient(45deg, #20242a 25%, transparent 25%),
     linear-gradient(-45deg, #20242a 25%, transparent 25%),
@@ -659,7 +658,7 @@
 }
 
 .canvas-stage::-webkit-scrollbar-thumb {
-  background: #3b414b;
+  background: #404b34;
   border-radius: 8px;
 }
 
@@ -781,7 +780,7 @@
   justify-content: space-between;
   gap: 12px;
   border-top: 1px solid #2a2e35;
-  background: #151e13;
+  background: #172116;
 }
 
 .bottom-status {
@@ -815,7 +814,7 @@
 
 .export-secondary {
   border: 1px solid #3a404a;
-  background: #242830;
+  background: #293522;
   color: #e0e3e7;
 }
 
@@ -852,7 +851,7 @@
   gap: 8px;
   border: 1px solid #343a43;
   border-radius: 6px;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .upload-card-copy {
@@ -889,7 +888,7 @@
   height: 27px;
   padding: 0 9px;
   border: 1px solid #454b55;
-  background: #2c313a;
+  background: #313c28;
   color: #e4e7eb;
   font-size: 9px;
   font-weight: 750;
@@ -935,7 +934,7 @@
   gap: 9px;
   padding: 5px 7px;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .sponsor-row img {
@@ -982,13 +981,13 @@
   overflow: hidden;
   border: 1px dashed #555d68;
   border-radius: 7px;
-  background: #20242b;
+  background: #242f1e;
   cursor: pointer;
 }
 
 .upload-dropzone:hover {
   border-color: #b5cc46;
-  background: #25262c;
+  background: #2a3522;
 }
 
 .upload-plus {
@@ -1021,7 +1020,7 @@
   padding: 0 9px;
   border: 1px solid transparent;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
   color: #cbd0d7;
   text-align: left;
   font-size: 10px;
@@ -1064,7 +1063,7 @@
   padding: 0 9px;
   border: 1px solid #3a4049;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
   color: #e6e9ed;
   font-size: 10px;
 }
@@ -1127,7 +1126,7 @@
   padding: 12px;
   border: 1px solid #34373d;
   border-radius: 8px;
-  background: #17191e;
+  background: #192316;
 }
 
 .warp-panel-heading {
@@ -1259,36 +1258,36 @@
 
 /* Version 1.4 – clearer workspace hierarchy and preview-wheel zoom */
 .studio-shell {
-  background: #0b0d10;
+  background: #10170f;
 }
 
 .topbar {
-  background: linear-gradient(180deg, #191c21 0%, #14171b 100%);
+  background: linear-gradient(180deg, #1c2618 0%, #151e12 100%);
   border-bottom-color: #343941;
 }
 
 .version-label {
   border: 1px solid #454b55;
-  background: #242930;
+  background: #293522;
   color: #f0f1f3;
   letter-spacing: 0.12em;
 }
 
 .sidebar {
-  background: #171a1f;
+  background: #192316;
   border-color: #343a43;
 }
 
 .sidebar-left {
-  background: #15181d;
+  background: #172015;
 }
 
 .sidebar-right {
-  background: #191d23;
+  background: #1c2618;
 }
 
 .sidebar-heading {
-  background: linear-gradient(180deg, #20252c 0%, #1a1e24 100%);
+  background: linear-gradient(180deg, #25301f 0%, #1d2719 100%);
   border-bottom: 1px solid #343a43;
 }
 
@@ -1298,7 +1297,7 @@
 }
 
 .panel-section {
-  background: #1d2229;
+  background: #202b1b;
   border: 1px solid #303741;
   border-radius: 10px;
   padding: 12px;
@@ -1320,14 +1319,14 @@
 }
 
 .library-item:hover {
-  background: #282e36;
+  background: #2e3925;
   border-color: #414955;
 }
 
 .library-item.selected,
 .library-item.active,
 .library-item[aria-selected="true"] {
-  background: #242a32;
+  background: #293522;
   border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -1337,7 +1336,7 @@
 .small-upload-button,
 .warp-main-button {
   border: 1px solid #555e69;
-  background: #2b3139;
+  background: #303b27;
   color: #f5f5f6;
 }
 
@@ -1354,7 +1353,7 @@
 .zoom-button,
 .warp-action-button {
   border-color: #414852;
-  background: #242a31;
+  background: #293522;
   color: #e9ebee;
 }
 
@@ -1362,7 +1361,7 @@
 .icon-button:hover,
 .zoom-button:hover,
 .warp-action-button:hover {
-  background: #343b45;
+  background: #39452e;
   border-color: #68727f;
 }
 
@@ -1379,18 +1378,18 @@ select:focus-visible {
 }
 
 .workspace {
-  background: #101317;
+  background: #121a10;
 }
 
 .workspace-toolbar {
-  background: #171b20;
+  background: #1a2417;
   border-bottom: 1px solid #303740;
 }
 
 .preview-area {
   background:
     radial-gradient(ellipse at 50% 42%, rgba(72, 80, 91, 0.17), transparent 62%),
-    #101317;
+    #121a10;
 }
 
 .preview-heading h1 {
@@ -1398,7 +1397,7 @@ select:focus-visible {
 }
 
 .canvas-stage {
-  background-color: #0b0e12;
+  background-color: #11190f;
   background-image:
     linear-gradient(45deg, #151a20 25%, transparent 25%),
     linear-gradient(-45deg, #151a20 25%, transparent 25%),
@@ -1443,7 +1442,7 @@ select:focus-visible {
 .variant-item.active,
 .variant-item[aria-selected="true"] {
   border-color: #c83e46;
-  background: #242a32;
+  background: #293522;
 }
 
 .field-label {
@@ -1454,7 +1453,7 @@ select:focus-visible {
 input,
 select {
   border-color: #424b56;
-  background-color: #11161c;
+  background-color: #141c11;
   color: #f0f2f4;
 }
 
@@ -1473,7 +1472,7 @@ select {
 .range-control input[type="range"]::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 999px;
-  background: #454c55;
+  background: #4a563a;
 }
 
 .range-control input[type="range"]::-webkit-slider-thumb {
@@ -1491,7 +1490,7 @@ select {
 .range-control input[type="range"]::-moz-range-track {
   height: 5px;
   border-radius: 999px;
-  background: #454c55;
+  background: #4a563a;
 }
 
 .range-control input[type="range"]::-moz-range-progress {
@@ -1517,19 +1516,19 @@ select {
 .warp-panel {
   border: 1px solid #414a55;
   border-radius: 10px;
-  background: #20262e;
+  background: #25301f;
 }
 
 .inspector-note {
   border-left: 3px solid #b5cc46;
-  background: #242a31;
+  background: #293522;
   padding: 10px 12px;
   border-radius: 0 8px 8px 0;
 }
 
 .export-secondary {
   border: 1px solid #59626e;
-  background: #272e36;
+  background: #2d3824;
   color: #f0f2f4;
 }
 
@@ -1547,7 +1546,7 @@ select {
 
 .remove-button:hover,
 .warp-off-button:hover {
-  background: #2b3038;
+  background: #303b27;
   border-color: #b94b54;
 }
 
@@ -1583,7 +1582,7 @@ select {
 .variant-item.selected,
 .variant-item.active,
 .variant-item[aria-selected="true"] {
-  background: #20242b;
+  background: #242f1e;
   border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -1597,7 +1596,7 @@ select {
 .zoom-button,
 .warp-action-button,
 .export-secondary {
-  background: #252a30;
+  background: #2a3522;
   border-color: #515963;
   color: #f3f4f5;
 }
@@ -1611,7 +1610,7 @@ select {
 .zoom-button:hover,
 .warp-action-button:hover,
 .export-secondary:hover {
-  background: #30363e;
+  background: #35402b;
   border-color: #b5cc46;
 }
 
@@ -1632,14 +1631,14 @@ select {
 .remove-button,
 .warp-off-button {
   border-color: #b5cc46;
-  background: #20242b;
+  background: #242f1e;
   color: #b5cc46;
 }
 
 .remove-button:hover,
 .warp-off-button:hover {
   border-color: #b5cc46;
-  background: #2b3038;
+  background: #303b27;
 }
 
 .inspector-note {
@@ -1649,7 +1648,7 @@ select {
 .upload-card:hover,
 .upload-dropzone:hover {
   border-color: #b5cc46;
-  background: #242a32;
+  background: #293522;
 }
 
 .range-control input[type="range"] {
@@ -1674,7 +1673,7 @@ select {
 }
 
 .remove-button:hover {
-  background: #2b3038;
+  background: #303b27;
   color: #b5cc46;
 }
 
@@ -1682,12 +1681,12 @@ select {
 .variant-item.active,
 .variant-item[aria-selected="true"] {
   border-color: #b5cc46;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .upload-card:hover,
 .upload-dropzone:hover {
-  background: #242a32;
+  background: #293522;
 }
 
 .inspector-accordion {
@@ -1808,7 +1807,7 @@ select {
 
 .garment-library-item.selected {
   border-color: #b5cc46;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .garment-select-button {
@@ -1821,7 +1820,7 @@ select {
 }
 
 .garment-library-item .library-item:hover {
-  background: #282e36;
+  background: #2e3925;
 }
 
 .library-delete-button,
@@ -1863,7 +1862,7 @@ select {
 
 .variant-library-item.selected {
   border-color: #b5cc46;
-  background: #20242b;
+  background: #242f1e;
 }
 
 .variant-library-item .variant-item {
@@ -1896,7 +1895,7 @@ select {
   padding: 0 10px;
   border: 1px solid #343a43;
   border-radius: 5px;
-  background: #111419;
+  background: #141c11;
   color: #f2f3f5;
   font-size: 11px;
 }
@@ -1979,7 +1978,7 @@ select {
   padding: 0 8px;
   border: 1px solid #3a414b;
   border-radius: 5px;
-  background: #111419;
+  background: #141c11;
   color: #f2f3f5;
   font-size: 10px;
   font-weight: 700;
@@ -2030,7 +2029,7 @@ select {
   padding: 8px 2px;
   border: 1px solid #59616b;
   border-radius: 5px;
-  background: #252a30;
+  background: #2a3522;
   color: #d9dde2;
   font-size: 8px;
   font-weight: 800;
@@ -2049,7 +2048,7 @@ select {
 }
 .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 .sidebar-left .sidebar-heading {
@@ -2103,7 +2102,7 @@ select {
   padding: 0 10px;
   border: 1px solid #606873;
   border-radius: 4px;
-  background: #292e35;
+  background: #2f3a26;
   color: #d7dbe0;
   font-size: 8px;
   font-weight: 800;
@@ -2147,7 +2146,7 @@ select {
 .variant-library-item.selected,
 .club-library-item.selected .club-select-button {
   border-color: #b5cc46 !important;
-  background: #20242b !important;
+  background: #242f1e !important;
   color: #f4f5f6;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -2217,7 +2216,7 @@ textarea:focus {
   border: 0;
   border-left: 1px solid #454d57;
   border-radius: 0;
-  background: #252a30;
+  background: #2a3522;
   color: #d9dde2;
   font-size: 21px;
   font-weight: 400;
@@ -2243,7 +2242,7 @@ textarea:focus {
 
 .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 
@@ -2269,7 +2268,7 @@ textarea:focus {
   padding: 0;
   border: 1px solid #59616b;
   border-radius: 6px;
-  background: #252a30;
+  background: #2a3522;
   font-size: 23px;
   line-height: 1;
   writing-mode: horizontal-tb;
@@ -2279,7 +2278,7 @@ textarea:focus {
 .sidebar-left.collapsed .edge-collapse-button:hover,
 .sidebar-right.collapsed .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 
@@ -2303,7 +2302,7 @@ textarea:focus {
   border: 0;
   border-top: 1px solid #3b424c;
   border-radius: 0 0 9px 9px;
-  background: #292e35;
+  background: #2f3a26;
   color: #d7dbe0;
   font-size: 14px;
   font-weight: 500;
@@ -2377,7 +2376,7 @@ textarea:focus {
   border: 0;
   border-top: 1px solid #3b424c;
   border-radius: 0 0 9px 9px;
-  background: #292e35;
+  background: #2f3a26;
   color: #d7dbe0;
   font-size: 14px;
   font-weight: 500;
@@ -2492,7 +2491,7 @@ textarea:focus {
   padding: 0 12px;
   border: 1px solid #b5cc46;
   border-radius: 5px;
-  background: #252a30;
+  background: #2a3522;
   color: #b5cc46;
   font-size: 10px;
   font-weight: 800;
@@ -2503,7 +2502,7 @@ textarea:focus {
 
 .export-batch:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 
@@ -2555,7 +2554,7 @@ textarea:focus {
   padding: 10px;
   border: 1px solid #3b424c;
   border-radius: 7px;
-  background: #171b20;
+  background: #1a2417;
 }
 
 .batch-export-heading {
@@ -2603,7 +2602,7 @@ textarea:focus {
   padding: 0 6px;
   border: 1px solid #3a414b;
   border-radius: 5px;
-  background: #111419;
+  background: #141c11;
   color: #f2f3f5;
   font-size: 9px;
   font-weight: 700;
@@ -2628,7 +2627,7 @@ textarea:focus {
   margin: 0;
   border: 1px solid #67717e;
   border-radius: 3px;
-  background: #11151a;
+  background: #141c11;
   cursor: pointer;
 }
 
@@ -2700,7 +2699,7 @@ textarea:focus {
   padding: 11px;
   border: 1px solid #343a43;
   border-radius: 7px;
-  background: #171b20;
+  background: #1a2417;
 }
 
 .layout-presets-heading {
@@ -2738,7 +2737,7 @@ textarea:focus {
   padding: 0 8px;
   border: 1px solid #3a414b;
   border-radius: 5px;
-  background: #111419;
+  background: #141c11;
   color: #f2f3f5;
   font-size: 9px;
 }
@@ -2758,7 +2757,7 @@ textarea:focus {
   padding: 0 9px;
   border: 1px solid #b5cc46;
   border-radius: 5px;
-  background: #252a30;
+  background: #2a3522;
   color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
@@ -2768,7 +2767,7 @@ textarea:focus {
 
 .layout-preset-save-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 
@@ -2806,7 +2805,7 @@ textarea:focus {
   padding: 6px 8px;
   border: 1px solid #3a414b;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
   color: #eef0f2;
   text-align: left;
   cursor: pointer;
@@ -2838,7 +2837,7 @@ textarea:focus {
   width: 31px;
   border: 1px solid #3a414b;
   border-radius: 5px;
-  background: #20242b;
+  background: #242f1e;
   color: #a8b0ba;
   font-size: 17px;
   cursor: pointer;
@@ -2870,7 +2869,7 @@ textarea:focus {
   padding: 0 5px;
   border: 1px solid #3a414b;
   border-radius: 4px;
-  background: #111419;
+  background: #141c11;
   color: #f2f3f5;
   font-size: 10px;
   font-weight: 800;
@@ -2931,7 +2930,7 @@ textarea:focus {
   padding: 0 9px;
   border: 1px solid #3c444e;
   border-radius: 5px;
-  background: #242a31;
+  background: #293522;
   color: #e0e4e8;
   font-size: 9px;
   font-weight: 800;
@@ -2942,7 +2941,7 @@ textarea:focus {
 
 .project-action-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 
@@ -2963,7 +2962,7 @@ textarea:focus {
 
 .project-save-button {
   border-color: #b5cc46;
-  background: #252a30;
+  background: #2a3522;
   color: #b5cc46;
 }
 
@@ -3068,7 +3067,7 @@ textarea:focus {
   padding: 0;
   border: 1px solid #3a414b;
   border-radius: 4px;
-  background: #20242b;
+  background: #242f1e;
   color: #abb4bf;
   font-size: 13px;
   cursor: pointer;
@@ -3121,7 +3120,7 @@ textarea:focus {
   padding: 5px;
   border-radius: inherit;
   object-fit: contain;
-  background: #171b20;
+  background: #1a2417;
 }
 
 /* Guided three-stage club shop workflow */
@@ -3133,8 +3132,8 @@ textarea:focus {
   justify-content: center;
   gap: 18px;
   padding: 0 24px;
-  border-bottom: 1px solid #2b3038;
-  background: #171a1f;
+  border-bottom: 1px solid #34432a;
+  background: #192416;
 }
 
 .workflow-step {
@@ -3171,7 +3170,7 @@ textarea:focus {
 
 .workflow-step.active {
   border-color: #b5cc46;
-  background: #242a32;
+  background: #293522;
   color: #b5cc46;
 }
 
@@ -3194,7 +3193,7 @@ textarea:focus {
 .workflow-step-line {
   width: clamp(22px, 5vw, 72px);
   height: 1px;
-  background: #3a414b;
+  background: #404b34;
 }
 
 .workflow-step-line.complete {
@@ -3209,8 +3208,7 @@ textarea:focus {
   overflow-y: auto;
   padding: clamp(22px, 4vw, 52px);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(181, 204, 70, 0.055), transparent 48%),
-    #111317;
+    radial-gradient(ellipse 88% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.065) 42%, rgba(17, 25, 15, 0) 82%), #11190f;
   scrollbar-width: thin;
   scrollbar-color: #3b414b #111317;
 }
@@ -3245,7 +3243,7 @@ textarea:focus {
   padding: 0 15px;
   border: 1px solid #b5cc46;
   border-radius: 6px;
-  background: #2b3038;
+  background: #303b27;
   color: #b5cc46;
   font-size: 11px;
   font-weight: 850;
@@ -3261,13 +3259,13 @@ textarea:focus {
 
 .workflow-secondary-button {
   border-color: #454d58;
-  background: #242a32;
+  background: #293522;
   color: #d8dde3;
 }
 
 .workflow-secondary-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #2b3038;
+  background: #303b27;
   color: #b5cc46;
 }
 
@@ -3290,7 +3288,7 @@ textarea:focus {
   min-width: 0;
   border: 1px solid #343b45;
   border-radius: 9px;
-  background: linear-gradient(145deg, #20252c, #191d23);
+  background: linear-gradient(145deg, #25301f, #1c2618);
   transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
 }
 
@@ -3301,7 +3299,7 @@ textarea:focus {
 
 .workflow-club-card.selected {
   border-color: #b5cc46;
-  background: linear-gradient(145deg, #2b3038, #1d2229);
+  background: linear-gradient(145deg, #303b27, #202b1b);
   box-shadow: 0 0 0 1px rgba(181, 204, 70, 0.12);
 }
 
@@ -3328,7 +3326,7 @@ textarea:focus {
   place-items: center;
   border: 1px solid #b5cc46;
   border-radius: 8px;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
   font-size: 21px;
   font-weight: 900;
@@ -3393,7 +3391,7 @@ textarea:focus {
 .workflow-card {
   border: 1px solid #303741;
   border-radius: 9px;
-  background: #1a1e24;
+  background: #1d2719;
 }
 
 .workflow-create-panel {
@@ -3440,7 +3438,7 @@ textarea:focus {
   border: 1px solid #414955;
   border-radius: 5px;
   outline: none;
-  background: #11151a;
+  background: #141c11;
   color: #eef1f3;
   font-size: 11px;
 }
@@ -3497,7 +3495,7 @@ textarea:focus {
   gap: 12px;
   border: 1px solid #3b414b;
   border-radius: 6px;
-  background: #171a1f;
+  background: #192316;
   color: #b5cc46;
   font-size: 10px;
 }
@@ -3534,7 +3532,7 @@ textarea:focus {
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 20px;
-  background: #292f37;
+  background: #2f3a26;
   color: #b8c0ca;
   font-size: 9px;
   font-weight: 800;
@@ -3578,12 +3576,12 @@ textarea:focus {
   padding: 7px;
   border: 1px solid #343b45;
   border-radius: 6px;
-  background: #20252c;
+  background: #25301f;
 }
 
 .workflow-garment-card.focused {
   border-color: #b5cc46;
-  background: #252a30;
+  background: #2a3522;
 }
 
 .workflow-garment-card.in-shop:not(.focused) {
@@ -3642,7 +3640,7 @@ textarea:focus {
   padding: 0 10px;
   border: 1px solid #4c5661;
   border-radius: 5px;
-  background: #262c34;
+  background: #2c3723;
   color: #d0d6dd;
   font-size: 9px;
   font-weight: 800;
@@ -3689,7 +3687,7 @@ textarea:focus {
   padding: 5px 6px;
   border: 1px solid #343b45;
   border-radius: 5px;
-  background: #20252c;
+  background: #25301f;
 }
 
 .workflow-variant-row > strong {
@@ -3764,7 +3762,7 @@ textarea:focus {
   box-sizing: border-box;
   overflow: hidden;
   border-color: #b5cc46;
-  background: #171b20;
+  background: #1a2417;
   color: #b5cc46;
 }
 .workflow-club-avatar img {
@@ -3795,7 +3793,7 @@ textarea:focus {
   border: 1px solid #414955;
   border-radius: 5px;
   outline: none;
-  background: #11151a;
+  background: #141c11;
   color: #eef1f3;
   font-size: 10px;
 }
@@ -3835,7 +3833,7 @@ textarea:focus {
   padding: 8px;
   border-color: #343b45;
   border-radius: 7px;
-  background: #20252c;
+  background: #25301f;
 }
 .workflow-garment-card.focused,
 .workflow-garment-card.in-shop:not(.focused) {
@@ -3860,7 +3858,7 @@ textarea:focus {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 5px;
-  background: #171b20;
+  background: #1a2417;
   color: #b5cc46;
   font-size: 25px;
 }
@@ -3922,7 +3920,7 @@ textarea:focus {
 }
 .workflow-variant-row.selected {
   border-color: #b5cc46;
-  background: #20242b;
+  background: #242f1e;
 }
 .workflow-colour-choice {
   min-width: 0;
@@ -3964,7 +3962,7 @@ textarea:focus {
   border: 1px solid #b5cc46;
   border-radius: 4px;
   outline: none;
-  background: #11151a;
+  background: #141c11;
   color: #f1f3f4;
   font-size: 10px;
 }
@@ -3979,7 +3977,7 @@ textarea:focus {
   padding: 0 7px;
   border: 1px solid #b5cc46;
   border-radius: 4px;
-  background: #252a30;
+  background: #2a3522;
   color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
@@ -3987,7 +3985,7 @@ textarea:focus {
 }
 .workflow-inline-cancel {
   border-color: #454d58;
-  background: #242a32;
+  background: #293522;
   color: #c8cdd4;
 }
 .workflow-inline-save:disabled {
@@ -4158,7 +4156,7 @@ textarea:focus {
     border: 1px solid #414955;
     border-radius: 5px;
     outline: none;
-    background: #11151a;
+    background: #141c11;
     color: #eef1f3;
     font-size: 10px;
   }
@@ -4315,7 +4313,7 @@ textarea:focus {
   padding: 0 9px;
   border: 1px solid #454d58;
   border-radius: 5px;
-  background: #242a32;
+  background: #293522;
   color: #e2e5e9;
   font-size: 10px;
   font-weight: 850;
@@ -4330,7 +4328,7 @@ textarea:focus {
 
 .badge-warp-toggle.enabled {
   border-color: #b5cc46;
-  background: #252a30;
+  background: #2a3522;
   color: #b5cc46;
 }
 
@@ -4467,7 +4465,7 @@ textarea:focus {
   padding: 20px 22px;
   border: 1px solid #303741;
   border-radius: 9px;
-  background: #1a1e24;
+  background: #1d2719;
 }
 .workflow-club-top > .workflow-page-heading {
   align-items: center;
@@ -4585,7 +4583,7 @@ textarea:focus {
   gap: 18px;
   padding: 9px 22px;
   border-top: 1px solid #2a2e35;
-  background: #191c21;
+  background: #1c2618;
 }
 .preview-export-title {
   color: #eef0f2;
@@ -4666,7 +4664,7 @@ textarea:focus {
   border: 1px solid #414955;
   border-radius: 5px;
   outline: none;
-  background: #11151a;
+  background: #141c11;
   color: #eef1f3;
   font-family: inherit;
   font-size: 11px;
@@ -4735,7 +4733,7 @@ textarea:focus {
 .range-control input[type="range"]::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 999px;
-  background: #454c55;
+  background: #4a563a;
 }
 .range-control input[type="range"]::-webkit-slider-thumb {
   background: var(--range-accent, #b5cc46);
@@ -4744,7 +4742,7 @@ textarea:focus {
 .range-control input[type="range"]::-moz-range-track {
   height: 5px;
   border-radius: 999px;
-  background: #454c55;
+  background: #4a563a;
 }
 .range-control input[type="range"]::-moz-range-progress {
   height: 5px;
@@ -4811,12 +4809,12 @@ textarea:focus {
     to right,
     var(--range-accent) 0%,
     var(--range-accent) var(--range-progress, 0%),
-    #454c55 var(--range-progress, 0%),
-    #454c55 100%
+    #4a563a var(--range-progress, 0%),
+    #4a563a 100%
   ) !important;
 }
 .range-control[class*="range-"] input[type="range"]::-moz-range-track {
-  background: #454c55 !important;
+  background: #4a563a !important;
 }
 .range-control[class*="range-"] input[type="range"]::-moz-range-progress {
   background: var(--range-accent) !important;
@@ -4851,7 +4849,7 @@ textarea:focus {
   overflow-y: auto;
   padding: 24px clamp(16px, 3vw, 42px) 34px;
   box-sizing: border-box;
-  background: #11151a;
+  background: #11190f;
 }
 .club-setup-header {
   width: 100%;
@@ -4897,7 +4895,7 @@ textarea:focus {
   padding: 20px;
   border: 1px solid #303741;
   border-radius: 9px;
-  background: #1a1e24;
+  background: #1d2719;
 }
 .club-setup-card-heading {
   display: flex;
@@ -4952,7 +4950,7 @@ textarea:focus {
   border: 1px solid #414955;
   border-radius: 5px;
   outline: none;
-  background: #11151a;
+  background: #141c11;
   color: #eef1f3;
   font: inherit;
   font-size: 12px;
@@ -4982,7 +4980,7 @@ textarea:focus {
   overflow: hidden;
   border: 1px dashed #4b5562;
   border-radius: 7px;
-  background: #141920;
+  background: #172015;
   cursor: pointer;
 }
 .club-setup-upload-card:hover {
@@ -5087,14 +5085,14 @@ textarea:focus {
   padding: 6px;
   border: 1px solid #323a44;
   border-radius: 6px;
-  background: #151a20;
+  background: #172015;
 }
 .club-setup-sponsor-row img {
   width: 43px;
   height: 36px;
   object-fit: contain;
   border-radius: 4px;
-  background: #20262d;
+  background: #25301f;
 }
 .club-setup-sponsor-row input {
   width: 100%;
@@ -5138,7 +5136,7 @@ textarea:focus {
   padding: 12px;
   border: 1px solid #343d47;
   border-radius: 7px;
-  background: #151a20;
+  background: #172015;
 }
 .club-setup-kit-heading {
   display: grid;
@@ -5153,7 +5151,7 @@ textarea:focus {
   display: grid;
   place-items: center;
   border-radius: 5px;
-  background: #2a3038;
+  background: #303b27;
   color: #b5cc46;
   font-size: 10px;
   font-weight: 900;
@@ -5183,7 +5181,7 @@ textarea:focus {
   padding: 4px 8px;
   border: 1px solid #343d47;
   border-radius: 5px;
-  background: #11151a;
+  background: #141c11;
 }
 .club-setup-colour-input input[type="color"] {
   width: 31px;
@@ -5233,7 +5231,7 @@ textarea:focus {
   padding: 0 7px;
   border: 1px solid #45505c;
   border-radius: 4px;
-  background: #20262d;
+  background: #25301f;
   color: #b8c0ca;
   font-size: 9px;
   font-weight: 800;
@@ -5258,7 +5256,7 @@ textarea:focus {
   min-height: 26px;
   border: 1px solid #454d58;
   border-radius: 4px;
-  background: #20262d;
+  background: #25301f;
   color: #aeb7c1;
   font-size: 9px;
   font-weight: 750;
@@ -5313,7 +5311,7 @@ textarea:focus {
   padding: 18px;
   border: 1px solid #303741;
   border-radius: 10px;
-  background: linear-gradient(160deg, #1c2229, #151a20);
+  background: linear-gradient(160deg, #202b1b, #172015);
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
 }
 .club-brand-preview-heading {
@@ -5350,7 +5348,7 @@ textarea:focus {
   border-radius: 8px;
   background:
     radial-gradient(circle at 78% 15%, rgba(181, 204, 70, 0.2), transparent 37%),
-    linear-gradient(135deg, #303a32, #182126 60%, #11151a);
+    linear-gradient(135deg, #303a32, #182126 60%, #141c11);
   background-position: center;
   background-size: cover;
 }
@@ -5360,7 +5358,7 @@ textarea:focus {
   min-height: 0;
   aspect-ratio: 1 / 1;
   padding: 0;
-  background: #171d22;
+  background: #1a2417;
 }
 .club-brand-preview-canvas {
   display: block;
@@ -5589,7 +5587,7 @@ textarea:focus {
   padding: 0 10px;
   border: 1px solid #3c444e;
   border-radius: 5px;
-  background: #242a31;
+  background: #293522;
   color: #e0e4e8;
   font-size: 9px;
   font-weight: 800;
@@ -5603,7 +5601,7 @@ textarea:focus {
 .project-actions-trigger:hover,
 .project-actions[open] > .project-actions-trigger {
   border-color: #b5cc46;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 .project-actions-trigger:focus-visible {
@@ -5626,7 +5624,7 @@ textarea:focus {
   padding: 6px;
   border: 1px solid #3c444e;
   border-radius: 7px;
-  background: #1b2026;
+  background: #202b1b;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 .project-actions-menu .project-action-button {
@@ -5641,7 +5639,7 @@ textarea:focus {
 }
 .project-actions-menu .project-action-button:hover:not(:disabled) {
   border-color: #3c444e;
-  background: #30353d;
+  background: #35402b;
   color: #b5cc46;
 }
 .project-actions-menu .project-save-button {
@@ -5689,7 +5687,7 @@ textarea:focus {
   padding: 8px 18px;
   gap: 10px;
   border-color: #454d58;
-  background: #242a32;
+  background: #293522;
   color: #929ba6;
   font-size: 13px;
   font-weight: 850;
@@ -5700,7 +5698,7 @@ textarea:focus {
 .workflow-continue-button:disabled,
 .workflow-garment-continue:disabled {
   border-color: #454d58;
-  background: #242a32;
+  background: #293522;
   color: #929ba6;
   opacity: 1;
 }
@@ -5751,7 +5749,7 @@ textarea:focus {
   padding: 5px 9px;
   border: 1px solid #414955;
   border-radius: 5px;
-  background: #1b2027;
+  background: #202b1b;
   color: #aeb6c0;
   font-size: 10px;
   font-weight: 750;
@@ -5767,7 +5765,7 @@ textarea:focus {
   padding: 10px;
   border: 1px solid #343d48;
   border-radius: 7px;
-  background: #151a20;
+  background: #172015;
 }
 .workflow-garment-edit-heading,
 .workflow-garment-edit-actions {
@@ -5809,7 +5807,7 @@ textarea:focus {
   padding: 4px 7px;
   border: 1px solid #2c343e;
   border-radius: 5px;
-  background: #1b2129;
+  background: #202b1b;
   cursor: pointer;
 }
 .workflow-garment-edit-item input {
@@ -5871,7 +5869,7 @@ textarea:focus {
 }
 .workflow-garment-delete-selected:disabled {
   border-color: #414955;
-  background: #222830;
+  background: #26311f;
   color: #68727e;
   cursor: not-allowed;
 }
@@ -5971,7 +5969,7 @@ textarea:focus {
   padding: 4px;
   border: 1px solid #343b45;
   border-radius: 6px;
-  background: #1b2027;
+  background: #202b1b;
   transition: border-color 120ms ease, background 120ms ease;
 }
 .workflow-garment-detail .workflow-variant-row.selected {
@@ -6049,7 +6047,7 @@ textarea:focus {
   padding: 4px 6px;
   border: 1px solid #2c343e;
   border-radius: 5px;
-  background: #1b2129;
+  background: #202b1b;
 }
 .workflow-variant-edit-item .workflow-garment-edit-name {
   min-width: 0;
@@ -6123,7 +6121,7 @@ textarea:focus {
 .library-health-hover-menu {
   position: absolute; z-index: 1200; top: calc(100% + 9px); right: 0;
   display: none; min-width: 150px; padding: 5px;
-  border: 1px solid #3c444e; border-radius: 6px; background: #1b2026;
+  border: 1px solid #3c444e; border-radius: 6px; background: #202b1b;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 .library-health-wrap:hover .library-health-hover-menu,
@@ -6133,7 +6131,7 @@ textarea:focus {
   gap: 12px; padding: 8px 9px; border: 0; border-radius: 4px;
   background: transparent; color: #e0e4e8; font-size: 10px; text-align: left; cursor: pointer;
 }
-.library-health-hover-menu button:hover { background: #30353d; color: #b5cc46; }
+.library-health-hover-menu button:hover { background: #35402b; color: #b5cc46; }
 .library-health-hover-menu button span { color: #e45b62; font-weight: 800; }
 .library-log-backdrop {
   position: fixed; z-index: 3000; inset: 0; display: grid; place-items: center;
@@ -6142,7 +6140,7 @@ textarea:focus {
 .library-log-panel {
   width: min(680px, 100%); max-height: min(78vh, 760px);
   display: flex; flex-direction: column; overflow: hidden;
-  border: 1px solid #3c444e; border-radius: 9px; background: #1b2026;
+  border: 1px solid #3c444e; border-radius: 9px; background: #202b1b;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
 }
 .library-log-heading {
@@ -6152,7 +6150,7 @@ textarea:focus {
 .library-log-heading h2 { margin: 5px 0 0; color: #eef1f3; font-size: 18px; }
 .library-log-heading > button {
   width: 30px; height: 30px; border: 1px solid #3c444e; border-radius: 5px;
-  background: #242a31; color: #dce1e6; font-size: 20px; cursor: pointer;
+  background: #293522; color: #dce1e6; font-size: 20px; cursor: pointer;
 }
 .library-log-list { min-height: 0; overflow: auto; padding: 12px 18px; }
 .library-log-entry { padding: 11px 2px; border-bottom: 1px solid #303741; }
@@ -6170,7 +6168,7 @@ textarea:focus {
 }
 .library-log-actions button {
   min-height: 32px; padding: 0 12px; border: 1px solid #3c444e; border-radius: 5px;
-  background: #242a31; color: #e0e4e8; font-size: 10px; font-weight: 700; cursor: pointer;
+  background: #293522; color: #e0e4e8; font-size: 10px; font-weight: 700; cursor: pointer;
 }
 .library-log-actions button:hover:not(:disabled) { border-color: #b5cc46; color: #b5cc46; }
 .library-log-actions button:disabled { opacity: 0.55; cursor: default; }
@@ -6208,50 +6206,4 @@ small,
 .font-emphasis {
   font-weight: 600;
   font-style: italic;
-}
-
-
-
-/* Studio theme refresh — final overrides after legacy colour rules.
-   Keep the lime illumination behind the top bars and let it diffuse into the workspace. */
-.studio-shell {
-  background: #11190f;
-  background-image:
-    radial-gradient(ellipse 82% 42% at 50% 0%, rgba(181, 204, 70, 0.19) 0%, rgba(142, 174, 57, 0.10) 38%, rgba(17, 25, 15, 0) 78%);
-  color: #f2f3f5;
-}
-
-.topbar {
-  background: rgba(22, 31, 18, 0.96);
-  border-bottom-color: rgba(181, 204, 70, 0.18);
-  box-shadow: 0 8px 34px rgba(181, 204, 70, 0.075);
-}
-
-.sidebar,
-.sidebar-left,
-.sidebar-right {
-  background: #151e13;
-  border-color: #303a2a;
-}
-
-.sidebar-heading {
-  background: linear-gradient(180deg, #1c2818 0%, #172215 100%);
-  border-bottom-color: #303a2a;
-}
-
-.workspace {
-  background: #11190f;
-  background-image:
-    radial-gradient(ellipse 96% 43% at 50% 0%, rgba(181, 204, 70, 0.085) 0%, rgba(112, 143, 43, 0.035) 43%, rgba(17, 25, 15, 0) 82%);
-}
-
-.workspace-toolbar {
-  background: rgba(24, 34, 19, 0.95);
-  border-bottom-color: rgba(181, 204, 70, 0.16);
-  box-shadow: 0 7px 28px rgba(181, 204, 70, 0.06);
-}
-
-.bottom-bar {
-  background: #151e13;
-  border-top-color: #303a2a;
 }
