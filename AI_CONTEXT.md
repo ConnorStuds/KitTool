@@ -312,3 +312,13 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Added a desktop-only **Choose image library** action to the Project menu. Browser-only runs do not show this control. The current action selects/initialises the folder and reports its existing asset count; it does not yet copy existing IndexedDB images, import/export assets, or redirect project image reads/writes.
 - Existing IndexedDB schema and project records remain unchanged. Existing image upload and filename-derived garment colour naming remain unchanged.
 - Work is on `feature/portable-image-library`, not merged to `main`. No local build, lint, Electron runtime, folder-permission, or Windows filesystem test has been run. User verification is required before further filesystem operations are added.
+
+
+### 2026-12-16 image storage first-pass audit
+- Added `docs/IMAGE_STORAGE_AUDIT.md` after a read-only inspection of the upload and persistence paths.
+- Current desktop library ingestion is already partially wired for garment colour uploads only: the app copies original bytes to the selected library, while retaining the File/Blob in IndexedDB as a transitional duplicate. It records `libraryAssetId`, `libraryOriginalFilename`, and `libraryRelativePath`.
+- Garment colour naming uses the original `file.name` (extension removed, then final hyphen-separated segment). Preserve this exact behaviour.
+- Club badges and sponsor uploads still use data URLs in club records and do not yet register in the portable library. Generated club backgrounds need separate inventory/handling.
+- Library write currently happens before IndexedDB garment save, so a later IndexedDB failure can leave an unreferenced library asset. Do not auto-delete such files; add safe reconciliation/reporting.
+- Library manifest currently stores hashes and `thumbnailPath: null`; duplicate-content detection and thumbnails are not implemented.
+- Recommended next small task: harden the existing garment-only ingestion path and define repeatable checks before extending ingestion to badge/sponsor/background uploads.
