@@ -1,61 +1,93 @@
+# Sync tracked project files from ConnorStuds/KitTool/main.
+# Existing local-only files are never deleted.
+$ErrorActionPreference = 'Stop'
+$ProjectRoot = $PSScriptRoot
+$Repository = 'ConnorStuds/KitTool'
+$Branch = 'main'
+$ApiRoot = "https://api.github.com/repos/$Repository"
+$RawRoot = "https://raw.githubusercontent.com/$Repository/$Branch"
+$Headers = @{
+    Accept = 'application/vnd.github+json'
+    'X-GitHub-Api-Version' = '2022-11-28'
+    'User-Agent' = 'ClubKitStudio-Sync'
+}
 
-$projectRoot = $PSScriptRoot
+function Get-EncodedRepoPath([string]$Path) {
+    return (($Path -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+}
 
-$files = @(
-    @{
-        Url = "https://raw.githubusercontent.com/ConnorStuds/KitTool/main/App.jsx"
-        Path = Join-Path $projectRoot "src\App.jsx"
-    },
-    @{
-        Url = "https://raw.githubusercontent.com/ConnorStuds/KitTool/main/App.css"
-        Path = Join-Path $projectRoot "src\App.css"
+function Sync-Repository([string]$CommitSha) {
+    $commit = Invoke-RestMethod -Uri "$ApiRoot/commits/$Branch" -Headers $Headers
+    $treeSha = $commit.commit.tree.sha
+    $treeUrl = "$ApiRoot/git/trees/$($treeSha)?recursive=1"
+    $tree = Invoke-RestMethod -Uri $treeUrl -Headers $Headers
+    if ($tree.truncated) {
+        throw 'GitHub returned a truncated file tree; no files were synced.'
     }
-)
 
-Write-Host "GitHub auto-sync is running. Checking every 30 seconds..."
+    $files = $tree.tree | Where-Object {
+        $_.type -eq 'blob' -and
+        $_.mode -in @('100644', '100755') -and
+        $_.path -notmatch '(^|/)(node_modules|dist|\.git)(/|$)' -and
+        ($_.path -notmatch '(^|/)\.env($|\.)' -or $_.path -eq '.env.example')
+    }
 
-while ($true) {
     foreach ($file in $files) {
-        $tempFile = "$($file.Path).sync-temp"
+        $relativePath = $file.path
+        if ([IO.Path]::IsPathRooted($relativePath) -or $relativePath -match '(^|/)\.\.(/|$)') {
+            Write-Warning "Skipping unsafe repository path: $relativePath"
+            continue
+        }
 
+        $destination = Join-Path $ProjectRoot ($relativePath -replace '/', [IO.Path]::DirectorySeparatorChar)
+        $directory = Split-Path -Parent $destination
+        if (!(Test-Path $directory)) {
+            New-Item -ItemType Directory -Path $directory -Force | Out-Null
+        }
+
+        $tempPath = "$destination.sync-temp"
+        $url = "$RawRoot/$(Get-EncodedRepoPath $relativePath)"
         try {
-            Invoke-WebRequest -Uri $file.Url -OutFile $tempFile -UseBasicParsing -ErrorAction Stop
-
-            $changed = !(Test-Path $file.Path)
-
+            Invoke-WebRequest -Uri $url -OutFile $tempPath -Headers $Headers
+            $changed = !(Test-Path $destination)
             if (!$changed) {
-                $remoteHash = (Get-FileHash $tempFile -Algorithm SHA256).Hash
-                $localHash = (Get-FileHash $file.Path -Algorithm SHA256).Hash
+                $remoteHash = (Get-FileHash $tempPath -Algorithm SHA256).Hash
+                $localHash = (Get-FileHash $destination -Algorithm SHA256).Hash
                 $changed = $remoteHash -ne $localHash
             }
 
             if ($changed) {
-                Move-Item -Path $tempFile -Destination $file.Path -Force
-                Write-Host "Updated: $($file.Path)"
+                Move-Item -Path $tempPath -Destination $destination -Force
+                Write-Host "Updated: $relativePath"
             }
             else {
-                Remove-Item $tempFile -Force
+                Remove-Item $tempPath -Force
             }
         }
         catch {
-            Write-Host "Sync failed: $($_.Exception.Message)"
-
-            if (Test-Path $tempFile) {
-                Remove-Item $tempFile -Force
-            }
+            if (Test-Path $tempPath) { Remove-Item $tempPath -Force }
+            Write-Warning "Could not sync $relativePath : $($_.Exception.Message)"
         }
     }
-
-    Start-Sleep -Seconds 30
+    Write-Host "Sync complete for commit $CommitSha"
 }
+
+Write-Host 'ClubKitStudio GitHub sync is running. Checking main every 60 seconds.'
+$LastCommit = ''
+while ($true) {
+    try {
+        $latest = Invoke-RestMethod -Uri "$ApiRoot/commits/$Branch" -Headers $Headers
+        if ($latest.sha -ne $LastCommit) {
+            Write-Host "New GitHub commit detected: $($latest.sha)"
+            Sync-Repository -CommitSha $latest.sha
+            $LastCommit = $latest.sha
+        }
+    }
+    catch {
+        Write-Warning "GitHub sync check failed: $($_.Exception.Message)"
+    }
+    Start-Sleep -Seconds 60
+}
+
+# Start with:
 # powershell -ExecutionPolicy Bypass -File .\sync-github.ps1
-
-# $files = @(
-#     @{ Url = "https://raw.githubusercontent.com/ConnorStuds/KitTool/main/App.jsx"; Path = ".\src\App.jsx" },
-#     @{ Url = "https://raw.githubusercontent.com/ConnorStuds/KitTool/main/App.css"; Path = ".\src\App.css" }
-# )
-
-# foreach ($file in $files) {
-#     Invoke-WebRequest -Uri $file.Url -OutFile $file.Path -UseBasicParsing
-#     Write-Host "Updated $($file.Path)"
-# }
