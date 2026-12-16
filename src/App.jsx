@@ -3702,6 +3702,17 @@ function App() {
     }
   }
 
+  // When the health indicator first turns red, run one quiet integrity check.
+  // If the check still finds a problem, leave the indicator red without retrying
+  // continuously; clicking the red indicator lets the user run another check.
+  useEffect(() => {
+    if (libraryHealth !== 'error' || !desktopLibraryInfo) return undefined;
+    const timer = window.setTimeout(() => {
+      verifyDesktopLibrary({ quiet: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [libraryHealth, desktopLibraryInfo]);
+
   async function backupWorkspace() {
     beginProjectAction();
     setStatus('Preparing project backup...');
