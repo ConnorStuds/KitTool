@@ -6019,16 +6019,29 @@ textarea:focus {
   white-space: nowrap;
 }
 
-.page-review .variant-library-item .variant-name-swatch {
+.page-review .variant-list .variant-library-item .variant-item .variant-name-swatch {
+  position: relative;
+  isolation: isolate;
   display: block;
   flex: 0 0 27px;
   width: 27px;
   height: 27px;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid #b5cc46;
+  border: 0;
   border-radius: 4px;
   background-clip: padding-box;
+}
+
+.page-review .variant-list .variant-library-item .variant-item .variant-name-swatch::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px solid #b5cc46;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .page-review .variant-library-item .variant-check {
