@@ -82,6 +82,13 @@ Confirmed from current repository files:
 
 Avoid changing the IndexedDB database name, version, object-store names, or persisted data shapes casually. Consider existing user data and migration compatibility before modifying persistence.
 
+## Stylesheet organisation and layout policy
+
+- `App.css` is the application stylesheet and is documented with a section map at its top.
+- Its rule families are currently kept in cascade order: studio shell/workspace, preview and controls, shared theme refinements, library and colour management, export/placement/project actions, the three-stage workflow, Page 1/Page 2, workflow navigation and artwork controls, headings/sliders/club setup, then shared project/button/library refinements.
+- Later rules may intentionally override earlier base rules. Consolidate duplicate selectors only after checking specificity, intervening rules, and computed visual behaviour; do not reorder blocks merely to make the file look grouped.
+- The application is desktop-only for the foreseeable future. Keep the existing desktop layout rules and do not add mobile breakpoints or mobile-specific styling unless the product direction explicitly changes.
+
 ## 4A. Deferred technical work
 
 - **Image storage improvement (deferred):** Current project records may contain image data URLs. At a later stage, assess migrating full-resolution image assets to Blob values in IndexedDB, referenced by stable asset IDs, while keeping lightweight metadata and small thumbnails on the records where useful. Use managed object URLs for display and revoke them when no longer needed. Preserve backup/restore compatibility, existing user data, and quota/error handling. Do not start this migration until there is a tested migration plan and backup/restore regression coverage.
