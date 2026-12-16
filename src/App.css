@@ -5006,7 +5006,6 @@ textarea:focus {
   width: calc(100% - 18px);
   height: 91px;
   object-fit: cover;
-  background: #ffffff;
 }
 .club-setup-upload-caption {
   display: flex;
@@ -5345,7 +5344,7 @@ textarea:focus {
   min-height: 0;
   aspect-ratio: 1 / 1;
   padding: 0;
-  background: #151f12;
+  background: #ffffff;
 }
 .club-brand-preview-canvas {
   display: block;
