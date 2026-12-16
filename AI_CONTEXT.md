@@ -255,3 +255,7 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Removed the older standalone Page 1 heading rules and the separate New Club heading margin override. Page 1 “CHOOSE YOUR CLUB SHOP” and “NEW CLUB” now rely on one shared desktop title rule for colour, font size, weight, letter spacing, line height, uppercase treatment, and margins.
 - This was a targeted cleanup of responsive CSS and the Page 1 heading cascade, not a wholesale rewrite of all 6,000+ lines. Other repeated selectors were not automatically removed where their intent could be component- or state-specific.
 - Updated directly in GitHub. No local Vite build or browser visual test was run; check desktop layouts, especially the garment stage and designer at different window widths/heights.
+
+### 2026-12-16 Page 1 heading vertical alignment
+- Raised the left “CHOOSE YOUR CLUB SHOP” heading and its supporting line by 12px within its panel to bring the title into alignment with the right “NEW CLUB” heading. This changes only the left intro content position; panel dimensions, title typography, and setup button remain unchanged.
+- Updated directly in GitHub; visual alignment should be confirmed in the local desktop browser.
