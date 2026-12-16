@@ -3529,7 +3529,7 @@ function App() {
     try {
       const report = await window.clubKitDesktop.verifyLibrary();
       const counts = report.counts || {};
-      const valid = counts.valid || 0;
+      const valid = (counts.valid || 0) + (counts['valid-duplicate-content'] || 0);
       const duplicateContent = counts['valid-duplicate-content'] || 0;
       const issueEntries = Object.entries(counts).filter(([status]) =>
         !['valid', 'valid-duplicate-content'].includes(status)
