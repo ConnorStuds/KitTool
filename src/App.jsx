@@ -2664,10 +2664,17 @@ function App() {
         }
       }
 
+      const libraryAsset = await addImageToDesktopLibrary(file, 'Garments');
+
       return {
         id: makeId(),
         name,
         image: file,
+        ...(libraryAsset ? {
+          libraryAssetId: libraryAsset.id,
+          libraryOriginalFilename: libraryAsset.originalFilename,
+          libraryRelativePath: libraryAsset.relativePath,
+        } : {}),
         previewColor,
         swatchColors: getGarmentColourSwatch(name),
         createdAt: new Date().toISOString(),
@@ -2686,6 +2693,12 @@ function App() {
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
       updateGarment(updatedGarment);
+      if (variants.some((variant) => variant.libraryAssetId)) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + variants.filter((variant) => variant.libraryAssetId).length }
+          : current
+        );
+      }
       setActiveVariantId(variants[variants.length - 1].id);
       setStatus(
         variants.length === 1
@@ -3422,6 +3435,16 @@ function App() {
     }
   }
 
+  async function addImageToDesktopLibrary(file, category) {
+    if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return window.clubKitDesktop.addImageAsset({
+      filename: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      category,
+      bytes,
+    });
+  }
   async function chooseDesktopLibraryFolder() {
     if (!window.clubKitDesktop?.isDesktop) {
       setStatus('Image library folders are available in the desktop app');
