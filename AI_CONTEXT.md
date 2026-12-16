@@ -357,3 +357,15 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - `docs/PORTABLE_CATALOGUE_SPEC.md` defines the next data layer: a separate `catalogue.json` listing garments and variants, with each variant referencing its image by stable manifest asset ID. Club projects remain separate from the global garment catalogue.
 - Existing IndexedDB schema/version, current project image fields, and backup/restore format were deliberately left unchanged. Do not migrate away from these transitional image fields until a separate, tested library-backed read/import workflow is implemented.
 - The latest code change has not been locally built or tested by the assistant. User must pull `main` and test garment, badge, sponsor, and generated-background storage before further catalogue work.
+
+## 2026-12-16 catalogue indexing handover
+
+- User confirmed that garment, badge, sponsor, and generated-background image saving is working in the local app.
+- The next implementation stage is a one-way **catalogue index/export** built from the existing IndexedDB `garments` records and the selected library's `manifest.json`. Preserve current garment and variant IDs; map each variant's `libraryAssetId` to catalogue `imageAssetId`; retain original filenames separately from editable variant names.
+- Do not serialize the existing `image` Blob/File/data URL, garment placement/editor state, club records, or other project-specific data into the global catalogue.
+- Variants missing a library asset ID or whose ID is absent from the manifest must be reported as unresolved; do not silently omit them or claim the catalogue is fully portable.
+- Current saved garment shape was inspected in `src/App.jsx`: garment `id`, `name`, `variants`, `placement`, `createdAt`; variant `id`, `name`, `image`, optional `libraryAssetId`, `libraryOriginalFilename`, `libraryRelativePath`, `previewColor`, `swatchColors`, `createdAt`.
+- `docs/PORTABLE_CATALOGUE_SPEC.md` now reflects this real record shape and defines the first exporter as an index, not a full catalogue editor/import flow. Commits: `cc3c37e` (deferred unassigned-asset cleanup note) and `da5bd84` (catalogue schema aligned to existing records).
+- Deferred user-requested housekeeping: extend Verify Library later to report unassigned assets and offer explicit, revalidated cleanup. Never auto-delete assets. This is deliberately not part of the current catalogue-indexing work.
+- User locally tested the recent sponsor/background saving changes successfully. The catalogue-index/export code has not yet been implemented or locally tested.
+
