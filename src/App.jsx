@@ -3518,6 +3518,38 @@ function App() {
     }
   }
 
+  async function verifyDesktopLibrary() {
+    if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) {
+      setStatus('Choose an image library folder before checking it');
+      return;
+    }
+
+    beginProjectAction();
+    setStatus('Checking image library files...');
+    try {
+      const report = await window.clubKitDesktop.verifyLibrary();
+      const counts = report.counts || {};
+      const valid = counts.valid || 0;
+      const duplicateContent = counts['valid-duplicate-content'] || 0;
+      const issueEntries = Object.entries(counts).filter(([status]) =>
+        !['valid', 'valid-duplicate-content'].includes(status)
+      );
+      const issueCount = issueEntries.reduce((total, [, count]) => total + count, 0);
+      const issueSummary = issueEntries.map(([status, count]) => `${status}: ${count}`).join(', ');
+      const duplicateNote = duplicateContent ? `; ${duplicateContent} duplicate-content match(es) to review` : '';
+      setStatus(
+        issueCount
+          ? `Library check: ${valid}/${report.assetCount} valid; ${issueSummary}${duplicateNote}`
+          : `Library check passed: ${valid}/${report.assetCount} files verified${duplicateNote}`
+      );
+    } catch (error) {
+      console.error('Image library verification failed:', error);
+      setStatus(error.message || 'Could not verify the image library');
+    } finally {
+      endProjectAction();
+    }
+  }
+
   async function backupWorkspace() {
     beginProjectAction();
     setStatus('Preparing project backup...');
@@ -3954,6 +3986,21 @@ function App() {
                 >
                   <span className="project-action-icon">▣</span>
                   <span>{desktopLibraryInfo ? 'Change image library' : 'Choose image library'}</span>
+                </button>
+              )}
+              {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
+                <button
+                  type="button"
+                  className="project-action-button"
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    verifyDesktopLibrary();
+                  }}
+                  disabled={projectActionBusy || isRestoring}
+                  title="Check that library files exist and match their recorded hashes"
+                >
+                  <span className="project-action-icon">✓</span>
+                  <span>Verify image library</span>
                 </button>
               )}
               <button
