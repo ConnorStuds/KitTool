@@ -1,5 +1,98 @@
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
 
-const { app, BrowserWindow } = require('electron');
+const LIBRARY_FORMAT = 'clubkitstudio-image-library';
+const LIBRARY_VERSION = 1;
+const LIBRARY_DIRECTORIES = [
+  'Images/Garments',
+  'Images/Badges',
+  'Images/Sponsors',
+  'Images/Backgrounds',
+  'Images/Other',
+  'Thumbnails',
+];
+
+function assertTrustedRenderer(event) {
+  const url = event.senderFrame?.url || '';
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Library access is only available to the ClubKitStudio window.');
+  }
+
+  const isDevelopmentApp = parsed.protocol === 'http:'
+    && parsed.hostname === '127.0.0.1'
+    && parsed.port === '5173';
+  const isPackagedApp = parsed.protocol === 'file:';
+  if (!isDevelopmentApp && !isPackagedApp) {
+    throw new Error('Untrusted window cannot access the image library.');
+  }
+}
+
+async function readOrCreateLibraryManifest(rootPath) {
+  const manifestPath = path.join(rootPath, 'manifest.json');
+  let manifest;
+
+  try {
+    const raw = await fs.readFile(manifestPath, 'utf8');
+    manifest = JSON.parse(raw);
+    if (
+      manifest?.format !== LIBRARY_FORMAT
+      || manifest?.formatVersion !== LIBRARY_VERSION
+      || typeof manifest.libraryId !== 'string'
+      || !Array.isArray(manifest.assets)
+    ) {
+      throw new Error('This folder contains an unsupported or invalid ClubKitStudio library manifest.');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    const now = new Date().toISOString();
+    manifest = {
+      format: LIBRARY_FORMAT,
+      formatVersion: LIBRARY_VERSION,
+      libraryId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+      assets: [],
+    };
+    const temporaryPath = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
+    await fs.writeFile(temporaryPath, JSON.stringify(manifest, null, 2), { flag: 'wx' });
+    await fs.rename(temporaryPath, manifestPath);
+  }
+
+  return manifest;
+}
+
+ipcMain.handle('library:choose-folder', async (event) => {
+  assertTrustedRenderer(event);
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Choose ClubKitStudio image library folder',
+    buttonLabel: 'Use this library folder',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+
+  if (result.canceled || !result.filePaths[0]) {
+    return { cancelled: true };
+  }
+
+  const rootPath = path.resolve(result.filePaths[0]);
+  await fs.mkdir(rootPath, { recursive: true });
+  for (const relativeDirectory of LIBRARY_DIRECTORIES) {
+    await fs.mkdir(path.join(rootPath, relativeDirectory), { recursive: true });
+  }
+
+  const manifest = await readOrCreateLibraryManifest(rootPath);
+  return {
+    cancelled: false,
+    rootPath,
+    libraryId: manifest.libraryId,
+    assetCount: manifest.assets.length,
+    formatVersion: manifest.formatVersion,
+  };
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -10,9 +103,10 @@ function createWindow() {
     title: 'Club Kit Studio',
     backgroundColor: '#17191f',
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
-      nodeIntegration: false
-    }
+      nodeIntegration: false,
+    },
   });
 
   win.loadURL('http://127.0.0.1:5173');
