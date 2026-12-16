@@ -322,3 +322,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Library write currently happens before IndexedDB garment save, so a later IndexedDB failure can leave an unreferenced library asset. Do not auto-delete such files; add safe reconciliation/reporting.
 - Library manifest currently stores hashes and `thumbnailPath: null`; duplicate-content detection and thumbnails are not implemented.
 - Recommended next small task: harden the existing garment-only ingestion path and define repeatable checks before extending ingestion to badge/sponsor/background uploads.
+
+
+### 2026-12-16 garment library ingestion hardening
+- Updated `addGarmentVariants()` to wait for all selected-file processing to settle before deciding whether to save the project record. This avoids an early rejected `Promise.all` leaving other uploads silently running in the background.
+- Library asset counts now reflect files successfully written even when a later upload or IndexedDB project save fails.
+- Failed batches and failed project saves now explicitly report when files were copied to the library but were not linked to the project. Such files are deliberately kept; no automatic deletion is attempted.
+- Electron library writes now remove the new asset's unique directory and temporary files if writing/replacing the manifest fails, preventing an unregistered partial file from being left behind by that failure path.
+- Existing IndexedDB schema, garment image field, original filename handling, and filename-derived colour-name parsing are unchanged.
+- Added `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md` for local verification. No local build, lint, or Electron runtime test has been run by ChatGPT; the branch still requires user testing before merge.
