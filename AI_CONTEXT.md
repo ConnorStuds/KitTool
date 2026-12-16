@@ -303,3 +303,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - No existing IndexedDB data migration or schema change is authorised by this design step. Keep DB name/version/stores and existing backup/restore compatibility unchanged until a dry-run, verified copy, rollback, and regression coverage exist.
 - Electron main process must own filesystem access; expose only a narrow validated preload API. Do not enable renderer Node integration or expose unrestricted filesystem access.
 - Current work branch: `feature/portable-image-library`. The specification commit is `3ce888c064a8b6d830347057900f11df646c4b64`. This is not merged to `main` and has not been locally built or tested.
+
+
+### 2026-12-16 portable library first desktop foundation
+- Added `electron/preload.cjs` with a narrow `window.clubKitDesktop` API; renderer Node integration remains disabled and context isolation remains enabled.
+- Updated `electron/main.cjs` to let the trusted main app window select a library directory, create the standard category/thumbnail folders, and create or validate a version-1 `manifest.json`.
+- The selected library root path is saved in Electron's `userData/library-location.json`; the app can retrieve it on next launch. If the selected folder or manifest is missing/unreadable, startup does not silently recreate an empty manifest.
+- Added a desktop-only **Choose image library** action to the Project menu. Browser-only runs do not show this control. The current action selects/initialises the folder and reports its existing asset count; it does not yet copy existing IndexedDB images, import/export assets, or redirect project image reads/writes.
+- Existing IndexedDB schema and project records remain unchanged. Existing image upload and filename-derived garment colour naming remain unchanged.
+- Work is on `feature/portable-image-library`, not merged to `main`. No local build, lint, Electron runtime, folder-permission, or Windows filesystem test has been run. User verification is required before further filesystem operations are added.
