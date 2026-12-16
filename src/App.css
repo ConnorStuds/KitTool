@@ -6210,3 +6210,48 @@ small,
   font-style: italic;
 }
 
+
+
+/* Studio theme refresh — final overrides after legacy colour rules.
+   Keep the lime illumination behind the top bars and let it diffuse into the workspace. */
+.studio-shell {
+  background: #11190f;
+  background-image:
+    radial-gradient(ellipse 82% 42% at 50% 0%, rgba(181, 204, 70, 0.19) 0%, rgba(142, 174, 57, 0.10) 38%, rgba(17, 25, 15, 0) 78%);
+  color: #f2f3f5;
+}
+
+.topbar {
+  background: rgba(22, 31, 18, 0.96);
+  border-bottom-color: rgba(181, 204, 70, 0.18);
+  box-shadow: 0 8px 34px rgba(181, 204, 70, 0.075);
+}
+
+.sidebar,
+.sidebar-left,
+.sidebar-right {
+  background: #151e13;
+  border-color: #303a2a;
+}
+
+.sidebar-heading {
+  background: linear-gradient(180deg, #1c2818 0%, #172215 100%);
+  border-bottom-color: #303a2a;
+}
+
+.workspace {
+  background: #11190f;
+  background-image:
+    radial-gradient(ellipse 96% 43% at 50% 0%, rgba(181, 204, 70, 0.085) 0%, rgba(112, 143, 43, 0.035) 43%, rgba(17, 25, 15, 0) 82%);
+}
+
+.workspace-toolbar {
+  background: rgba(24, 34, 19, 0.95);
+  border-bottom-color: rgba(181, 204, 70, 0.16);
+  box-shadow: 0 7px 28px rgba(181, 204, 70, 0.06);
+}
+
+.bottom-bar {
+  background: #151e13;
+  border-top-color: #303a2a;
+}
