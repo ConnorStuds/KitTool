@@ -136,6 +136,7 @@ async function addImageAssetToLibrary(rootPath, asset) {
     const temporaryPath = path.join(assetDirectory, '.asset-' + id + '.tmp');
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     await fs.mkdir(assetDirectory, { recursive: true });
+    let manifestTemporaryPath = null;
     try {
       await fs.writeFile(temporaryPath, bytes, { flag: 'wx' });
       await fs.rename(temporaryPath, destination);
@@ -153,12 +154,18 @@ async function addImageAssetToLibrary(rootPath, asset) {
       };
       const nextManifest = { ...manifest, updatedAt: now, assets: [...manifest.assets, entry] };
       const manifestPath = path.join(rootPath, 'manifest.json');
-      const manifestTemporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
+      manifestTemporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
       await fs.writeFile(manifestTemporaryPath, JSON.stringify(nextManifest, null, 2), { flag: 'wx' });
       await fs.rename(manifestTemporaryPath, manifestPath);
       return entry;
     } catch (error) {
+      // Each new asset has a unique directory. If its manifest entry cannot be
+      // committed, remove the unregistered file and temporary files as well.
       await fs.rm(temporaryPath, { force: true }).catch(() => {});
+      if (manifestTemporaryPath) {
+        await fs.rm(manifestTemporaryPath, { force: true }).catch(() => {});
+      }
+      await fs.rm(assetDirectory, { recursive: true, force: true }).catch(() => {});
       throw error;
     }
   });
