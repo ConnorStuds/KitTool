@@ -1213,6 +1213,7 @@ function App() {
 
   const [, setStatus] = useState('');
   const [libraryHealth, setLibraryHealth] = useState('working');
+  const [catalogueHasIssues, setCatalogueHasIssues] = useState(false);
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
@@ -1939,7 +1940,9 @@ function App() {
           })),
         }));
         const result = await window.clubKitDesktop.writeCatalogue(indexGarments);
-        if (result.unresolvedCount > 0) {
+        const hasUnresolvedReferences = result.unresolvedCount > 0;
+        setCatalogueHasIssues(hasUnresolvedReferences);
+        if (hasUnresolvedReferences) {
           console.warn(
             `Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`
           );
@@ -2434,6 +2437,7 @@ function App() {
         setWarpEditMode(false);
       }
 
+      await verifyDesktopLibrary({ quiet: true });
       setStatus(`${club.name} deleted`);
     } catch (error) {
       console.error(error);
@@ -2505,6 +2509,7 @@ function App() {
         setWarpEditMode(false);
       }
 
+      await verifyDesktopLibrary({ quiet: true });
       setStatus(`${garment.name} deleted`);
     } catch (error) {
       console.error(error);
@@ -2591,6 +2596,7 @@ function App() {
       // One IndexedDB transaction keeps garment deletion and club-reference
       // cleanup atomic, instead of opening a transaction for every record.
       await deleteGarmentsAndSaveClubs(selectedIds, affectedClubs);
+      await verifyDesktopLibrary({ quiet: true });
       setStatus(`${selectedIds.length} garment${selectedIds.length === 1 ? '' : 's'} deleted`);
     } catch (error) {
       console.error(error);
@@ -2655,6 +2661,7 @@ function App() {
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
       if (updatedClub) await saveRecord('clubs', updatedClub);
+      await verifyDesktopLibrary({ quiet: true });
       setStatus(`${variant.name} deleted`);
     } catch (error) {
       console.error(error);
@@ -3658,15 +3665,15 @@ function App() {
     }
   }
 
-  async function verifyDesktopLibrary() {
+  async function verifyDesktopLibrary({ quiet = false } = {}) {
     if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) {
-      setStatus('Choose an image library folder before checking it');
+      if (!quiet) setStatus('Choose an image library folder before checking it');
       return;
     }
 
     beginProjectAction();
     setLibraryHealth('working');
-    setStatus('Checking image library files...');
+    if (!quiet) setStatus('Checking image library files...');
     try {
       const report = await window.clubKitDesktop.verifyLibrary();
       const counts = report.counts || {};
@@ -3678,16 +3685,18 @@ function App() {
       const issueCount = issueEntries.reduce((total, [, count]) => total + count, 0);
       const issueSummary = issueEntries.map(([status, count]) => `${status}: ${count}`).join(', ');
       const duplicateNote = duplicateContent ? `; ${duplicateContent} duplicate-content match(es) to review` : '';
-      setLibraryHealth(issueCount ? 'error' : 'ok');
-      setStatus(
-        issueCount
-          ? `Library check: ${valid}/${report.assetCount} valid; ${issueSummary}${duplicateNote}`
-          : `Library check passed: ${valid}/${report.assetCount} files verified${duplicateNote}`
-      );
+      setLibraryHealth(issueCount || catalogueHasIssues ? 'error' : 'ok');
+      if (!quiet) {
+        setStatus(
+          issueCount
+            ? `Library check: ${valid}/${report.assetCount} valid; ${issueSummary}${duplicateNote}`
+            : `Library check passed: ${valid}/${report.assetCount} files verified${duplicateNote}`
+        );
+      }
     } catch (error) {
       console.error('Image library verification failed:', error);
       setLibraryHealth('error');
-      setStatus(error.message || 'Could not verify the image library');
+      if (!quiet) setStatus(error.message || 'Could not verify the image library');
     } finally {
       endProjectAction();
     }
@@ -4089,10 +4098,14 @@ function App() {
 
         <div className="topbar-right">
           {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
-            <span
+            <button
+              type="button"
               className={`library-health-indicator library-health-${libraryHealth}`}
-              role="status"
-              aria-live="polite"
+              onClick={() => {
+                if (libraryHealth === 'error') verifyDesktopLibrary({ quiet: true });
+              }}
+              disabled={libraryHealth !== 'error' || projectActionBusy}
+              aria-label={libraryHealth === 'error' ? 'Verify image library' : 'Image library status'}
               title={
                 libraryHealth === 'ok'
                   ? 'Portable image library is up to date'
@@ -4107,7 +4120,7 @@ function App() {
                 : libraryHealth === 'error'
                   ? 'LIBRARY ISSUE'
                   : 'LIBRARY WORKING'}
-            </span>
+            </button>
           )}
           <details className="project-actions">
             <summary
