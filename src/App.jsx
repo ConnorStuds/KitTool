@@ -1211,7 +1211,8 @@ function App() {
   const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
 
-  const [status, setStatus] = useState('');
+  const [, setStatus] = useState('');
+  const [libraryHealth, setLibraryHealth] = useState('working');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
   const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
@@ -1920,6 +1921,7 @@ function App() {
       restoreInProgressRef.current
     ) return undefined;
 
+    setLibraryHealth('working');
     const timer = window.setTimeout(async () => {
       try {
         const indexGarments = garments.map((garment) => ({
@@ -1941,9 +1943,13 @@ function App() {
           console.warn(
             `Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`
           );
+          setLibraryHealth('error');
+        } else {
+          setLibraryHealth('ok');
         }
       } catch (error) {
         console.error('Could not refresh the portable garment catalogue:', error);
+        setLibraryHealth('error');
         setStatus('Garments are saved, but the library catalogue index could not be refreshed');
       }
     }, 500);
@@ -3659,6 +3665,7 @@ function App() {
     }
 
     beginProjectAction();
+    setLibraryHealth('working');
     setStatus('Checking image library files...');
     try {
       const report = await window.clubKitDesktop.verifyLibrary();
@@ -3671,6 +3678,7 @@ function App() {
       const issueCount = issueEntries.reduce((total, [, count]) => total + count, 0);
       const issueSummary = issueEntries.map(([status, count]) => `${status}: ${count}`).join(', ');
       const duplicateNote = duplicateContent ? `; ${duplicateContent} duplicate-content match(es) to review` : '';
+      setLibraryHealth(issueCount ? 'error' : 'ok');
       setStatus(
         issueCount
           ? `Library check: ${valid}/${report.assetCount} valid; ${issueSummary}${duplicateNote}`
@@ -3678,6 +3686,7 @@ function App() {
       );
     } catch (error) {
       console.error('Image library verification failed:', error);
+      setLibraryHealth('error');
       setStatus(error.message || 'Could not verify the image library');
     } finally {
       endProjectAction();
@@ -4083,6 +4092,27 @@ function App() {
             <span className="save-dot" />
             AUTO-SAVED LOCALLY
           </span>
+          {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
+            <span
+              className={`library-health-indicator library-health-${libraryHealth}`}
+              role="status"
+              aria-live="polite"
+              title={
+                libraryHealth === 'ok'
+                  ? 'Portable image library is up to date'
+                  : libraryHealth === 'error'
+                    ? 'A portable image library issue was detected'
+                    : 'Portable image library is updating'
+              }
+            >
+              <span className="library-health-dot" />
+              {libraryHealth === 'ok'
+                ? 'LIBRARY UP TO DATE'
+                : libraryHealth === 'error'
+                  ? 'LIBRARY ISSUE'
+                  : 'LIBRARY WORKING'}
+            </span>
+          )}
           <details className="project-actions">
             <summary
               className="project-actions-trigger"
@@ -4179,17 +4209,6 @@ function App() {
           <span className="version-label">STUDIO 1.4</span>
         </div>
       </header>
-
-      {status && (
-        <div
-          className="studio-status-message"
-          role="status"
-          aria-live="polite"
-          style={{ padding: '9px 18px', background: '#202a38', color: '#f3f6fb', borderBottom: '1px solid #354255', fontSize: '13px' }}
-        >
-          {status}
-        </div>
-      )}
 
       <nav
         className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
