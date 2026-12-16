@@ -72,7 +72,7 @@ function Sync-Repository([string]$CommitSha) {
     Write-Host "Sync complete for commit $CommitSha"
 }
 
-Write-Host 'ClubKitStudio GitHub sync is running. Checking main every 60 seconds.'
+Write-Host 'ClubKitStudio GitHub sync is running. Checking main every 5 minutes.'
 $LastCommit = ''
 while ($true) {
     try {
@@ -86,7 +86,7 @@ while ($true) {
     catch {
         Write-Warning "GitHub sync check failed: $($_.Exception.Message)"
     }
-    Start-Sleep -Seconds 60
+    Start-Sleep -Seconds 300
 }
 
 # Start with:
