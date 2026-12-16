@@ -42,13 +42,17 @@ Do not claim a change has been tested locally or that the app builds unless an a
 
 ## 3. Important project-path convention
 
-The user's local workspace is named `ClubKitStudio`. The Vite error previously showed the running entry file at:
+The user's current local workspace is:
 
-`C:/Users/Conno/ClubKitStudio/src/App.jsx`
+`C:\\Users\\Conno\\Documents\\GitHub\\KitTool`
 
-The three real background image assets are in the user's local project at:
+The portable image library is stored separately at:
 
-`ClubKitStudio/src/assets/`
+`D:\\KitStudioLib`
+
+The three real background image assets are in the project at:
+
+`src/assets/`
 
 Exact filenames:
 - `Background-Element-Bot.png`
@@ -340,3 +344,16 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - If the selected library write fails, the new badge is not applied to the draft and the error is reported. Browser-only mode and desktop mode without a selected library retain the existing data-URL-only behaviour.
 - Updated `src/App.jsx` and added badge cases to `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md`. Commit: `186e1a6` for app code; `361bfd0` for checklist.
 - No local build, lint, or Electron runtime test was run. Main remains untouched; work remains on `feature/portable-image-library`.
+
+
+## Portable library progress — 2026-12-16
+
+- User-confirmed local library folder: `D:\\KitStudioLib`. A garment image upload survived closing/reopening the app and appeared in this folder.
+- On `main`, garment colour originals are copied to `Images/Garments` and their existing garment variant records retain `libraryAssetId`, `libraryOriginalFilename`, and `libraryRelativePath`.
+- Club badge originals are copied to `Images/Badges`; club records retain the matching library asset reference fields while the existing data-URL image remains for compatibility.
+- Latest change on `main` (commit `3cedbe5`): sponsor logos uploaded during Club Setup and to an existing club are copied to `Images/Sponsors`. Sponsor records retain stable asset ID, original filename, and relative path metadata. Existing preview/data-URL fields remain unchanged.
+- The same commit stores generated club setup backgrounds as WebP files under `Images/Backgrounds` and records their asset references on the club. If the generated background is unchanged on a subsequent save, its existing asset reference is reused. If it changes, a new immutable library asset is created; older assets are retained.
+- Manual coverage for sponsor and background uploads was added to `docs/GARMENT_LIBRARY_TEST_CHECKLIST.md`.
+- `docs/PORTABLE_CATALOGUE_SPEC.md` defines the next data layer: a separate `catalogue.json` listing garments and variants, with each variant referencing its image by stable manifest asset ID. Club projects remain separate from the global garment catalogue.
+- Existing IndexedDB schema/version, current project image fields, and backup/restore format were deliberately left unchanged. Do not migrate away from these transitional image fields until a separate, tested library-backed read/import workflow is implemented.
+- The latest code change has not been locally built or tested by the assistant. User must pull `main` and test garment, badge, sponsor, and generated-background storage before further catalogue work.
