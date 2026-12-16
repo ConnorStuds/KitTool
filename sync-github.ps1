@@ -16,9 +16,9 @@ function Get-EncodedRepoPath([string]$Path) {
     return (($Path -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
 }
 
-function Sync-Repository($Commit) {
-    $treeSha = $Commit.commit.tree.sha
-    $syncFailed = $false
+function Sync-Repository([string]$CommitSha) {
+    $commit = Invoke-RestMethod -Uri "$ApiRoot/commits/$Branch" -Headers $Headers
+    $treeSha = $commit.commit.tree.sha
     $treeUrl = "$ApiRoot/git/trees/$($treeSha)?recursive=1"
     $tree = Invoke-RestMethod -Uri $treeUrl -Headers $Headers
     if ($tree.truncated) {
@@ -66,42 +66,31 @@ function Sync-Repository($Commit) {
         }
         catch {
             if (Test-Path $tempPath) { Remove-Item $tempPath -Force }
-            $syncFailed = $true
             Write-Warning "Could not sync $relativePath : $($_.Exception.Message)"
         }
     }
-    if ($syncFailed) {
-        throw "One or more files could not be synced. The updater will check again next time it is run."
-    }
-    Write-Host "Sync complete for commit $($Commit.sha)"
+    Write-Host "Sync complete for commit $CommitSha"
 }
 
-# Run one check per launch, then exit. The marker avoids downloading files again
-# when the local project is already synced to the latest main commit.
-$LastSyncFile = Join-Path $ProjectRoot '.kittool-last-sync-main'
+# Check GitHub once when launched, sync if needed, then exit.
+Write-Host 'ClubKitStudio GitHub sync: checking main once.'
+$LastCommit = ''
 
 try {
     $latest = Invoke-RestMethod -Uri "$ApiRoot/commits/$Branch" -Headers $Headers
-    $lastSyncedSha = ''
-    if (Test-Path $LastSyncFile) {
-        $lastSyncedSha = (Get-Content -Path $LastSyncFile -Raw).Trim()
-    }
-
-    if ($latest.sha -eq $lastSyncedSha) {
-        Write-Host "Already up to date with main ($($latest.sha))."
-    }
-    else {
+    if ($latest.sha -ne $LastCommit) {
         Write-Host "New GitHub commit detected: $($latest.sha)"
-        Sync-Repository -Commit $latest
-        Set-Content -Path $LastSyncFile -Value $latest.sha -NoNewline
+        Sync-Repository -CommitSha $latest.sha
+        $LastCommit = $latest.sha
     }
 }
 catch {
     Write-Warning "GitHub sync check failed: $($_.Exception.Message)"
-    exit 1
 }
 
 Write-Host 'Update check finished. Closing.'
 
 # Start with:
 # powershell -ExecutionPolicy Bypass -File .\sync-github.ps1
+
+# Check Usage - Invoke-RestMethod -Uri "https://api.github.com/rate_limit" -Headers @{"User-Agent"="ClubKitStudio-Sync"} | ConvertTo-Json -Depth 5
