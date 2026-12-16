@@ -292,3 +292,14 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 - Swatch colours are generated from the name when a garment colour is uploaded or renamed and stored on that variant. Existing variants without stored swatch metadata are resolved through a memoized lookup when the selected variant collection changes, avoiding repeated name parsing on every render.
 - Unknown colour words fall back to a neutral slate swatch; common colour names and aliases (including gray/grey) are mapped to fixed hex values.
 - Updated directly in GitHub. No local Vite build or browser visual test was run.
+
+
+### 2026-12-16 portable image library design baseline
+- Created `docs/PORTABLE_LIBRARY_SPEC.md` on branch `feature/portable-image-library`.
+- The library is a separate, portable folder/ZIP containing original image files, thumbnails, and a versioned `manifest.json`; projects remain separate.
+- Original source filenames (including extension and case) and original image bytes must be preserved. Existing garment colour-name parsing must continue to use the original source filename, not a generated storage name or editable display name.
+- Assets use stable IDs for references. Each asset is stored in its own ID-named folder so duplicate original filenames can coexist without renaming or overwriting either source.
+- Imports are additive and support whole-library, category, or individual-asset selection. Validate manifest versions, safe relative paths, file presence, sizes, and SHA-256 hashes before accepting assets.
+- No existing IndexedDB data migration or schema change is authorised by this design step. Keep DB name/version/stores and existing backup/restore compatibility unchanged until a dry-run, verified copy, rollback, and regression coverage exist.
+- Electron main process must own filesystem access; expose only a narrow validated preload API. Do not enable renderer Node integration or expose unrestricted filesystem access.
+- Current work branch: `feature/portable-image-library`. The specification commit is `3ce888c064a8b6d830347057900f11df646c4b64`. This is not merged to `main` and has not been locally built or tested.
