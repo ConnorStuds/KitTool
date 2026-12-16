@@ -6170,3 +6170,39 @@ textarea:focus {
 }
 .library-log-actions button:hover:not(:disabled) { border-color: #b5cc46; color: #b5cc46; }
 .library-log-actions button:disabled { opacity: 0.55; cursor: default; }
+
+/* Application typography: Poppins throughout, with Bitcount reserved for the app name. */
+.brand-name {
+  font-family: "Bitcount Grid Double Variable", monospace;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+h1,
+h2 {
+  font-weight: 500 !important;
+}
+
+h3,
+h4 {
+  font-weight: 400 !important;
+}
+
+p,
+small,
+.eyebrow,
+.empty-message,
+[class*="description"],
+[class*="hint"],
+[class*="subtitle"],
+[class*="note"] {
+  font-weight: 300 !important;
+}
+
+/* Available for occasional emphasis; not applied by default. */
+.font-emphasis {
+  font-weight: 600;
+  font-style: italic;
+}
+
