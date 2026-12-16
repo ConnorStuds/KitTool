@@ -3727,13 +3727,7 @@ textarea:focus {
 }
 
 .workflow-create-panel .workflow-create-heading {
-  display: block;
-  margin: 8px 0 7px;
-  color: #f4f5f6;
-  font-size: clamp(25px, 3vw, 36px);
-  font-weight: 850;
-  letter-spacing: -1px;
-  line-height: 1.12;
+  margin: 0;
 }
 
 .workflow-create-panel h2,
@@ -5340,18 +5334,16 @@ textarea:focus {
 }
 
 
-/* Consistent main page titles across club setup and base garment selection. */
-.workflow-page-heading h1 {
+/* Standardised main titles: both Page 1 panels use this exact title treatment. */
+.workflow-page-heading h1,
+.workflow-club-top .workflow-create-panel .workflow-create-heading {
+  margin: 8px 0 7px;
   color: #b5cc46;
   font-size: clamp(31px, 3.35vw, 41px);
   font-weight: 850;
   letter-spacing: -1.15px;
   line-height: 1.08;
   text-transform: uppercase;
-}
-.workflow-club-top .workflow-page-heading h1 {
-  color: #b5cc46;
-  font-size: clamp(31px, 3.35vw, 41px);
 }
 
 /* Page 2: make the new-garment input visually identical to Search Garments. */
@@ -5467,7 +5459,8 @@ textarea:focus {
 
 @media (max-width: 760px) {
   .workflow-page-heading h1,
-  .workflow-club-top .workflow-page-heading h1 {
+  .workflow-club-top .workflow-page-heading h1,
+  .workflow-club-top .workflow-create-panel .workflow-create-heading {
     font-size: clamp(27px, 6vw, 34px);
   }
   .workflow-garment-heading {
