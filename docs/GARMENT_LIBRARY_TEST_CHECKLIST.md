@@ -30,3 +30,13 @@ Use a separate test copy of the app and a new empty library folder. Do not test 
 - [ ] If a project save failure can be safely simulated in a disposable environment, confirm the app explicitly reports that library copies were kept but are not linked to the project.
 
 Do not delete unlinked library files during testing. No migration or destructive cleanup is part of this milestone.
+
+## Club badge upload
+
+- [ ] Choose a library folder, then create or edit a club and upload a badge.
+- [ ] Confirm the badge preview and saved club badge still render as before.
+- [ ] Confirm the original badge file exists under `Images/Badges/<asset-id>/<original-filename>`.
+- [ ] Confirm the manifest entry preserves the original filename, file size, and SHA-256.
+- [ ] Replace the badge and confirm the new badge is linked to the club; the previous library asset is retained.
+- [ ] Remove the badge and confirm it disappears from the club; the library asset is retained (no automatic deletion).
+- [ ] With a disposable test library, make the folder unavailable and confirm the badge upload reports an error without replacing the current draft badge.
