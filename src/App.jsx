@@ -2082,15 +2082,47 @@ function App() {
   async function uploadClubDraftImage(field, file) {
     if (!file || !file.type?.startsWith('image/')) return;
     try {
+      // Read the preview first. If the portable-library write fails, keep the
+      // current draft image unchanged rather than showing an unregistered badge.
       const image = await fileToDataUrl(file);
-      setClubDraft((current) => current ? { ...current, [field]: image } : current);
+      const libraryAsset = field === 'badge'
+        ? await addImageToDesktopLibrary(file, 'Badges')
+        : null;
+
+      setClubDraft((current) => current ? {
+        ...current,
+        [field]: image,
+        ...(field === 'badge' ? {
+          badgeLibraryAssetId: libraryAsset?.id || null,
+          badgeLibraryOriginalFilename: libraryAsset?.originalFilename || null,
+          badgeLibraryRelativePath: libraryAsset?.relativePath || null,
+        } : {}),
+      } : current);
+
+      if (libraryAsset) {
+        setDesktopLibraryInfo((current) => current
+          ? { ...current, assetCount: current.assetCount + 1 }
+          : current
+        );
+        setStatus('Club badge added to the image library');
+      }
     } catch (error) {
       console.error(error);
-      setStatus('Could not read the selected image');
+      setStatus(error.message || 'Could not add the selected badge image');
     }
   }
 
   function removeClubDraftImage(field) {
+    if (field === 'badge') {
+      setClubDraft((current) => current ? {
+        ...current,
+        [field]: '',
+        badgeLibraryAssetId: null,
+        badgeLibraryOriginalFilename: null,
+        badgeLibraryRelativePath: null,
+      } : current);
+      return;
+    }
     updateClubDraft(field, '');
   }
 
