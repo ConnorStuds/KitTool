@@ -1,0 +1,6049 @@
+
+#root {
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-shell {
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #111317;
+  color: #f2f3f5;
+}
+
+.topbar {
+  height: 72px;
+  flex: 0 0 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  background: #191c21;
+  border-bottom: 1px solid #2a2e35;
+  z-index: 5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 230px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 950;
+  letter-spacing: 2.2px;
+  line-height: 1;
+}
+
+.brand-subtitle {
+  color: #999fa9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.1px;
+}
+
+.topbar-centre {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #818995;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.topbar-dot,
+.save-dot,
+.status-light {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #b5cc46;
+}
+
+.topbar-right {
+  min-width: 230px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+}
+
+.save-indicator,
+.version-label {
+  color: #9299a3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.save-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-dot {
+  background: #b5cc46;
+  width: 6px;
+  height: 6px;
+}
+
+.version-label {
+  padding: 7px 9px;
+  border: 1px solid #343941;
+  border-radius: 4px;
+}
+
+.studio-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  flex: 0 0 280px;
+  width: 280px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #191c21;
+  transition: width 180ms ease, flex-basis 180ms ease;
+  overflow: hidden;
+}
+
+.sidebar-left {
+  border-right: 1px solid #2b2f36;
+}
+
+.sidebar-right {
+  flex: 0 0 320px;
+  width: 320px;
+  border-left: 1px solid #2b2f36;
+}
+
+.sidebar.collapsed {
+  flex: 0 0 48px;
+  width: 48px;
+}
+
+.sidebar-heading {
+  flex: 0 0 auto;
+  min-height: 83px;
+  padding: 17px 17px 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2a2e35;
+}
+
+.sidebar-heading h2 {
+  margin: 5px 0 0;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+
+.eyebrow {
+  color: #858d98;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.6px;
+}
+
+.icon-button {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  border: 1px solid #353a43;
+  border-radius: 6px;
+  background: #22262d;
+  color: #d8dce1;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: #b5cc46;
+  color: white;
+}
+
+.sidebar-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 20px 17px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #3b414b #191c21;
+}
+
+.sidebar-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-content::-webkit-scrollbar-track {
+  background: #191c21;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+  background: #3b414b;
+  border-radius: 8px;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title-row h3 {
+  margin: 0;
+  color: #aab0b9;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.4px;
+}
+
+.count-pill {
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #2a2e35;
+  color: #b6bdc6;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.create-row {
+  display: flex;
+  gap: 7px;
+}
+
+.create-row input {
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 0 10px;
+  background: #111419;
+  border: 1px solid #343a43;
+  border-radius: 5px;
+  color: #f2f3f5;
+  font-size: 11px;
+}
+
+.create-row input:focus,
+.layer-select:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+.add-button {
+  width: 36px;
+  flex: 0 0 36px;
+  border: 0;
+  border-radius: 5px;
+  background: #b5cc46;
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  background: #f13942;
+}
+
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.library-item {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #e8eaed;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-item:hover {
+  background: #22262d;
+}
+
+.library-item.selected {
+  background: #292126;
+  border-color: #633036;
+}
+
+.club-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #30353e;
+  color: #f0f1f3;
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.library-item.selected .club-avatar {
+  background: #b5cc46;
+  color: white;
+}
+
+.library-item-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-item-copy strong {
+  overflow: hidden;
+  color: #e7e9ec;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-item-copy small {
+  color: #858d98;
+  font-size: 9px;
+}
+
+.selected-mark {
+  color: #b5cc46;
+  font-size: 9px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  margin: 21px 0;
+  background: #2d323a;
+}
+
+.empty-message {
+  margin: 0;
+  color: #858d98;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.empty-message.compact {
+  padding: 5px 0;
+  font-size: 10px;
+}
+
+.collapsed-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: 22px;
+  color: #aab0b9;
+  font-size: 20px;
+}
+
+.workspace {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #111317;
+}
+
+.workspace-toolbar {
+  flex: 0 0 54px;
+  min-height: 54px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #282d34;
+  background: #171a1f;
+}
+
+.breadcrumb {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  color: #858d98;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.breadcrumb strong {
+  overflow: hidden;
+  color: #d9dde2;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb-slash {
+  color: #555c66;
+}
+
+.toolbar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.toolbar-button {
+  min-height: 31px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #343a43;
+  border-radius: 5px;
+  background: #20242b;
+  color: #c7cbd1;
+  font-size: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toolbar-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  color: white;
+}
+
+.toolbar-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.preview-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 15px 22px 10px;
+}
+
+.preview-heading {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.preview-heading h1 {
+  margin: 5px 0 0;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.preview-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.canvas-size {
+  padding: 6px 8px;
+  border: 1px solid #30353d;
+  border-radius: 4px;
+  color: #929aa5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.preview-zoom-controls {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid #343a43;
+  border-radius: 5px;
+  background: #20242b;
+}
+
+.zoom-button {
+  width: 27px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #e5e8ec;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-button:hover:not(:disabled) {
+  background: #343a43;
+  color: white;
+}
+
+.zoom-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.zoom-level {
+  min-width: 43px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #cbd0d7;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.zoom-level:hover {
+  background: #343a43;
+  color: white;
+}
+
+.canvas-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #2d323a;
+  border-radius: 9px;
+  background-color: #191d23;
+  background-image:
+    linear-gradient(45deg, #20242a 25%, transparent 25%),
+    linear-gradient(-45deg, #20242a 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #20242a 75%),
+    linear-gradient(-45deg, transparent 75%, #20242a 75%);
+  background-size: 22px 22px;
+  background-position:
+    0 0,
+    0 11px,
+    11px -11px,
+    -11px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #3b414b #191d23;
+}
+
+.canvas-stage::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.canvas-stage::-webkit-scrollbar-thumb {
+  background: #3b414b;
+  border-radius: 8px;
+}
+
+.canvas-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, calc(100vh - 320px));
+  max-height: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #e9e9e9;
+  box-shadow: 0 12px 45px #0006;
+  transition: transform 120ms ease-out;
+}
+
+.product-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  cursor: grab;
+}
+
+.product-canvas:active {
+  cursor: grabbing;
+}
+
+.warp-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: #e9e9e9;
+  color: #333941;
+  text-align: center;
+  pointer-events: none;
+}
+
+.empty-symbol {
+  margin-bottom: 12px;
+  color: #a6aab0;
+  font-size: 43px;
+}
+
+.canvas-empty h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.canvas-empty p {
+  max-width: 260px;
+  margin: 0;
+  color: #777e87;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.canvas-footer {
+  flex: 0 0 37px;
+  min-height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #9299a3;
+}
+
+.drag-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.drag-icon {
+  color: #b5cc46;
+  font-size: 17px;
+}
+
+.canvas-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #89919c;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.status-light {
+  width: 6px;
+  height: 6px;
+  background: #b5cc46;
+}
+
+.bottom-bar {
+  flex: 0 0 66px;
+  min-height: 66px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #2a2e35;
+  background: #191c21;
+}
+
+.bottom-status {
+  min-width: 0;
+  overflow: hidden;
+  color: #9098a3;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.export-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
+.export-button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.export-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.export-secondary {
+  border: 1px solid #3a404a;
+  background: #242830;
+  color: #e0e3e7;
+}
+
+.export-secondary:hover:not(:disabled) {
+  border-color: #747d89;
+}
+
+.export-primary {
+  border: 1px solid #b5cc46;
+  background: #b5cc46;
+  color: white;
+}
+
+.export-primary:hover:not(:disabled) {
+  background: #f13942;
+}
+
+.export-primary span {
+  margin-left: 8px;
+  font-size: 13px;
+}
+
+.inspector-content {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.upload-card {
+  min-height: 54px;
+  padding: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #343a43;
+  border-radius: 6px;
+  background: #20242b;
+}
+
+.upload-card-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.upload-card-copy strong {
+  color: #e2e5e9;
+  font-size: 10px;
+}
+
+.upload-card-copy small {
+  color: #858d98;
+  font-size: 9px;
+}
+
+.small-upload-button,
+.text-upload-button {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.small-upload-button {
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid #454b55;
+  background: #2c313a;
+  color: #e4e7eb;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.small-upload-button:hover {
+  border-color: #b5cc46;
+}
+
+.small-upload-button input,
+.text-upload-button input,
+.upload-dropzone input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sponsor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.sponsor-heading strong {
+  color: #c8cdd4;
+  font-size: 10px;
+}
+
+.text-upload-button {
+  color: #f15a60;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.sponsor-row {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #20242b;
+}
+
+.sponsor-row img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #f0f0f0;
+}
+
+.sponsor-row span {
+  flex: 1;
+  overflow: hidden;
+  color: #d5d9df;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-button {
+  width: 23px;
+  height: 23px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #9299a3;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  background: #44262b;
+  color: #ff737a;
+}
+
+.upload-dropzone {
+  min-height: 112px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  border: 1px dashed #555d68;
+  border-radius: 7px;
+  background: #20242b;
+  cursor: pointer;
+}
+
+.upload-dropzone:hover {
+  border-color: #b5cc46;
+  background: #25262c;
+}
+
+.upload-plus {
+  color: #b5cc46;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.upload-dropzone strong {
+  color: #dce0e5;
+  font-size: 10px;
+}
+
+.upload-dropzone small {
+  color: #838c97;
+  font-size: 9px;
+}
+
+.variant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.variant-item {
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #20242b;
+  color: #cbd0d7;
+  text-align: left;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.variant-item.selected {
+  border-color: #713139;
+  background: #2b2227;
+  color: white;
+}
+
+.variant-icon {
+  color: #b5cc46;
+  font-size: 15px;
+}
+
+.variant-item span:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variant-check {
+  color: #ef545c;
+}
+
+.field-label {
+  margin-bottom: -6px;
+  color: #929aa5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.layer-select {
+  width: 100%;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #3a4049;
+  border-radius: 5px;
+  background: #20242b;
+  color: #e6e9ed;
+  font-size: 10px;
+}
+
+.editing-layer-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  color: #d2d7de;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.editing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b5cc46;
+}
+
+.range-control {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 2px;
+}
+
+.range-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.range-heading label {
+  color: #aeb5be;
+  font-size: 10px;
+}
+
+.range-heading output {
+  color: #f1f2f4;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-control input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 10px;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+
+/* Four-corner badge warp controls */
+
+.warp-panel {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #34373d;
+  border-radius: 8px;
+  background: #17191e;
+}
+
+.warp-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.warp-panel-heading strong {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.warp-panel-heading span {
+  color: #999da6;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.warp-panel-heading span.warp-active {
+  color: #b5cc46;
+}
+
+.warp-description {
+  margin: 0 0 11px;
+  color: #a6a9b1;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.warp-main-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.warp-button-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.warp-action-button {
+  min-height: 35px;
+  justify-content: center;
+  padding: 7px 5px;
+  font-size: 10px;
+}
+
+.warp-action-button.warp-editing {
+  border-color: #b5cc46;
+  color: white;
+}
+
+.warp-off-button {
+  width: 100%;
+  min-height: 35px;
+  justify-content: center;
+  margin-top: 7px;
+  padding: 7px 5px;
+  font-size: 10px;
+}
+
+.warp-edit-hint {
+  margin: 9px 0 0;
+  color: #e98b8f;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.inspector-note {
+  display: flex;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 11px;
+  border: 1px solid #453039;
+  border-radius: 6px;
+  background: #251f24;
+}
+
+.inspector-note span {
+  color: #ed555d;
+  font-size: 17px;
+}
+
+.inspector-note p {
+  margin: 0;
+  color: #b6aeb4;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+
+
+
+
+
+
+
+
+
+@media (max-height: 650px) {
+  .preview-area {
+    padding-top: 8px;
+    padding-bottom: 5px;
+  }
+
+  .preview-heading {
+    margin-bottom: 7px;
+  }
+
+  .preview-heading h1 {
+    font-size: 17px;
+  }
+
+  .canvas-footer {
+    flex-basis: 30px;
+    min-height: 30px;
+  }
+
+  .canvas-wrap {
+    width: min(100%, calc(100vh - 270px));
+  }
+}
+
+
+/* Version 1.4 – clearer workspace hierarchy and preview-wheel zoom */
+.studio-shell {
+  background: #0b0d10;
+}
+
+.topbar {
+  background: linear-gradient(180deg, #191c21 0%, #14171b 100%);
+  border-bottom-color: #343941;
+}
+
+.version-label {
+  border: 1px solid #454b55;
+  background: #242930;
+  color: #f0f1f3;
+  letter-spacing: 0.12em;
+}
+
+.sidebar {
+  background: #171a1f;
+  border-color: #343a43;
+}
+
+.sidebar-left {
+  background: #15181d;
+}
+
+.sidebar-right {
+  background: #191d23;
+}
+
+.sidebar-heading {
+  background: linear-gradient(180deg, #20252c 0%, #1a1e24 100%);
+  border-bottom: 1px solid #343a43;
+}
+
+.eyebrow {
+  color: #e34a50;
+  letter-spacing: 0.13em;
+}
+
+.panel-section {
+  background: #1d2229;
+  border: 1px solid #303741;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.section-title-row {
+  color: #f2f3f5;
+}
+
+.sidebar-divider {
+  border-color: #343a43;
+}
+
+.library-item {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.library-item:hover {
+  background: #282e36;
+  border-color: #414955;
+}
+
+.library-item.selected,
+.library-item.active,
+.library-item[aria-selected="true"] {
+  background: #242a32;
+  border-color: #b5cc46;
+  box-shadow: inset 3px 0 0 #b5cc46;
+}
+
+.add-button,
+.text-upload-button,
+.small-upload-button,
+.warp-main-button {
+  border: 1px solid #555e69;
+  background: #2b3139;
+  color: #f5f5f6;
+}
+
+.add-button:hover,
+.text-upload-button:hover,
+.small-upload-button:hover,
+.warp-main-button:hover {
+  background: #383f49;
+  border-color: #788391;
+}
+
+.toolbar-button,
+.icon-button,
+.zoom-button,
+.warp-action-button {
+  border-color: #414852;
+  background: #242a31;
+  color: #e9ebee;
+}
+
+.toolbar-button:hover,
+.icon-button:hover,
+.zoom-button:hover,
+.warp-action-button:hover {
+  background: #343b45;
+  border-color: #68727f;
+}
+
+.toolbar-button:focus-visible,
+.icon-button:focus-visible,
+.zoom-button:focus-visible,
+.add-button:focus-visible,
+.export-button:focus-visible,
+.layer-select:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+
+.workspace {
+  background: #101317;
+}
+
+.workspace-toolbar {
+  background: #171b20;
+  border-bottom: 1px solid #303740;
+}
+
+.preview-area {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(72, 80, 91, 0.17), transparent 62%),
+    #101317;
+}
+
+.preview-heading h1 {
+  color: #f5f6f7;
+}
+
+.canvas-stage {
+  background-color: #0b0e12;
+  background-image:
+    linear-gradient(45deg, #151a20 25%, transparent 25%),
+    linear-gradient(-45deg, #151a20 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #151a20 75%),
+    linear-gradient(-45deg, transparent 75%, #151a20 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border: 1px solid #343b45;
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+
+.canvas-wrap {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.canvas-footer {
+  color: #aeb5bf;
+}
+
+.upload-card,
+.upload-dropzone {
+  border: 1px solid #454e59;
+  background: #222831;
+  border-radius: 10px;
+}
+
+.upload-card:hover,
+.upload-dropzone:hover {
+  border-color: #b5cc46;
+  background: #2b2529;
+}
+
+.variant-item {
+  border: 1px solid #3a424c;
+  border-radius: 8px;
+}
+
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"] {
+  border-color: #c83e46;
+  background: #242a32;
+}
+
+.field-label {
+  color: #cbd0d7;
+}
+
+.layer-select,
+input,
+select {
+  border-color: #424b56;
+  background-color: #11161c;
+  color: #f0f2f4;
+}
+
+.range-control input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 1px solid #505761;
+  border-radius: 999px;
+  background: #343a42;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+
+.range-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+
+.range-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border: 2px solid #0e1114;
+  border-radius: 50%;
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
+}
+
+.range-control input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+
+.range-control input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #b5cc46;
+}
+
+.range-control input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0e1114;
+  border-radius: 50%;
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
+}
+
+.range-control input[type="range"]:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 4px;
+}
+
+.warp-panel {
+  border: 1px solid #414a55;
+  border-radius: 10px;
+  background: #20262e;
+}
+
+.inspector-note {
+  border-left: 3px solid #b5cc46;
+  background: #242a31;
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.export-secondary {
+  border: 1px solid #59626e;
+  background: #272e36;
+  color: #f0f2f4;
+}
+
+.export-primary,
+.export-button:not(.export-secondary) {
+  box-shadow: 0 4px 14px rgba(181, 204, 70, 0.16);
+}
+
+.remove-button,
+.warp-off-button {
+  border-color: #b5cc46;
+  background: #351f24;
+  color: #b5cc46;
+}
+
+.remove-button:hover,
+.warp-off-button:hover {
+  background: #2b3038;
+  border-color: #b94b54;
+}
+
+
+
+
+
+/* Club Kit Studio colour correction – black and white with restrained lime accents */
+:root {
+  color-scheme: dark;
+}
+
+.studio-shell,
+.workspace,
+.preview-area {
+  color: #f4f5f6;
+}
+
+.brand-mark {
+  background: #b5cc46;
+  color: #111317;
+}
+
+.version-label {
+  border-color: #454b55;
+  background: #20252b;
+  color: #f4f5f6;
+}
+
+.library-item.selected,
+.library-item.active,
+.library-item[aria-selected="true"],
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"] {
+  background: #20242b;
+  border-color: #b5cc46;
+  box-shadow: inset 3px 0 0 #b5cc46;
+}
+
+.add-button,
+.text-upload-button,
+.small-upload-button,
+.warp-main-button,
+.toolbar-button,
+.icon-button,
+.zoom-button,
+.warp-action-button,
+.export-secondary {
+  background: #252a30;
+  border-color: #515963;
+  color: #f3f4f5;
+}
+
+.add-button:hover,
+.text-upload-button:hover,
+.small-upload-button:hover,
+.warp-main-button:hover,
+.toolbar-button:hover,
+.icon-button:hover,
+.zoom-button:hover,
+.warp-action-button:hover,
+.export-secondary:hover {
+  background: #30363e;
+  border-color: #b5cc46;
+}
+
+.export-primary,
+.export-button:not(.export-secondary) {
+  background: #f0f1f2;
+  border-color: #f0f1f2;
+  color: #111418;
+  box-shadow: inset 3px 0 0 #b5cc46;
+}
+
+.export-primary:hover:not(:disabled),
+.export-button:not(.export-secondary):hover:not(:disabled) {
+  background: #dfe2e5;
+  border-color: #b5cc46;
+}
+
+.remove-button,
+.warp-off-button {
+  border-color: #b5cc46;
+  background: #20242b;
+  color: #b5cc46;
+}
+
+.remove-button:hover,
+.warp-off-button:hover {
+  border-color: #b5cc46;
+  background: #2b3038;
+}
+
+.inspector-note {
+  border-left-color: #b5cc46;
+}
+
+.upload-card:hover,
+.upload-dropzone:hover {
+  border-color: #b5cc46;
+  background: #242a32;
+}
+
+.range-control input[type="range"] {
+  accent-color: #b5cc46;
+}
+
+
+/* Club Kit Studio UI refinement – remove legacy red accents and clarify movement axes */
+.eyebrow,
+.text-upload-button,
+.variant-check,
+.warp-edit-hint,
+.inspector-note span {
+  color: #b5cc46;
+}
+
+.export-primary:hover:not(:disabled),
+.export-button:not(.export-secondary):hover:not(:disabled) {
+  background: #b5cc46;
+  border-color: #b5cc46;
+  color: #111418;
+}
+
+.remove-button:hover {
+  background: #2b3038;
+  color: #b5cc46;
+}
+
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"] {
+  border-color: #b5cc46;
+  background: #20242b;
+}
+
+.upload-card:hover,
+.upload-dropzone:hover {
+  background: #242a32;
+}
+
+.inspector-accordion {
+  min-width: 0;
+}
+
+.inspector-accordion-heading,
+.warp-panel-heading {
+  list-style: none;
+  cursor: pointer;
+}
+
+.inspector-accordion-heading::-webkit-details-marker,
+.warp-panel-heading::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-accordion-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.inspector-accordion-heading h3 {
+  margin: 0;
+}
+
+.accordion-chevron {
+  flex: 0 0 auto;
+  color: #b5cc46;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 140ms ease;
+}
+
+.inspector-accordion[open] > .inspector-accordion-heading .accordion-chevron,
+.inspector-accordion[open] > .warp-panel-heading .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.inspector-accordion:not([open]) {
+  padding-bottom: 10px;
+}
+
+.inspector-accordion:not([open]) > summary {
+  margin-bottom: 0;
+}
+
+.range-horizontal .range-heading label {
+  color: #b5cc46;
+}
+
+.range-vertical .range-heading label {
+  color: #66b5ff;
+}
+
+.range-horizontal input[type="range"] {
+  accent-color: #b5cc46;
+}
+
+.range-vertical input[type="range"] {
+  accent-color: #66b5ff;
+}
+
+.range-horizontal input[type="range"]::-webkit-slider-thumb {
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
+}
+
+.range-horizontal input[type="range"]::-moz-range-progress {
+  background: #b5cc46;
+}
+
+.range-horizontal input[type="range"]::-moz-range-thumb {
+  background: #b5cc46;
+  box-shadow: 0 0 0 1px #b5cc46;
+}
+
+.range-vertical input[type="range"]::-webkit-slider-thumb {
+  background: #66b5ff;
+  box-shadow: 0 0 0 1px #66b5ff;
+}
+
+.range-vertical input[type="range"]::-moz-range-progress {
+  background: #66b5ff;
+}
+
+.range-vertical input[type="range"]::-moz-range-thumb {
+  background: #66b5ff;
+  box-shadow: 0 0 0 1px #66b5ff;
+}
+
+.warp-panel-heading {
+  margin-bottom: 0;
+}
+
+.warp-panel[open] .warp-panel-heading {
+  margin-bottom: 9px;
+}
+
+
+/* Garment and colour management in the Library */
+.garment-library-item,
+.variant-library-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.garment-library-item {
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.garment-library-item.selected {
+  border-color: #b5cc46;
+  background: #20242b;
+}
+
+.garment-select-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.garment-library-item .library-item {
+  background: transparent;
+}
+
+.garment-library-item .library-item:hover {
+  background: #282e36;
+}
+
+.library-delete-button,
+.variant-delete-button {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+}
+
+.garment-colour-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 9px;
+  padding-top: 12px;
+  border-top: 1px solid #343a43;
+}
+
+.garment-colour-heading strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #b5cc46;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garment-upload-dropzone {
+  min-height: 88px;
+}
+
+.variant-library-item {
+  padding: 2px 3px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.variant-library-item.selected {
+  border-color: #b5cc46;
+  background: #20242b;
+}
+
+.variant-library-item .variant-item {
+  flex: 1;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-library-item .variant-item.selected {
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-delete-button {
+  margin-right: 2px;
+}
+
+.library-delete-button:hover,
+.variant-delete-button:hover {
+  color: #b5cc46;
+}
+
+
+/* Library management: searchable lists with their own scroll regions */
+.library-search {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #343a43;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 11px;
+}
+
+.library-search::placeholder {
+  color: #858c96;
+}
+
+.library-search:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+.club-library-list,
+.garment-library-list {
+  max-height: 190px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #59616c #171b20;
+}
+
+.variant-list {
+  max-height: 170px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #59616c #171b20;
+}
+
+.club-library-list::-webkit-scrollbar,
+.garment-library-list::-webkit-scrollbar,
+.variant-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.club-library-list::-webkit-scrollbar-thumb,
+.garment-library-list::-webkit-scrollbar-thumb,
+.variant-list::-webkit-scrollbar-thumb {
+  background: #59616c;
+  border-radius: 8px;
+}
+
+.club-library-item {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.club-select-button {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.club-library-item.selected .club-select-button {
+  border-color: rgba(181, 204, 70, 0.55);
+  background: rgba(181, 204, 70, 0.09);
+}
+
+.export-size-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #aeb5bf;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.export-size-control select {
+  height: 36px;
+  min-width: 112px;
+  padding: 0 8px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.export-size-control select:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+
+
+
+
+/* Library and sidebar blind-style navigation polish */
+.sidebar {
+  position: relative;
+}
+.sidebar-heading {
+  position: relative;
+  min-height: 62px;
+  padding-right: 30px;
+}
+.sidebar-title-wrap {
+  min-width: 0;
+}
+.sidebar-title-wrap h2 {
+  margin: 0;
+  color: #b5cc46;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
+  color: #b5cc46;
+}
+.sidebar-right .sidebar-heading .sidebar-title-wrap h2 {
+  color: #b5cc46;
+}
+.edge-collapse-button {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  min-height: 76px;
+  padding: 8px 2px;
+  border: 1px solid #59616b;
+  border-radius: 5px;
+  background: #252a30;
+  color: #d9dde2;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+.edge-collapse-left {
+  right: 4px;
+}
+.edge-collapse-right {
+  left: 4px;
+  transform: translateY(-50%) rotate(180deg);
+}
+.edge-collapse-button:hover {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+.sidebar-left .sidebar-heading {
+  padding-left: 17px;
+}
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+  padding-right: 17px;
+}
+.sidebar-left.collapsed .sidebar-heading,
+.sidebar-right.collapsed .sidebar-heading {
+  min-height: 100%;
+  padding: 0;
+}
+.sidebar-left.collapsed .edge-collapse-button,
+.sidebar-right.collapsed .edge-collapse-button {
+  top: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+}
+.library-accordion {
+  padding-bottom: 10px;
+}
+.library-section-heading {
+  margin: 0 0 12px;
+}
+.library-section-heading h3 {
+  margin: 0;
+  color: #b5cc46;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+.library-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.library-section-content .library-search {
+  margin-top: 0;
+}
+.library-blind-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 29px;
+  margin-top: 13px;
+  padding: 0 10px;
+  border: 1px solid #606873;
+  border-radius: 4px;
+  background: #292e35;
+  color: #d7dbe0;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.library-blind-button span {
+  font-size: 14px;
+  line-height: 1;
+}
+.library-blind-button:hover {
+  border-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+.library-accordion .library-section-content .section-title-row {
+  margin-bottom: 0;
+}
+.library-accordion .library-section-content .garment-colour-heading {
+  margin-top: 8px;
+}
+.library-accordion .library-section-content .create-row {
+  margin-top: 0;
+}
+.library-accordion .library-section-content .library-list {
+  margin-top: 0;
+}
+.library-accordion .library-section-content .variant-list {
+  margin-top: 0;
+}
+
+/* Replace legacy red selection and interaction accents with Studio lime */
+.library-item.selected,
+.library-item.active,
+.library-item[aria-selected="true"],
+.variant-item.selected,
+.variant-item.active,
+.variant-item[aria-selected="true"],
+.garment-library-item.selected,
+.variant-library-item.selected,
+.club-library-item.selected .club-select-button {
+  border-color: #b5cc46 !important;
+  background: #20242b !important;
+  color: #f4f5f6;
+  box-shadow: inset 3px 0 0 #b5cc46;
+}
+.library-item:hover,
+.variant-item:hover,
+.garment-select-button:hover,
+.club-select-button:hover {
+  border-color: rgba(181, 204, 70, 0.55);
+}
+.selected-mark,
+.variant-check {
+  color: #b5cc46 !important;
+}
+.remove-button:hover,
+.library-delete-button:hover,
+.variant-delete-button:hover {
+  border-color: #b5cc46 !important;
+  color: #b5cc46 !important;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline-color: #b5cc46;
+  border-color: #b5cc46;
+}
+::selection {
+  background: rgba(181, 204, 70, 0.35);
+  color: #ffffff;
+}
+
+
+
+
+/* Sidebar arrow controls and flush Library accordion footers */
+.sidebar-heading {
+  height: 62px;
+  min-height: 62px;
+  flex: 0 0 62px;
+  padding: 0 23px 0 17px;
+  position: relative;
+}
+
+.sidebar-left .sidebar-heading {
+  padding-left: 17px;
+  padding-right: 22px;
+}
+
+.sidebar-right .sidebar-heading {
+  padding-left: 22px;
+  padding-right: 17px;
+}
+
+.edge-collapse-button {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  bottom: 0;
+  left: auto;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #454d57;
+  border-radius: 0;
+  background: #252a30;
+  color: #d9dde2;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  writing-mode: horizontal-tb;
+  transform: none;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.edge-collapse-left {
+  right: 0;
+  left: auto;
+}
+
+.edge-collapse-right {
+  left: 0;
+  right: auto;
+  border-left: 0;
+  border-right: 1px solid #454d57;
+}
+
+.edge-collapse-button:hover {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+
+.sidebar-left.collapsed .sidebar-heading,
+.sidebar-right.collapsed .sidebar-heading {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+}
+
+.sidebar-left.collapsed .edge-collapse-button,
+.sidebar-right.collapsed .edge-collapse-button {
+  top: 8px;
+  bottom: 8px;
+  left: 4px;
+  right: 4px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #59616b;
+  border-radius: 6px;
+  background: #252a30;
+  font-size: 23px;
+  line-height: 1;
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+
+.sidebar-left.collapsed .edge-collapse-button:hover,
+.sidebar-right.collapsed .edge-collapse-button:hover {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+
+.sidebar-left.collapsed .collapsed-icons {
+  display: none;
+}
+
+.library-accordion {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.library-blind-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + 24px);
+  min-height: 25px;
+  margin: 12px -12px 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #3b424c;
+  border-radius: 0 0 9px 9px;
+  background: #292e35;
+  color: #d7dbe0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.library-blind-button span {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.library-blind-button:hover {
+  border-top-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+
+
+
+
+
+/* Reusable accordion footer control – shared by the Library and Inspector */
+.inspector-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.inspector-accordion-title {
+  margin: 0 0 12px;
+  color: #b5cc46;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+}
+
+.inspector-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.inspector-accordion-content,
+.warp-panel-content {
+  order: 1;
+  min-width: 0;
+}
+
+.inspector-accordion > .accordion-footer-toggle {
+  order: 2;
+}
+
+.accordion-footer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: calc(100% + 24px);
+  min-height: 25px;
+  flex: 0 0 25px;
+  margin: 12px -12px 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #3b424c;
+  border-radius: 0 0 9px 9px;
+  background: #292e35;
+  color: #d7dbe0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.accordion-footer-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-footer-toggle .accordion-chevron {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 140ms ease;
+}
+
+.inspector-accordion[open] > .accordion-footer-toggle .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.accordion-footer-toggle:hover {
+  border-top-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+
+.accordion-footer-toggle:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: -2px;
+}
+
+.warp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 12px 12px 0;
+  overflow: hidden;
+}
+
+.warp-panel-heading {
+  margin: 0 0 10px;
+}
+
+.warp-panel .warp-accordion {
+  width: 100%;
+}
+
+.warp-panel .warp-accordion > .accordion-footer-toggle {
+  order: 2;
+}
+
+
+/* Let Inspector footer arrows sit flush with their section borders */
+.inspector-panel {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.inspector-panel > .inspector-accordion {
+  width: 100%;
+}
+
+
+/* Selective colour export */
+.batch-export-hint {
+  margin: -2px 2px 2px;
+  color: #929aa5;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.variant-export-toggle {
+  display: flex;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.variant-export-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+
+.variant-export-toggle.current {
+  cursor: default;
+}
+
+.variant-export-toggle input:disabled {
+  opacity: 0.9;
+  cursor: default;
+}
+
+.batch-format-control select {
+  min-width: 82px;
+}
+
+.export-batch {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #b5cc46;
+  border-radius: 5px;
+  background: #252a30;
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.export-batch:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+
+.export-batch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+
+
+
+
+
+
+/* ClubKitStudio final workflow fixes: arrow-only toggles, visible batch export */
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+}
+
+.sidebar-right .sidebar-heading .sidebar-title-wrap {
+  margin-left: 0;
+}
+
+/* The Inspector uses the same Library-style footer arrow control everywhere. */
+.inspector-accordion > .library-blind-button.accordion-footer-toggle,
+.warp-accordion > .library-blind-button.accordion-footer-toggle {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.inspector-accordion:not([open]) {
+  padding-bottom: 0;
+}
+
+/* More obvious selection and ZIP controls directly beside garment colours. */
+.batch-export-hint {
+  margin: 0;
+  color: #a4adb8;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.batch-export-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #3b424c;
+  border-radius: 7px;
+  background: #171b20;
+}
+
+.batch-export-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.batch-export-heading strong {
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.batch-export-heading span {
+  color: #c4cbd3;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.batch-export-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.batch-format-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: #aeb5bf;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.batch-format-control select {
+  width: 76px;
+  min-width: 76px;
+  height: 33px;
+  padding: 0 6px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.batch-export-panel .export-batch {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 33px;
+  padding: 0 7px;
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.variant-export-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #67717e;
+  border-radius: 3px;
+  background: #11151a;
+  cursor: pointer;
+}
+
+.variant-export-toggle input::before {
+  content: "✓";
+  color: #171a1f;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  transform: scale(0);
+  transition: transform 100ms ease;
+}
+
+.variant-export-toggle input:checked {
+  border-color: #b5cc46;
+  background: #b5cc46;
+}
+
+.variant-export-toggle input:checked::before {
+  transform: scale(1);
+}
+
+.variant-export-toggle input:disabled {
+  opacity: 1;
+}
+
+
+
+
+
+/* Transparent product canvas – show the stage checkerboard through empty pixels. */
+.canvas-wrap {
+  background: transparent;
+}
+
+/* Make batch inclusion controls self-explanatory and easy to spot. */
+.batch-colour-list-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25px 25px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 3px 3px;
+  color: #858e99;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.batch-colour-list-heading span:nth-child(2) {
+  text-align: center;
+  color: #b5cc46;
+}
+
+.batch-export-panel {
+  margin-top: 12px;
+}
+
+.sidebar-right .sidebar-heading {
+  padding-left: 30px;
+}
+
+
+/* User-created layout presets in the positioning inspector */
+.layout-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 15px;
+  padding: 11px;
+  border: 1px solid #343a43;
+  border-radius: 7px;
+  background: #171b20;
+}
+
+.layout-presets-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.layout-presets-heading span {
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.layout-presets-heading small {
+  color: #89929d;
+  font-size: 8px;
+  text-align: right;
+}
+
+.layout-preset-save-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.layout-preset-name {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 9px;
+}
+
+.layout-preset-name::placeholder {
+  color: #858e99;
+}
+
+.layout-preset-name:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+.layout-preset-save-button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid #b5cc46;
+  border-radius: 5px;
+  background: #252a30;
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.layout-preset-save-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+
+.layout-preset-save-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.layout-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #59616c #171b20;
+}
+
+.layout-preset-item {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.layout-preset-apply {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 35px;
+  padding: 6px 8px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #20242b;
+  color: #eef0f2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layout-preset-apply:hover {
+  border-color: #b5cc46;
+  background: #293039;
+}
+
+.layout-preset-apply strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-preset-apply span {
+  flex: 0 0 auto;
+  color: #a8b0ba;
+  font-size: 8px;
+}
+
+.layout-preset-delete {
+  flex: 0 0 31px;
+  width: 31px;
+  border: 1px solid #3a414b;
+  border-radius: 5px;
+  background: #20242b;
+  color: #a8b0ba;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.layout-preset-delete:hover {
+  border-color: #d66a6a;
+  color: #ff9a9a;
+}
+
+.layout-preset-empty,
+.layout-preset-note {
+  margin: 0;
+  color: #929aa5;
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+
+
+
+
+/* Direct numeric fields for precise layer positioning */
+.precision-number {
+  flex: 0 0 74px;
+  width: 74px;
+  min-width: 0;
+  height: 27px;
+  padding: 0 5px;
+  border: 1px solid #3a414b;
+  border-radius: 4px;
+  background: #111419;
+  color: #f2f3f5;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.precision-number:focus {
+  outline: none;
+  border-color: #b5cc46;
+}
+
+.precision-number::-webkit-inner-spin-button,
+.precision-number::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
+.range-heading .precision-number {
+  margin-left: auto;
+}
+
+
+
+
+
+/* Placement history controls beside the reset action */
+.history-button {
+  min-width: 62px;
+  justify-content: center;
+}
+
+.history-button:disabled {
+  opacity: 0.35;
+}
+
+
+
+
+
+/* Project save, backup, restore and close actions */
+.topbar-right {
+  min-width: 0;
+  gap: 11px;
+}
+
+.project-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.project-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid #3c444e;
+  border-radius: 5px;
+  background: #242a31;
+  color: #e0e4e8;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.project-action-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+
+.project-action-button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+
+.project-action-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.project-action-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.project-save-button {
+  border-color: #b5cc46;
+  background: #252a30;
+  color: #b5cc46;
+}
+
+
+.project-backup-input {
+  display: none;
+}
+
+
+
+
+
+
+
+
+/* Club Kit Studio change-log refinements */
+
+/* Keep the outside edge of the preview canvas distinct from the stage. */
+.canvas-wrap {
+  border: 1px solid #84909d;
+  box-sizing: border-box;
+}
+
+/* Give the active editing-layer label a little more breathing room. */
+.editing-layer-label {
+  margin-top: 8px;
+  margin-bottom: 5px;
+}
+
+/* Compact only the collapsed Four-Corner Warp footer. */
+.warp-accordion:not([open]) > .warp-panel-toggle {
+  min-height: 15px;
+  flex-basis: 15px;
+  margin-top: 5px;
+}
+
+.warp-accordion:not([open]) {
+  gap: 0;
+}
+
+/* Batch export sits in the centre of the bottom bar. */
+.bottom-bar {
+  gap: 10px;
+}
+
+.bottom-status {
+  flex: 0 1 185px;
+}
+
+.bottom-batch-export-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #343a43;
+  border-right: 1px solid #343a43;
+  border-radius: 0;
+  background: transparent;
+}
+
+.bottom-batch-export-panel .batch-export-heading {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.bottom-batch-export-panel .batch-export-heading span {
+  color: #929aa5;
+  font-size: 8px;
+}
+
+.bottom-batch-export-panel .batch-export-controls {
+  flex: 0 1 auto;
+  gap: 7px;
+}
+
+.bottom-batch-export-panel .batch-format-control select {
+  width: 72px;
+  min-width: 72px;
+}
+
+.bottom-batch-export-panel .export-batch {
+  height: 33px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* Rename action beside each garment colour. */
+.variant-rename-button {
+  display: flex;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #3a414b;
+  border-radius: 4px;
+  background: #20242b;
+  color: #abb4bf;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.variant-rename-button:hover {
+  border-color: #b5cc46;
+  color: #b5cc46;
+}
+
+.variant-rename-button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 1px;
+}
+
+/* Keep the product identity in the header legible at narrow widths. */
+.brand-name {
+  white-space: nowrap;
+}
+
+
+
+
+
+
+
+
+/* Final wordmark and intermediate-width bottom-bar fit */
+.brand-mark {
+  width: 44px;
+  flex: 0 0 44px;
+  font-size: 14px;
+  letter-spacing: -0.4px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.workflow-club-avatar img {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  border-radius: inherit;
+  object-fit: contain;
+  background: #171b20;
+}
+
+/* Guided three-stage club shop workflow */
+.workflow-steps {
+  flex: 0 0 62px;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 24px;
+  border-bottom: 1px solid #2b3038;
+  background: #171a1f;
+}
+
+.workflow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #747d89;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.workflow-step > span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #505864;
+  border-radius: 50%;
+  color: #9ba4b0;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.workflow-step strong {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+}
+
+.workflow-step.active {
+  border-color: #b5cc46;
+  background: #242a32;
+  color: #b5cc46;
+}
+
+.workflow-step.active > span,
+.workflow-step.complete > span {
+  border-color: #b5cc46;
+  background: #b5cc46;
+  color: #171a1f;
+}
+
+.workflow-step.complete {
+  color: #b5cc46;
+}
+
+.workflow-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.workflow-step-line {
+  width: clamp(22px, 5vw, 72px);
+  height: 1px;
+  background: #3a414b;
+}
+
+.workflow-step-line.complete {
+  background: #b5cc46;
+}
+
+.workflow-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  padding: clamp(22px, 4vw, 52px);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(181, 204, 70, 0.055), transparent 48%),
+    #111317;
+  scrollbar-width: thin;
+  scrollbar-color: #3b414b #111317;
+}
+
+.workflow-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  max-width: 1420px;
+  margin: 0 auto 28px;
+}
+
+
+
+.workflow-page-heading p {
+  max-width: 690px;
+  margin: 0;
+  color: #969faa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.workflow-primary-button,
+.workflow-secondary-button {
+  min-height: 40px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid #b5cc46;
+  border-radius: 6px;
+  background: #2b3038;
+  color: #b5cc46;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.workflow-primary-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #36404a;
+  color: #fff;
+}
+
+.workflow-secondary-button {
+  border-color: #454d58;
+  background: #242a32;
+  color: #d8dde3;
+}
+
+.workflow-secondary-button:hover:not(:disabled) {
+  border-color: #b5cc46;
+  background: #2b3038;
+  color: #b5cc46;
+}
+
+.workflow-primary-button:disabled,
+.workflow-secondary-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.workflow-club-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 13px;
+  max-width: 1420px;
+  margin: 0 auto 24px;
+}
+
+.workflow-club-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #343b45;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #20252c, #191d23);
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.workflow-club-card:hover {
+  border-color: #b5cc46;
+  transform: translateY(-1px);
+}
+
+.workflow-club-card.selected {
+  border-color: #b5cc46;
+  background: linear-gradient(145deg, #2b3038, #1d2229);
+  box-shadow: 0 0 0 1px rgba(181, 204, 70, 0.12);
+}
+
+.workflow-club-select {
+  width: 100%;
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 42px 17px 17px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #eef1f3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workflow-club-avatar {
+  width: 47px;
+  height: 47px;
+  flex: 0 0 47px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b5cc46;
+  border-radius: 8px;
+  background: #30353d;
+  color: #b5cc46;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.workflow-club-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workflow-club-copy strong {
+  overflow: hidden;
+  color: #f1f3ef;
+  font-size: 14px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-club-copy small {
+  color: #929ba6;
+  font-size: 10px;
+}
+
+.workflow-selected-mark {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #b5cc46;
+  color: #171a1f;
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.workflow-card-delete {
+  position: absolute;
+  right: 11px;
+  bottom: 10px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #707985;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.workflow-card-delete:hover {
+  border-color: #8c4d4d;
+  color: #ff9c9c;
+}
+
+.workflow-create-panel,
+.workflow-card {
+  border: 1px solid #303741;
+  border-radius: 9px;
+  background: #1a1e24;
+}
+
+.workflow-create-panel {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 19px 21px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+
+
+.workflow-create-panel h2,
+.workflow-card-heading h2 {
+  margin: 5px 0 4px;
+  color: #eef0f2;
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.workflow-create-panel p,
+.workflow-card-heading p {
+  margin: 0;
+  color: #929ba6;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.workflow-create-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: min(390px, 48%);
+}
+
+.workflow-create-controls input,
+.workflow-search {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font-size: 11px;
+}
+
+.workflow-create-controls input:focus,
+.workflow-search:focus {
+  border-color: #b5cc46;
+}
+
+.workflow-create-controls input::placeholder,
+.workflow-search::placeholder {
+  color: #737d89;
+}
+
+.workflow-empty {
+  max-width: 1420px;
+  min-height: 112px;
+  margin: 0 auto 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px dashed #414954;
+  border-radius: 8px;
+  color: #929ba6;
+  text-align: center;
+  font-size: 11px;
+}
+
+.workflow-empty strong {
+  color: #d8dde3;
+  font-size: 13px;
+}
+
+.workflow-empty.compact {
+  min-height: 100px;
+  margin: 12px 0;
+}
+
+.workflow-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.workflow-range-summary {
+  max-width: 1420px;
+  margin: 0 auto 15px;
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #3b414b;
+  border-radius: 6px;
+  background: #171a1f;
+  color: #b5cc46;
+  font-size: 10px;
+}
+
+.workflow-range-summary strong {
+  color: #b5cc46;
+  font-weight: 850;
+}
+
+.workflow-garment-layout {
+  max-width: 1420px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
+  align-items: start;
+  gap: 15px;
+}
+
+.workflow-card {
+  min-width: 0;
+  padding: 18px;
+}
+
+.workflow-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.workflow-count,
+.workflow-variant-heading > span {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #292f37;
+  color: #b8c0ca;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.workflow-garment-create {
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+.workflow-garment-create input {
+  height: 36px;
+}
+
+.workflow-garment-create .workflow-secondary-button {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.workflow-search {
+  height: 35px;
+  margin-bottom: 11px;
+}
+
+.workflow-garment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: min(54vh, 590px);
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #414a55 #1a1e24;
+}
+
+.workflow-garment-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #343b45;
+  border-radius: 6px;
+  background: #20252c;
+}
+
+.workflow-garment-card.focused {
+  border-color: #b5cc46;
+  background: #252a30;
+}
+
+.workflow-garment-card.in-shop:not(.focused) {
+  border-color: #59616b;
+}
+
+.workflow-garment-focus {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: #e8ebee;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workflow-garment-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: #303741;
+  color: #b5cc46;
+  font-size: 18px;
+}
+
+.workflow-garment-focus > span:nth-child(2) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workflow-garment-focus strong {
+  overflow: hidden;
+  color: #edf0f2;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-garment-focus small {
+  color: #929ba6;
+  font-size: 9px;
+}
+
+.workflow-shop-toggle {
+  min-height: 31px;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid #4c5661;
+  border-radius: 5px;
+  background: #262c34;
+  color: #d0d6dd;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.workflow-shop-toggle:hover {
+  border-color: #b5cc46;
+  color: #b5cc46;
+}
+
+.workflow-shop-toggle.selected {
+  border-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+
+.workflow-upload-dropzone {
+  margin: 0 0 18px;
+}
+
+.workflow-variant-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 7px 0 8px;
+  color: #aeb6c0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.workflow-variant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-variant-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border: 1px solid #343b45;
+  border-radius: 5px;
+  background: #20252c;
+}
+
+.workflow-variant-row > strong {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-variant-row .variant-rename-button,
+.workflow-variant-row .variant-delete-button {
+  flex: 0 0 26px;
+}
+
+.workflow-detail-footer {
+  margin-top: 17px;
+  padding-top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #343b45;
+  color: #929ba6;
+  font-size: 9px;
+}
+
+.page-review .sidebar-left .sidebar-content > .panel-section:first-child,
+.page-review .sidebar-left .sidebar-divider,
+.page-review .garment-library-section .create-row,
+.page-review .garment-library-section .library-search,
+.page-review .garment-library-section .garment-upload-dropzone,
+.page-review .garment-library-section .library-delete-button {
+  display: none;
+}
+
+.page-review .garment-library-section .library-section-heading h3 {
+  color: #b5cc46;
+}
+
+.page-review .sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
+  color: #b5cc46;
+}
+
+.page-review .garment-library-section .library-section-content {
+  padding-top: 2px;
+}
+
+.page-review .garment-library-section .garment-library-list {
+  max-height: 35vh;
+}
+
+.page-review .garment-library-section .variant-export-toggle {
+  display: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+/* Page 1 club badge containment */
+.workflow-club-avatar {
+  box-sizing: border-box;
+  overflow: hidden;
+  border-color: #b5cc46;
+  background: #171b20;
+  color: #b5cc46;
+}
+.workflow-club-avatar img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 5px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Page 2: aligned search and creation controls */
+.workflow-tools-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 0.85fr) minmax(150px, 1.15fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.workflow-tools-row > input {
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font-size: 10px;
+}
+.workflow-tools-row > input:focus {
+  border-color: #b5cc46;
+}
+.workflow-tools-row > input::placeholder {
+  color: #737d89;
+}
+.workflow-tools-row .workflow-secondary-button {
+  min-height: 37px;
+  height: 37px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* Dense, square garment-card grid with contained image thumbnails */
+.workflow-garment-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  max-height: min(59vh, 680px);
+  overflow-y: auto;
+  padding: 2px 3px 5px 0;
+}
+.workflow-garment-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  border-color: #343b45;
+  border-radius: 7px;
+  background: #20252c;
+}
+.workflow-garment-card.focused,
+.workflow-garment-card.in-shop:not(.focused) {
+  border-color: #b5cc46;
+}
+.workflow-garment-focus {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+}
+.workflow-garment-icon {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #171b20;
+  color: #b5cc46;
+  font-size: 25px;
+}
+.workflow-garment-icon img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  object-position: center;
+}
+.workflow-garment-focus > span:nth-child(2) {
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.workflow-garment-focus strong {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  color: #edf0f2;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.workflow-garment-card .workflow-selected-mark {
+  display: none;
+}
+.workflow-garment-count {
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-top: 3px;
+  color: #929ba6;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+}
+.workflow-garment-count.selected {
+  color: #b5cc46;
+}
+
+
+/* Page 2 colour picking and inline renaming */
+.workflow-variant-row {
+  gap: 8px;
+  padding: 7px 8px;
+}
+.workflow-variant-row.selected {
+  border-color: #b5cc46;
+  background: #20242b;
+}
+.workflow-colour-choice {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.workflow-colour-choice > input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #b5cc46;
+  cursor: pointer;
+}
+.workflow-colour-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.workflow-colour-copy strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-colour-name-input {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0 7px;
+  border: 1px solid #b5cc46;
+  border-radius: 4px;
+  outline: none;
+  background: #11151a;
+  color: #f1f3f4;
+  font-size: 10px;
+}
+.workflow-rename-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+}
+.workflow-inline-save,
+.workflow-inline-cancel {
+  min-height: 27px;
+  padding: 0 7px;
+  border: 1px solid #b5cc46;
+  border-radius: 4px;
+  background: #252a30;
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.workflow-inline-cancel {
+  border-color: #454d58;
+  background: #242a32;
+  color: #c8cdd4;
+}
+.workflow-inline-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Colour names are display-only on Page 3 */
+.page-review .variant-rename-button,
+.page-review .workflow-variant-row > .workflow-rename-actions {
+  display: none;
+}
+
+/* Responsive garment grid and toolbar */
+@media (min-width: 1500px) {
+  .workflow-garment-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+
+
+
+
+
+
+
+.workflow-tools-row .workflow-search {
+  margin: 0;
+}
+
+
+/* Final badge fit: preserve its intrinsic ratio and keep every edge inside the crest frame. */
+.workflow-club-avatar {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.workflow-club-avatar img {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  margin: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+}
+
+/* Let the Page 2 library use the full available desktop height. */
+@media (min-width: 1101px) and (min-height: 650px) {
+  .garment-stage {
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+  }
+
+  .garment-stage > .workflow-page-heading,
+  .garment-stage > .workflow-range-summary {
+    flex: 0 0 auto;
+  }
+
+  .garment-stage > .workflow-garment-layout {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .workflow-garment-library {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .workflow-garment-library > .workflow-card-heading,
+  .workflow-garment-library > .workflow-tools-row {
+    flex: 0 0 auto;
+  }
+
+  .workflow-garment-library > .workflow-garment-list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    align-content: start;
+    overflow-y: auto;
+  }
+}
+
+/* Keep the library scrollable on shorter and narrower windows. */
+
+
+
+/* Slightly stronger garment-name legibility without changing the card grid. */
+.workflow-garment-focus strong {
+  font-size: 14px;
+  line-height: 1.18;
+}
+
+/* A clear, consistent empty state when the club has no selected garment image. */
+.canvas-empty-shop .empty-symbol {
+  color: #b5cc46;
+}
+.canvas-empty-shop h3 {
+  color: #252a30;
+}
+.canvas-empty-shop p {
+  max-width: 330px;
+}
+
+
+/* Page 1 club management: creation first, then a separately searchable and scrollable shop list. */
+@media (min-width: 761px) {
+  .club-stage {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .club-stage > .workflow-page-heading,
+  .club-stage > .workflow-create-panel {
+    flex: 0 0 auto;
+  }
+
+  .club-stage > .workflow-page-heading {
+    margin-bottom: 18px;
+  }
+
+  .club-stage > .workflow-create-panel {
+    margin-bottom: 17px;
+  }
+
+  .workflow-club-list-area {
+    width: 100%;
+    max-width: 1420px;
+    min-height: 0;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0 auto;
+  }
+
+  .workflow-club-list-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+
+  .workflow-club-list-toolbar > strong {
+    color: #aeb6c0;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+  }
+
+  .workflow-club-search {
+    width: min(330px, 42%);
+    min-width: 170px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #414955;
+    border-radius: 5px;
+    outline: none;
+    background: #11151a;
+    color: #eef1f3;
+    font-size: 10px;
+  }
+
+  .workflow-club-search:focus {
+    border-color: #b5cc46;
+  }
+
+  .workflow-club-list-scroll {
+    min-height: 0;
+    flex: 1 1 0;
+    overflow-y: auto;
+    padding: 1px 4px 8px 1px;
+    scrollbar-width: thin;
+    scrollbar-color: #414a55 #1a1e24;
+  }
+
+  .workflow-club-grid {
+    margin: 0;
+  }
+
+  .workflow-club-list-scroll > .workflow-empty {
+    min-height: 100%;
+    margin: 0;
+  }
+}
+
+.workflow-club-avatar {
+  box-sizing: border-box;
+  width: 47px;
+  height: 47px;
+  min-width: 0;
+  min-height: 0;
+  flex: 0 0 47px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.workflow-club-avatar img {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+  flex: 0 1 auto;
+}
+
+/* Page 2: remove summary row from the vertical layout and let the library fill its space. */
+@media (min-width: 1101px) and (min-height: 650px) {
+  .garment-stage {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .garment-stage > .workflow-page-heading {
+    flex: 0 0 auto;
+    margin-bottom: 16px;
+  }
+
+  .garment-stage > .workflow-garment-layout {
+    min-height: 0;
+    flex: 1 1 0;
+  }
+
+  .workflow-garment-library > .workflow-garment-list {
+    min-height: 0;
+    max-height: none;
+    flex: 1 1 0;
+  }
+}
+
+.workflow-garment-focus {
+  gap: 10px;
+}
+
+.workflow-garment-focus > span:nth-child(2) {
+  margin-top: 2px;
+}
+
+/* Top workflow navigation: small, red Back button immediately before the step indicator. */
+.workflow-back-button {
+  min-height: 34px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 0 11px;
+  border: 1px solid #713139;
+  border-radius: 6px;
+  background: #2b2227;
+  color: #ff9a9a;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.workflow-back-button:hover {
+  border-color: #ef545c;
+  background: #351f24;
+  color: #ffffff;
+}
+
+
+
+
+/* Badge Warp is a distinct section beneath the layer adjustment sliders. */
+.badge-warp-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #343a43;
+}
+
+.badge-warp-section-heading {
+  margin-bottom: 9px;
+  color: #aeb5be;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+}
+
+/* Compact Badge Warp toggle; the original corner-edit and reset actions remain available inline. */
+.badge-warp-panel {
+  margin-bottom: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.badge-warp-control-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-warp-toggle {
+  min-height: 31px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 9px;
+  border: 1px solid #454d58;
+  border-radius: 5px;
+  background: #242a32;
+  color: #e2e5e9;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.badge-warp-toggle strong {
+  color: #929ba6;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.badge-warp-toggle.enabled {
+  border-color: #b5cc46;
+  background: #252a30;
+  color: #b5cc46;
+}
+
+.badge-warp-toggle.enabled strong {
+  color: #b5cc46;
+}
+
+.badge-warp-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.badge-warp-action {
+  min-height: 31px;
+  padding: 0 8px;
+  font-size: 9px;
+}
+
+.badge-warp-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.badge-warp-hint {
+  margin-top: 7px;
+}
+
+/* Add Logo shares the uploaded-artwork card dimensions, with a green action slot. */
+.add-sponsor-upload-card {
+  margin-top: 9px;
+}
+
+.add-sponsor-upload-button {
+  min-height: 27px;
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid #b5cc46;
+  background: rgba(181, 204, 70, 0.1);
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.add-sponsor-upload-button:hover {
+  border-color: #b5cc46;
+  background: rgba(181, 204, 70, 0.18);
+  color: #dce9a8;
+}
+
+.add-sponsor-upload-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The batch export settings remain, while standalone export actions have been removed. */
+.export-actions {
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.export-size-control {
+  margin-left: auto;
+}
+
+
+
+
+
+
+/* Workflow navigation: keep the three stages fixed at centre, with Back anchored independently. */
+.workflow-steps {
+  position: relative;
+  justify-content: center;
+  gap: 20px;
+}
+.workflow-step {
+  padding: 9px 13px;
+  gap: 10px;
+  font-size: 12px;
+}
+.workflow-step > span {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  font-size: 11px;
+}
+.workflow-step strong {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.workflow-step-line {
+  width: 42px;
+  flex: 0 0 42px;
+}
+.workflow-back-button {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  border-color: #4b2028;
+  background: #35151c;
+  color: #f08b91;
+}
+.workflow-back-button:hover {
+  border-color: #a93642;
+  background: #4a1922;
+  color: #ffffff;
+}
+
+/* Page 1: equal intro/create columns, with the club shops directly below. */
+.workflow-club-top {
+  width: 100%;
+  max-width: 1420px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  flex: 0 0 auto;
+  margin: 0 auto 18px;
+}
+.workflow-club-top > .workflow-page-heading,
+.workflow-club-top > .workflow-create-panel {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 144px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid #303741;
+  border-radius: 9px;
+  background: #1a1e24;
+}
+.workflow-club-top > .workflow-page-heading {
+  align-items: center;
+}
+
+/* Raise the left Page 1 title block to align with NEW CLUB on the right. */
+.workflow-club-top .workflow-club-intro > div {
+  transform: translateY(-12px);
+}
+
+.workflow-club-top > .workflow-create-panel {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 15px;
+}
+.workflow-club-top .workflow-create-controls {
+  width: 100%;
+  min-width: 0;
+}
+.workflow-club-top .workflow-create-controls input {
+  flex: 1 1 auto;
+}
+.workflow-club-list-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, min(38vw, 430px)) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.workflow-club-list-toolbar > strong {
+  justify-self: start;
+}
+.workflow-club-search {
+  width: 100%;
+  max-width: 430px;
+  min-width: 0;
+  height: 40px;
+  justify-self: center;
+  font-size: 12px;
+}
+/* Continue buttons share one visual treatment across workflow pages. */
+@keyframes workflowContinueGlow {
+  0% { box-shadow: 0 0 0 0 rgba(181, 204, 70, 0); }
+  28% { box-shadow: 0 0 0 5px rgba(181, 204, 70, 0.25), 0 0 22px rgba(181, 204, 70, 0.38); }
+  68% { box-shadow: 0 0 0 2px rgba(181, 204, 70, 0.11), 0 0 12px rgba(181, 204, 70, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(181, 204, 70, 0); }
+}
+
+/* Page 2: a distinct create row above the search field. */
+.workflow-card-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.workflow-tools-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.workflow-garment-create-row {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-garment-create-row > input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+}
+.workflow-garment-create-row > .workflow-secondary-button {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 15px;
+  white-space: nowrap;
+}
+.workflow-tools-row > .workflow-search {
+  width: 100%;
+  height: 38px;
+  margin: 0;
+}
+
+/* Page 3: compact editor controls share one line with zoom; preview uses the freed height. */
+.preview-heading {
+  margin-bottom: 10px;
+}
+.preview-heading-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.preview-heading-actions .toolbar-actions {
+  gap: 5px;
+}
+.preview-heading-actions .toolbar-button {
+  min-height: 30px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 9px;
+}
+.preview-area {
+  padding-bottom: 8px;
+}
+.canvas-stage {
+  flex: 1 1 0;
+}
+.preview-export-panel {
+  flex: 0 0 auto;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 9px 22px;
+  border-top: 1px solid #2a2e35;
+  background: #191c21;
+}
+.preview-export-title {
+  color: #eef0f2;
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+}
+.preview-export-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.preview-export-controls .batch-format-control {
+  font-size: 9px;
+}
+.preview-export-controls .batch-format-control select {
+  width: 96px;
+  min-width: 96px;
+  height: 38px;
+  font-size: 11px;
+}
+.preview-export-controls .export-size-control {
+  font-size: 9px;
+}
+.preview-export-controls .export-size-control select {
+  height: 38px;
+  min-width: 132px;
+  font-size: 11px;
+}
+.preview-export-button {
+  min-width: 142px;
+  height: 40px;
+  padding: 0 22px;
+  border: 1px solid #b5cc46;
+  border-radius: 6px;
+  background: #b5cc46;
+  color: #171a1f;
+  font-size: 11px;
+  font-weight: 900;
+}
+.preview-export-button:hover:not(:disabled) {
+  border-color: #d4e58a;
+  background: #c6da5b;
+}
+.preview-export-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+
+
+
+
+
+
+/* Standardised main titles: both Page 1 panels use this exact title treatment. */
+.workflow-page-heading h1,
+.workflow-club-top .workflow-create-panel .workflow-create-heading {
+  margin: 8px 0 7px;
+  color: #b5cc46;
+  font-size: clamp(31px, 3.35vw, 41px);
+  font-weight: 850;
+  letter-spacing: -1.15px;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+/* Page 2: make the new-garment input visually identical to Search Garments. */
+.workflow-garment-create-row > .workflow-new-garment-input,
+.workflow-tools-row > .workflow-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: normal;
+}
+.workflow-garment-create-row > .workflow-new-garment-input:focus,
+.workflow-tools-row > .workflow-search:focus {
+  border-color: #b5cc46;
+  outline: none;
+}
+.workflow-garment-create-row > .workflow-new-garment-input::placeholder,
+.workflow-tools-row > .workflow-search::placeholder {
+  color: #737d89;
+  opacity: 1;
+}
+
+/* Let Customise Garments span the title and supporting-copy height, slightly to the right. */
+.workflow-garment-heading {
+  align-items: stretch;
+}
+.workflow-garment-heading > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.workflow-garment-heading-actions {
+  align-self: stretch;
+  align-items: stretch;
+  margin-right: -10px;
+}
+/* Centre the two Page 3 sidebar titles independently of their edge-collapse controls. */
+.sidebar-left .sidebar-heading,
+.sidebar-right .sidebar-heading {
+  justify-content: center;
+  padding-left: 23px;
+  padding-right: 23px;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap,
+.sidebar-right .sidebar-heading .sidebar-title-wrap {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2,
+.sidebar-right .sidebar-heading .sidebar-title-wrap h2 {
+  text-align: center;
+}
+.sidebar-left .sidebar-heading .sidebar-title-wrap h2 {
+  text-transform: uppercase;
+}
+
+/* Restore consistent axis-coded slider thumbs, progress and labels across design controls. */
+.range-control {
+  --range-accent: #b5cc46;
+}
+.range-control.range-horizontal {
+  --range-accent: #b5cc46;
+}
+.range-control.range-vertical {
+  --range-accent: #66b5ff;
+}
+.range-control input[type="range"] {
+  accent-color: var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+.range-control input[type="range"]::-webkit-slider-thumb {
+  background: var(--range-accent, #b5cc46);
+  box-shadow: 0 0 0 1px var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #454c55;
+}
+.range-control input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]::-moz-range-thumb {
+  background: var(--range-accent, #b5cc46);
+  box-shadow: 0 0 0 1px var(--range-accent, #b5cc46);
+}
+.range-control input[type="range"]:focus-visible {
+  outline: 2px solid var(--range-accent, #b5cc46);
+  outline-offset: 4px;
+}
+.range-control.range-horizontal .range-heading label {
+  color: #b5cc46;
+}
+.range-control.range-vertical .range-heading label {
+  color: #66b5ff;
+}
+
+
+
+
+
+/* Individual slider accents: every control has its own unmistakable colour. */
+.range-control.range-x-position { --range-accent: #b5cc46; }
+.range-control.range-y-position { --range-accent: #58b7ff; }
+.range-control.range-garment-scale { --range-accent: #b58aff; }
+.range-control.range-layer-size { --range-accent: #ffad66; }
+.range-control.range-rotation { --range-accent: #f078a5; }
+.range-control.range-horizontal-skew { --range-accent: #43c8b2; }
+.range-control.range-vertical-skew { --range-accent: #e5c34f; }
+
+.range-control[class*="range-"] .range-heading label {
+  color: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"] {
+  accent-color: var(--range-accent) !important;
+  border-color: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--range-accent) !important;
+  box-shadow: 0 0 0 1px var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-track {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-progress {
+  background: var(--range-accent) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-thumb {
+  background: var(--range-accent) !important;
+  box-shadow: 0 0 0 1px var(--range-accent) !important;
+}
+
+
+/* Fill each slider only as far as its current thumb position. */
+.range-control[class*="range-"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--range-accent) 0%,
+    var(--range-accent) var(--range-progress, 0%),
+    #454c55 var(--range-progress, 0%),
+    #454c55 100%
+  ) !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-track {
+  background: #454c55 !important;
+}
+.range-control[class*="range-"] input[type="range"]::-moz-range-progress {
+  background: var(--range-accent) !important;
+}
+
+/* Page 1 New Club panel: let the two-line heading use the space left by its removed description. */
+.workflow-club-top > .workflow-create-panel > div:first-child {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+.workflow-club-top > .workflow-create-panel .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.workflow-club-top > .workflow-create-panel h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.18;
+}
+
+/* Dedicated club preset setup page. */
+.club-setup-nav-hidden {
+  display: none;
+}
+.club-setup-stage {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 24px clamp(16px, 3vw, 42px) 34px;
+  box-sizing: border-box;
+  background: #11151a;
+}
+.club-setup-header {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto 22px;
+}
+.club-setup-header h1 {
+  margin: 5px 0 6px;
+  color: #b5cc46;
+  font-size: clamp(25px, 3vw, 35px);
+  font-weight: 900;
+  letter-spacing: -0.8px;
+}
+.club-setup-header p {
+  margin: 0;
+  color: #929ba6;
+  font-size: 12px;
+}
+.club-setup-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.club-setup-header-actions button {
+  min-height: 39px;
+  padding: 0 17px;
+}
+.club-setup-grid {
+  width: 100%;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 16px;
+  margin: 0 auto;
+}
+.club-setup-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #303741;
+  border-radius: 9px;
+  background: #1a1e24;
+}
+.club-setup-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+.club-setup-card-heading > span {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(181, 204, 70, 0.42);
+  border-radius: 6px;
+  background: rgba(181, 204, 70, 0.1);
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 900;
+}
+.club-setup-card-heading h2 {
+  margin: 0 0 4px;
+  color: #eef1f3;
+  font-size: 16px;
+  font-weight: 850;
+}
+.club-setup-card-heading p {
+  margin: 0;
+  color: #929ba6;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.club-setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.club-setup-field > span,
+.club-setup-kit-colours label > span:first-child {
+  color: #aeb6c0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+.club-setup-field input,
+.club-setup-sponsor-row input,
+.club-setup-kit-heading input {
+  min-width: 0;
+  height: 39px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  outline: none;
+  background: #11151a;
+  color: #eef1f3;
+  font: inherit;
+  font-size: 12px;
+}
+.club-setup-field input:focus,
+.club-setup-sponsor-row input:focus,
+.club-setup-kit-heading input:focus {
+  border-color: #b5cc46;
+}
+.club-setup-artwork {
+  grid-row: span 2;
+}
+.club-setup-upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+.club-setup-upload-card {
+  position: relative;
+  min-width: 0;
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  border: 1px dashed #4b5562;
+  border-radius: 7px;
+  background: #141920;
+  cursor: pointer;
+}
+.club-setup-upload-card:hover {
+  border-color: #b5cc46;
+  background: #1b2228;
+}
+.club-setup-upload-card input,
+.club-setup-add-sponsor input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.club-setup-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #9ba5b0;
+  font-size: 11px;
+  font-weight: 750;
+}
+.club-setup-upload-placeholder > span {
+  color: #b5cc46;
+  font-size: 25px;
+}
+.club-setup-upload-card img {
+  display: block;
+  max-width: calc(100% - 18px);
+  max-height: 91px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.club-setup-upload-card .club-setup-background-preview {
+  width: calc(100% - 18px);
+  height: 91px;
+  object-fit: cover;
+}
+.club-setup-upload-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.club-setup-upload-caption strong {
+  color: #eef1f3;
+  font-size: 10px;
+}
+.club-setup-upload-caption small {
+  color: #77818d;
+  font-size: 9px;
+}
+.club-setup-sponsors-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 10px;
+}
+.club-setup-sponsors-heading h3 {
+  margin: 0 0 3px;
+  color: #eef1f3;
+  font-size: 12px;
+  font-weight: 850;
+}
+.club-setup-sponsors-heading p {
+  margin: 0;
+  color: #87919d;
+  font-size: 9px;
+}
+.club-setup-add-sponsor {
+  position: relative;
+  min-height: 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border: 1px solid #b5cc46;
+  border-radius: 5px;
+  background: rgba(181, 204, 70, 0.1);
+  color: #c8dc72;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.club-setup-add-sponsor:hover {
+  background: rgba(181, 204, 70, 0.18);
+}
+.club-setup-sponsor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.club-setup-sponsor-row {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid #323a44;
+  border-radius: 6px;
+  background: #151a20;
+}
+.club-setup-sponsor-row img {
+  width: 43px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #20262d;
+}
+.club-setup-sponsor-row input {
+  width: 100%;
+  height: 33px;
+  font-size: 10px;
+}
+.club-setup-sponsor-row button,
+.club-setup-remove-kit {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #9a6c70;
+  font-size: 19px;
+  cursor: pointer;
+}
+.club-setup-sponsor-row button:hover,
+.club-setup-remove-kit:hover {
+  border-color: #8c4d4d;
+  color: #ff9c9c;
+}
+.club-setup-empty {
+  margin: 0;
+  padding: 15px 10px;
+  border: 1px dashed #3c4651;
+  border-radius: 6px;
+  color: #7f8995;
+  font-size: 10px;
+  text-align: center;
+}
+.club-setup-kits {
+  grid-column: 1;
+}
+.club-setup-kit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.club-setup-kit-card {
+  padding: 12px;
+  border: 1px solid #343d47;
+  border-radius: 7px;
+  background: #151a20;
+}
+.club-setup-kit-heading {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.club-setup-kit-number {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: #2a3038;
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 900;
+}
+.club-setup-kit-heading input {
+  width: 100%;
+  height: 31px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.club-setup-kit-colours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.club-setup-kit-colours label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.club-setup-colour-input {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid #343d47;
+  border-radius: 5px;
+  background: #11151a;
+}
+.club-setup-colour-input input[type="color"] {
+  width: 31px;
+  height: 28px;
+  flex: 0 0 31px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.club-setup-colour-input code {
+  color: #d7dce1;
+  font-size: 9px;
+  font-weight: 800;
+}
+.club-setup-add-kit {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  border: 1px dashed #64713b;
+  border-radius: 6px;
+  background: rgba(181, 204, 70, 0.06);
+  color: #c8dc72;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.club-setup-add-kit:hover {
+  border-color: #b5cc46;
+  background: rgba(181, 204, 70, 0.12);
+}
+.workflow-club-top > .workflow-create-panel {
+  align-items: center;
+}
+.workflow-create-launch {
+  width: 100%;
+  min-height: 41px;
+  font-size: 11px;
+  font-weight: 850;
+}
+.workflow-card-edit {
+  position: absolute;
+  right: 42px;
+  bottom: 10px;
+  min-width: 43px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid #45505c;
+  border-radius: 4px;
+  background: #20262d;
+  color: #b8c0ca;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.workflow-card-edit:hover {
+  border-color: #b5cc46;
+  color: #d7e79a;
+}
+
+
+
+
+
+.club-setup-upload-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.club-setup-remove-image {
+  min-height: 26px;
+  border: 1px solid #454d58;
+  border-radius: 4px;
+  background: #20262d;
+  color: #aeb7c1;
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.club-setup-remove-image:hover {
+  border-color: #8c4d4d;
+  color: #ff9c9c;
+}
+.club-library-setup-button {
+  width: 100%;
+  min-height: 32px;
+  border: 1px solid #b5cc46;
+  border-radius: 5px;
+  background: rgba(181, 204, 70, 0.1);
+  color: #c8dc72;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.club-library-setup-button:hover {
+  background: rgba(181, 204, 70, 0.18);
+}
+
+/* Club setup workspace: left-hand editing list with a live brand preview alongside it. */
+.club-setup-grid {
+  grid-template-columns: minmax(0, 0.96fr) minmax(360px, 1.04fr);
+  align-items: start;
+  gap: 20px;
+}
+.club-setup-form-list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.club-setup-form-list .club-setup-card {
+  padding: 17px 18px;
+}
+.club-setup-form-list .club-setup-card-heading {
+  margin-bottom: 13px;
+}
+.club-setup-form-list .club-setup-artwork,
+.club-setup-form-list .club-setup-kits {
+  grid-column: auto;
+  grid-row: auto;
+}
+.club-brand-preview-panel {
+  position: sticky;
+  top: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #303741;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1c2229, #151a20);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
+}
+.club-brand-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.club-brand-preview-heading h2 {
+  margin: 3px 0 0;
+  color: #eef1f3;
+  font-size: 16px;
+  font-weight: 850;
+}
+.club-brand-preview-status {
+  padding: 5px 8px;
+  border: 1px solid rgba(181, 204, 70, 0.28);
+  border-radius: 999px;
+  background: rgba(181, 204, 70, 0.08);
+  color: #c8dc72;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.club-brand-preview-hero {
+  position: relative;
+  min-height: 215px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid #3a424c;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 78% 15%, rgba(181, 204, 70, 0.2), transparent 37%),
+    linear-gradient(135deg, #303a32, #182126 60%, #11151a);
+  background-position: center;
+  background-size: cover;
+}
+.club-brand-preview-hero.club-brand-preview-generated {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  background: #171d22;
+}
+.club-brand-preview-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.club-brand-preview-hero.has-background {
+  background-position: center;
+  background-size: cover;
+}
+.club-brand-preview-identity {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.club-brand-preview-badge {
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(11, 16, 19, 0.72);
+  color: #d8e78c;
+  font-size: 38px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+}
+.club-brand-preview-badge img {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+.club-brand-preview-name {
+  min-width: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.club-brand-preview-name small {
+  display: block;
+  margin-bottom: 5px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+}
+.club-brand-preview-name h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(19px, 2.2vw, 27px);
+  font-weight: 950;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.club-brand-preview-background-hint {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  background: rgba(10, 14, 18, 0.5);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+}
+.club-brand-preview-section {
+  margin-top: 17px;
+}
+.club-brand-preview-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.club-brand-preview-section-heading h3 {
+  margin: 0;
+  color: #eef1f3;
+  font-size: 12px;
+  font-weight: 850;
+}
+.club-brand-preview-section-heading > span {
+  color: #929ba6;
+  font-size: 9px;
+  font-weight: 750;
+}
+.club-brand-preview-sponsors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.club-brand-preview-sponsor {
+  width: 76px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.club-brand-preview-sponsor > div {
+  width: 76px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid #3b444f;
+  border-radius: 6px;
+  background: #f0f1ed;
+}
+.club-brand-preview-sponsor img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.club-brand-preview-sponsor small {
+  width: 100%;
+  overflow: hidden;
+  color: #aeb7c1;
+  font-size: 8px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-brand-preview-empty {
+  margin: 0;
+  padding: 13px;
+  border: 1px dashed #3e4853;
+  border-radius: 6px;
+  color: #7f8995;
+  font-size: 10px;
+  text-align: center;
+}
+.club-brand-preview-kit {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 0;
+  border-top: 1px solid #303741;
+}
+.club-brand-preview-shirt {
+  position: relative;
+  width: 43px;
+  height: 45px;
+  flex: 0 0 43px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(28% 0, 43% 0, 50% 9%, 57% 0, 72% 0, 100% 20%, 84% 43%, 73% 36%, 73% 100%, 27% 100%, 27% 36%, 16% 43%, 0 20%);
+  background: linear-gradient(120deg, var(--kit-primary) 0 50%, var(--kit-secondary) 50% 100%);
+}
+.club-brand-preview-shirt span {
+  width: 5px;
+  height: 65%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.48);
+}
+.club-brand-preview-kit-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.club-brand-preview-kit-copy strong {
+  color: #eef1f3;
+  font-size: 10px;
+  font-weight: 850;
+}
+.club-brand-preview-swatches {
+  display: flex;
+  gap: 5px;
+}
+.club-brand-preview-swatches span {
+  width: 27px;
+  height: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+}
+.club-brand-preview-kit > small {
+  color: #87919d;
+  font-size: 8px;
+  text-align: right;
+}
+.club-brand-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid #303741;
+  color: #77818d;
+  font-size: 9px;
+}
+.club-brand-preview-footer strong {
+  overflow: hidden;
+  color: #c8dc72;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+
+
+
+
+/* Project actions dropdown — retains the existing dark studio styling. */
+.project-actions {
+  position: relative;
+  display: block;
+}
+.project-actions-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #3c444e;
+  border-radius: 5px;
+  background: #242a31;
+  color: #e0e4e8;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+.project-actions-trigger::-webkit-details-marker { display: none; }
+.project-actions-trigger::marker { content: ""; }
+.project-actions-trigger:hover,
+.project-actions[open] > .project-actions-trigger {
+  border-color: #b5cc46;
+  background: #30353d;
+  color: #b5cc46;
+}
+.project-actions-trigger:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+.project-actions-chevron {
+  color: #aeb7c1;
+  font-size: 11px;
+}
+.project-actions-menu {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 7px);
+  right: 0;
+  min-width: 148px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #3c444e;
+  border-radius: 7px;
+  background: #1b2026;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+.project-actions-menu .project-action-button {
+  width: 100%;
+  min-height: 34px;
+  justify-content: flex-start;
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: #e0e4e8;
+  font-size: 10px;
+}
+.project-actions-menu .project-action-button:hover:not(:disabled) {
+  border-color: #3c444e;
+  background: #30353d;
+  color: #b5cc46;
+}
+.project-actions-menu .project-save-button {
+  border-color: rgba(181, 204, 70, 0.24);
+  background: rgba(181, 204, 70, 0.08);
+  color: #b5cc46;
+}
+
+
+
+
+/* Workflow page refinements: shared Continue button and Page 2 garment library. */
+.workflow-garment-card,
+.workflow-garment-card.focused {
+  background: transparent;
+}
+.workflow-garment-icon {
+  background: transparent;
+}
+.workflow-garment-icon img {
+  padding: 0;
+  background: transparent;
+}
+.workflow-garment-library .workflow-card-heading h2,
+.workflow-garment-detail .workflow-card-heading h2 {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.workflow-garment-detail .workflow-card-heading p {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Page 1 and Page 2 Continue buttons use the same dimensions and states. */
+.workflow-continue-button,
+.workflow-garment-continue {
+  width: 150px;
+  min-width: 150px;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  box-sizing: border-box;
+  padding: 8px 18px;
+  gap: 10px;
+  border-color: #454d58;
+  background: #242a32;
+  color: #929ba6;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.12;
+  text-align: center;
+  white-space: nowrap;
+}
+.workflow-continue-button:disabled,
+.workflow-garment-continue:disabled {
+  border-color: #454d58;
+  background: #242a32;
+  color: #929ba6;
+  opacity: 1;
+}
+.workflow-continue-button.has-selection:not(:disabled),
+.workflow-garment-continue.has-selection:not(:disabled) {
+  border-color: #b5cc46;
+  background: #293039;
+  color: #b5cc46;
+}
+.workflow-continue-button.has-selection:not(:disabled):hover,
+.workflow-garment-continue.has-selection:not(:disabled):hover {
+  background: #36404a;
+  color: #f4f6e9;
+}
+.workflow-continue-button.continue-ready,
+.workflow-garment-continue.has-selection.continue-ready {
+  animation: workflowContinueGlow 1.7s ease-out 1;
+}
+.workflow-garment-continue {
+  align-self: center;
+}
+.workflow-garment-continue-label {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Keep Page 2's established action spacing separate from button sizing. */
+.workflow-garment-heading-actions {
+  margin-left: 100px;
+}
+
+
+
+/* The Page 1 club search field matches the shared Continue button height. */
+.workflow-club-search {
+  height: 50px;
+}
+
+
+/* Compact, deliberate garment-library management controls. */
+.workflow-garment-list-editor {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+.workflow-garment-edit-list-button {
+  display: block;
+  margin: 0 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #414955;
+  border-radius: 5px;
+  background: #1b2027;
+  color: #aeb6c0;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.workflow-garment-edit-list-button:hover,
+.workflow-garment-select-all:hover {
+  border-color: #788493;
+  color: #eef1f3;
+}
+.workflow-garment-edit-panel {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #343d48;
+  border-radius: 7px;
+  background: #151a20;
+}
+.workflow-garment-edit-heading,
+.workflow-garment-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.workflow-garment-edit-heading {
+  margin-bottom: 8px;
+}
+.workflow-garment-edit-heading > strong {
+  color: #aeb6c0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+}
+.workflow-garment-select-all {
+  padding: 3px 6px;
+  border: 1px solid #414955;
+  border-radius: 4px;
+  background: transparent;
+  color: #b5cc46;
+  font-size: 9px;
+  cursor: pointer;
+}
+.workflow-garment-edit-items {
+  display: grid;
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.workflow-garment-edit-item {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  border: 1px solid #2c343e;
+  border-radius: 5px;
+  background: #1b2129;
+  cursor: pointer;
+}
+.workflow-garment-edit-item input {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  accent-color: #b5cc46;
+}
+.workflow-garment-edit-thumb {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #8c96a2;
+  font-size: 15px;
+}
+.workflow-garment-edit-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.workflow-garment-edit-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #e5e9ed;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-garment-edit-count {
+  flex: 0 0 auto;
+  color: #87919d;
+  font-size: 9px;
+}
+.workflow-garment-edit-actions {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #303944;
+}
+.workflow-garment-edit-actions > span {
+  color: #9ca6b2;
+  font-size: 10px;
+}
+.workflow-garment-delete-selected {
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid #713139;
+  border-radius: 5px;
+  background: #2b2227;
+  color: #ff9a9a;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.workflow-garment-delete-selected:disabled {
+  border-color: #414955;
+  background: #222830;
+  color: #68727e;
+  cursor: not-allowed;
+}
+
+
+/* Page 2 colour picker: keep long colour lists contained and scrollable. */
+.workflow-garment-detail .workflow-variant-list {
+  min-height: 0;
+  max-height: min(34vh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #414a55 #1a1e24;
+}
+
+/* Colour rows use the row itself as the shop-selection control, not a green checkbox. */
+.workflow-colour-choice {
+  min-height: 25px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.workflow-colour-choice:focus-visible {
+  border-radius: 4px;
+  outline: 1px solid #89964b;
+  outline-offset: 3px;
+}
+.workflow-colour-copy .variant-icon {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 18px;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+
+/* Page 2 colour images: use the freed footer space and show two compact columns. */
+.workflow-garment-detail .workflow-variant-list {
+  max-height: min(42vh, 440px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px 9px;
+}
+.workflow-garment-detail .workflow-variant-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+}
+.workflow-garment-detail .workflow-colour-choice {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.workflow-garment-detail .workflow-colour-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+.workflow-garment-detail .workflow-colour-copy strong,
+.workflow-garment-detail .workflow-colour-name-input {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-garment-detail .variant-rename-button,
+.workflow-garment-detail .variant-delete-button {
+  flex: 0 0 auto;
+}
+
+
+
+
+/* Page 2 colour picker: compact shirt thumbnails with names underneath. */
+.workflow-garment-detail .workflow-variant-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(46vh, 480px);
+  padding: 3px 4px 4px 0;
+}
+.workflow-garment-detail .workflow-variant-row {
+  min-width: 0;
+  min-height: 0;
+  display: block;
+  padding: 4px;
+  border: 1px solid #343b45;
+  border-radius: 6px;
+  background: #1b2027;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.workflow-garment-detail .workflow-variant-row.selected {
+  border-color: #b5cc46;
+  background: #242a2e;
+}
+.workflow-garment-detail .workflow-colour-choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: center;
+}
+.workflow-garment-detail .workflow-colour-choice:focus-visible {
+  outline: 1px solid #b5cc46;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.workflow-garment-detail .workflow-colour-image {
+  width: 48px;
+  height: 48px;
+  max-width: 100%;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #8c96a2;
+  font-size: 22px;
+}
+.workflow-garment-detail .workflow-colour-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+.workflow-garment-detail .workflow-colour-choice > strong {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-variant-list-editor {
+  margin-top: 8px;
+}
+.workflow-variant-list-editor > .workflow-garment-edit-list-button {
+  margin-left: auto;
+}
+.workflow-variant-edit-panel .workflow-garment-edit-heading > span {
+  color: #89939f;
+  font-size: 9px;
+}
+.workflow-variant-edit-panel .workflow-garment-edit-items {
+  max-height: 210px;
+}
+.workflow-variant-edit-item {
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border: 1px solid #2c343e;
+  border-radius: 5px;
+  background: #1b2129;
+}
+.workflow-variant-edit-item .workflow-garment-edit-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #e1e5e9;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workflow-variant-edit-item .workflow-colour-name-input {
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 100%;
+}
+.workflow-variant-edit-item .variant-rename-button,
+.workflow-variant-edit-item .variant-delete-button {
+  flex: 0 0 25px;
+}
+
+
+
+
+/* Page 3 shop colour rows: remove the old green glyph and show generated name swatches. */
+.page-review .variant-library-item .variant-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-review .variant-library-item .variant-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-review .variant-list .variant-library-item .variant-item .variant-name-swatch {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background-clip: padding-box;
+}
+
+.page-review .variant-list .variant-library-item .variant-item .variant-name-swatch::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px solid #b5cc46;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.page-review .variant-library-item .variant-check {
+  flex: 0 0 auto;
+}
