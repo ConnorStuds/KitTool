@@ -82,6 +82,16 @@ Confirmed from current repository files:
 
 Avoid changing the IndexedDB database name, version, object-store names, or persisted data shapes casually. Consider existing user data and migration compatibility before modifying persistence.
 
+## Planned codebase modularisation (deferred until full project upload)
+
+- Gradually split the large `App.jsx` into focused components and hooks without changing behaviour in the first pass.
+- Candidate UI components: `ClubSetup`, `GarmentLibrary`, `DesignerCanvas`, `DesignerInspector`, and `ShopReview`.
+- Candidate hooks: `useWorkspace`, `useAutosave`, `usePlacementHistory`, and `useCanvasPreview`.
+- Candidate utilities: `imageComposition`, `imageProcessing`, `database`, and `exportHelpers`.
+- Before moving code, map imports, shared state, callback dependencies, and persistence boundaries. Move one cohesive area at a time and preserve the existing public behaviour.
+- Wait until the complete Vite project files are available in GitHub so imports, build configuration, and dependencies can be checked. Establish a baseline build and a short manual regression checklist before the first extraction.
+- The New Club preview race-condition fix is a separate reliability task (Point A) and remains deferred for the planned review.
+
 ## Stylesheet organisation and layout policy
 
 - `App.css` is the application stylesheet and is documented with a section map at its top.
