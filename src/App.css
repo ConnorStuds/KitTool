@@ -454,8 +454,11 @@
   overflow: hidden;
   background: #080d08;
   background-image:
-    radial-gradient(ellipse 118% 78% at 50% -10%, rgba(181, 204, 70, 0.075) 0%, rgba(150, 177, 67, 0.035) 42%, rgba(9, 14, 8, 0) 80%),
-    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(205, 220, 145, 0.03) 0%, rgba(205, 220, 145, 0) 74%);
+    radial-gradient(ellipse 58% 42% at 50% 0%, rgba(220, 205, 132, 0.035) 0%, rgba(220, 205, 132, 0) 76%),
+    radial-gradient(ellipse 118% 78% at 50% -10%, rgba(181, 204, 70, 0.082) 0%, rgba(150, 177, 67, 0.035) 42%, rgba(9, 14, 8, 0) 80%),
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(205, 220, 145, 0.03) 0%, rgba(205, 220, 145, 0) 74%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 180px 180px;
 }
 
 .workspace-toolbar {
@@ -3183,7 +3186,12 @@ textarea:focus {
   overflow-y: auto;
   padding: clamp(22px, 4vw, 52px);
   background:
-    radial-gradient(ellipse 132% 92% at 50% -14%, rgba(181, 204, 70, 0.065) 0%, rgba(150, 177, 67, 0.028) 46%, rgba(8, 13, 8, 0) 82%), radial-gradient(ellipse 76% 58% at 50% 0%, rgba(205, 220, 145, 0.022) 0%, rgba(205, 220, 145, 0) 76%), #080d08;
+    radial-gradient(ellipse 54% 34% at 50% 0%, rgba(220, 205, 132, 0.04) 0%, rgba(220, 205, 132, 0) 78%),
+    radial-gradient(ellipse 132% 92% at 50% -14%, rgba(181, 204, 70, 0.072) 0%, rgba(150, 177, 67, 0.03) 46%, rgba(8, 13, 8, 0) 82%),
+    radial-gradient(ellipse 76% 58% at 50% 0%, rgba(205, 220, 145, 0.022) 0%, rgba(205, 220, 145, 0) 76%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E"),
+    #080d08;
+  background-size: auto, auto, auto, 180px 180px, auto;
   scrollbar-width: thin;
   scrollbar-color: #3a4034 #080d08;
 }
