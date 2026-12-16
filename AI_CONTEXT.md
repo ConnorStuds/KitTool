@@ -259,3 +259,12 @@ Avoid changing the IndexedDB database name, version, object-store names, or pers
 ### 2026-12-16 Page 1 heading vertical alignment
 - Raised the left “CHOOSE YOUR CLUB SHOP” heading and its supporting line by 12px within its panel to bring the title into alignment with the right “NEW CLUB” heading. This changes only the left intro content position; panel dimensions, title typography, and setup button remain unchanged.
 - Updated directly in GitHub; visual alignment should be confirmed in the local desktop browser.
+
+
+### 2026-12-16 Page 3 shop colour swatches
+- Removed the old green garment-colour glyph from the Page 3 shop item colour list.
+- Added a compact square swatch to the right of each colour name. Single-colour names produce a solid fill; two-colour names produce a diagonal split with the first colour in the top-left and the second in the bottom-right.
+- A leading “Neon” token is treated as a brightness/intensity modifier for the following colour, not as a colour itself. For example, “Neon Yellow Gray” produces neon yellow paired with grey.
+- Swatch colours are generated from the name when a garment colour is uploaded or renamed and stored on that variant. Existing variants without stored swatch metadata are resolved through a memoized lookup when the selected variant collection changes, avoiding repeated name parsing on every render.
+- Unknown colour words fall back to a neutral slate swatch; common colour names and aliases (including gray/grey) are mapped to fixed hex values.
+- Updated directly in GitHub. No local Vite build or browser visual test was run.
