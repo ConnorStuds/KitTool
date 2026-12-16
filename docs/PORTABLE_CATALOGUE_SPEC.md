@@ -30,7 +30,7 @@ KitStudioLib/
 
 ## Catalogue file shape
 
-The proposed version-1 catalogue is UTF-8 JSON:
+The version-1 catalogue is UTF-8 JSON. The first exporter must reflect fields that actually exist in current saved records rather than inventing catalogue metadata:
 
 ```json
 {
@@ -41,17 +41,16 @@ The proposed version-1 catalogue is UTF-8 JSON:
   "updatedAt": "ISO-8601 timestamp",
   "garments": [
     {
-      "id": "stable-garment-id",
+      "id": "existing-garment-id",
       "name": "Example Match Shirt",
-      "description": "",
-      "category": "Shirts",
-      "tags": [],
       "variants": [
         {
-          "id": "stable-variant-id",
+          "id": "existing-variant-id",
           "name": "Red",
           "imageAssetId": "asset-id-from-manifest",
-          "originalFilename": "Example-Shirt-Red.png"
+          "originalFilename": "Example-Shirt-Red.png",
+          "previewColor": "#...",
+          "swatchColors": []
         }
       ]
     }
@@ -59,7 +58,18 @@ The proposed version-1 catalogue is UTF-8 JSON:
 }
 ```
 
-The shape is a starting contract, not an instruction to add every optional field immediately. Existing garment and variant IDs should be retained when exporting current records. Existing filename-derived colour naming must remain unchanged; editable display names must remain separate from original source filenames.
+Current IndexedDB garment records contain a stable `id`, `name`, `variants`, and designer `placement`. Each current variant contains a stable `id`, editable `name`, original image data in `image`, optional library reference fields (`libraryAssetId`, `libraryOriginalFilename`, `libraryRelativePath`), and display metadata such as `previewColor` and `swatchColors`.
+
+The portable catalogue exporter should:
+- Preserve existing garment and variant IDs exactly.
+- Export only the portable image reference (`libraryAssetId` as `imageAssetId`) and original filename; never serialize the Blob/File/data URL from `image`.
+- Keep editable variant display names separate from original filenames. Do not rerun filename parsing during export.
+- Include `previewColor` and `swatchColors` as optional presentation metadata where present.
+- Exclude designer placement and other live editor state from the global catalogue.
+- Report variants with no library asset ID or a missing manifest reference rather than silently dropping them or pretending they are portable.
+- Leave description, category, tags, and additional image roles for a later catalogue-editor stage; do not populate them with guessed values.
+
+This first export is an index of the data the app already has. It is not yet a full catalogue editor or import workflow.
 
 ## Image-to-catalogue relationships
 
