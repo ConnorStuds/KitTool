@@ -1312,11 +1312,15 @@ function App() {
     : [];
   // Resolve name-based swatches only when the selected variant collection changes.
   const shopVariantSwatches = useMemo(
-    () => new Map(selectedVariantsForActiveGarment.map((variant) => [
-      variant.id,
-      variant.swatchColors || getGarmentColourSwatch(variant.name),
-    ])),
-    [selectedVariantsForActiveGarment]
+    () => new Map((activeGarmentLibrary?.variants || [])
+      .filter((variant) =>
+        selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
+      )
+      .map((variant) => [
+        variant.id,
+        variant.swatchColors || getGarmentColourSwatch(variant.name),
+      ])),
+    [activeGarmentLibrary?.variants, selectedVariantIdsForActiveGarment]
   );
   const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
   const [variantPreviewUrls, setVariantPreviewUrls] = useState({});
