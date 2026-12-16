@@ -1201,6 +1201,7 @@ function App() {
 
   const [, setStatus] = useState('Ready');
   const [projectActionBusy, setProjectActionBusy] = useState(false);
+  const [desktopLibraryInfo, setDesktopLibraryInfo] = useState(null);
   const [isRestoring, setIsRestoring] = useState(false);
   const [historyStatus, setHistoryStatus] = useState({
     canUndo: false,
@@ -3404,6 +3405,23 @@ function App() {
     }
   }
 
+  async function chooseDesktopLibraryFolder() {
+    if (!window.clubKitDesktop?.isDesktop) {
+      setStatus('Image library folders are available in the desktop app');
+      return;
+    }
+
+    try {
+      const result = await window.clubKitDesktop.chooseLibraryFolder();
+      if (result?.cancelled) return;
+      setDesktopLibraryInfo(result);
+      setStatus(`Image library ready — ${result.assetCount} assets`);
+    } catch (error) {
+      console.error('Could not open the image library folder:', error);
+      setStatus(error.message || 'Could not open the image library folder');
+    }
+  }
+
   async function backupWorkspace() {
     beginProjectAction();
     setStatus('Preparing project backup...');
@@ -3827,6 +3845,21 @@ function App() {
                 <span className="project-action-icon">✓</span>
                 <span>Save</span>
               </button>
+              {window.clubKitDesktop?.isDesktop && (
+                <button
+                  type="button"
+                  className="project-action-button"
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    chooseDesktopLibraryFolder();
+                  }}
+                  disabled={projectActionBusy || isRestoring}
+                  title="Choose or create your portable image library folder"
+                >
+                  <span className="project-action-icon">▣</span>
+                  <span>{desktopLibraryInfo ? 'Change image library' : 'Choose image library'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="project-action-button"
