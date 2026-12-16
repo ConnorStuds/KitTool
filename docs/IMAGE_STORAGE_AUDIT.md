@@ -68,3 +68,18 @@ Only after that should badge/sponsor/background ingestion be added through the s
 - No deletion or rewriting of current project image fields.
 - No changes to filename-derived colour parsing.
 - No change to `main`; all work remains on `feature/portable-image-library`.
+
+
+## Follow-up implementation — sponsor ingestion
+
+The sponsor upload paths have now been connected to the portable library on the working feature branch:
+
+- Club-setup sponsor uploads copy each original image to `Images/Sponsors/<asset-id>/<original-filename>` before adding it to the draft.
+- Sponsor uploads to an existing club use the same library category and preserve the exact source filename.
+- Sponsor records retain their existing `name` and `image` fields for rendering and compatibility, and add optional `libraryAssetId`, `libraryOriginalFilename`, and `libraryRelativePath` references when a desktop library is active.
+- Club-setup batches wait for every selected image operation to settle. If any fail, successful library copies are retained and reported, but the batch is not partially appended to the draft.
+- If saving an existing club fails after its sponsor file was copied, the app reports that the library copy remains unlinked. It is not automatically deleted.
+- Browser mode and desktop mode without a selected library retain the previous data-URL-only behaviour.
+- No IndexedDB database version, store, or existing required record field was changed.
+
+This is a source-code change only; no local build or runtime test has been run as part of this implementation.
