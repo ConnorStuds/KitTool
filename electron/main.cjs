@@ -1,7 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 
 const LIBRARY_FORMAT = 'clubkitstudio-image-library';
 const LIBRARY_VERSION = 1;
@@ -98,6 +98,82 @@ async function getSelectedLibraryPath() {
   }
 }
 
+let libraryWriteQueue = Promise.resolve();
+
+function queueLibraryWrite(operation) {
+  const next = libraryWriteQueue.then(operation, operation);
+  libraryWriteQueue = next.catch(() => {});
+  return next;
+}
+
+function validateOriginalFilename(filename) {
+  if (
+    typeof filename !== 'string'
+    || !filename.trim()
+    || filename === '.'
+    || filename === '..'
+    || /[\\\\/\\0]/.test(filename)
+  ) {
+    throw new Error('The selected image has an invalid filename.');
+  }
+  return filename;
+}
+
+async function addImageAssetToLibrary(rootPath, asset) {
+  return queueLibraryWrite(async () => {
+    const manifest = await readExistingLibraryManifest(rootPath);
+    const category = ['Garments', 'Badges', 'Sponsors', 'Backgrounds', 'Other'].includes(asset.category)
+      ? asset.category
+      : 'Other';
+    const originalFilename = validateOriginalFilename(asset.filename);
+    const bytes = Buffer.from(asset.bytes);
+    if (!bytes.length) throw new Error('The selected image file is empty.');
+    if (bytes.length > 250 * 1024 * 1024) throw new Error('Images larger than 250 MB cannot be added to the library.');
+    const id = randomUUID();
+    const relativePath = path.posix.join('Images', category, id, originalFilename);
+    const assetDirectory = path.join(rootPath, 'Images', category, id);
+    const destination = path.join(assetDirectory, originalFilename);
+    const temporaryPath = path.join(assetDirectory, '.asset-' + id + '.tmp');
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    await fs.mkdir(assetDirectory, { recursive: true });
+    try {
+      await fs.writeFile(temporaryPath, bytes, { flag: 'wx' });
+      await fs.rename(temporaryPath, destination);
+      const now = new Date().toISOString();
+      const entry = {
+        id,
+        originalFilename,
+        relativePath,
+        category,
+        mimeType: typeof asset.mimeType === 'string' ? asset.mimeType : 'application/octet-stream',
+        sizeBytes: bytes.length,
+        sha256,
+        thumbnailPath: null,
+        addedAt: now,
+      };
+      const nextManifest = { ...manifest, updatedAt: now, assets: [...manifest.assets, entry] };
+      const manifestPath = path.join(rootPath, 'manifest.json');
+      const manifestTemporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
+      await fs.writeFile(manifestTemporaryPath, JSON.stringify(nextManifest, null, 2), { flag: 'wx' });
+      await fs.rename(manifestTemporaryPath, manifestPath);
+      return entry;
+    } catch (error) {
+      await fs.rm(temporaryPath, { force: true }).catch(() => {});
+      throw error;
+    }
+  });
+}
+
+ipcMain.handle('library:add-image', async (event, asset) => {
+  assertTrustedRenderer(event);
+  if (!asset || typeof asset !== 'object' || !(asset.bytes instanceof Uint8Array)) {
+    throw new Error('Invalid image data supplied to the image library.');
+  }
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before adding images.');
+  const manifest = await readExistingLibraryManifest(rootPath);
+  return addImageAssetToLibrary(rootPath, asset);
+});
 ipcMain.handle('library:get-current', async (event) => {
   assertTrustedRenderer(event);
   const rootPath = await getSelectedLibraryPath();
