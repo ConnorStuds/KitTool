@@ -4127,13 +4127,6 @@ textarea:focus {
     margin-bottom: 11px;
   }
 
-  .workflow-club-list-toolbar > strong {
-    color: #a6b896;
-    font-size: 10px;
-    font-weight: 850;
-    letter-spacing: 0.1em;
-  }
-
   .workflow-club-search {
     width: min(330px, 42%);
     min-width: 170px;
@@ -4480,9 +4473,6 @@ textarea:focus {
   grid-template-columns: minmax(0, 1fr) minmax(280px, min(38vw, 430px)) minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-}
-.workflow-club-list-toolbar > strong {
-  justify-self: start;
 }
 .workflow-club-search {
   width: 100%;
@@ -6340,13 +6330,6 @@ small,
   margin: 0;
 }
 
-.workflow-club-list-toolbar > strong {
-  color: #b5cc46;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-}
-
 .workflow-club-search {
   width: min(330px, 48%);
   min-width: 170px;
@@ -6569,7 +6552,7 @@ small,
 
 .workflow-club-list-panel,
 .workflow-create-panel-compact {
-  background: rgba(5, 8, 5, 0.8);
+  background: rgba(5, 8, 5, 0.6);
 }
 
 .workflow-club-list-toolbar {
@@ -6577,15 +6560,6 @@ small,
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-}
-
-.workflow-club-list-toolbar > strong {
-  order: 1;
-  margin-left: auto;
-  font-size: 16.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-align: right;
 }
 
 .workflow-club-search {
@@ -6601,11 +6575,6 @@ small,
   .workflow-club-list-toolbar {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .workflow-club-list-toolbar > strong {
-    align-self: flex-end;
-    margin-left: 0;
   }
 
   .workflow-club-search {
