@@ -1214,6 +1214,23 @@ function App() {
   const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
 
   useEffect(() => {
+    if (!window.clubKitDesktop?.isDesktop) return undefined;
+    let cancelled = false;
+
+    window.clubKitDesktop.getCurrentLibrary()
+      .then((libraryInfo) => {
+        if (!cancelled && libraryInfo) setDesktopLibraryInfo(libraryInfo);
+      })
+      .catch((error) => {
+        console.error('Could not load the selected image library:', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const stage = canvasStageRef.current;
     if (!stage) return undefined;
 
