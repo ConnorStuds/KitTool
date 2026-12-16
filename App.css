@@ -6002,3 +6002,33 @@ textarea:focus {
 }
 
 
+
+
+/* Page 3 shop colour rows: remove the old green glyph and show generated name swatches. */
+.page-review .variant-library-item .variant-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-review .variant-library-item .variant-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-review .variant-library-item .variant-name-swatch {
+  display: block;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.page-review .variant-library-item .variant-check {
+  flex: 0 0 auto;
+}
