@@ -25,6 +25,37 @@ const imageCache = new Map();
 const blobImageCache = new WeakMap();
 const tintedTemplateCache = new WeakMap();
 
+const GARMENT_COLOUR_HEX = {
+  red: '#e32636', scarlet: '#ff2400', crimson: '#dc143c', maroon: '#800000',
+  orange: '#ff8c00', amber: '#ffbf00', yellow: '#ffd900', gold: '#d4af37',
+  green: '#228b22', lime: '#84cc16', olive: '#808000', teal: '#008080',
+  turquoise: '#40e0d0', cyan: '#00bcd4', blue: '#1769d2', navy: '#001f5b',
+  royal: '#4169e1', sky: '#87ceeb', purple: '#800080', violet: '#8f00ff',
+  pink: '#ff69b4', magenta: '#ff00ff', fuchsia: '#ff00ff',
+  brown: '#8b4513', tan: '#d2b48c', beige: '#f5f5dc', cream: '#fffdd0',
+  white: '#f5f5f5', ivory: '#fffff0', black: '#17191d', grey: '#92979f',
+  gray: '#92979f', silver: '#c0c0c0', charcoal: '#41464e',
+};
+
+const NEON_GARMENT_COLOUR_HEX = {
+  red: '#ff1744', orange: '#ff6d00', yellow: '#efff00', green: '#39ff14',
+  lime: '#b7ff00', blue: '#00b7ff', pink: '#ff00a8', purple: '#d500f9',
+  cyan: '#00ffff', magenta: '#ff00ff',
+};
+
+function getGarmentColourSwatch(name) {
+  const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
+  const neon = words[0] === 'neon';
+  const colourWords = words.filter((word) => word !== 'neon');
+  const firstWord = colourWords[0];
+  const secondWord = colourWords[1];
+  const first = (neon && NEON_GARMENT_COLOUR_HEX[firstWord])
+    || GARMENT_COLOUR_HEX[firstWord]
+    || '#647080';
+  const second = (secondWord && GARMENT_COLOUR_HEX[secondWord]) || first;
+  return { first, second };
+}
+
 const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
@@ -1279,6 +1310,14 @@ function App() {
         selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
       )
     : [];
+  // Resolve name-based swatches only when the selected variant collection changes.
+  const shopVariantSwatches = useMemo(
+    () => new Map(selectedVariantsForActiveGarment.map((variant) => [
+      variant.id,
+      variant.swatchColors || getGarmentColourSwatch(variant.name),
+    ])),
+    [selectedVariantsForActiveGarment]
+  );
   const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
   const [variantPreviewUrls, setVariantPreviewUrls] = useState({});
   const [variantListEditOpen, setVariantListEditOpen] = useState(false);
@@ -2608,6 +2647,7 @@ function App() {
         name,
         image: file,
         previewColor,
+        swatchColors: getGarmentColourSwatch(name),
         createdAt: new Date().toISOString(),
       };
     }));
@@ -2650,7 +2690,9 @@ function App() {
     const updatedGarment = {
       ...activeGarment,
       variants: activeGarment.variants.map((item) =>
-        item.id === variantId ? { ...item, name } : item
+        item.id === variantId
+          ? { ...item, name, swatchColors: getGarmentColourSwatch(name) }
+          : item
       ),
     };
 
@@ -4797,8 +4839,20 @@ function App() {
                                 className="variant-item"
                                 onClick={() => setActiveVariantId(variant.id)}
                               >
-                                <span className="variant-icon">▧</span>
-                                <span>{variant.name}</span>
+                                <span className="variant-item-name">{variant.name}</span>
+                                <span
+                                  className="variant-name-swatch"
+                                  aria-hidden="true"
+                                  style={{
+                                    background: (() => {
+                                      const swatch = shopVariantSwatches.get(variant.id)
+                                        || getGarmentColourSwatch(variant.name);
+                                      return swatch.first === swatch.second
+                                        ? swatch.first
+                                        : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`;
+                                    })(),
+                                  }}
+                                />
                                 {activeVariantId === variant.id && <span className="variant-check">✓</span>}
                               </button>
                             </div>
