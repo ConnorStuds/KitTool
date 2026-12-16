@@ -5313,14 +5313,8 @@ textarea:focus {
   font-size: 16px;
   font-weight: 850;
 }
-.club-brand-preview-status {
-  padding: 5px 8px;
-  border: 1px solid rgba(181, 204, 70, 0.28);
-  border-radius: 999px;
-  background: rgba(181, 204, 70, 0.08);
-  color: #c8dc72;
-  font-size: 9px;
-  font-weight: 800;
+.club-brand-preview-label {
+  font-size: 16px;
   white-space: nowrap;
 }
 .club-brand-preview-hero {
