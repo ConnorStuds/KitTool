@@ -98,13 +98,24 @@ These are not global garment catalogue entries. Club/project transfer should lat
 - Never delete unreferenced images automatically; report them for review.
 - Do not change IndexedDB schema/version or existing backup/restore formats as part of the first catalogue implementation. Add migration only after a dry-run, backup, rollback plan, and regression tests.
 
-## Implementation sequence
+## Current indexing behaviour
 
-1. Complete saving all image categories to the library and keep stable asset references in current records.
-2. Verify the original image bytes, manifest entries, and references for garments, badges, sponsors, and generated backgrounds.
-3. Build catalogue export from existing garment/variant records into `catalogue.json`.
-4. Build a non-destructive catalogue preview/import flow that resolves variant image IDs against the library manifest.
-5. Test a genuinely fresh app installation using only a copied library folder; confirm it can rebuild the garment catalogue without relying on the old IndexedDB database.
+The first catalogue index is maintained automatically by the existing garment workflow. It adds no new controls.
+
+- When saved garment or variant records change, the desktop app refreshes `catalogue.json` in the selected library after a short debounce.
+- Existing create, edit, rename, and delete actions remain the only way to manage catalogue entries.
+- The index preserves existing garment and variant IDs and contains metadata plus asset references only. It never embeds image bytes, data URLs, Blob/File objects, absolute paths, or editor placement state.
+- Variants without a library asset ID, or whose ID is absent from `manifest.json`, remain visible in the index with a null image reference and an explicit unresolved-reference entry.
+- The app retains the existing catalogue ID and creation timestamp when refreshing the same library.
+- Index refresh is best-effort and must not block or roll back the existing IndexedDB garment save. A refresh failure is reported separately.
+- `complete` means all variant image references resolve to manifest asset IDs; it does not replace Verify Library's file/hash integrity check.
+
+## Remaining implementation sequence
+
+1. Test automatic index creation and refresh after garment/variant create, edit, rename, and delete operations.
+2. Build a non-destructive catalogue preview/import flow that resolves variant image IDs against the library manifest.
+3. Test a genuinely fresh app installation using only a copied library folder; confirm it can rebuild the garment catalogue without relying on the old IndexedDB database.
+4. Defer catalogue categories, descriptions, tags, extra image roles, and advanced catalogue management to the future admin panel. Do not add new catalogue controls to the current workflow.
 
 ## Deferred library housekeeping — unassigned assets
 
