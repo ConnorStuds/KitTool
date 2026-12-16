@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #11190f;
+  background: #070b07;
   color: #f2f3f5;
 }
 
@@ -51,7 +51,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 25px;
-  background: rgba(22, 31, 18, 0.96);
+  background: rgba(13, 20, 11, 0.97);
   box-shadow: 0 8px 34px rgba(181, 204, 70, 0.055);
   border-bottom: 1px solid #34432a;
   z-index: 5;
@@ -78,7 +78,7 @@
 }
 
 .brand-subtitle {
-  color: #999fa9;
+  color: #92a283;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 2.1px;
@@ -88,7 +88,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #818995;
+  color: #7e8c71;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.7px;
@@ -114,7 +114,7 @@
 
 .save-indicator,
 .version-label {
-  color: #9299a3;
+  color: #8c9c7e;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -140,7 +140,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #9299a3;
+  color: #8c9c7e;
   font: inherit;
   font-size: 9px;
   font-weight: 800;
@@ -172,7 +172,7 @@
 
 .version-label {
   padding: 7px 9px;
-  border: 1px solid #343941;
+  border: 1px solid #353b30;
   border-radius: 4px;
 }
 
@@ -190,7 +190,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #172116;
+  background: #121b10;
   transition: width 180ms ease, flex-basis 180ms ease;
   overflow: hidden;
 }
@@ -217,7 +217,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #2a2e35;
+  border-bottom: 1px solid #2b2f27;
 }
 
 .sidebar-heading h2 {
@@ -227,7 +227,7 @@
 }
 
 .eyebrow {
-  color: #858d98;
+  color: #818f74;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 1.6px;
@@ -237,10 +237,10 @@
   width: 29px;
   height: 29px;
   flex: 0 0 29px;
-  border: 1px solid #353a43;
+  border: 1px solid #363c31;
   border-radius: 6px;
-  background: #26311f;
-  color: #d8dce1;
+  background: #242820;
+  color: #c9dfb5;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -259,7 +259,7 @@
   overscroll-behavior: contain;
   padding: 20px 17px 24px;
   scrollbar-width: thin;
-  scrollbar-color: #3b414b #191c21;
+  scrollbar-color: #3c4336 #191c21;
 }
 
 .sidebar-content::-webkit-scrollbar {
@@ -267,11 +267,11 @@
 }
 
 .sidebar-content::-webkit-scrollbar-track {
-  background: #1c2618;
+  background: #172214;
 }
 
 .sidebar-content::-webkit-scrollbar-thumb {
-  background: #404b34;
+  background: #3a4034;
   border-radius: 8px;
 }
 
@@ -289,7 +289,7 @@
 
 .section-title-row h3 {
   margin: 0;
-  color: #aab0b9;
+  color: #a1b391;
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 1.4px;
@@ -298,8 +298,8 @@
 .count-pill {
   padding: 3px 7px;
   border-radius: 20px;
-  background: #303b27;
-  color: #b6bdc6;
+  background: #2c3128;
+  color: #adc09c;
   font-size: 10px;
   font-weight: 800;
 }
@@ -314,8 +314,8 @@
   min-width: 0;
   height: 35px;
   padding: 0 10px;
-  background: #141c11;
-  border: 1px solid #343a43;
+  background: #10180e;
+  border: 1px solid #363c30;
   border-radius: 5px;
   color: #f2f3f5;
   font-size: 11px;
@@ -358,17 +358,17 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #e8eaed;
+  color: #d5edc0;
   text-align: left;
   cursor: pointer;
 }
 
 .library-item:hover {
-  background: #26311f;
+  background: #242820;
 }
 
 .library-item.selected {
-  background: #292126;
+  background: #22261f;
   border-color: #633036;
 }
 
@@ -379,7 +379,7 @@
   display: grid;
   place-items: center;
   border-radius: 6px;
-  background: #30353e;
+  background: #31372d;
   color: #f0f1f3;
   font-size: 15px;
   font-weight: 850;
@@ -400,7 +400,7 @@
 
 .library-item-copy strong {
   overflow: hidden;
-  color: #e7e9ec;
+  color: #d4ecbf;
   font-size: 11px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -408,7 +408,7 @@
 }
 
 .library-item-copy small {
-  color: #858d98;
+  color: #818f74;
   font-size: 9px;
 }
 
@@ -420,12 +420,12 @@
 .sidebar-divider {
   height: 1px;
   margin: 21px 0;
-  background: #323d29;
+  background: #2e332a;
 }
 
 .empty-message {
   margin: 0;
-  color: #858d98;
+  color: #818f74;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -441,7 +441,7 @@
   align-items: center;
   gap: 24px;
   padding-top: 22px;
-  color: #aab0b9;
+  color: #a1b391;
   font-size: 20px;
 }
 
@@ -452,8 +452,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #11190f;
-  background-image: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.06) 44%, rgba(17, 25, 15, 0) 82%);
+  background: #080d08;
+  background-image:
+    radial-gradient(ellipse 118% 78% at 50% -10%, rgba(181, 204, 70, 0.075) 0%, rgba(150, 177, 67, 0.035) 42%, rgba(9, 14, 8, 0) 80%),
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(205, 220, 145, 0.03) 0%, rgba(205, 220, 145, 0) 74%);
 }
 
 .workspace-toolbar {
@@ -464,8 +466,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #282d34;
-  background: rgba(24, 34, 19, 0.94);
+  border-bottom: 1px solid #2a2e25;
+  background: rgba(15, 22, 12, 0.96);
   box-shadow: 0 7px 28px rgba(181, 204, 70, 0.045);
 }
 
@@ -475,7 +477,7 @@
   align-items: center;
   gap: 9px;
   overflow: hidden;
-  color: #858d98;
+  color: #818f74;
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 1px;
@@ -484,7 +486,7 @@
 
 .breadcrumb strong {
   overflow: hidden;
-  color: #d9dde2;
+  color: #c9e0b5;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0;
@@ -492,7 +494,7 @@
 }
 
 .breadcrumb-slash {
-  color: #555c66;
+  color: #555e4c;
 }
 
 .toolbar-actions {
@@ -508,10 +510,10 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #343a43;
+  border: 1px solid #363c30;
   border-radius: 5px;
-  background: #242f1e;
-  color: #c7cbd1;
+  background: #22261f;
+  color: #b9cea7;
   font-size: 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -562,9 +564,9 @@
 
 .canvas-size {
   padding: 6px 8px;
-  border: 1px solid #30353d;
+  border: 1px solid #31372c;
   border-radius: 4px;
-  color: #929aa5;
+  color: #8d9d7f;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -577,9 +579,9 @@
   align-items: center;
   gap: 4px;
   padding: 2px;
-  border: 1px solid #343a43;
+  border: 1px solid #363c30;
   border-radius: 5px;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .zoom-button {
@@ -590,14 +592,14 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #e5e8ec;
+  color: #d3ebbf;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
 }
 
 .zoom-button:hover:not(:disabled) {
-  background: #39452e;
+  background: #343a2f;
   color: white;
 }
 
@@ -613,7 +615,7 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #cbd0d7;
+  color: #bed3ab;
   font-size: 9px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -621,7 +623,7 @@
 }
 
 .zoom-level:hover {
-  background: #39452e;
+  background: #343a2f;
   color: white;
 }
 
@@ -634,14 +636,14 @@
   justify-content: center;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #2d323a;
+  border: 1px solid #2e342a;
   border-radius: 9px;
-  background-color: #1c2618;
+  background-color: #172214;
   background-image:
-    linear-gradient(45deg, #20242a 25%, transparent 25%),
-    linear-gradient(-45deg, #20242a 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #20242a 75%),
-    linear-gradient(-45deg, transparent 75%, #20242a 75%);
+    linear-gradient(45deg, #21251e 25%, transparent 25%),
+    linear-gradient(-45deg, #21251e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #21251e 75%),
+    linear-gradient(-45deg, transparent 75%, #21251e 75%);
   background-size: 22px 22px;
   background-position:
     0 0,
@@ -649,7 +651,7 @@
     11px -11px,
     -11px 0;
   scrollbar-width: thin;
-  scrollbar-color: #3b414b #191d23;
+  scrollbar-color: #3c4336 #191d23;
 }
 
 .canvas-stage::-webkit-scrollbar {
@@ -658,7 +660,7 @@
 }
 
 .canvas-stage::-webkit-scrollbar-thumb {
-  background: #404b34;
+  background: #3a4034;
   border-radius: 8px;
 }
 
@@ -672,7 +674,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #e9e9e9;
+  background: #d4ebbf;
   box-shadow: 0 12px 45px #0006;
   transition: transform 120ms ease-out;
 }
@@ -707,15 +709,15 @@
   align-items: center;
   justify-content: center;
   padding: 25px;
-  background: #e9e9e9;
-  color: #333941;
+  background: #d4ebbf;
+  color: #343a2f;
   text-align: center;
   pointer-events: none;
 }
 
 .empty-symbol {
   margin-bottom: 12px;
-  color: #a6aab0;
+  color: #9bac8c;
   font-size: 43px;
 }
 
@@ -727,7 +729,7 @@
 .canvas-empty p {
   max-width: 260px;
   margin: 0;
-  color: #777e87;
+  color: #738068;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -739,7 +741,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #9299a3;
+  color: #8c9c7e;
 }
 
 .drag-hint {
@@ -758,7 +760,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #89919c;
+  color: #859378;
   font-size: 8px;
   font-weight: 850;
   letter-spacing: 1px;
@@ -779,14 +781,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #2a2e35;
-  background: #172116;
+  border-top: 1px solid #2b2f27;
+  background: #121b10;
 }
 
 .bottom-status {
   min-width: 0;
   overflow: hidden;
-  color: #9098a3;
+  color: #8b9b7d;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -813,13 +815,13 @@
 }
 
 .export-secondary {
-  border: 1px solid #3a404a;
-  background: #293522;
-  color: #e0e3e7;
+  border: 1px solid #3b4236;
+  background: #272b23;
+  color: #cfe6ba;
 }
 
 .export-secondary:hover:not(:disabled) {
-  border-color: #747d89;
+  border-color: #737f67;
 }
 
 .export-primary {
@@ -849,9 +851,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid #343a43;
+  border: 1px solid #363c30;
   border-radius: 6px;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .upload-card-copy {
@@ -862,12 +864,12 @@
 }
 
 .upload-card-copy strong {
-  color: #e2e5e9;
+  color: #d1e8bc;
   font-size: 10px;
 }
 
 .upload-card-copy small {
-  color: #858d98;
+  color: #818f74;
   font-size: 9px;
 }
 
@@ -887,9 +889,9 @@
 .small-upload-button {
   height: 27px;
   padding: 0 9px;
-  border: 1px solid #454b55;
-  background: #313c28;
-  color: #e4e7eb;
+  border: 1px solid #454d3f;
+  background: #2d3229;
+  color: #d3eabe;
   font-size: 9px;
   font-weight: 750;
 }
@@ -917,7 +919,7 @@
 }
 
 .sponsor-heading strong {
-  color: #c8cdd4;
+  color: #bbd0a9;
   font-size: 10px;
 }
 
@@ -934,7 +936,7 @@
   gap: 9px;
   padding: 5px 7px;
   border-radius: 5px;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .sponsor-row img {
@@ -948,7 +950,7 @@
 .sponsor-row span {
   flex: 1;
   overflow: hidden;
-  color: #d5d9df;
+  color: #c6dcb2;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -960,7 +962,7 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: #9299a3;
+  color: #8c9c7e;
   font-size: 18px;
   cursor: pointer;
 }
@@ -979,15 +981,15 @@
   justify-content: center;
   gap: 6px;
   overflow: hidden;
-  border: 1px dashed #555d68;
+  border: 1px dashed #565f4d;
   border-radius: 7px;
-  background: #242f1e;
+  background: #22261f;
   cursor: pointer;
 }
 
 .upload-dropzone:hover {
   border-color: #b5cc46;
-  background: #2a3522;
+  background: #272b23;
 }
 
 .upload-plus {
@@ -997,12 +999,12 @@
 }
 
 .upload-dropzone strong {
-  color: #dce0e5;
+  color: #cce3b8;
   font-size: 10px;
 }
 
 .upload-dropzone small {
-  color: #838c97;
+  color: #808e73;
   font-size: 9px;
 }
 
@@ -1020,8 +1022,8 @@
   padding: 0 9px;
   border: 1px solid transparent;
   border-radius: 5px;
-  background: #242f1e;
-  color: #cbd0d7;
+  background: #22261f;
+  color: #bed3ab;
   text-align: left;
   font-size: 10px;
   cursor: pointer;
@@ -1029,7 +1031,7 @@
 
 .variant-item.selected {
   border-color: #713139;
-  background: #2b2227;
+  background: #232720;
   color: white;
 }
 
@@ -1051,7 +1053,7 @@
 
 .field-label {
   margin-bottom: -6px;
-  color: #929aa5;
+  color: #8d9d7f;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1061,10 +1063,10 @@
   width: 100%;
   height: 36px;
   padding: 0 9px;
-  border: 1px solid #3a4049;
+  border: 1px solid #3b4235;
   border-radius: 5px;
-  background: #242f1e;
-  color: #e6e9ed;
+  background: #22261f;
+  color: #d4ecbf;
   font-size: 10px;
 }
 
@@ -1073,7 +1075,7 @@
   align-items: center;
   gap: 7px;
   margin-top: 3px;
-  color: #d2d7de;
+  color: #c4dab1;
   font-size: 10px;
   font-weight: 700;
 }
@@ -1099,7 +1101,7 @@
 }
 
 .range-heading label {
-  color: #aeb5be;
+  color: #a5b795;
   font-size: 10px;
 }
 
@@ -1124,9 +1126,9 @@
 .warp-panel {
   margin-bottom: 18px;
   padding: 12px;
-  border: 1px solid #34373d;
+  border: 1px solid #33392e;
   border-radius: 8px;
-  background: #192316;
+  background: #141e11;
 }
 
 .warp-panel-heading {
@@ -1143,7 +1145,7 @@
 }
 
 .warp-panel-heading span {
-  color: #999da6;
+  color: #90a082;
   font-size: 10px;
   font-weight: 800;
 }
@@ -1154,7 +1156,7 @@
 
 .warp-description {
   margin: 0 0 11px;
-  color: #a6a9b1;
+  color: #9bac8c;
   font-size: 11px;
   line-height: 1.55;
 }
@@ -1205,7 +1207,7 @@
   gap: 9px;
   margin-top: 22px;
   padding: 11px;
-  border: 1px solid #453039;
+  border: 1px solid #353b30;
   border-radius: 6px;
   background: #251f24;
 }
@@ -1217,7 +1219,7 @@
 
 .inspector-note p {
   margin: 0;
-  color: #b6aeb4;
+  color: #a3b493;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -1257,15 +1259,15 @@
 
 
 .version-label {
-  border: 1px solid #454b55;
-  background: #293522;
+  border: 1px solid #454d3f;
+  background: #272b23;
   color: #f0f1f3;
   letter-spacing: 0.12em;
 }
 
 .sidebar-heading {
-  background: linear-gradient(180deg, #25301f 0%, #1d2719 100%);
-  border-bottom: 1px solid #343a43;
+  background: linear-gradient(180deg, #232720 0%, #182315 100%);
+  border-bottom: 1px solid #363c30;
 }
 
 .eyebrow {
@@ -1274,8 +1276,8 @@
 }
 
 .panel-section {
-  background: #202b1b;
-  border: 1px solid #303741;
+  background: #1a2616;
+  border: 1px solid #33392e;
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
@@ -1286,7 +1288,7 @@
 }
 
 .sidebar-divider {
-  border-color: #343a43;
+  border-color: #363c30;
 }
 
 .library-item {
@@ -1296,14 +1298,14 @@
 }
 
 .library-item:hover {
-  background: #2e3925;
-  border-color: #414955;
+  background: #2a2f26;
+  border-color: #444b3d;
 }
 
 .library-item.selected,
 .library-item.active,
 .library-item[aria-selected="true"] {
-  background: #293522;
+  background: #272b23;
   border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -1312,8 +1314,8 @@
 .text-upload-button,
 .small-upload-button,
 .warp-main-button {
-  border: 1px solid #555e69;
-  background: #303b27;
+  border: 1px solid #56604e;
+  background: #2c3128;
   color: #f5f5f6;
 }
 
@@ -1321,7 +1323,7 @@
 .text-upload-button:hover,
 .small-upload-button:hover,
 .warp-main-button:hover {
-  background: #383f49;
+  background: #3a4134;
   border-color: #788391;
 }
 
@@ -1329,8 +1331,8 @@
 .icon-button,
 .zoom-button,
 .warp-action-button {
-  border-color: #414852;
-  background: #293522;
+  border-color: #424a3c;
+  background: #272b23;
   color: #e9ebee;
 }
 
@@ -1338,8 +1340,8 @@
 .icon-button:hover,
 .zoom-button:hover,
 .warp-action-button:hover {
-  background: #39452e;
-  border-color: #68727f;
+  background: #343a2f;
+  border-color: #69745e;
 }
 
 .toolbar-button:focus-visible,
@@ -1355,14 +1357,14 @@ select:focus-visible {
 }
 
 .workspace-toolbar {
-  background: #1a2417;
+  background: #151f12;
   border-bottom: 1px solid #34432a;
 }
 
 .preview-area {
   background:
     radial-gradient(ellipse at 50% 42%, rgba(112, 143, 43, 0.10), transparent 62%),
-    #121a10;
+    #0a1009;
 }
 
 .preview-heading h1 {
@@ -1370,7 +1372,7 @@ select:focus-visible {
 }
 
 .canvas-stage {
-  background-color: #11190f;
+  background-color: #080d08;
   background-image:
     linear-gradient(45deg, #151a20 25%, transparent 25%),
     linear-gradient(-45deg, #151a20 25%, transparent 25%),
@@ -1378,7 +1380,7 @@ select:focus-visible {
     linear-gradient(-45deg, transparent 75%, #151a20 75%);
   background-size: 24px 24px;
   background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-  border: 1px solid #343b45;
+  border: 1px solid #373d31;
   border-radius: 12px;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
@@ -1390,24 +1392,24 @@ select:focus-visible {
 }
 
 .canvas-footer {
-  color: #aeb5bf;
+  color: #a6b895;
 }
 
 .upload-card,
 .upload-dropzone {
-  border: 1px solid #454e59;
-  background: #222831;
+  border: 1px solid #484f41;
+  background: #252922;
   border-radius: 10px;
 }
 
 .upload-card:hover,
 .upload-dropzone:hover {
   border-color: #b5cc46;
-  background: #2b2529;
+  background: #252921;
 }
 
 .variant-item {
-  border: 1px solid #3a424c;
+  border: 1px solid #3d4337;
   border-radius: 8px;
 }
 
@@ -1415,18 +1417,18 @@ select:focus-visible {
 .variant-item.active,
 .variant-item[aria-selected="true"] {
   border-color: #c83e46;
-  background: #293522;
+  background: #272b23;
 }
 
 .field-label {
-  color: #cbd0d7;
+  color: #bed3ab;
 }
 
 .layer-select,
 input,
 select {
-  border-color: #424b56;
-  background-color: #141c11;
+  border-color: #454c3e;
+  background-color: #10180e;
   color: #f0f2f4;
 }
 
@@ -1435,9 +1437,9 @@ select {
   -webkit-appearance: none;
   width: 100%;
   height: 6px;
-  border: 1px solid #505761;
+  border: 1px solid #505948;
   border-radius: 999px;
-  background: #343a42;
+  background: #353b30;
   accent-color: #b5cc46;
   cursor: pointer;
 }
@@ -1487,21 +1489,21 @@ select {
 }
 
 .warp-panel {
-  border: 1px solid #414a55;
+  border: 1px solid #444b3d;
   border-radius: 10px;
-  background: #25301f;
+  background: #232720;
 }
 
 .inspector-note {
   border-left: 3px solid #b5cc46;
-  background: #293522;
+  background: #272b23;
   padding: 10px 12px;
   border-radius: 0 8px 8px 0;
 }
 
 .export-secondary {
-  border: 1px solid #59626e;
-  background: #2d3824;
+  border: 1px solid #5a6451;
+  background: #2a2e25;
   color: #f0f2f4;
 }
 
@@ -1513,13 +1515,13 @@ select {
 .remove-button,
 .warp-off-button {
   border-color: #b5cc46;
-  background: #351f24;
+  background: #242821;
   color: #b5cc46;
 }
 
 .remove-button:hover,
 .warp-off-button:hover {
-  background: #303b27;
+  background: #2c3128;
   border-color: #b94b54;
 }
 
@@ -1544,8 +1546,8 @@ select {
 }
 
 .version-label {
-  border-color: #454b55;
-  background: #20252b;
+  border-color: #454d3f;
+  background: #22261f;
   color: #f4f5f6;
 }
 
@@ -1555,7 +1557,7 @@ select {
 .variant-item.selected,
 .variant-item.active,
 .variant-item[aria-selected="true"] {
-  background: #242f1e;
+  background: #22261f;
   border-color: #b5cc46;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -1569,8 +1571,8 @@ select {
 .zoom-button,
 .warp-action-button,
 .export-secondary {
-  background: #2a3522;
-  border-color: #515963;
+  background: #272b23;
+  border-color: #525b4a;
   color: #f3f4f5;
 }
 
@@ -1583,7 +1585,7 @@ select {
 .zoom-button:hover,
 .warp-action-button:hover,
 .export-secondary:hover {
-  background: #35402b;
+  background: #31362c;
   border-color: #b5cc46;
 }
 
@@ -1597,21 +1599,21 @@ select {
 
 .export-primary:hover:not(:disabled),
 .export-button:not(.export-secondary):hover:not(:disabled) {
-  background: #dfe2e5;
+  background: #cee4b9;
   border-color: #b5cc46;
 }
 
 .remove-button,
 .warp-off-button {
   border-color: #b5cc46;
-  background: #242f1e;
+  background: #22261f;
   color: #b5cc46;
 }
 
 .remove-button:hover,
 .warp-off-button:hover {
   border-color: #b5cc46;
-  background: #303b27;
+  background: #2c3128;
 }
 
 .inspector-note {
@@ -1621,7 +1623,7 @@ select {
 .upload-card:hover,
 .upload-dropzone:hover {
   border-color: #b5cc46;
-  background: #293522;
+  background: #272b23;
 }
 
 .range-control input[type="range"] {
@@ -1646,7 +1648,7 @@ select {
 }
 
 .remove-button:hover {
-  background: #303b27;
+  background: #2c3128;
   color: #b5cc46;
 }
 
@@ -1654,12 +1656,12 @@ select {
 .variant-item.active,
 .variant-item[aria-selected="true"] {
   border-color: #b5cc46;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .upload-card:hover,
 .upload-dropzone:hover {
-  background: #293522;
+  background: #272b23;
 }
 
 .inspector-accordion {
@@ -1780,7 +1782,7 @@ select {
 
 .garment-library-item.selected {
   border-color: #b5cc46;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .garment-select-button {
@@ -1793,7 +1795,7 @@ select {
 }
 
 .garment-library-item .library-item:hover {
-  background: #2e3925;
+  background: #2a2f26;
 }
 
 .library-delete-button,
@@ -1810,7 +1812,7 @@ select {
   gap: 8px;
   margin: 16px 0 9px;
   padding-top: 12px;
-  border-top: 1px solid #343a43;
+  border-top: 1px solid #363c30;
 }
 
 .garment-colour-heading strong {
@@ -1835,7 +1837,7 @@ select {
 
 .variant-library-item.selected {
   border-color: #b5cc46;
-  background: #242f1e;
+  background: #22261f;
 }
 
 .variant-library-item .variant-item {
@@ -1866,15 +1868,15 @@ select {
   min-width: 0;
   height: 34px;
   padding: 0 10px;
-  border: 1px solid #343a43;
+  border: 1px solid #363c30;
   border-radius: 5px;
-  background: #141c11;
+  background: #10180e;
   color: #f2f3f5;
   font-size: 11px;
 }
 
 .library-search::placeholder {
-  color: #858c96;
+  color: #808e74;
 }
 
 .library-search:focus {
@@ -1890,7 +1892,7 @@ select {
   overscroll-behavior: contain;
   padding-right: 3px;
   scrollbar-width: thin;
-  scrollbar-color: #59616c #171b20;
+  scrollbar-color: #596350 #171b20;
 }
 
 .variant-list {
@@ -1900,7 +1902,7 @@ select {
   overscroll-behavior: contain;
   padding-right: 3px;
   scrollbar-width: thin;
-  scrollbar-color: #59616c #171b20;
+  scrollbar-color: #596350 #171b20;
 }
 
 .club-library-list::-webkit-scrollbar,
@@ -1912,7 +1914,7 @@ select {
 .club-library-list::-webkit-scrollbar-thumb,
 .garment-library-list::-webkit-scrollbar-thumb,
 .variant-list::-webkit-scrollbar-thumb {
-  background: #59616c;
+  background: #596350;
   border-radius: 8px;
 }
 
@@ -1938,7 +1940,7 @@ select {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #aeb5bf;
+  color: #a6b895;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1949,9 +1951,9 @@ select {
   height: 36px;
   min-width: 112px;
   padding: 0 8px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 5px;
-  background: #141c11;
+  background: #10180e;
   color: #f2f3f5;
   font-size: 10px;
   font-weight: 700;
@@ -2000,10 +2002,10 @@ select {
   width: 19px;
   min-height: 76px;
   padding: 8px 2px;
-  border: 1px solid #59616b;
+  border: 1px solid #596350;
   border-radius: 5px;
-  background: #2a3522;
-  color: #d9dde2;
+  background: #272b23;
+  color: #c9e0b5;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -2021,7 +2023,7 @@ select {
 }
 .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 .sidebar-left .sidebar-heading {
@@ -2073,10 +2075,10 @@ select {
   min-height: 29px;
   margin-top: 13px;
   padding: 0 10px;
-  border: 1px solid #606873;
+  border: 1px solid #606a56;
   border-radius: 4px;
-  background: #2f3a26;
-  color: #d7dbe0;
+  background: #2b3027;
+  color: #c8deb4;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -2089,7 +2091,7 @@ select {
 }
 .library-blind-button:hover {
   border-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
   color: #b5cc46;
 }
 .library-accordion .library-section-content .section-title-row {
@@ -2119,7 +2121,7 @@ select {
 .variant-library-item.selected,
 .club-library-item.selected .club-select-button {
   border-color: #b5cc46 !important;
-  background: #242f1e !important;
+  background: #22261f !important;
   color: #f4f5f6;
   box-shadow: inset 3px 0 0 #b5cc46;
 }
@@ -2187,10 +2189,10 @@ textarea:focus {
   min-height: 0;
   padding: 0;
   border: 0;
-  border-left: 1px solid #454d57;
+  border-left: 1px solid #474e40;
   border-radius: 0;
-  background: #2a3522;
-  color: #d9dde2;
+  background: #272b23;
+  color: #c9e0b5;
   font-size: 21px;
   font-weight: 400;
   letter-spacing: 0;
@@ -2210,12 +2212,12 @@ textarea:focus {
   left: 0;
   right: auto;
   border-left: 0;
-  border-right: 1px solid #454d57;
+  border-right: 1px solid #474e40;
 }
 
 .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 
@@ -2239,9 +2241,9 @@ textarea:focus {
   height: auto;
   min-height: 0;
   padding: 0;
-  border: 1px solid #59616b;
+  border: 1px solid #596350;
   border-radius: 6px;
-  background: #2a3522;
+  background: #272b23;
   font-size: 23px;
   line-height: 1;
   writing-mode: horizontal-tb;
@@ -2251,7 +2253,7 @@ textarea:focus {
 .sidebar-left.collapsed .edge-collapse-button:hover,
 .sidebar-right.collapsed .edge-collapse-button:hover {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 
@@ -2273,10 +2275,10 @@ textarea:focus {
   margin: 12px -12px 0;
   padding: 0;
   border: 0;
-  border-top: 1px solid #3b424c;
+  border-top: 1px solid #3d4437;
   border-radius: 0 0 9px 9px;
-  background: #2f3a26;
-  color: #d7dbe0;
+  background: #2b3027;
+  color: #c8deb4;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -2292,7 +2294,7 @@ textarea:focus {
 
 .library-blind-button:hover {
   border-top-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
   color: #b5cc46;
 }
 
@@ -2347,10 +2349,10 @@ textarea:focus {
   margin: 12px -12px 0;
   padding: 0;
   border: 0;
-  border-top: 1px solid #3b424c;
+  border-top: 1px solid #3d4437;
   border-radius: 0 0 9px 9px;
-  background: #2f3a26;
-  color: #d7dbe0;
+  background: #2b3027;
+  color: #c8deb4;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -2379,7 +2381,7 @@ textarea:focus {
 
 .accordion-footer-toggle:hover {
   border-top-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
   color: #b5cc46;
 }
 
@@ -2423,7 +2425,7 @@ textarea:focus {
 /* Selective colour export */
 .batch-export-hint {
   margin: -2px 2px 2px;
-  color: #929aa5;
+  color: #8d9d7f;
   font-size: 9px;
   line-height: 1.45;
 }
@@ -2464,7 +2466,7 @@ textarea:focus {
   padding: 0 12px;
   border: 1px solid #b5cc46;
   border-radius: 5px;
-  background: #2a3522;
+  background: #272b23;
   color: #b5cc46;
   font-size: 10px;
   font-weight: 800;
@@ -2475,7 +2477,7 @@ textarea:focus {
 
 .export-batch:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 
@@ -2514,7 +2516,7 @@ textarea:focus {
 /* More obvious selection and ZIP controls directly beside garment colours. */
 .batch-export-hint {
   margin: 0;
-  color: #a4adb8;
+  color: #9eaf8e;
   font-size: 9px;
   line-height: 1.45;
 }
@@ -2525,9 +2527,9 @@ textarea:focus {
   gap: 8px;
   margin-top: 10px;
   padding: 10px;
-  border: 1px solid #3b424c;
+  border: 1px solid #3d4437;
   border-radius: 7px;
-  background: #1a2417;
+  background: #151f12;
 }
 
 .batch-export-heading {
@@ -2545,7 +2547,7 @@ textarea:focus {
 }
 
 .batch-export-heading span {
-  color: #c4cbd3;
+  color: #b9cda7;
   font-size: 9px;
   font-weight: 700;
 }
@@ -2562,7 +2564,7 @@ textarea:focus {
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  color: #aeb5bf;
+  color: #a6b895;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -2573,9 +2575,9 @@ textarea:focus {
   min-width: 76px;
   height: 33px;
   padding: 0 6px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 5px;
-  background: #141c11;
+  background: #10180e;
   color: #f2f3f5;
   font-size: 9px;
   font-weight: 700;
@@ -2598,9 +2600,9 @@ textarea:focus {
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 1px solid #67717e;
+  border: 1px solid #68735d;
   border-radius: 3px;
-  background: #141c11;
+  background: #10180e;
   cursor: pointer;
 }
 
@@ -2643,7 +2645,7 @@ textarea:focus {
   align-items: center;
   gap: 5px;
   padding: 0 3px 3px;
-  color: #858e99;
+  color: #829075;
   font-size: 8px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -2670,9 +2672,9 @@ textarea:focus {
   gap: 9px;
   margin: 0 0 15px;
   padding: 11px;
-  border: 1px solid #343a43;
+  border: 1px solid #363c30;
   border-radius: 7px;
-  background: #1a2417;
+  background: #151f12;
 }
 
 .layout-presets-heading {
@@ -2690,7 +2692,7 @@ textarea:focus {
 }
 
 .layout-presets-heading small {
-  color: #89929d;
+  color: #859478;
   font-size: 8px;
   text-align: right;
 }
@@ -2708,15 +2710,15 @@ textarea:focus {
   min-width: 0;
   height: 34px;
   padding: 0 8px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 5px;
-  background: #141c11;
+  background: #10180e;
   color: #f2f3f5;
   font-size: 9px;
 }
 
 .layout-preset-name::placeholder {
-  color: #858e99;
+  color: #829075;
 }
 
 .layout-preset-name:focus {
@@ -2730,7 +2732,7 @@ textarea:focus {
   padding: 0 9px;
   border: 1px solid #b5cc46;
   border-radius: 5px;
-  background: #2a3522;
+  background: #272b23;
   color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
@@ -2740,7 +2742,7 @@ textarea:focus {
 
 .layout-preset-save-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 
@@ -2757,7 +2759,7 @@ textarea:focus {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #59616c #171b20;
+  scrollbar-color: #596350 #171b20;
 }
 
 .layout-preset-item {
@@ -2776,9 +2778,9 @@ textarea:focus {
   min-width: 0;
   min-height: 35px;
   padding: 6px 8px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 5px;
-  background: #242f1e;
+  background: #22261f;
   color: #eef0f2;
   text-align: left;
   cursor: pointer;
@@ -2786,7 +2788,7 @@ textarea:focus {
 
 .layout-preset-apply:hover {
   border-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
 }
 
 .layout-preset-apply strong {
@@ -2801,17 +2803,17 @@ textarea:focus {
 
 .layout-preset-apply span {
   flex: 0 0 auto;
-  color: #a8b0ba;
+  color: #a1b291;
   font-size: 8px;
 }
 
 .layout-preset-delete {
   flex: 0 0 31px;
   width: 31px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 5px;
-  background: #242f1e;
-  color: #a8b0ba;
+  background: #22261f;
+  color: #a1b291;
   font-size: 17px;
   cursor: pointer;
 }
@@ -2824,7 +2826,7 @@ textarea:focus {
 .layout-preset-empty,
 .layout-preset-note {
   margin: 0;
-  color: #929aa5;
+  color: #8d9d7f;
   font-size: 8px;
   line-height: 1.45;
 }
@@ -2840,9 +2842,9 @@ textarea:focus {
   min-width: 0;
   height: 27px;
   padding: 0 5px;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 4px;
-  background: #141c11;
+  background: #10180e;
   color: #f2f3f5;
   font-size: 10px;
   font-weight: 800;
@@ -2901,10 +2903,10 @@ textarea:focus {
   gap: 5px;
   min-height: 32px;
   padding: 0 9px;
-  border: 1px solid #3c444e;
+  border: 1px solid #3e4538;
   border-radius: 5px;
-  background: #293522;
-  color: #e0e4e8;
+  background: #272b23;
+  color: #cfe6bb;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -2914,7 +2916,7 @@ textarea:focus {
 
 .project-action-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 
@@ -2935,7 +2937,7 @@ textarea:focus {
 
 .project-save-button {
   border-color: #b5cc46;
-  background: #2a3522;
+  background: #272b23;
   color: #b5cc46;
 }
 
@@ -2996,8 +2998,8 @@ textarea:focus {
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-left: 1px solid #343a43;
-  border-right: 1px solid #343a43;
+  border-left: 1px solid #363c30;
+  border-right: 1px solid #363c30;
   border-radius: 0;
   background: transparent;
 }
@@ -3009,7 +3011,7 @@ textarea:focus {
 }
 
 .bottom-batch-export-panel .batch-export-heading span {
-  color: #929aa5;
+  color: #8d9d7f;
   font-size: 8px;
 }
 
@@ -3038,10 +3040,10 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid #3a414b;
+  border: 1px solid #3c4336;
   border-radius: 4px;
-  background: #242f1e;
-  color: #abb4bf;
+  background: #22261f;
+  color: #a4b694;
   font-size: 13px;
   cursor: pointer;
 }
@@ -3093,7 +3095,7 @@ textarea:focus {
   padding: 5px;
   border-radius: inherit;
   object-fit: contain;
-  background: #1a2417;
+  background: #151f12;
 }
 
 /* Guided three-stage club shop workflow */
@@ -3106,7 +3108,7 @@ textarea:focus {
   gap: 18px;
   padding: 0 24px;
   border-bottom: 1px solid #34432a;
-  background: #192416;
+  background: #141e11;
 }
 
 .workflow-step {
@@ -3117,7 +3119,7 @@ textarea:focus {
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
-  color: #747d89;
+  color: #737f67;
   font-size: 11px;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
@@ -3128,9 +3130,9 @@ textarea:focus {
   height: 25px;
   display: grid;
   place-items: center;
-  border: 1px solid #505864;
+  border: 1px solid #515a49;
   border-radius: 50%;
-  color: #9ba4b0;
+  color: #96a787;
   font-size: 10px;
   font-weight: 850;
 }
@@ -3143,7 +3145,7 @@ textarea:focus {
 
 .workflow-step.active {
   border-color: #b5cc46;
-  background: #293522;
+  background: #272b23;
   color: #b5cc46;
 }
 
@@ -3166,7 +3168,7 @@ textarea:focus {
 .workflow-step-line {
   width: clamp(22px, 5vw, 72px);
   height: 1px;
-  background: #404b34;
+  background: #3a4034;
 }
 
 .workflow-step-line.complete {
@@ -3181,9 +3183,9 @@ textarea:focus {
   overflow-y: auto;
   padding: clamp(22px, 4vw, 52px);
   background:
-    radial-gradient(ellipse 88% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.065) 42%, rgba(17, 25, 15, 0) 82%), #11190f;
+    radial-gradient(ellipse 88% 48% at 50% 0%, rgba(181, 204, 70, 0.15) 0%, rgba(112, 143, 43, 0.065) 42%, rgba(17, 25, 15, 0) 82%), #080d08;
   scrollbar-width: thin;
-  scrollbar-color: #404b34 #11190f;
+  scrollbar-color: #3a4034 #080d08;
 }
 
 .workflow-page-heading {
@@ -3200,7 +3202,7 @@ textarea:focus {
 .workflow-page-heading p {
   max-width: 690px;
   margin: 0;
-  color: #969faa;
+  color: #91a183;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -3216,7 +3218,7 @@ textarea:focus {
   padding: 0 15px;
   border: 1px solid #b5cc46;
   border-radius: 6px;
-  background: #303b27;
+  background: #2c3128;
   color: #b5cc46;
   font-size: 11px;
   font-weight: 850;
@@ -3226,19 +3228,19 @@ textarea:focus {
 
 .workflow-primary-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #36404a;
+  background: #3a4134;
   color: #fff;
 }
 
 .workflow-secondary-button {
-  border-color: #454d58;
-  background: #293522;
-  color: #d8dde3;
+  border-color: #474f40;
+  background: #272b23;
+  color: #c9e0b5;
 }
 
 .workflow-secondary-button:hover:not(:disabled) {
   border-color: #b5cc46;
-  background: #303b27;
+  background: #2c3128;
   color: #b5cc46;
 }
 
@@ -3259,9 +3261,9 @@ textarea:focus {
 .workflow-club-card {
   position: relative;
   min-width: 0;
-  border: 1px solid #343b45;
+  border: 1px solid #373d31;
   border-radius: 9px;
-  background: linear-gradient(145deg, #25301f, #1c2618);
+  background: linear-gradient(145deg, #232720, #172214);
   transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
 }
 
@@ -3272,7 +3274,7 @@ textarea:focus {
 
 .workflow-club-card.selected {
   border-color: #b5cc46;
-  background: linear-gradient(145deg, #303b27, #202b1b);
+  background: linear-gradient(145deg, #2c3128, #1a2616);
   box-shadow: 0 0 0 1px rgba(181, 204, 70, 0.12);
 }
 
@@ -3299,7 +3301,7 @@ textarea:focus {
   place-items: center;
   border: 1px solid #b5cc46;
   border-radius: 8px;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
   font-size: 21px;
   font-weight: 900;
@@ -3322,7 +3324,7 @@ textarea:focus {
 }
 
 .workflow-club-copy small {
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 10px;
 }
 
@@ -3350,7 +3352,7 @@ textarea:focus {
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  color: #707985;
+  color: #6f7b64;
   font-size: 17px;
   cursor: pointer;
 }
@@ -3362,9 +3364,9 @@ textarea:focus {
 
 .workflow-create-panel,
 .workflow-card {
-  border: 1px solid #303741;
+  border: 1px solid #33392e;
   border-radius: 9px;
-  background: #1d2719;
+  background: #182315;
 }
 
 .workflow-create-panel {
@@ -3390,7 +3392,7 @@ textarea:focus {
 .workflow-create-panel p,
 .workflow-card-heading p {
   margin: 0;
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -3408,10 +3410,10 @@ textarea:focus {
   min-width: 0;
   height: 40px;
   padding: 0 11px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 5px;
   outline: none;
-  background: #141c11;
+  background: #10180e;
   color: #eef1f3;
   font-size: 11px;
 }
@@ -3423,7 +3425,7 @@ textarea:focus {
 
 .workflow-create-controls input::placeholder,
 .workflow-search::placeholder {
-  color: #737d89;
+  color: #727f67;
 }
 
 .workflow-empty {
@@ -3435,15 +3437,15 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px dashed #414954;
+  border: 1px dashed #434b3d;
   border-radius: 8px;
-  color: #929ba6;
+  color: #8e9d80;
   text-align: center;
   font-size: 11px;
 }
 
 .workflow-empty strong {
-  color: #d8dde3;
+  color: #c9e0b5;
   font-size: 13px;
 }
 
@@ -3466,9 +3468,9 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border: 1px solid #3b414b;
+  border: 1px solid #3c4336;
   border-radius: 6px;
-  background: #192316;
+  background: #141e11;
   color: #b5cc46;
   font-size: 10px;
 }
@@ -3505,8 +3507,8 @@ textarea:focus {
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 20px;
-  background: #2f3a26;
-  color: #b8c0ca;
+  background: #2b3027;
+  color: #afc39e;
   font-size: 9px;
   font-weight: 800;
 }
@@ -3538,7 +3540,7 @@ textarea:focus {
   overflow-y: auto;
   padding-right: 3px;
   scrollbar-width: thin;
-  scrollbar-color: #414a55 #1a1e24;
+  scrollbar-color: #444b3d #1a1e24;
 }
 
 .workflow-garment-card {
@@ -3547,18 +3549,18 @@ textarea:focus {
   align-items: center;
   gap: 8px;
   padding: 7px;
-  border: 1px solid #343b45;
+  border: 1px solid #373d31;
   border-radius: 6px;
-  background: #25301f;
+  background: #232720;
 }
 
 .workflow-garment-card.focused {
   border-color: #b5cc46;
-  background: #2a3522;
+  background: #272b23;
 }
 
 .workflow-garment-card.in-shop:not(.focused) {
-  border-color: #59616b;
+  border-color: #596350;
 }
 
 .workflow-garment-focus {
@@ -3582,7 +3584,7 @@ textarea:focus {
   display: grid;
   place-items: center;
   border-radius: 5px;
-  background: #303741;
+  background: #33392e;
   color: #b5cc46;
   font-size: 18px;
 }
@@ -3603,7 +3605,7 @@ textarea:focus {
 }
 
 .workflow-garment-focus small {
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 9px;
 }
 
@@ -3611,10 +3613,10 @@ textarea:focus {
   min-height: 31px;
   flex: 0 0 auto;
   padding: 0 10px;
-  border: 1px solid #4c5661;
+  border: 1px solid #4f5747;
   border-radius: 5px;
-  background: #2c3723;
-  color: #d0d6dd;
+  background: #292d25;
+  color: #c3d8b0;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -3627,7 +3629,7 @@ textarea:focus {
 
 .workflow-shop-toggle.selected {
   border-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
   color: #b5cc46;
 }
 
@@ -3640,7 +3642,7 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   margin: 7px 0 8px;
-  color: #aeb6c0;
+  color: #a6b896;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -3658,16 +3660,16 @@ textarea:focus {
   align-items: center;
   gap: 7px;
   padding: 5px 6px;
-  border: 1px solid #343b45;
+  border: 1px solid #373d31;
   border-radius: 5px;
-  background: #25301f;
+  background: #232720;
 }
 
 .workflow-variant-row > strong {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #e1e5e9;
+  color: #d0e7bc;
   font-size: 10px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -3686,8 +3688,8 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid #343b45;
-  color: #929ba6;
+  border-top: 1px solid #373d31;
+  color: #8e9d80;
   font-size: 9px;
 }
 
@@ -3735,7 +3737,7 @@ textarea:focus {
   box-sizing: border-box;
   overflow: hidden;
   border-color: #b5cc46;
-  background: #1a2417;
+  background: #151f12;
   color: #b5cc46;
 }
 .workflow-club-avatar img {
@@ -3763,10 +3765,10 @@ textarea:focus {
   min-width: 0;
   height: 37px;
   padding: 0 10px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 5px;
   outline: none;
-  background: #141c11;
+  background: #10180e;
   color: #eef1f3;
   font-size: 10px;
 }
@@ -3774,7 +3776,7 @@ textarea:focus {
   border-color: #b5cc46;
 }
 .workflow-tools-row > input::placeholder {
-  color: #737d89;
+  color: #727f67;
 }
 .workflow-tools-row .workflow-secondary-button {
   min-height: 37px;
@@ -3804,9 +3806,9 @@ textarea:focus {
   justify-content: space-between;
   gap: 6px;
   padding: 8px;
-  border-color: #343b45;
+  border-color: #373d31;
   border-radius: 7px;
-  background: #25301f;
+  background: #232720;
 }
 .workflow-garment-card.focused,
 .workflow-garment-card.in-shop:not(.focused) {
@@ -3831,7 +3833,7 @@ textarea:focus {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 5px;
-  background: #1a2417;
+  background: #151f12;
   color: #b5cc46;
   font-size: 25px;
 }
@@ -3875,7 +3877,7 @@ textarea:focus {
   flex: 0 0 auto;
   min-width: 0;
   padding-top: 3px;
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 9px;
   font-weight: 750;
   line-height: 1.2;
@@ -3893,7 +3895,7 @@ textarea:focus {
 }
 .workflow-variant-row.selected {
   border-color: #b5cc46;
-  background: #242f1e;
+  background: #22261f;
 }
 .workflow-colour-choice {
   min-width: 0;
@@ -3921,7 +3923,7 @@ textarea:focus {
 .workflow-colour-copy strong {
   min-width: 0;
   overflow: hidden;
-  color: #e1e5e9;
+  color: #d0e7bc;
   font-size: 11px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -3935,7 +3937,7 @@ textarea:focus {
   border: 1px solid #b5cc46;
   border-radius: 4px;
   outline: none;
-  background: #141c11;
+  background: #10180e;
   color: #f1f3f4;
   font-size: 10px;
 }
@@ -3950,16 +3952,16 @@ textarea:focus {
   padding: 0 7px;
   border: 1px solid #b5cc46;
   border-radius: 4px;
-  background: #2a3522;
+  background: #272b23;
   color: #b5cc46;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
 }
 .workflow-inline-cancel {
-  border-color: #454d58;
-  background: #293522;
-  color: #c8cdd4;
+  border-color: #474f40;
+  background: #272b23;
+  color: #bbd0a9;
 }
 .workflow-inline-save:disabled {
   opacity: 0.4;
@@ -4067,7 +4069,7 @@ textarea:focus {
   color: #b5cc46;
 }
 .canvas-empty-shop h3 {
-  color: #252a30;
+  color: #272b23;
 }
 .canvas-empty-shop p {
   max-width: 330px;
@@ -4115,7 +4117,7 @@ textarea:focus {
   }
 
   .workflow-club-list-toolbar > strong {
-    color: #aeb6c0;
+    color: #a6b896;
     font-size: 10px;
     font-weight: 850;
     letter-spacing: 0.1em;
@@ -4126,10 +4128,10 @@ textarea:focus {
     min-width: 170px;
     height: 36px;
     padding: 0 10px;
-    border: 1px solid #414955;
+    border: 1px solid #444b3d;
     border-radius: 5px;
     outline: none;
-    background: #141c11;
+    background: #10180e;
     color: #eef1f3;
     font-size: 10px;
   }
@@ -4144,7 +4146,7 @@ textarea:focus {
     overflow-y: auto;
     padding: 1px 4px 8px 1px;
     scrollbar-width: thin;
-    scrollbar-color: #414a55 #1a1e24;
+    scrollbar-color: #444b3d #1a1e24;
   }
 
   .workflow-club-grid {
@@ -4230,7 +4232,7 @@ textarea:focus {
   padding: 0 11px;
   border: 1px solid #713139;
   border-radius: 6px;
-  background: #2b2227;
+  background: #232720;
   color: #ff9a9a;
   font-size: 10px;
   font-weight: 850;
@@ -4240,7 +4242,7 @@ textarea:focus {
 
 .workflow-back-button:hover {
   border-color: #ef545c;
-  background: #351f24;
+  background: #242821;
   color: #ffffff;
 }
 
@@ -4251,12 +4253,12 @@ textarea:focus {
 .badge-warp-section {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #343a43;
+  border-top: 1px solid #363c30;
 }
 
 .badge-warp-section-heading {
   margin-bottom: 9px;
-  color: #aeb5be;
+  color: #a5b795;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 1.1px;
@@ -4284,24 +4286,24 @@ textarea:focus {
   justify-content: center;
   gap: 10px;
   padding: 0 9px;
-  border: 1px solid #454d58;
+  border: 1px solid #474f40;
   border-radius: 5px;
-  background: #293522;
-  color: #e2e5e9;
+  background: #272b23;
+  color: #d1e8bc;
   font-size: 10px;
   font-weight: 850;
   cursor: pointer;
 }
 
 .badge-warp-toggle strong {
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 9px;
   letter-spacing: 0.06em;
 }
 
 .badge-warp-toggle.enabled {
   border-color: #b5cc46;
-  background: #2a3522;
+  background: #272b23;
   color: #b5cc46;
 }
 
@@ -4436,9 +4438,9 @@ textarea:focus {
   box-sizing: border-box;
   margin: 0;
   padding: 20px 22px;
-  border: 1px solid #303741;
+  border: 1px solid #33392e;
   border-radius: 9px;
-  background: #1d2719;
+  background: #182315;
 }
 .workflow-club-top > .workflow-page-heading {
   align-items: center;
@@ -4555,8 +4557,8 @@ textarea:focus {
   justify-content: space-between;
   gap: 18px;
   padding: 9px 22px;
-  border-top: 1px solid #2a2e35;
-  background: #1c2618;
+  border-top: 1px solid #2b2f27;
+  background: #172214;
 }
 .preview-export-title {
   color: #eef0f2;
@@ -4634,10 +4636,10 @@ textarea:focus {
   min-width: 0;
   height: 38px;
   padding: 0 11px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 5px;
   outline: none;
-  background: #141c11;
+  background: #10180e;
   color: #eef1f3;
   font-family: inherit;
   font-size: 11px;
@@ -4651,7 +4653,7 @@ textarea:focus {
 }
 .workflow-garment-create-row > .workflow-new-garment-input::placeholder,
 .workflow-tools-row > .workflow-search::placeholder {
-  color: #737d89;
+  color: #727f67;
   opacity: 1;
 }
 
@@ -4822,7 +4824,7 @@ textarea:focus {
   overflow-y: auto;
   padding: 24px clamp(16px, 3vw, 42px) 34px;
   box-sizing: border-box;
-  background: #11190f;
+  background: #080d08;
 }
 .club-setup-header {
   width: 100%;
@@ -4842,7 +4844,7 @@ textarea:focus {
 }
 .club-setup-header p {
   margin: 0;
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 12px;
 }
 .club-setup-header-actions {
@@ -4866,9 +4868,9 @@ textarea:focus {
 .club-setup-card {
   min-width: 0;
   padding: 20px;
-  border: 1px solid #303741;
+  border: 1px solid #33392e;
   border-radius: 9px;
-  background: #1d2719;
+  background: #182315;
 }
 .club-setup-card-heading {
   display: flex;
@@ -4897,7 +4899,7 @@ textarea:focus {
 }
 .club-setup-card-heading p {
   margin: 0;
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -4908,7 +4910,7 @@ textarea:focus {
 }
 .club-setup-field > span,
 .club-setup-kit-colours label > span:first-child {
-  color: #aeb6c0;
+  color: #a6b896;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -4920,10 +4922,10 @@ textarea:focus {
   height: 39px;
   box-sizing: border-box;
   padding: 0 11px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 5px;
   outline: none;
-  background: #141c11;
+  background: #10180e;
   color: #eef1f3;
   font: inherit;
   font-size: 12px;
@@ -4951,9 +4953,9 @@ textarea:focus {
   justify-content: center;
   gap: 10px;
   overflow: hidden;
-  border: 1px dashed #4b5562;
+  border: 1px dashed #4e5747;
   border-radius: 7px;
-  background: #172015;
+  background: #121b10;
   cursor: pointer;
 }
 .club-setup-upload-card:hover {
@@ -4974,7 +4976,7 @@ textarea:focus {
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  color: #9ba5b0;
+  color: #96a788;
   font-size: 11px;
   font-weight: 750;
 }
@@ -5006,7 +5008,7 @@ textarea:focus {
   font-size: 10px;
 }
 .club-setup-upload-caption small {
-  color: #77818d;
+  color: #76836a;
   font-size: 9px;
 }
 .club-setup-sponsors-heading {
@@ -5024,7 +5026,7 @@ textarea:focus {
 }
 .club-setup-sponsors-heading p {
   margin: 0;
-  color: #87919d;
+  color: #859377;
   font-size: 9px;
 }
 .club-setup-add-sponsor {
@@ -5056,16 +5058,16 @@ textarea:focus {
   align-items: center;
   gap: 8px;
   padding: 6px;
-  border: 1px solid #323a44;
+  border: 1px solid #353b30;
   border-radius: 6px;
-  background: #172015;
+  background: #121b10;
 }
 .club-setup-sponsor-row img {
   width: 43px;
   height: 36px;
   object-fit: contain;
   border-radius: 4px;
-  background: #25301f;
+  background: #232720;
 }
 .club-setup-sponsor-row input {
   width: 100%;
@@ -5091,9 +5093,9 @@ textarea:focus {
 .club-setup-empty {
   margin: 0;
   padding: 15px 10px;
-  border: 1px dashed #3c4651;
+  border: 1px dashed #40473a;
   border-radius: 6px;
-  color: #7f8995;
+  color: #7d8b71;
   font-size: 10px;
   text-align: center;
 }
@@ -5107,9 +5109,9 @@ textarea:focus {
 }
 .club-setup-kit-card {
   padding: 12px;
-  border: 1px solid #343d47;
+  border: 1px solid #383e32;
   border-radius: 7px;
-  background: #172015;
+  background: #121b10;
 }
 .club-setup-kit-heading {
   display: grid;
@@ -5124,7 +5126,7 @@ textarea:focus {
   display: grid;
   place-items: center;
   border-radius: 5px;
-  background: #303b27;
+  background: #2c3128;
   color: #b5cc46;
   font-size: 10px;
   font-weight: 900;
@@ -5152,9 +5154,9 @@ textarea:focus {
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
-  border: 1px solid #343d47;
+  border: 1px solid #383e32;
   border-radius: 5px;
-  background: #141c11;
+  background: #10180e;
 }
 .club-setup-colour-input input[type="color"] {
   width: 31px;
@@ -5166,7 +5168,7 @@ textarea:focus {
   cursor: pointer;
 }
 .club-setup-colour-input code {
-  color: #d7dce1;
+  color: #c8deb4;
   font-size: 9px;
   font-weight: 800;
 }
@@ -5202,10 +5204,10 @@ textarea:focus {
   min-width: 43px;
   height: 24px;
   padding: 0 7px;
-  border: 1px solid #45505c;
+  border: 1px solid #495142;
   border-radius: 4px;
-  background: #25301f;
-  color: #b8c0ca;
+  background: #232720;
+  color: #afc39e;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -5227,10 +5229,10 @@ textarea:focus {
 }
 .club-setup-remove-image {
   min-height: 26px;
-  border: 1px solid #454d58;
+  border: 1px solid #474f40;
   border-radius: 4px;
-  background: #25301f;
-  color: #aeb7c1;
+  background: #232720;
+  color: #a7b996;
   font-size: 9px;
   font-weight: 750;
   cursor: pointer;
@@ -5282,9 +5284,9 @@ textarea:focus {
   top: 14px;
   min-width: 0;
   padding: 18px;
-  border: 1px solid #303741;
+  border: 1px solid #33392e;
   border-radius: 10px;
-  background: linear-gradient(160deg, #202b1b, #172015);
+  background: linear-gradient(160deg, #1a2616, #121b10);
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
 }
 .club-brand-preview-heading {
@@ -5317,11 +5319,11 @@ textarea:focus {
   align-items: flex-end;
   overflow: hidden;
   padding: 20px;
-  border: 1px solid #3a424c;
+  border: 1px solid #3d4337;
   border-radius: 8px;
   background:
     radial-gradient(circle at 78% 15%, rgba(181, 204, 70, 0.2), transparent 37%),
-    linear-gradient(135deg, #303a32, #182126 60%, #141c11);
+    linear-gradient(135deg, #2f352b, #182126 60%, #10180e);
   background-position: center;
   background-size: cover;
 }
@@ -5331,7 +5333,7 @@ textarea:focus {
   min-height: 0;
   aspect-ratio: 1 / 1;
   padding: 0;
-  background: #1a2417;
+  background: #151f12;
 }
 .club-brand-preview-canvas {
   display: block;
@@ -5420,7 +5422,7 @@ textarea:focus {
   font-weight: 850;
 }
 .club-brand-preview-section-heading > span {
-  color: #929ba6;
+  color: #8e9d80;
   font-size: 9px;
   font-weight: 750;
 }
@@ -5444,7 +5446,7 @@ textarea:focus {
   place-items: center;
   padding: 5px;
   box-sizing: border-box;
-  border: 1px solid #3b444f;
+  border: 1px solid #3e4538;
   border-radius: 6px;
   background: #f0f1ed;
 }
@@ -5457,7 +5459,7 @@ textarea:focus {
 .club-brand-preview-sponsor small {
   width: 100%;
   overflow: hidden;
-  color: #aeb7c1;
+  color: #a7b996;
   font-size: 8px;
   text-align: center;
   text-overflow: ellipsis;
@@ -5466,9 +5468,9 @@ textarea:focus {
 .club-brand-preview-empty {
   margin: 0;
   padding: 13px;
-  border: 1px dashed #3e4853;
+  border: 1px dashed #42493b;
   border-radius: 6px;
-  color: #7f8995;
+  color: #7d8b71;
   font-size: 10px;
   text-align: center;
 }
@@ -5477,7 +5479,7 @@ textarea:focus {
   align-items: center;
   gap: 11px;
   padding: 9px 0;
-  border-top: 1px solid #303741;
+  border-top: 1px solid #33392e;
 }
 .club-brand-preview-shirt {
   position: relative;
@@ -5518,7 +5520,7 @@ textarea:focus {
   border-radius: 3px;
 }
 .club-brand-preview-kit > small {
-  color: #87919d;
+  color: #859377;
   font-size: 8px;
   text-align: right;
 }
@@ -5529,8 +5531,8 @@ textarea:focus {
   gap: 10px;
   margin-top: 17px;
   padding-top: 12px;
-  border-top: 1px solid #303741;
-  color: #77818d;
+  border-top: 1px solid #33392e;
+  color: #76836a;
   font-size: 9px;
 }
 .club-brand-preview-footer strong {
@@ -5558,10 +5560,10 @@ textarea:focus {
   gap: 7px;
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #3c444e;
+  border: 1px solid #3e4538;
   border-radius: 5px;
-  background: #293522;
-  color: #e0e4e8;
+  background: #272b23;
+  color: #cfe6bb;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
@@ -5574,7 +5576,7 @@ textarea:focus {
 .project-actions-trigger:hover,
 .project-actions[open] > .project-actions-trigger {
   border-color: #b5cc46;
-  background: #35402b;
+  background: #31362c;
   color: #b5cc46;
 }
 .project-actions-trigger:focus-visible {
@@ -5582,7 +5584,7 @@ textarea:focus {
   outline-offset: 2px;
 }
 .project-actions-chevron {
-  color: #aeb7c1;
+  color: #a7b996;
   font-size: 11px;
 }
 .project-actions-menu {
@@ -5595,9 +5597,9 @@ textarea:focus {
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  border: 1px solid #3c444e;
+  border: 1px solid #3e4538;
   border-radius: 7px;
-  background: #202b1b;
+  background: #1a2616;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 .project-actions-menu .project-action-button {
@@ -5607,12 +5609,12 @@ textarea:focus {
   padding: 0 10px;
   border-color: transparent;
   background: transparent;
-  color: #e0e4e8;
+  color: #cfe6bb;
   font-size: 10px;
 }
 .project-actions-menu .project-action-button:hover:not(:disabled) {
-  border-color: #3c444e;
-  background: #35402b;
+  border-color: #3e4538;
+  background: #31362c;
   color: #b5cc46;
 }
 .project-actions-menu .project-save-button {
@@ -5659,9 +5661,9 @@ textarea:focus {
   box-sizing: border-box;
   padding: 8px 18px;
   gap: 10px;
-  border-color: #454d58;
-  background: #293522;
-  color: #929ba6;
+  border-color: #474f40;
+  background: #272b23;
+  color: #8e9d80;
   font-size: 13px;
   font-weight: 850;
   line-height: 1.12;
@@ -5670,20 +5672,20 @@ textarea:focus {
 }
 .workflow-continue-button:disabled,
 .workflow-garment-continue:disabled {
-  border-color: #454d58;
-  background: #293522;
-  color: #929ba6;
+  border-color: #474f40;
+  background: #272b23;
+  color: #8e9d80;
   opacity: 1;
 }
 .workflow-continue-button.has-selection:not(:disabled),
 .workflow-garment-continue.has-selection:not(:disabled) {
   border-color: #b5cc46;
-  background: #293039;
+  background: #2c3128;
   color: #b5cc46;
 }
 .workflow-continue-button.has-selection:not(:disabled):hover,
 .workflow-garment-continue.has-selection:not(:disabled):hover {
-  background: #36404a;
+  background: #3a4134;
   color: #f4f6e9;
 }
 .workflow-continue-button.continue-ready,
@@ -5720,10 +5722,10 @@ textarea:focus {
   display: block;
   margin: 0 0 0 auto;
   padding: 5px 9px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 5px;
-  background: #202b1b;
-  color: #aeb6c0;
+  background: #1a2616;
+  color: #a6b896;
   font-size: 10px;
   font-weight: 750;
   cursor: pointer;
@@ -5736,9 +5738,9 @@ textarea:focus {
 .workflow-garment-edit-panel {
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid #343d48;
+  border: 1px solid #383e33;
   border-radius: 7px;
-  background: #172015;
+  background: #121b10;
 }
 .workflow-garment-edit-heading,
 .workflow-garment-edit-actions {
@@ -5751,14 +5753,14 @@ textarea:focus {
   margin-bottom: 8px;
 }
 .workflow-garment-edit-heading > strong {
-  color: #aeb6c0;
+  color: #a6b896;
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 0.09em;
 }
 .workflow-garment-select-all {
   padding: 3px 6px;
-  border: 1px solid #414955;
+  border: 1px solid #444b3d;
   border-radius: 4px;
   background: transparent;
   color: #b5cc46;
@@ -5778,9 +5780,9 @@ textarea:focus {
   align-items: center;
   gap: 8px;
   padding: 4px 7px;
-  border: 1px solid #2c343e;
+  border: 1px solid #30352b;
   border-radius: 5px;
-  background: #202b1b;
+  background: #1a2616;
   cursor: pointer;
 }
 .workflow-garment-edit-item input {
@@ -5797,7 +5799,7 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  color: #8c96a2;
+  color: #89987c;
   font-size: 15px;
 }
 .workflow-garment-edit-thumb img {
@@ -5809,7 +5811,7 @@ textarea:focus {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #e5e9ed;
+  color: #d4ebbf;
   font-size: 11px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -5817,16 +5819,16 @@ textarea:focus {
 }
 .workflow-garment-edit-count {
   flex: 0 0 auto;
-  color: #87919d;
+  color: #859377;
   font-size: 9px;
 }
 .workflow-garment-edit-actions {
   margin-top: 9px;
   padding-top: 8px;
-  border-top: 1px solid #303944;
+  border-top: 1px solid #343a2f;
 }
 .workflow-garment-edit-actions > span {
-  color: #9ca6b2;
+  color: #98a889;
   font-size: 10px;
 }
 .workflow-garment-delete-selected {
@@ -5834,16 +5836,16 @@ textarea:focus {
   padding: 0 10px;
   border: 1px solid #713139;
   border-radius: 5px;
-  background: #2b2227;
+  background: #232720;
   color: #ff9a9a;
   font-size: 10px;
   font-weight: 800;
   cursor: pointer;
 }
 .workflow-garment-delete-selected:disabled {
-  border-color: #414955;
-  background: #26311f;
-  color: #68727e;
+  border-color: #444b3d;
+  background: #242820;
+  color: #68745e;
   cursor: not-allowed;
 }
 
@@ -5856,7 +5858,7 @@ textarea:focus {
   overscroll-behavior: contain;
   padding: 2px 4px 2px 0;
   scrollbar-width: thin;
-  scrollbar-color: #414a55 #1a1e24;
+  scrollbar-color: #444b3d #1a1e24;
 }
 
 /* Colour rows use the row itself as the shop-selection control, not a green checkbox. */
@@ -5940,14 +5942,14 @@ textarea:focus {
   min-height: 0;
   display: block;
   padding: 4px;
-  border: 1px solid #343b45;
+  border: 1px solid #373d31;
   border-radius: 6px;
-  background: #202b1b;
+  background: #1a2616;
   transition: border-color 120ms ease, background 120ms ease;
 }
 .workflow-garment-detail .workflow-variant-row.selected {
   border-color: #b5cc46;
-  background: #242a2e;
+  background: #262a22;
 }
 .workflow-garment-detail .workflow-colour-choice {
   width: 100%;
@@ -5976,7 +5978,7 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  color: #8c96a2;
+  color: #89987c;
   font-size: 22px;
 }
 .workflow-garment-detail .workflow-colour-image img {
@@ -5991,7 +5993,7 @@ textarea:focus {
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  color: #e1e5e9;
+  color: #d0e7bc;
   font-size: 10px;
   font-weight: 750;
   line-height: 1.25;
@@ -6005,7 +6007,7 @@ textarea:focus {
   margin-left: auto;
 }
 .workflow-variant-edit-panel .workflow-garment-edit-heading > span {
-  color: #89939f;
+  color: #869579;
   font-size: 9px;
 }
 .workflow-variant-edit-panel .workflow-garment-edit-items {
@@ -6018,15 +6020,15 @@ textarea:focus {
   align-items: center;
   gap: 7px;
   padding: 4px 6px;
-  border: 1px solid #2c343e;
+  border: 1px solid #30352b;
   border-radius: 5px;
-  background: #202b1b;
+  background: #1a2616;
 }
 .workflow-variant-edit-item .workflow-garment-edit-name {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #e1e5e9;
+  color: #d0e7bc;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6094,7 +6096,7 @@ textarea:focus {
 .library-health-hover-menu {
   position: absolute; z-index: 1200; top: calc(100% + 9px); right: 0;
   display: none; min-width: 150px; padding: 5px;
-  border: 1px solid #3c444e; border-radius: 6px; background: #202b1b;
+  border: 1px solid #3e4538; border-radius: 6px; background: #1a2616;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 .library-health-wrap:hover .library-health-hover-menu,
@@ -6102,9 +6104,9 @@ textarea:focus {
 .library-health-hover-menu button {
   width: 100%; display: flex; justify-content: space-between; align-items: center;
   gap: 12px; padding: 8px 9px; border: 0; border-radius: 4px;
-  background: transparent; color: #e0e4e8; font-size: 10px; text-align: left; cursor: pointer;
+  background: transparent; color: #cfe6bb; font-size: 10px; text-align: left; cursor: pointer;
 }
-.library-health-hover-menu button:hover { background: #35402b; color: #b5cc46; }
+.library-health-hover-menu button:hover { background: #31362c; color: #b5cc46; }
 .library-health-hover-menu button span { color: #e45b62; font-weight: 800; }
 .library-log-backdrop {
   position: fixed; z-index: 3000; inset: 0; display: grid; place-items: center;
@@ -6113,35 +6115,35 @@ textarea:focus {
 .library-log-panel {
   width: min(680px, 100%); max-height: min(78vh, 760px);
   display: flex; flex-direction: column; overflow: hidden;
-  border: 1px solid #3c444e; border-radius: 9px; background: #202b1b;
+  border: 1px solid #3e4538; border-radius: 9px; background: #1a2616;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
 }
 .library-log-heading {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 18px 20px; border-bottom: 1px solid #303741;
+  padding: 18px 20px; border-bottom: 1px solid #33392e;
 }
 .library-log-heading h2 { margin: 5px 0 0; color: #eef1f3; font-size: 18px; }
 .library-log-heading > button {
-  width: 30px; height: 30px; border: 1px solid #3c444e; border-radius: 5px;
-  background: #293522; color: #dce1e6; font-size: 20px; cursor: pointer;
+  width: 30px; height: 30px; border: 1px solid #3e4538; border-radius: 5px;
+  background: #272b23; color: #cde3b9; font-size: 20px; cursor: pointer;
 }
 .library-log-list { min-height: 0; overflow: auto; padding: 12px 18px; }
-.library-log-entry { padding: 11px 2px; border-bottom: 1px solid #303741; }
+.library-log-entry { padding: 11px 2px; border-bottom: 1px solid #33392e; }
 .library-log-entry-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .library-log-entry-top strong { min-width: 0; overflow-wrap: anywhere; color: #eef1f3; font-size: 11px; }
 .library-log-entry-top span { flex: 0 0 auto; color: #f08b8f; font-size: 9px; font-weight: 800; }
-.library-log-entry small { display: block; margin-top: 5px; color: #9aa4af; font-size: 9px; }
+.library-log-entry small { display: block; margin-top: 5px; color: #96a687; font-size: 9px; }
 .library-log-entry p, .library-log-empty {
-  margin: 6px 0 0; color: #c1c8d0; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere;
+  margin: 6px 0 0; color: #b6caa4; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere;
 }
 .library-log-empty { padding: 20px; }
 .library-log-actions {
   display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px;
-  border-top: 1px solid #303741;
+  border-top: 1px solid #33392e;
 }
 .library-log-actions button {
-  min-height: 32px; padding: 0 12px; border: 1px solid #3c444e; border-radius: 5px;
-  background: #293522; color: #e0e4e8; font-size: 10px; font-weight: 700; cursor: pointer;
+  min-height: 32px; padding: 0 12px; border: 1px solid #3e4538; border-radius: 5px;
+  background: #272b23; color: #cfe6bb; font-size: 10px; font-weight: 700; cursor: pointer;
 }
 .library-log-actions button:hover:not(:disabled) { border-color: #b5cc46; color: #b5cc46; }
 .library-log-actions button:disabled { opacity: 0.55; cursor: default; }
