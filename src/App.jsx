@@ -4088,10 +4088,6 @@ function App() {
         </div>
 
         <div className="topbar-right">
-          <span className="save-indicator">
-            <span className="save-dot" />
-            AUTO-SAVED LOCALLY
-          </span>
           {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
             <span
               className={`library-health-indicator library-health-${libraryHealth}`}
