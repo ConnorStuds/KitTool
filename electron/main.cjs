@@ -66,6 +66,19 @@ async function readOrCreateLibraryManifest(rootPath) {
   return manifest;
 }
 
+async function readExistingLibraryManifest(rootPath) {
+  const manifestPath = path.join(rootPath, 'manifest.json');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  if (
+    manifest?.format !== LIBRARY_FORMAT
+    || manifest?.formatVersion !== LIBRARY_VERSION
+    || typeof manifest.libraryId !== 'string'
+    || !Array.isArray(manifest.assets)
+  ) {
+    throw new Error('This folder contains an unsupported or invalid ClubKitStudio library manifest.');
+  }
+  return manifest;
+}
 async function saveSelectedLibraryPath(rootPath) {
   const settingsPath = path.join(app.getPath('userData'), 'library-location.json');
   const temporaryPath = settingsPath + '.' + randomUUID() + '.tmp';
@@ -92,7 +105,7 @@ ipcMain.handle('library:get-current', async (event) => {
   try {
     const stats = await fs.stat(rootPath);
     if (!stats.isDirectory()) return null;
-    const manifest = await readOrCreateLibraryManifest(rootPath);
+    const manifest = await readExistingLibraryManifest(rootPath);
     return { rootPath, libraryId: manifest.libraryId, assetCount: manifest.assets.length, formatVersion: manifest.formatVersion };
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'EACCES') return null;
