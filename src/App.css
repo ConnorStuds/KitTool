@@ -7898,3 +7898,27 @@ small,
     ),
     linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
 }
+
+
+/* Monolith panel orientation rule: right-side panels mirror the approved left-side gradient. */
+.studio-shell.page-style-guide-7 .style-guide-live-panel.workflow-create-panel-compact,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-create-panel-compact,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-detail,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right .inspector-panel,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right .upload-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right .warp-panel {
+  background:
+    linear-gradient(
+      215deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 100% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
