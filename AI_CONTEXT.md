@@ -373,3 +373,7 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 ### Page 1 action-row layout correction (2026-12-17)
 - Keep the Page 1 action-row container in the layout at all times, reserving a consistent 58px row whether or not a club is selected. The title-to-Club-Library spacing therefore stays constant as Continue appears/disappears.
 - Match the action row's desktop grid columns to the Club Library/New Club panel grid. The 70%-width Continue button is right-aligned within the New Club column so it sits in line with that panel rather than drifting left.
+
+
+### Page 1 Continue button centring follow-up (2026-12-17)
+- Keep the 70%-width Continue to garments Hero button centred horizontally within the New Club panel's matching grid column on desktop and mobile. The action row remains reserved when no club is selected, preserving title-to-library spacing.
