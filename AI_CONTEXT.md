@@ -82,26 +82,44 @@ Do not make additional visual changes simply because these rules are documented.
 - This is the exact panel around the `clubBrandPreviewRef` canvas in `src/App.jsx`. Avoid changing unrelated preview panels or stale selectors.
 - Latest focused commits: `bc6b3b3` (white preview background), `ac390cf` (heading layout/status removal), `ed03e1d` (label size). User confirmed the latest result is correct.
 
-## 4. Temporary Styling Workshop concept pages
+## 4. Styling Workshop — current page map and visual rules
 
-The Styling Workshop is a temporary, isolated design exploration, not an app-wide theme rollout. It contains five selectable pages that reuse the same typography and panel specimens:
-- Page 5: Current — the existing interface reference.
-- Page 6: Field Manual — the preferred reference direction: structured editorial grid, graphite panels, green navigation rails and selected-state markers. Preserve this page as the leading design reference.
-- Page 7: Monolith — minimal near-black planes, larger negative space, quiet typography and precise green focus keylines. Retain as an alternative.
-- Page 8: Page 1 · Monolith — a standalone recreation of the real Page 1 'Choose Your Club Shop' screen, matching its layout and content structure with Monolith styling. It displays the current club data as a non-interactive visual mock-up; the production Page 1 remains unchanged.
-- All concept styling is scoped to `.page-style-guide-6` through `.page-style-guide-8`; never let it affect production pages.
-- Keep the brand accent exactly #b5cc46 for keylines, hierarchy, selected states and important actions. Canopy may use subdued forest/olive surface tones, but do not introduce a competing bright accent.
-- These are exploratory directions only. Do not apply any concept app-wide or remove the Current reference page without explicit agreement.
-- Respect reduced-motion preferences and preserve the white live-preview canvas.
-- The Page 1 · Monolith workshop preview uses a restrained, one-time 4px fade/settle entrance (240–280ms); it is scoped to that preview and disabled for reduced-motion preferences.
-- Selected club tiles in the Monolith preview use an even four-sided lime outline; do not add a heavier inset stripe to one edge.
-- Default page-opening motion standard: a one-time ease-out fade with a 4px upward settle; page heading 240ms, main content 280ms with a 35ms delay. Keep it subtle, avoid bounce/glow/looping, and disable it for `prefers-reduced-motion: reduce`. The Style Workshop includes a motion specimen; apply this standard to future page openings consistently.
+The Styling Workshop is a temporary, isolated visual reference area. It is not an app-wide theme rollout, and its mock-ups must not change production workflow styling or behaviour.
 
-Design references used for the earlier workshop exploration:
+Current workshop navigation and page map:
+- **Page 7 — Monolith design system:** the named style guide and component library. It contains PANEL-01 through PANEL-09, TYPE-01 through TYPE-10, CONTROL-01 through CONTROL-10, MEDIA-01 and MEDIA-02, and MOTION-01 and MOTION-02.
+- **Page 8 — Page 1 mock:** read-only Monolith recreation of Choose Your Club Shop.
+- **Page 9 — Page 2 mock:** read-only Monolith recreation of Select Your Base Garments.
+- **Page 10 — Page 3 mock:** read-only Monolith recreation of Review & Export, including the Shop Items sidebar, product canvas and Design Controls sidebar.
+- **Page 11 — Page 4 mock:** read-only Monolith recreation of Club Preset Setup; this is separate from the three-stage workflow.
+
+Pages 8–10 reuse the production JSX layout and current club/garment data, with inert/read-only interaction and workshop-only styling. Page 10 uses the composition renderer for the artwork preview without enabling canvas interaction. Page 11 is a separate visual copy and does not invoke production save or edit actions. The workshop navigation is a static preview of the three-stage workflow, with the relevant stage highlighted.
+
+Keep the design-system page scoped to `.page-style-guide-7`. The workflow and setup mock-ups use the shared workshop wrapper and mock-specific selectors (including `.page-style-guide-8 .monolith-live-copy`). Never let workshop styling leak into production Pages 1–4.
+
+Locked Monolith direction:
+- Use the brand accent exactly `#b5cc46` for keylines, hierarchy, selected states and important actions. Keep the overall palette near-black and forest/olive; do not introduce a competing bright accent.
+- Use quiet typography, deliberate negative space and precise green focus keylines. Keep structural panel corners at 2px.
+- Keep counters/badges intentionally pill-shaped and avatars circular; these are deliberate exceptions to structural panel geometry.
+- Keep media surfaces flat and distinct from structural panels. In mock Pages 1–3, garment/colourway thumbnail image wells, their immediate parent rows/cards and the product-preview canvas use flat `#090b09` with no gradient. Larger surrounding panels may use the restrained Luminous bevel; left-side panels highlight upper-left and right-side panels mirror the highlight upper-right.
+- In the Page 3 mock, outer Shop Items and Design Controls sidebars are flat `#090b09`; nested tool panels use the Luminous bevel, while product image wells, thumbnail rows and the central canvas remain flat near-black. Keep this treatment mock-only.
+- Mock Pages 2–3 text-entry fields follow the Page 1 club-list search field: `#090b09` fill, `#30362c` border, 2px corners, `#f0f1ec` text, `#777f70` placeholder and restrained `#454c3e` focus border. Preserve role-specific dimensions. Other control families retain their own styling.
+- Selected club tiles use an even four-sided lime outline. Do not add a heavier inset stripe to one edge.
+- Standard mock button hover/press feedback reuses the restrained Page 1 START interaction response, but does not inherit the Hero appearance or shimmer. The full START appearance and shimmer remain a distinct Hero treatment.
+
+CONTROL-08 accordion panel toggles are separate square buttons directly below and flush against the panels they control, with no visual gap. They are 95% of panel width and exactly 22px high, centered beneath the panel, with a flat `#090b09` background, 1px `#30362c` border and 2px corners. The lime chevron is CSS-drawn and positioned by its own visible bounds at the true horizontal and vertical centre; the same shape is rotated 180 degrees for the opposite state, avoiding font-glyph alignment differences. Hover uses a brighter lime border/chevron and restrained forest gradient; press uses an inset dark state without movement; keyboard focus remains visible. Apply consistently to Clubs, Shop Garments, Sponsor Logos and Position & Size in both the live Page 3 workflow and its read-only mock. Preserve accordion behaviour and expose state through `aria-expanded` and `aria-controls`.
+
+Motion rules:
+- Page entry uses a one-time ease-out fade with a 4px upward settle: heading 240ms, main content 280ms with a 35ms delay. Keep it subtle, avoid bounce/glow/looping, and disable it for `prefers-reduced-motion: reduce`.
+- The Page 1 Monolith preview has a restrained one-time entrance and a subtle ambient forest/lime glow with a fine low-contrast dot layer. The START Hero shimmer is a narrow, soft sweep of about 4 seconds on a 10-second cycle, with a quiet pause. These comparison effects are workshop-only and disabled for reduced-motion preferences.
+- Apply MOTION-02 sparingly to primary start actions; do not apply it to standard buttons.
+
+The current app JSX has no textarea or radio-group controls. Do not invent standards for unused control families; add a specimen when one is introduced, and ensure every new recurring element family has a named guide reference.
+
+Design references used during the earlier workshop exploration:
 - Apple Human Interface Guidelines, Materials: https://developer.apple.com/design/human-interface-guidelines/materials
 - W3C WCAG 2.2, contrast minimum: https://www.w3.org/TR/WCAG22/#contrast-minimum
 - MDN, color contrast: https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast
-
 
 ## 5. Technology and persistence cautions
 
