@@ -9415,7 +9415,7 @@ small,
   grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
   align-items: start;
   gap: clamp(36px, 4.2vw, 60px);
-  margin: 0 auto clamp(22px, 4vw, 52px);
+  margin: 0 auto 0;
 }
 
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
@@ -9711,7 +9711,7 @@ small,
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    margin-bottom: 25px;
+    margin-bottom: 0;
   }
 
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
