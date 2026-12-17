@@ -9767,11 +9767,19 @@ small,
 }
 
 
-/* Page 2 desktop layout: give the heading row enough height for its existing
-   title wrapper to centre the heading and supporting copy vertically. */
+/* Page 2 desktop layout: fine-tune the two heading-row groups independently,
+   without changing their sizing or the spacing within the title and supporting copy. */
 @media (min-width: 761px) {
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading {
     min-height: 90px;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > div:first-child {
+    transform: translateY(-5px);
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > .workflow-garment-heading-actions {
+    transform: translateY(12px);
   }
 
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout {
