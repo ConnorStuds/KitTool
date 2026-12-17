@@ -9632,3 +9632,20 @@ small,
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions .workflow-page-one-continue {
   transform: translateX(-10px);
 }
+
+
+/* Page 1 title group: balance the space above and below the heading + supporting copy as one unit. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage {
+  padding-top: 0;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading {
+  padding-top: var(--club-title-space);
+  padding-bottom: var(--club-title-space);
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading h1,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading p {
+  position: static;
+  top: auto;
+}
