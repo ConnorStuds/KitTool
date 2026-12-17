@@ -8141,3 +8141,18 @@ small,
     transition: none;
   }
 }
+
+/* Final Monolith panel geometry — Pages 2 and 3 of the read-only workflow mock-ups.
+   Keep panel corners square (2px) without changing the flat product-image surfaces. */
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy .workflow-card,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy .workflow-garment-edit-panel,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy .upload-dropzone,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy .workflow-empty,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar > .sidebar-heading,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .panel-section,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .preview-export-panel,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .upload-card,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .warp-panel {
+  border-radius: 2px;
+}
