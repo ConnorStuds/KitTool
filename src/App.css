@@ -7973,3 +7973,17 @@ small,
   background: #090b09 !important;
   background-image: none !important;
 }
+
+/* Designer mock-up experiment only — Page 3 / Review & Export in the Styling Workshop.
+   Keep the left Shop Garments section unchanged; flatten only its outer Shop Items shell.
+   Keep the right Design Controls shell graduated; flatten the two titled inspector panels inside it. */
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-heading {
+  background: #090b09 !important;
+  background-image: none !important;
+}
+
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-content > .inspector-panel {
+  background: #090b09 !important;
+  background-image: none !important;
+}
