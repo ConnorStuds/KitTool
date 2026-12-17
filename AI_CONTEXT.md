@@ -400,3 +400,11 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The Admin Area menu entry sits directly below the **STUDIO 1.4** version marker and deliberately reuses its muted text styling rather than looking like a conventional button. It remains a real, keyboard-focusable button and closes the Project menu before opening the workshop.
 - The four read-only workflow mock-up routes (Page 1 through Page 4) have been removed from the rendered app and from the workshop's page switcher. The live workflow and the full Monolith design-system examples remain intact.
 - The old Page 1 in-layout workshop shortcut has been removed. The Admin Area is now the single entry point.
+
+
+## Page 1 title group spacing (2026-12-17)
+
+- Treat the Page 1 heading and supporting sentence as one visual group.
+- The shared title group now receives equal top and bottom padding from the existing Page 1 spacing token. The stage's top padding was moved into the heading container so the two spaces are measured consistently.
+- Removed the individual relative vertical offsets on the title and supporting sentence; their internal typography spacing remains unchanged.
+- Scoped to the live Page 1 layout; Styling Workshop examples and other workflow pages are unaffected.
