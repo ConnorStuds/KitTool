@@ -1393,7 +1393,7 @@ function App() {
     (variant) =>
       variant.id === activeVariantId &&
       (
-        workflowPage !== 3 ||
+        (workflowPage !== 3 && workflowPage !== 10) ||
         selectedVariantIdsForActiveGarment.includes(variant.id)
       )
   );
@@ -2082,7 +2082,7 @@ function App() {
     const requestId = ++previewRequestRef.current;
 
     async function drawPreview() {
-      if (workflowPage !== 3) {
+      if (workflowPage !== 3 && workflowPage !== 10) {
         setPreviewReady(false);
         return;
       }
@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 11 ? 'page-style-guide page-style-guide-8' : ''}`}>
+    <div className={`studio-shell ${(workflowPage === 3 || workflowPage === 10) ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 11 ? 'page-style-guide page-style-guide-8' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4854,8 +4854,9 @@ function App() {
           </footer>
         </main>
       ) : workflowPage === 8 ? (
-        <main className="workflow-stage club-stage page-one-monolith-preview page-one-ambient-comparison">
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${1===1?'active':1>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${1>1?'complete':''}`}/><div className={`workflow-step ${1===2?'active':1>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${1>2?'complete':''}`}/><div className={`workflow-step ${1===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
+        <>
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step active"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>3</span><strong>Review &amp; export</strong></div></div>
+          <main className="workflow-stage club-stage monolith-live-copy" inert>
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
               <span aria-hidden="true">✳</span> MONOLITH WORKSHOP
@@ -4868,32 +4869,73 @@ function App() {
             <section className="workflow-club-list-area" aria-label="Existing club shops">
               <div className="workflow-club-list-panel">
                 <div className="workflow-club-list-toolbar">
-                  <input className="workflow-club-search" type="search" value={clubSearch} readOnly placeholder="Search club shops..." aria-label="Search club shops by name" />
+                  <input
+                    className="workflow-club-search"
+                    type="search"
+                    value={clubSearch}
+                    onChange={(event) => setClubSearch(event.target.value)}
+                    placeholder="Search club shops..."
+                    aria-label="Search club shops by name"
+                  />
+                  
+                  <button
+                    type="button"
+                    key={activeClubId || 'no-active-club'}
+                    className="workflow-primary-button workflow-continue-button workflow-garment-continue workflow-page-one-continue-hidden"
+                    disabled={!activeClub}
+                    onClick={continueToGarments}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                  >
+                    <span className="workflow-garment-continue-label">Continue<br />to garments</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
                 <div className="workflow-club-list-scroll">
-                  {clubs.length ? (
+                  {filteredClubs.length ? (
                     <div className="workflow-club-grid">
-                      {clubs.map((club) => (
-                        <article className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`} key={club.id}>
-                          <div className="workflow-club-select">
+                      {filteredClubs.map((club) => (
+                        <article
+                          className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`}
+                          key={club.id}
+                        >
+                          <button
+                            type="button"
+                            className="workflow-club-select"
+                            onClick={() => setActiveClubId(club.id)}
+                          >
                             <span className="workflow-club-avatar">
-                              {club.badge ? <img src={club.badge} alt="" /> : club.name?.slice(0, 1).toUpperCase() || 'C'}
+                              {club.badge
+                                ? <img src={club.badge} alt="" />
+                                : club.name?.slice(0, 1).toUpperCase() || 'C'}
                             </span>
                             <span className="workflow-club-copy">
                               <strong>{club.name}</strong>
                               <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
                             </span>
                             {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
-                          </div>
-                          <span className="workflow-card-edit" aria-hidden="true">Edit</span>
-                          <span className="workflow-card-delete" aria-hidden="true">×</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="workflow-card-edit"
+                            onClick={() => openClubSetup(club)}
+                            title={`Edit ${club.name} setup`}
+                            aria-label={`Edit ${club.name} setup`}
+                          >Edit</button>
+                          <button
+                            type="button"
+                            className="workflow-card-delete"
+                            onClick={() => removeClub(club.id)}
+                            title={`Delete ${club.name}`}
+                            aria-label={`Delete ${club.name}`}
+                          >×</button>
                         </article>
                       ))}
                     </div>
                   ) : (
                     <div className="workflow-empty compact">
-                      <strong>No club shops yet</strong>
-                      <span>Set up your first club to start its shop.</span>
+                      <strong>{clubs.length ? 'No matching club shops' : 'No club shops yet'}</strong>
+                      <span>{clubs.length ? 'Try another club name.' : 'Set up your first club to start its shop.'}</span>
                     </div>
                   )}
                 </div>
@@ -4903,33 +4945,1200 @@ function App() {
             <aside className="workflow-create-panel workflow-create-panel-compact">
               <h2>NEW CLUB</h2>
               <p>Create a new club preset to add it to your club shops.</p>
-              <span className="workflow-secondary-button workflow-create-launch"><span className="workflow-create-launch-label">START</span></span>
+              <button
+                type="button"
+                className="workflow-secondary-button workflow-create-launch"
+                onClick={() => openClubSetup()}
+              >
+                START
+              </button>
+            </aside>
+          </div>
+        
+
+
+</main>
+          <footer className="monolith-preview-page-footer">01 / CHOOSE YOUR CLUB SHOP <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </>
+      ) : workflowPage === 9 ? (
+        <>
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step complete"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line complete"/><div className="workflow-step active"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>3</span><strong>Review &amp; export</strong></div></div>
+          <main className="workflow-stage garment-stage monolith-live-copy" inert>
+          <div className="workflow-page-heading workflow-garment-heading">
+            <div>
+              <h1>SELECT YOUR BASE GARMENTS</h1>
+              <p>Select the garments you want for this club</p>
+            </div>
+            <div className="workflow-heading-actions workflow-garment-heading-actions">
+              <button
+                type="button"
+                className={`workflow-primary-button workflow-garment-continue ${activeShopGarments.length ? 'has-selection continue-ready' : ''}`}
+                disabled={!activeClub || activeShopGarments.length === 0}
+                onClick={continueToReview}
+              >
+                <span className="workflow-garment-continue-label">Customise<br />Garments</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="workflow-garment-layout">
+            <section className="workflow-card workflow-garment-library">
+              <div className="workflow-card-heading">
+                <div>
+                  <h2>Select Garments</h2>
+                </div>
+                <span className="workflow-count">{garments.length} in library</span>
+              </div>
+
+              <div className="workflow-tools-row">
+                <div className="workflow-garment-create-row">
+                  <input
+                    className="workflow-new-garment-input"
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                    aria-label="New garment name"
+                  />
+                  <button type="button" className="workflow-secondary-button" onClick={createGarment}>
+                    + Add New Garment
+                  </button>
+                </div>
+                <input
+                  className="workflow-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garment library"
+                />
+              </div>
+
+              <div className="workflow-garment-list">
+                {filteredGarments.map((garment) => {
+                  const selectedColourCount = (activeShopVariantIds[garment.id] || []).filter(
+                    (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
+                  ).length;
+                  const isInShop = selectedColourCount > 0;
+                  const isFocused = activeGarmentId === garment.id;
+                  return (
+                    <article
+                      className={`workflow-garment-card ${isInShop ? 'in-shop' : ''} ${isFocused ? 'focused' : ''}`}
+                      key={garment.id}
+                    >
+                      <button
+                        type="button"
+                        className="workflow-garment-focus"
+                        onClick={() => openGarmentForShop(garment)}
+                      >
+                        <span className="workflow-garment-icon">
+                          {garmentPreviewUrls[garment.id]
+                            ? <img src={garmentPreviewUrls[garment.id]} alt="" />
+                            : '◈'}
+                        </span>
+                        <span>
+                          <strong>{garment.name}</strong>
+                        </span>
+                        {isFocused && <span className="workflow-selected-mark">✓</span>}
+                      </button>
+                      <span className={`workflow-garment-count ${isInShop ? 'selected' : ''}`}>
+                        {isInShop
+                          ? `${selectedColourCount} colours selected`
+                          : 'Choose colours'}
+                      </span>
+                    </article>
+                  );
+                })}
+                {!garments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>Your garment library is empty</strong>
+                    <span>Create your first garment above.</span>
+                  </div>
+                )}
+                {!!garments.length && !filteredGarments.length && (
+                  <div className="workflow-empty compact">
+                    <strong>No matching garments</strong>
+                    <span>Try another search term.</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="workflow-garment-list-editor">
+                <button
+                  type="button"
+                  className="workflow-garment-edit-list-button"
+                  onClick={() => {
+                    setGarmentListEditOpen((open) => !open);
+                    setSelectedGarmentIdsForDeletion([]);
+                  }}
+                  aria-expanded={garmentListEditOpen}
+                >
+                  {garmentListEditOpen ? 'Close edit list' : 'Edit list'}
+                </button>
+
+                {garmentListEditOpen && (
+                  <div className="workflow-garment-edit-panel">
+                    <div className="workflow-garment-edit-heading">
+                      <strong>MANAGE GARMENT LIST</strong>
+                      <button
+                        type="button"
+                        className="workflow-garment-select-all"
+                        onClick={() => setSelectedGarmentIdsForDeletion(
+                          selectedGarmentIdsForDeletion.length === garments.length
+                            ? []
+                            : garments.map((garment) => garment.id)
+                        )}
+                      >
+                        {selectedGarmentIdsForDeletion.length === garments.length ? 'Clear selection' : 'Select all'}
+                      </button>
+                    </div>
+                    <div className="workflow-garment-edit-items">
+                      {garments.map((garment) => (
+                        <label className="workflow-garment-edit-item" key={garment.id}>
+                          <input
+                            type="checkbox"
+                            checked={selectedGarmentIdsForDeletion.includes(garment.id)}
+                            onChange={(event) => setSelectedGarmentIdsForDeletion((current) =>
+                              event.target.checked
+                                ? [...current, garment.id]
+                                : current.filter((id) => id !== garment.id)
+                            )}
+                          />
+                          <span className="workflow-garment-edit-thumb">
+                            {garmentPreviewUrls[garment.id]
+                              ? <img src={garmentPreviewUrls[garment.id]} alt="" />
+                              : '◈'}
+                          </span>
+                          <span className="workflow-garment-edit-name">{garment.name}</span>
+                          <span className="workflow-garment-edit-count">
+                            {garment.variants?.length || 0} colours
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="workflow-garment-edit-actions">
+                      <span>{selectedGarmentIdsForDeletion.length} selected</span>
+                      <button
+                        type="button"
+                        className="workflow-garment-delete-selected"
+                        disabled={!selectedGarmentIdsForDeletion.length}
+                        onClick={deleteSelectedGarments}
+                      >
+                        Delete selected
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="workflow-card workflow-garment-detail">
+              {activeGarment ? (
+                <>
+                  <div className="workflow-card-heading">
+                    <div>
+                      <h2>{activeGarment.name}</h2>
+                      <p>Choose the garment colours below</p>
+                    </div>
+                  </div>
+                  <label className="upload-dropzone garment-upload-dropzone workflow-upload-dropzone">
+                    <span className="upload-plus">+</span>
+                    <strong>Upload garment colours</strong>
+                    <small>Select one or more PNG, JPG or WebP images</small>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        addGarmentVariants(event.target.files);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <div className="workflow-variant-heading">
+                    <strong>COLOUR IMAGES</strong>
+                    <span>{activeGarment.variants?.length || 0}</span>
+                  </div>
+                  <div className="workflow-variant-list">
+                    {(activeGarment.variants || []).map((variant) => {
+                      const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
+                      return (
+                        <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
+                          <div
+                            className="workflow-colour-choice"
+                            role="checkbox"
+                            aria-checked={selected}
+                            aria-label={`${selected ? 'Remove' : 'Include'} ${variant.name} in this club shop`}
+                            tabIndex={0}
+                            onClick={(event) => {
+                              if (event.target.closest('input, button')) return;
+                              toggleShopVariant(activeGarment, variant.id, !selected);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.target.closest('input, button')) return;
+                              if (event.key === ' ' || event.key === 'Enter') {
+                                event.preventDefault();
+                                toggleShopVariant(activeGarment, variant.id, !selected);
+                              }
+                            }}
+                          >
+                            <span className="workflow-colour-image">
+                              {variantPreviewUrls[variant.id]
+                                ? <img src={variantPreviewUrls[variant.id]} alt="" />
+                                : <span aria-hidden="true">◈</span>}
+                            </span>
+                            <strong>{variant.name}</strong>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded yet.</p>
+                    )}
+                  </div>
+                  <div className="workflow-variant-list-editor">
+                    <button
+                      type="button"
+                      className="workflow-garment-edit-list-button"
+                      onClick={() => {
+                        setVariantListEditOpen((open) => !open);
+                        setEditingVariantId('');
+                        setEditingVariantName('');
+                      }}
+                      aria-expanded={variantListEditOpen}
+                    >
+                      {variantListEditOpen ? 'Close edit list' : 'Edit colour list'}
+                    </button>
+                    {variantListEditOpen && (
+                      <div className="workflow-garment-edit-panel workflow-variant-edit-panel">
+                        <div className="workflow-garment-edit-heading">
+                          <strong>MANAGE COLOURS</strong>
+                          <span>{activeGarment.variants?.length || 0} colours</span>
+                        </div>
+                        <div className="workflow-garment-edit-items">
+                          {(activeGarment.variants || []).map((variant) => {
+                            const editing = editingVariantId === variant.id;
+                            return (
+                              <div className="workflow-variant-edit-item" key={variant.id}>
+                                <span className="workflow-garment-edit-thumb">
+                                  {variantPreviewUrls[variant.id]
+                                    ? <img src={variantPreviewUrls[variant.id]} alt="" />
+                                    : '◈'}
+                                </span>
+                                {editing ? (
+                                  <input
+                                    className="workflow-colour-name-input"
+                                    type="text"
+                                    maxLength={60}
+                                    value={editingVariantName}
+                                    onChange={(event) => setEditingVariantName(event.target.value)}
+                                    onKeyDown={(event) => {
+                                      if (event.key === 'Enter') renameGarmentVariant(variant.id, editingVariantName);
+                                      if (event.key === 'Escape') cancelRenameVariant();
+                                    }}
+                                    aria-label={`New name for ${variant.name}`}
+                                    autoFocus
+                                  />
+                                ) : (
+                                  <span className="workflow-garment-edit-name">{variant.name}</span>
+                                )}
+                                {editing ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="workflow-inline-save"
+                                      onClick={() => renameGarmentVariant(variant.id, editingVariantName)}
+                                      disabled={!editingVariantName.trim()}
+                                    >Save</button>
+                                    <button
+                                      type="button"
+                                      className="workflow-inline-cancel"
+                                      onClick={cancelRenameVariant}
+                                    >Cancel</button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="variant-rename-button"
+                                    onClick={() => beginRenameVariant(variant)}
+                                    title={`Rename ${variant.name}`}
+                                    aria-label={`Rename ${variant.name}`}
+                                  >✎</button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="remove-button variant-delete-button"
+                                  onClick={() => removeGarmentVariant(variant.id)}
+                                  title={`Delete ${variant.name}`}
+                                  aria-label={`Delete ${variant.name}`}
+                                >×</button>
+                              </div>
+                            );
+                          })}
+                          {!activeGarment.variants?.length && (
+                            <p className="empty-message compact">No colours to manage.</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="workflow-empty">
+                  <strong>Select a garment</strong>
+                  <span>Choose a garment from the library to manage its colour images.</span>
+                </div>
+              )}
             </aside>
           </div>
         </main>
-      ) : workflowPage === 9 ? (
-        <main className="workflow-stage garment-stage monolith-page-preview">
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${2===1?'active':2>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${2>1?'complete':''}`}/><div className={`workflow-step ${2===2?'active':2>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${2>2?'complete':''}`}/><div className={`workflow-step ${2===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
-          <header className="workflow-page-heading workflow-garment-heading monolith-preview-heading"><div><span className="eyebrow">WORKFLOW 02 / GARMENT LIBRARY</span><h1>SELECT YOUR BASE GARMENTS</h1><p>Select the garments you want for this club.</p></div><span className="workflow-primary-button monolith-static-action">CUSTOMISE GARMENTS →</span></header>
-          <div className="workflow-garment-layout monolith-garment-layout">
-            <section className="workflow-card monolith-preview-card"><div className="workflow-card-heading"><div><span className="eyebrow">GARMENT LIBRARY</span><h2>Select Garments</h2></div><span className="workflow-count">{garments.length} in library</span></div>
-              <div className="monolith-static-toolbar"><span>Search garments...</span><span>+ Add New Garment</span></div>
-              <div className="workflow-garment-list">{garments.length?garments.map(g=>{const count=(activeShopVariantIds[g.id]||[]).filter(id=>g.variants?.some(v=>v.id===id&&v.image)).length;return <article className={`workflow-garment-card ${count?'in-shop':''} ${activeGarmentId===g.id?'focused':''}`} key={g.id}><span className="workflow-garment-icon">{garmentPreviewUrls[g.id]?<img src={garmentPreviewUrls[g.id]} alt=""/>:'◈'}</span><span><strong>{g.name}</strong><small>{g.variants?.length||0} colour options</small></span><span className="workflow-garment-count">{count?count+' colours selected':'Choose colours'}</span></article>}) : <div className="workflow-empty compact"><strong>Your garment library is empty</strong><span>Create your first garment above.</span></div>}</div>
-            </section>
-            <aside className="workflow-card monolith-preview-card monolith-garment-detail"><span className="eyebrow">CURRENT SELECTION</span><h2>{activeGarment?.name||'Garment details'}</h2><div className="monolith-garment-detail-visual">{activeGarmentId&&garmentPreviewUrls[activeGarmentId]?<img src={garmentPreviewUrls[activeGarmentId]} alt=""/>:'◈'}</div><strong className="eyebrow">AVAILABLE COLOURWAYS</strong>{(activeGarment?.variants||[]).slice(0,6).map(v=><div className="monolith-colourway-row" key={v.id}><span>{v.name}</span><small>{(activeShopVariantIds[activeGarment.id]||[]).includes(v.id)?'IN SHOP':'AVAILABLE'}</small></div>)}</aside>
-          </div><footer className="monolith-preview-page-footer">02 / GARMENT SELECTION <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
-        </main>
+          <footer className="monolith-preview-page-footer">02 / SELECT YOUR BASE GARMENTS <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </>
       ) : workflowPage === 10 ? (
-        <main className="workflow-stage monolith-page-preview">
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${3===1?'active':3>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${3>1?'complete':''}`}/><div className={`workflow-step ${3===2?'active':3>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${3>2?'complete':''}`}/><div className={`workflow-step ${3===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
-          <header className="workflow-page-heading monolith-preview-heading"><div><span className="eyebrow">WORKFLOW 03 / DESIGN REVIEW</span><h1>REVIEW &amp; EXPORT</h1><p>Review garment artwork and prepare your club shop export.</p></div><div className="monolith-preview-heading-meta"><span>SHOP ITEMS</span><strong>{activeShopGarments.length}</strong></div></header>
-          <div className="monolith-review-layout">
-            <aside className="workflow-card monolith-preview-card"><span className="eyebrow">SHOP CONTENTS</span><h2>Selected Garments</h2>{activeShopGarments.map(g=><div className="monolith-review-garment-row" key={g.id}><span className="workflow-garment-icon">{garmentPreviewUrls[g.id]?<img src={garmentPreviewUrls[g.id]} alt=""/>:'◈'}</span><strong>{g.name}</strong></div>)}<div className="monolith-preview-footnote">CLUB <strong>{activeClub?.name||'NO CLUB SELECTED'}</strong></div></aside>
-            <section className="monolith-review-workspace"><div className="monolith-review-canvas-heading">GARMENT PREVIEW <span>{activeGarment?.name||'PRODUCT VIEW'}</span></div><div className="monolith-review-canvas">{activeGarmentId&&garmentPreviewUrls[activeGarmentId]?<img src={garmentPreviewUrls[activeGarmentId]} alt=""/>:<div className="monolith-review-placeholder"><span>◈</span><strong>PRODUCT PREVIEW</strong><small>Select a garment and colourway to see the finished artwork.</small></div>}</div><div className="monolith-review-canvas-footer">DESIGN CANVAS <span>1200 × 1200 PX</span></div></section>
-            <aside className="monolith-review-controls"><section className="workflow-card monolith-preview-card"><span className="eyebrow">DESIGN CONTROLS</span><h2>Artwork placement</h2>{['Club badge','Horizontal position','Vertical position','Layer size','Rotation'].map((v,i)=><div className="monolith-control-static-row" key={v}><span>{v}</span><strong>{['ACTIVE','600 PX','600 PX','150 PX','0°'][i]}</strong></div>)}</section><section className="workflow-card monolith-preview-card"><span className="eyebrow">DELIVERY</span><h2>Export shop</h2><div className="monolith-control-static-row">Format <strong>WEBP</strong></div><div className="monolith-control-static-row">Resolution <strong>1200 × 1200</strong></div><span className="workflow-primary-button monolith-static-action">EXPORT SHOP →</span></section></aside>
-          </div><footer className="monolith-preview-page-footer">03 / REVIEW &amp; EXPORT <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
-        </main>
-      ) : workflowPage === 11 ? (
+        <>
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step complete"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line complete"/><div className="workflow-step complete"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line complete"/><div className="workflow-step active"><span>3</span><strong>Review &amp; export</strong></div></div>
+          <main className="studio-main monolith-live-copy" inert>
+        <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {leftOpen && (
+              <div className="sidebar-title-wrap">
+                <h2>SHOP ITEMS</h2>
+              </div>
+            )}
+
+            <button
+              className="edge-collapse-button edge-collapse-left"
+              onClick={() => setLeftOpen((value) => !value)}
+              title={leftOpen ? 'Collapse library' : 'Expand library'}
+              aria-label={leftOpen ? 'Collapse library' : 'Expand library'}
+            >
+              {leftOpen ? '‹' : '›'}
+            </button>
+          </div>
+
+          {leftOpen && (
+            <div className="sidebar-content">
+              <section className="panel-section library-accordion">
+                <div className="section-title-row library-section-heading">
+                  <h3>CLUBS</h3>
+                  <span className="count-pill">{clubs.length}</span>
+                </div>
+                {clubsSectionOpen ? (
+                  <div className="library-section-content">
+
+                <div className="create-row club-library-create">
+                  <button
+                    type="button"
+                    className="club-library-setup-button"
+                    onClick={() => openClubSetup()}
+                  >
+                    + Set up new club
+                  </button>
+                </div>
+
+                <input
+                  className="library-search"
+                  type="search"
+                  value={clubSearch}
+                  onChange={(event) => setClubSearch(event.target.value)}
+                  placeholder="Search clubs..."
+                  aria-label="Search clubs"
+                />
+
+                <div className="library-list club-library-list">
+                  {filteredClubs.map((club) => (
+                    <div className={`club-library-item ${activeClubId === club.id ? 'selected' : ''}`} key={club.id}>
+                      <button
+                        className={`library-item club-select-button ${activeClubId === club.id ? 'selected' : ''}`}
+                        onClick={() => setActiveClubId(club.id)}
+                      >
+                        <span className="club-avatar">
+                          {club.name?.slice(0, 1).toUpperCase() || 'C'}
+                        </span>
+                        <span className="library-item-copy">
+                          <strong>{club.name}</strong>
+
+                        </span>
+                        {activeClubId === club.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeClub(club.id)}
+                        title={`Delete ${club.name}`}
+                        aria-label={`Delete ${club.name}`}
+                      >×</button>
+                    </div>
+                  ))}
+
+                  {!clubs.length && (
+                    <p className="empty-message">
+                      Create a club to start building your product images.
+                    </p>
+                  )}
+                  {!!clubs.length && !filteredClubs.length && (
+                    <p className="empty-message compact">No clubs match that search.</p>
+                  )}
+                  </div>
+                  </div>
+                ) : null}
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setClubsSectionOpen((value) => !value)}>
+                  <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
+              </section>
+
+              <div className="sidebar-divider" />
+
+              <section className="panel-section garment-library-section library-accordion">
+                <div className="section-title-row library-section-heading">
+                  <h3>SHOP GARMENTS</h3>
+                  <span className="count-pill">{activeShopGarments.length}</span>
+                </div>
+                {garmentsSectionOpen ? (
+                  <div className="library-section-content">
+
+                <div className="create-row">
+                  <input
+                    value={garmentName}
+                    onChange={(event) => setGarmentName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') createGarment();
+                    }}
+                    placeholder="New garment name"
+                  />
+                  <button className="add-button" onClick={createGarment}>+</button>
+                </div>
+
+                <input
+                  className="library-search"
+                  type="search"
+                  value={garmentSearch}
+                  onChange={(event) => setGarmentSearch(event.target.value)}
+                  placeholder="Search garments..."
+                  aria-label="Search garments"
+                />
+
+                <div className="library-list garment-library-list">
+                  {filteredShopGarments.map((garment) => (
+                    <div className={`garment-library-item ${activeGarmentId === garment.id ? 'selected' : ''}`} key={garment.id}>
+                      <button
+                        className="library-item garment-select-button"
+                        onClick={() => openGarmentForReview(garment)}
+                      >
+                        <span className="library-item-copy">
+                          <strong>{garment.name}</strong>
+                          <small>{(garment.variants || []).length} colour images</small>
+                        </span>
+                        {activeGarmentId === garment.id && <span className="selected-mark">●</span>}
+                      </button>
+                      <button
+                        className="remove-button library-delete-button"
+                        onClick={() => removeGarment(garment.id)}
+                        title={`Delete ${garment.name}`}
+                        aria-label={`Delete ${garment.name}`}
+                      >×</button>
+                    </div>
+                  ))}
+                  {!activeShopGarments.length && (
+                    <p className="empty-message">
+                      This club shop has no garments yet. Go back to Choose Garments to add some.
+                    </p>
+                  )}
+                  {!!activeShopGarments.length && !filteredShopGarments.length && (
+                    <p className="empty-message compact">No garments available in this shop.</p>
+                  )}
+                </div>
+
+                <div className="garment-colour-heading">
+                  <strong>{activeGarment ? `COLOURS · ${activeGarment.name}` : 'COLOURS'}</strong>
+                  <span className="count-pill">{selectedVariantsForActiveGarment.length}</span>
+                </div>
+
+                {!activeGarment ? (
+                  <p className="empty-message compact">Select a garment to add and manage its colours.</p>
+                ) : (
+                  <>
+                    <label className="upload-dropzone garment-upload-dropzone">
+                      <span className="upload-plus">+</span>
+                      <strong>Upload garment colours</strong>
+                      <small>Select one or more PNG, JPG or WebP images</small>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={(event) => {
+                          addGarmentVariants(event.target.files);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
+
+                    {!!activeGarment.variants?.length && (
+                      <>
+                        <div className="batch-colour-list-heading">
+                          <span>COLOUR</span>
+                        </div>
+                        <div className="variant-list">
+                        {selectedVariantsForActiveGarment.map((variant) => (
+                            <div className={`variant-library-item ${activeVariantId === variant.id ? 'selected' : ''}`} key={variant.id}>
+                              <button
+                                className="variant-item"
+                                onClick={() => setActiveVariantId(variant.id)}
+                              >
+                                <span className="variant-item-name">{variant.name}</span>
+                                <span
+                                  className="variant-name-swatch"
+                                  aria-hidden="true"
+                                  style={{
+                                    background: (() => {
+                                      const swatch = shopVariantSwatches.get(variant.id)
+                                        || getGarmentColourSwatch(variant.name);
+                                      return swatch.first === swatch.second
+                                        ? swatch.first
+                                        : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`;
+                                    })(),
+                                  }}
+                                />
+                                {activeVariantId === variant.id && <span className="variant-check">✓</span>}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                      </>
+                    )}
+                    {!activeGarment.variants?.length && (
+                      <p className="empty-message compact">No colours uploaded for this garment yet.</p>
+                    )}
+                  </>
+                )}
+                  </div>
+                ) : null}
+                <button className="library-blind-button accordion-footer-toggle" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                  <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
+                </button>
+              </section>
+            </div>
+          )}
+
+          {!leftOpen && (
+            <div className="collapsed-icons">
+              <span title="Clubs">♧</span>
+              <span title="Garments">◈</span>
+            </div>
+          )}
+        </section>
+
+        <section className="workspace">
+          <div className="preview-area">
+            <div className="preview-heading">
+              <div>
+                <h1>Product preview</h1>
+              </div>
+
+              <div className="preview-heading-actions">
+                <div className="preview-zoom-controls">
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(-0.1)}
+                    disabled={previewZoom <= 0.5}
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                  >
+                    −
+                  </button>
+                  <button
+                    className="zoom-level"
+                    onClick={resetPreviewZoom}
+                    title="Reset zoom"
+                  >
+                    {Math.round(previewZoom * 100)}%
+                  </button>
+                  <button
+                    className="zoom-button"
+                    onClick={() => changePreviewZoom(0.1)}
+                    disabled={previewZoom >= 2.5}
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="toolbar-actions">
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={undoPlacement}
+                    disabled={!activeGarment || !historyStatus.canUndo}
+                    title="Undo (Ctrl/Cmd + Z)"
+                    aria-label="Undo last placement change"
+                  >
+                    ↶ <span>Undo</span>
+                  </button>
+                  <button
+                    className="toolbar-button history-button"
+                    onClick={redoPlacement}
+                    disabled={!activeGarment || !historyStatus.canRedo}
+                    title="Redo (Ctrl/Cmd + Shift + Z or Ctrl + Y)"
+                    aria-label="Redo placement change"
+                  >
+                    ↷ <span>Redo</span>
+                  </button>
+                  <button
+                    className="toolbar-button"
+                    onClick={resetPlacement}
+                    disabled={!activeGarment}
+                    aria-label="Reset position"
+                  >
+                    ↺ <span>Reset</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="canvas-stage" ref={canvasStageRef}>
+              <div
+                className="canvas-wrap"
+                style={{
+                  position: 'relative',
+                  transform: `scale(${previewZoom})`,
+                  transformOrigin: 'center center',
+                }}
+              >
+                <canvas
+                  ref={previewRef}
+                  width={CANVAS_SIZE}
+                  height={CANVAS_SIZE}
+                  className="product-canvas"
+                  onPointerDown={handlePointerDown}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={handlePointerUp}
+                />
+
+                {showWarpHandles && (
+                  <svg
+                    viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`}
+                    preserveAspectRatio="none"
+                    className="warp-overlay"
+                    onPointerMove={handleWarpPointerMove}
+                    onPointerUp={handleWarpPointerUp}
+                    onPointerCancel={handleWarpPointerUp}
+                  >
+                    <polyline
+                      points={warpOutline}
+                      fill="none"
+                      stroke="#e3222b"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+
+                    {warpCanvasPoints.map((point, index) => (
+                      <circle
+                        key={`handle-${index}`}
+                        cx={point.x}
+                        cy={point.y}
+                        r="9"
+                        fill="#ffffff"
+                        stroke="#e3222b"
+                        strokeWidth="3"
+                        vectorEffect="non-scaling-stroke"
+                        style={{
+                          pointerEvents: 'auto',
+                          cursor: 'grab',
+                          touchAction: 'none',
+                        }}
+                        onPointerDown={(event) =>
+                          handleWarpPointerDown(event, index)
+                        }
+                      />
+                    ))}
+                  </svg>
+                )}
+
+                {!previewReady && (
+                  <div className={`canvas-empty ${(workflowPage === 3 || workflowPage === 10) ? 'canvas-empty-shop' : ''}`}>
+                    <div className="empty-symbol">◈</div>
+                    {(workflowPage === 3 || workflowPage === 10) ? (
+                      activeShopGarments.length ? (
+                        <>
+                          <h3>Loading garment preview</h3>
+                          <p>Your first selected shop image is being prepared.</p>
+                        </>
+                      ) : (
+                        <>
+                          <h3>Select a garment to get started</h3>
+                          <p>Return to Choose Garments and tick at least one colour image for this club. Your selected garment will appear here.</p>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <h3>Your product preview</h3>
+                        <p>
+                          Select a club, add a garment image and your design will
+                          appear here.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            
+          </div>
+
+          <div className="preview-export-panel">
+            <strong className="preview-export-title">Export</strong>
+            <div className="preview-export-controls">
+              <label className="batch-format-control">
+                <span>FORMAT</span>
+                <select
+                  value={batchFormat}
+                  onChange={(event) => setBatchFormat(event.target.value)}
+                  aria-label="Export format"
+                  disabled={working}
+                >
+                  <option value="webp">WebP</option>
+                  <option value="png">PNG</option>
+                </select>
+              </label>
+              <label className="export-size-control">
+                <span>SIZE</span>
+                <select
+                  value={exportSize}
+                  onChange={(event) => setExportSize(Number(event.target.value))}
+                  aria-label="Export resolution"
+                  disabled={working}
+                >
+                  <option value="1200">1200 × 1200</option>
+                  <option value="1000">1000 × 1000</option>
+                  <option value="800">800 × 800</option>
+                  <option value="700">700 × 700</option>
+                  <option value="600">600 × 600</option>
+                  <option value="500">500 × 500</option>
+                </select>
+              </label>
+              <button
+                className="export-button export-primary preview-export-button"
+                disabled={working || !activeClub || shopExportCount < 1}
+                onClick={exportClubShopZip}
+                title="Export all selected shop images as a ZIP"
+              >
+                {working ? 'Preparing…' : 'Export'}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className={`sidebar sidebar-right ${rightOpen ? '' : 'collapsed'}`}>
+          <div className="sidebar-heading">
+            {rightOpen && (
+              <div className="sidebar-title-wrap">
+                <h2>DESIGN CONTROLS</h2>
+              </div>
+            )}
+
+            <button
+              className="edge-collapse-button edge-collapse-right"
+              onClick={() => setRightOpen((value) => !value)}
+              title={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
+              aria-label={rightOpen ? 'Collapse design controls' : 'Expand design controls'}
+            >
+              {rightOpen ? '›' : '‹'}
+            </button>
+          </div>
+
+          {rightOpen && (
+            <div className="sidebar-content inspector-content">
+              <div className="panel-section inspector-panel">
+                <h3 className="inspector-accordion-title">SPONSOR LOGOS</h3>
+                <details className="inspector-accordion">
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
+                {!activeClub ? (
+                  <p className="empty-message">
+                    Select or create a club first.
+                  </p>
+                ) : (
+                  <>
+                    <div className="upload-card add-sponsor-upload-card">
+                      <div className="upload-card-copy">
+                        <strong>Sponsor logos</strong>
+                        <small>
+                          {activeClub.sponsors?.length
+                            ? `${activeClub.sponsors.length} logos uploaded`
+                            : 'Add a sponsor logo'}
+                        </small>
+                      </div>
+                      <label className="small-upload-button add-sponsor-upload-button">
+                        + Add logo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            addSponsor(event.target.files?.[0])
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    {(activeClub.sponsors || []).map((sponsor) => (
+                      <div className="sponsor-row" key={sponsor.id}>
+                        <img src={sponsor.image} alt="" />
+                        <span>{sponsor.name}</span>
+                        <button
+                          className="remove-button"
+                          onClick={() => removeSponsor(sponsor.id)}
+                          title="Remove sponsor"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+
+                    {!activeClub.sponsors?.length && (
+                      <p className="empty-message compact">
+                        Sponsor logos will appear here.
+                      </p>
+                    )}
+                  </>
+                )}
+                  </div>
+                </details>
+              </div>
+
+              <div className="panel-section positioning-section inspector-panel">
+                <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
+                <details className="inspector-accordion" open>
+                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
+                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div className="inspector-accordion-content">
+                {!activeGarment ? (
+                  <p className="empty-message">
+                    Choose a garment to edit its position.
+                  </p>
+                ) : (
+                  <>
+                    <div className="layout-presets">
+                      <div className="layout-presets-heading">
+                        <span>MY LAYOUT PRESETS</span>
+                      </div>
+                      <div className="layout-preset-save-row">
+                        <input
+                          className="layout-preset-name"
+                          type="text"
+                          maxLength={60}
+                          value={layoutPresetName}
+                          onChange={(event) => setLayoutPresetName(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') saveLayoutPreset();
+                          }}
+                          placeholder="Name this layout..."
+                          aria-label="Name for new layout preset"
+                        />
+                        <button
+                          type="button"
+                          className="layout-preset-save-button"
+                          disabled={!layoutPresetName.trim()}
+                          onClick={saveLayoutPreset}
+                        >
+                          Save preset as
+                        </button>
+                      </div>
+                      {layoutPresets.length ? (
+                        <div className="layout-preset-list">
+                          {layoutPresets.map((preset) => (
+                            <div className="layout-preset-item" key={preset.id}>
+                              <button
+                                type="button"
+                                className="layout-preset-apply"
+                                onClick={() => applySavedLayoutPreset(preset)}
+                                title={`Apply ${preset.name}`}
+                              >
+                                <strong>{preset.name}</strong>
+                              </button>
+                              <button
+                                type="button"
+                                className="layout-preset-delete"
+                                onClick={() => deleteLayoutPreset(preset.id)}
+                                title={`Delete ${preset.name}`}
+                                aria-label={`Delete layout preset ${preset.name}`}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="layout-preset-empty">
+                          No saved layouts yet. Arrange the kit, then save it here.
+                        </p>
+                      )}
+                    </div>
+
+                    <label className="field-label">EDITING LAYER</label>
+                    <select
+                      className="layer-select"
+                      value={placementTarget}
+                      onChange={(event) => selectTarget(event.target.value)}
+                    >
+                      <option value="badge">Club badge</option>
+                      {(activeClub?.sponsors || []).map((sponsor) => (
+                        <option
+                          key={sponsor.id}
+                          value={`sponsor:${sponsor.id}`}
+                        >
+                          Sponsor: {sponsor.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {target && (
+                      <>
+                        <div className="editing-layer-label">
+                          <span className="editing-dot" />
+                          Editing {targetLabel}
+                        </div>
+
+                        <div className="range-control range-x-position">
+                          <div className="range-heading">
+                            <label>Horizontal position</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              value={target.x}
+                              onChange={(event) =>
+                                updateTargetPlacement('x', event.target.value)
+                              }
+                              aria-label="Horizontal position in pixels"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            step="1"
+                            disabled={placementTarget === 'garment'}
+                            style={{ '--range-progress': getRangeProgress(target.x, 0, 1200) }}
+                            value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.x}
+                            onChange={(event) =>
+                              updateTargetPlacement('x', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="range-control range-y-position">
+                          <div className="range-heading">
+                            <label>Vertical position</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="0"
+                              max="1200"
+                              step="1"
+                              disabled={placementTarget === 'garment'}
+                              value={target.y}
+                              onChange={(event) =>
+                                updateTargetPlacement('y', event.target.value)
+                              }
+                              aria-label="Vertical position in pixels"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1200"
+                            step="1"
+                            disabled={placementTarget === 'garment'}
+                            style={{ '--range-progress': getRangeProgress(target.y, 0, 1200) }}
+                            value={placementTarget === 'garment' ? CANVAS_SIZE / 2 : target.y}
+                            onChange={(event) =>
+                              updateTargetPlacement('y', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="range-control range-layer-size">
+                          <div className="range-heading">
+                            <label>Layer size</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="30"
+                              max="350"
+                              step="1"
+                              value={target.size}
+                              onChange={(event) =>
+                                updateTargetPlacement('size', event.target.value)
+                              }
+                              aria-label="Layer size in pixels"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="30"
+                            max="350"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.size, 30, 350) }}
+                            value={target.size}
+                            onChange={(event) =>
+                              updateTargetPlacement('size', event.target.value)
+                            }
+                          />
+                        </div>
+
+                        <div className="range-control range-rotation">
+                          <div className="range-heading">
+                            <label>Rotation</label>
+                            <input
+                              className="precision-number"
+                              type="number"
+                              min="-180"
+                              max="180"
+                              step="1"
+                              value={target.rotation || 0}
+                              onChange={(event) =>
+                                updateTargetPlacement(
+                                  'rotation',
+                                  event.target.value
+                                )
+                              }
+                              aria-label="Layer rotation in degrees"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            min="-180"
+                            max="180"
+                            step="1"
+                            style={{ '--range-progress': getRangeProgress(target.rotation || 0, -180, 180) }}
+                            value={target.rotation || 0}
+                            onChange={(event) =>
+                              updateTargetPlacement(
+                                'rotation',
+                                event.target.value
+                              )
+                            }
+                          />
+                        </div>
+                        {placementTarget !== 'garment' && (
+                          <>
+                            <div className="range-control range-horizontal-skew">
+                              <div className="range-heading">
+                                <label>Horizontal skew</label>
+                                <output>{Math.round(target.skewX || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewX || 0, -35, 35) }}
+                                value={target.skewX || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewX', event.target.value)
+                                }
+                                aria-label="Horizontal artwork skew in degrees"
+                              />
+                            </div>
+                            <div className="range-control range-vertical-skew">
+                              <div className="range-heading">
+                                <label>Vertical skew</label>
+                                <output>{Math.round(target.skewY || 0)}°</output>
+                              </div>
+                              <input
+                                type="range"
+                                min="-35"
+                                max="35"
+                                step="1"
+                                style={{ '--range-progress': getRangeProgress(target.skewY || 0, -35, 35) }}
+                                value={target.skewY || 0}
+                                onChange={(event) =>
+                                  updateTargetPlacement('skewY', event.target.value)
+                                }
+                                aria-label="Vertical artwork skew in degrees"
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        {(placementTarget === 'badge' || placementTarget.startsWith('sponsor:')) && (
+                          <section className="badge-warp-section" aria-label="Badge Warp settings">
+                            <div className="badge-warp-section-heading">BADGE WARP</div>
+                            <div className="warp-panel badge-warp-panel">
+                              <div className="badge-warp-control-row">
+                              <button
+                                type="button"
+                                className={`badge-warp-toggle ${activeLayerWarp?.enabled ? 'enabled' : ''}`}
+                                disabled={!activeLayerImageSource && !activeLayerWarp?.enabled}
+                                onClick={() =>
+                                  activeLayerWarp?.enabled
+                                    ? disableLayerWarp()
+                                    : enableLayerWarp()
+                                }
+                                aria-pressed={!!activeLayerWarp?.enabled}
+                                title={activeLayerWarp?.enabled ? 'Turn Badge Warp off' : 'Turn Badge Warp on'}
+                              >
+                                <span>Badge Warp</span>
+                                <strong>{activeLayerWarp?.enabled ? 'ON' : 'OFF'}</strong>
+                              </button>
+                              <button
+                                type="button"
+                                className={`toolbar-button badge-warp-action ${warpEditMode ? 'warp-editing' : ''}`}
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={() => setWarpEditMode((value) => !value)}
+                              >
+                                {warpEditMode ? 'Finish editing' : 'Edit corners'}
+                              </button>
+                              <button
+                                type="button"
+                                className="toolbar-button badge-warp-action"
+                                disabled={!activeLayerWarp?.enabled}
+                                onClick={resetLayerWarp}
+                              >
+                                Reset
+                              </button>
+                            </div>
+                            {activeLayerWarp?.enabled && warpEditMode && (
+                              <p className="warp-edit-hint badge-warp-hint">
+                                Drag the four preview corners to shape the artwork.
+                              </p>
+                            )}
+                            </div>
+                          </section>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+                  </div>
+                </details>
+              </div>
+
+              <div className="inspector-note">
+                <span>✥</span>
+                <p>
+                  Tip: You can drag the selected layer directly on the product
+                  preview for quick positioning.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+          <footer className="monolith-preview-page-footer">03 / REVIEW & EXPORT <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </>) : workflowPage === 11 ? (
         <main className="club-setup-stage monolith-page-preview monolith-setup-preview">
           <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step active"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line" /><div className="workflow-step"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line" /><div className="workflow-step"><span>3</span><strong>Review &amp; export</strong></div></div>
           <header className="club-setup-header">
