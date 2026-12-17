@@ -9584,3 +9584,30 @@ small,
   min-width: 190px;
   justify-self: auto;
 }
+
+
+/* Page 2 heading stability: keep the title on the library panel's left edge and reserve the Hero slot. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading {
+  width: 100%;
+  max-width: 1420px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions {
+  flex: 0 0 190px;
+  width: 190px;
+  min-width: 190px;
+  height: 58px;
+  margin-right: -10px;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
