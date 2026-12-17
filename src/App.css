@@ -8447,3 +8447,11 @@ small,
     white-space: normal;
   }
 }
+.studio-shell.page-style-guide-7 .style-guide-control-number {
+  width: 112px;
+  max-width: 112px;
+  height: 27px;
+  padding: 0 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
