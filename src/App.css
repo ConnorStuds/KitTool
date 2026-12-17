@@ -8630,9 +8630,9 @@ small,
   align-items: center;
   justify-content: center;
   align-self: center;
-  width: 90%;
+  width: 95%;
   min-width: 0;
-  min-height: 25px;
+  min-height: 22px;
   margin: -12px auto 14px;
   padding: 0;
   border: 1px solid #30362c;
