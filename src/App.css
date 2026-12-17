@@ -8156,3 +8156,41 @@ small,
 .studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .warp-panel {
   border-radius: 2px;
 }
+
+/* Monolith mock Pages 2–3: text-entry fields follow the Page 1 club-list search field.
+   Preserve each control's existing dimensions and role-specific layout; only unify the finish. */
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="text"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="search"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="number"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="email"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="url"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="tel"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="password"],
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:not([type]),
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea {
+  box-sizing: border-box;
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  outline: none;
+  background: #090b09;
+  color: #f0f1ec;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input::placeholder,
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea::placeholder {
+  color: #777f70;
+  opacity: 1;
+}
+
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:focus,
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:focus-visible,
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea:focus,
+.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea:focus-visible {
+  outline: none;
+  border-color: #454c3e;
+  box-shadow: none;
+}
