@@ -389,3 +389,6 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - Keep the Page 2 heading container on the same 1420px content axis as the Select Garments library panel, so the title's left edge stays aligned with that panel.
 - Reserve a fixed 190px-wide, 58px-high action slot in the heading row at all times. When no valid garment colourway is selected, hide the slot with visibility rather than removing it from layout; when selected, show the existing Customise Garments Hero button in the same position.
 - The Hero button's size and right-side position remain unchanged. Showing/hiding it must not shift the title, heading, or garment panel.
+
+
+- Page 2 Hero button follow-up: shift the visible button 10px to the right with a transform, leaving the reserved action slot and all surrounding layout dimensions unchanged.
