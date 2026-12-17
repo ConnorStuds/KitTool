@@ -6471,12 +6471,6 @@ small,
 }
 
 
-/* Keep the Page 1 continue action in place for later reactivation, but hidden for now. */
-.workflow-page-one-continue-hidden {
-  display: none !important;
-}
-
-
 /* Page 1 spacing and panel styling refinement. */
 .workflow-club-page-heading {
   padding: 0 0 clamp(22px, 4vw, 52px);
