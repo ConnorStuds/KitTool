@@ -6499,17 +6499,21 @@ function App() {
               <h1>SELECT YOUR BASE GARMENTS</h1>
               <p>Select the garments you want for this club</p>
             </div>
-            <div className="workflow-heading-actions workflow-garment-heading-actions">
-              <button
-                type="button"
-                className={`workflow-primary-button workflow-garment-continue ${activeShopGarments.length ? 'has-selection continue-ready' : ''}`}
-                disabled={!activeClub || activeShopGarments.length === 0}
-                onClick={continueToReview}
-              >
-                <span className="workflow-garment-continue-label">Customise<br />Garments</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
+            {shopExportCount > 0 && (
+              <div className="workflow-heading-actions workflow-garment-heading-actions">
+                <button
+                  type="button"
+                  className="workflow-primary-button workflow-garment-continue workflow-page-one-continue"
+                  onClick={continueToReview}
+                >
+                  <span className="workflow-page-one-continue-label">
+                    <span className="workflow-page-one-continue-first">Customise</span>
+                    <span className="workflow-page-one-continue-second">Garments</span>
+                  </span>
+                  <span className="workflow-page-one-continue-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="workflow-garment-layout">
