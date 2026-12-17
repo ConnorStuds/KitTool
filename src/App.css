@@ -9561,7 +9561,7 @@ small,
 }
 
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
-  justify-self: end;
+  justify-self: center;
   width: 70%;
   min-width: 0;
 }
@@ -9572,7 +9572,7 @@ small,
   }
 
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
-    justify-self: end;
+    justify-self: center;
     width: 70%;
   }
 }
