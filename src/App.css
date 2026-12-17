@@ -8456,6 +8456,12 @@ small,
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep keyboard focus in the control specimens on the Monolith lime accent. */
+.studio-shell.page-style-guide-7 .style-guide-control-section button:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+
 /* Monolith Style Guide — toggle, top-bar menu and media surface specimens. */
 .studio-shell.page-style-guide-7 .style-guide-control-toggle-row {
   display: flex;
