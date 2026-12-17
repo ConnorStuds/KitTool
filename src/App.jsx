@@ -4930,7 +4930,7 @@ function App() {
               </article>
 
               <article className="style-guide-sample">
-                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-08</span><h3>Disclosure / accordion</h3><code>details · summary</code></div>
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-08</span><h3>Accordion panel toggle</h3><code>accordion-panel-toggle</code></div>
                 <div className="style-guide-control-accordion-wrap">
                   <section className="panel-section inspector-panel style-guide-control-accordion-panel">
                     <h3 className="inspector-accordion-title">POSITION &amp; SIZE</h3>
