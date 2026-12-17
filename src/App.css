@@ -9551,3 +9551,28 @@ small,
     animation: none;
   }
 }
+
+
+/* Page 1 layout correction: reserve the action row so the title-to-library spacing never shifts. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+  grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
+  min-height: 58px;
+  margin-bottom: clamp(22px, 4vw, 52px);
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+  justify-self: end;
+  width: 70%;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+    min-height: 58px;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+    justify-self: end;
+    width: 70%;
+  }
+}
