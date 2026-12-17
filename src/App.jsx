@@ -4758,7 +4758,7 @@ function App() {
           <section className="style-guide-section">
             <div className="style-guide-section-heading">
               <div><span className="eyebrow">02 / PANEL LIBRARY</span><h2>Existing panel types</h2></div>
-              <p>Names below are reference names for future styling discussions. The examples intentionally exclude the Design page's editor panels.</p>
+              <p>Panel surfaces follow screen position: left-side panels keep the highlight at the upper-left; right-side panels mirror it to the upper-right. These examples show the shared panel family.</p>
             </div>
             <div className="style-guide-panel-grid">
               <article className="style-guide-sample">
