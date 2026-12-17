@@ -6364,6 +6364,19 @@ function App() {
             <p>Open an existing club shop or create a new club preset to get started.</p>
           </header>
 
+          <div className="workflow-page-one-actions">
+            <button
+              type="button"
+              key={activeClubId || 'no-active-club'}
+              className={`workflow-primary-button workflow-continue-button workflow-garment-continue ${activeClub ? 'has-selection continue-ready' : ''}`}
+              disabled={!activeClub}
+              onClick={continueToGarments}
+            >
+              <span className="workflow-garment-continue-label">Continue<br />to garments</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
           <div className="workflow-club-content">
             <section className="workflow-club-list-area" aria-label="Existing club shops">
               <div className="workflow-club-list-panel">
@@ -6384,18 +6397,7 @@ function App() {
                     aria-expanded={clubEditListOpen}
                   >EDIT CLUBS</button>
                   
-                  <button
-                    type="button"
-                    key={activeClubId || 'no-active-club'}
-                    className="workflow-primary-button workflow-continue-button workflow-garment-continue workflow-page-one-continue-hidden"
-                    disabled={!activeClub}
-                    onClick={continueToGarments}
-                    aria-hidden="true"
-                    tabIndex={-1}
-                  >
-                    <span className="workflow-garment-continue-label">Continue<br />to garments</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
+
                 </div>
                 <div className="workflow-club-list-scroll">
                   {filteredClubs.length ? (
