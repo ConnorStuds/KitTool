@@ -7316,6 +7316,27 @@ small,
 .studio-shell.page-style-guide-6 .style-guide-type-sample:nth-child(2n) { animation-delay: 55ms; }
 .studio-shell.page-style-guide-6 .style-guide-sample:nth-child(3n),
 .studio-shell.page-style-guide-6 .style-guide-type-sample:nth-child(3n) { animation-delay: 95ms; }
+.studio-shell.page-style-guide-6 .style-guide-page-title,
+.studio-shell.page-style-guide-6 .style-guide-panel-title,
+.studio-shell.page-style-guide-6 .style-guide-section-title,
+.studio-shell.page-style-guide-7 .style-guide-page-title,
+.studio-shell.page-style-guide-7 .style-guide-panel-title,
+.studio-shell.page-style-guide-7 .style-guide-section-title {
+  color: #c5ff68;
+  text-shadow: 0 0 16px rgba(153,255,79,.13);
+}
+.studio-shell.page-style-guide-6 .style-guide-live-panel,
+.studio-shell.page-style-guide-6 .workflow-club-list-panel,
+.studio-shell.page-style-guide-6 .workflow-create-panel,
+.studio-shell.page-style-guide-6 .workflow-card,
+.studio-shell.page-style-guide-6 .workflow-garment-card,
+.studio-shell.page-style-guide-6 .workflow-garment-edit-panel,
+.studio-shell.page-style-guide-6 .club-setup-card,
+.studio-shell.page-style-guide-6 .club-brand-preview-panel,
+.studio-shell.page-style-guide-6 .library-log-panel {
+  backdrop-filter: blur(13px) saturate(118%);
+  -webkit-backdrop-filter: blur(13px) saturate(118%);
+}
 .studio-shell.page-style-guide-6 .style-guide-live-panel,
 .studio-shell.page-style-guide-6 .workflow-club-list-panel,
 .studio-shell.page-style-guide-6 .workflow-create-panel,
@@ -7427,13 +7448,23 @@ small,
 @media (prefers-reduced-motion: reduce) {
   .studio-shell.page-style-guide-6 .style-guide-sample,
   .studio-shell.page-style-guide-6 .style-guide-type-sample { animation: none; }
+  .studio-shell.page-style-guide-6 .style-guide-variant-button,
   .studio-shell.page-style-guide-7 .style-guide-sample,
   .studio-shell.page-style-guide-7 .style-guide-variant-button { transition: none; }
   .studio-shell.page-style-guide-7 .style-guide-sample:hover { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .studio-shell.page-style-guide-6 .style-guide-type-sample,
-  .studio-shell.page-style-guide-6 .style-guide-sample {
+  .studio-shell.page-style-guide-6 .style-guide-sample,
+  .studio-shell.page-style-guide-6 .style-guide-live-panel,
+  .studio-shell.page-style-guide-6 .workflow-club-list-panel,
+  .studio-shell.page-style-guide-6 .workflow-create-panel,
+  .studio-shell.page-style-guide-6 .workflow-card,
+  .studio-shell.page-style-guide-6 .workflow-garment-card,
+  .studio-shell.page-style-guide-6 .workflow-garment-edit-panel,
+  .studio-shell.page-style-guide-6 .club-setup-card,
+  .studio-shell.page-style-guide-6 .club-brand-preview-panel,
+  .studio-shell.page-style-guide-6 .library-log-panel {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: #101a11;
