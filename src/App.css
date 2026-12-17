@@ -8748,3 +8748,104 @@ small,
 .studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap > .accordion-panel-toggle {
   margin: 0 auto;
 }
+
+
+/* LIVE MONOLITH ROLLOUT — approved rules plus temporary review markers. */
+/* Approved live-page transfers: preserve the existing layout and interactions. */
+
+/* Page 1: retain the already-approved forest club-card treatment; use the
+   Monolith 2px structural corner geometry. */
+.studio-shell .club-stage .workflow-club-card {
+  border-radius: 2px;
+}
+
+/* Page 2: keep garment/colour image wells and their immediate rows flat,
+   near-black, and visually separate from their surrounding panels. */
+.studio-shell .garment-stage .workflow-garment-card,
+.studio-shell .garment-stage .workflow-garment-edit-item,
+.studio-shell .garment-stage .workflow-garment-edit-thumb,
+.studio-shell .garment-stage .workflow-colour-image {
+  border-radius: 2px;
+  background: #090b09;
+  background-image: none;
+}
+.studio-shell .garment-stage .workflow-garment-edit-thumb,
+.studio-shell .garment-stage .workflow-colour-image {
+  border-color: #30362c;
+}
+
+/* Page 3: transfer the documented flat outer sidebar and mirrored Luminous
+   nested-panel finish. Keep the product canvas itself flat near-black. */
+.studio-shell.page-review .sidebar,
+.studio-shell.page-review .sidebar > .sidebar-heading {
+  background: #090b09;
+  border-color: #30362c;
+  border-radius: 0;
+}
+.studio-shell.page-review .sidebar-left .panel-section {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .075), transparent 42%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .19), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
+.studio-shell.page-review .sidebar-right .panel-section {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background:
+    linear-gradient(215deg, rgba(203, 231, 145, .075), transparent 42%),
+    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .19), transparent 72%),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
+.studio-shell.page-review .canvas-stage {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #090b09;
+  background-image: none;
+}
+
+/* TEMPORARY REVIEW MARKER — #ff4fd8 is intentionally outside the Monolith
+   palette. These outlines identify only the elements awaiting your reference. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-edit,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-library,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-panel,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-upload-dropzone,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-edit-panel,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-delete-selected,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .variant-delete-button,
+.studio-shell.page-review .preview-export-panel,
+.studio-shell.page-review .preview-export-panel select,
+.studio-shell.page-review .preview-zoom-controls button,
+.studio-shell.page-review .toolbar-actions .toolbar-button,
+.studio-shell.page-review .edge-collapse-button,
+.studio-shell .club-setup-stage .club-setup-card,
+.studio-shell .club-setup-stage .club-setup-upload-card,
+.studio-shell .club-setup-stage .club-setup-add-sponsor,
+.studio-shell .club-setup-stage .club-setup-sponsor-row,
+.studio-shell .club-setup-stage .club-setup-kit-card,
+.studio-shell .club-setup-stage .club-setup-remove-image,
+.studio-shell .club-setup-stage .club-setup-remove-kit,
+.studio-shell .club-setup-stage .club-setup-add-kit,
+.studio-shell .club-setup-stage .club-brand-preview-panel,
+.studio-shell .club-setup-stage .club-brand-preview-section {
+  outline: 2px solid #ff4fd8 !important;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 999px rgba(255, 79, 216, .10) !important;
+}
+
+/* Controls with unresolved CONTROL references are marked individually. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage select,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="checkbox"],
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="color"],
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="file"],
+.studio-shell .club-setup-stage input[type="file"],
+.studio-shell .club-setup-stage input[type="color"],
+.studio-shell.page-review .preview-export-panel select {
+  outline: 2px solid #ff4fd8 !important;
+  outline-offset: 2px;
+}
