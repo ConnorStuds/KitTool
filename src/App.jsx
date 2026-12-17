@@ -12,7 +12,7 @@ import './index.css';
 import './App.css';
 
 const DB_NAME = 'ClubKitStudio';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const CANVAS_SIZE = 1200;
 
 let pendingDatabaseWrites = 0;
@@ -32,7 +32,7 @@ const tintedTemplateCache = new WeakMap();
 
 const GARMENT_COLOUR_HEX = {
   red: '#e32636', scarlet: '#ff2400', crimson: '#dc143c', maroon: '#800000',
-  burgandy: '#800020',
+  burgundy: '#800020',
   orange: '#ff8c00', amber: '#ffbf00', yellow: '#ffd900', gold: '#d4af37',
   green: '#228b22', lime: '#84cc16', olive: '#808000', teal: '#008080',
   turquoise: '#40e0d0', cyan: '#00bcd4', blue: '#1769d2', navy: '#001f5b',
@@ -49,24 +49,69 @@ const NEON_GARMENT_COLOUR_HEX = {
   cyan: '#00ffff', magenta: '#ff00ff',
 };
 
-function getGarmentColourSwatch(name) {
+function getGarmentColourMap(customColours = []) {
+  const colourMap = { ...GARMENT_COLOUR_HEX };
+  customColours.forEach((colour) => {
+    const key = String(colour?.name || '').trim().toLowerCase();
+    const hex = String(colour?.hex || '').trim();
+    if (key && !colourMap[key] && /^#[0-9a-f]{6}$/i.test(hex)) {
+      colourMap[key] = hex;
+    }
+  });
+  return colourMap;
+}
+
+function getGarmentColourSwatch(name, customColours = []) {
   const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
   const neon = words[0] === 'neon';
   const colourWords = words.filter((word) => word !== 'neon');
   const firstWord = colourWords[0];
   const secondWord = colourWords[1];
+  const colourMap = getGarmentColourMap(customColours);
   const first = (neon && NEON_GARMENT_COLOUR_HEX[firstWord])
-    || GARMENT_COLOUR_HEX[firstWord]
-    || '#647080';
-  const second = (secondWord && GARMENT_COLOUR_HEX[secondWord]) || first;
+    || colourMap[firstWord];
+  const second = secondWord ? colourMap[secondWord] : first;
+  if (!first || !second) return null;
   return { first, second };
 }
-function getVariantColourSwatch(variant) {
-  const calculated = getGarmentColourSwatch(variant?.name);
+
+function getUnrecognisedGarmentColourWords(name, customColours = []) {
+  const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
+  const neon = words[0] === 'neon';
+  const colourWords = words.filter((word) => word !== 'neon').slice(0, 2);
+  const colourMap = getGarmentColourMap(customColours);
+  return colourWords.flatMap((word, index) => {
+    const recognised = (neon && index === 0 && NEON_GARMENT_COLOUR_HEX[word])
+      || colourMap[word];
+    return recognised ? [] : [{ word, index }];
+  });
+}
+
+function getVariantColourSwatch(variant, customColours = []) {
+  const calculated = getGarmentColourSwatch(variant?.name, customColours);
+  if (!calculated) return null;
   const stored = variant?.swatchColors;
-  return stored && !(stored.first === '#647080' && calculated.first !== '#647080')
-    ? stored
-    : calculated;
+  return stored && stored.first !== '#647080' ? stored : calculated;
+}
+
+function getColourInputHex(value, fallback = '#808080') {
+  const source = String(value || '').trim();
+  if (/^#[0-9a-f]{6}$/i.test(source)) return source.toLowerCase();
+  const rgb = source.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (!rgb) return fallback;
+  return `#${[rgb[1], rgb[2], rgb[3]]
+    .map((part) => Math.min(255, Number(part)).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function replaceGarmentColourWord(name, colourWordIndex, replacement) {
+  let currentIndex = 0;
+  return String(name || '').replace(/[a-z]+/gi, (word) => {
+    if (word.toLowerCase() === 'neon') return word;
+    const matchedIndex = currentIndex;
+    currentIndex += 1;
+    return matchedIndex === colourWordIndex ? replacement : word;
+  });
 }
 
 const makeId = () =>
@@ -215,6 +260,10 @@ function openDatabase() {
 
       if (!db.objectStoreNames.contains('layoutPresets')) {
         db.createObjectStore('layoutPresets', { keyPath: 'id' });
+      }
+
+      if (!db.objectStoreNames.contains('garmentColours')) {
+        db.createObjectStore('garmentColours', { keyPath: 'id' });
       }
     };
 
@@ -1200,6 +1249,10 @@ function App() {
 
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
+  const [knownGarmentColours, setKnownGarmentColours] = useState([]);
+  const [unrecognisedColourQueue, setUnrecognisedColourQueue] = useState([]);
+  const [manualColourName, setManualColourName] = useState('');
+  const [manualColourHex, setManualColourHex] = useState('#808080');
   const [workflowPage, setWorkflowPage] = useState(1);
   const [layoutDebugEnabled, setLayoutDebugEnabled] = useState(false);
   const [layoutDebugTargets, setLayoutDebugTargets] = useState({ rows: true, columns: true, panels: true });
@@ -1248,6 +1301,17 @@ function App() {
   const [warpEditMode, setWarpEditMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [activeLayerAspectRatio, setActiveLayerAspectRatio] = useState(1);
+  const pendingUnrecognisedColour = unrecognisedColourQueue[0] || null;
+
+  useEffect(() => {
+    if (!pendingUnrecognisedColour) {
+      setManualColourName('');
+      setManualColourHex('#808080');
+      return;
+    }
+    setManualColourName('');
+    setManualColourHex(getColourInputHex(pendingUnrecognisedColour.previewColor));
+  }, [pendingUnrecognisedColour?.variantId, pendingUnrecognisedColour?.wordIndex]);
 
   useEffect(() => {
     if (!window.clubKitDesktop?.isDesktop) return undefined;
@@ -1372,9 +1436,9 @@ function App() {
       )
       .map((variant) => [
         variant.id,
-        getVariantColourSwatch(variant),
+        getVariantColourSwatch(variant, knownGarmentColours),
       ])),
-    [activeGarmentLibrary?.variants, selectedVariantIdsForActiveGarment]
+    [activeGarmentLibrary?.variants, selectedVariantIdsForActiveGarment, knownGarmentColours]
   );
   const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
   const [variantPreviewUrls, setVariantPreviewUrls] = useState({});
@@ -1841,10 +1905,11 @@ function App() {
 
     async function loadData() {
       try {
-        const [storedClubs, storedGarments, storedLayoutPresets] = await Promise.all([
+        const [storedClubs, storedGarments, storedLayoutPresets, storedGarmentColours] = await Promise.all([
           getAllRecords('clubs'),
           getAllRecords('garments'),
           getAllRecords('layoutPresets'),
+          getAllRecords('garmentColours'),
         ]);
 
         if (cancelled) return;
@@ -1900,6 +1965,7 @@ function App() {
         setClubs(upgradedClubs);
         setGarments(upgradedGarments);
         setLayoutPresets(storedLayoutPresets);
+        setKnownGarmentColours(storedGarmentColours);
         setWorkspaceLoaded(true);
 
         // Start Page 1 with no club selected; the user chooses the shop to open.
@@ -2033,6 +2099,7 @@ function App() {
         clubs,
         garments,
         layoutPresets,
+        garmentColours: knownGarmentColours,
       })
         .then(() => {
           if (saveVersion === autosaveVersionRef.current) {
@@ -2640,11 +2707,11 @@ function App() {
     }
   }
 
-  async function removeGarmentVariant(variantId) {
-    if (!activeGarment) return;
+  async function removeGarmentVariant(variantId, skipConfirmation = false) {
+    if (!activeGarment) return false;
     const variant = activeGarment.variants?.find((item) => item.id === variantId);
-    if (!variant) return;
-    if (!window.confirm(`Delete the colour image "${variant.name}"?`)) return;
+    if (!variant) return false;
+    if (!skipConfirmation && !window.confirm(`Delete the colour image "${variant.name}"?`)) return false;
 
     const originalGarment = activeGarment;
     const originalActiveVariantId = activeVariantId;
@@ -2694,6 +2761,7 @@ function App() {
       if (updatedClub) await saveRecord('clubs', updatedClub);
       await verifyDesktopLibrary({ quiet: true });
       setStatus(`${variant.name} deleted`);
+      return true;
     } catch (error) {
       console.error(error);
       // Restore the previous visible state if persistence fails.
@@ -2705,6 +2773,7 @@ function App() {
       }
       setActiveVariantId(originalActiveVariantId);
       setStatus('Could not delete colour image');
+      return false;
     }
   }
 
@@ -2890,7 +2959,7 @@ function App() {
           libraryRelativePath: libraryAsset.relativePath,
         } : {}),
         previewColor,
-        swatchColors: getGarmentColourSwatch(name),
+        swatchColors: getGarmentColourSwatch(name, knownGarmentColours),
         createdAt: new Date().toISOString(),
       };
     }));
@@ -2899,6 +2968,16 @@ function App() {
     const variants = variantResults
       .filter((result) => result.status === 'fulfilled')
       .map((result) => result.value);
+    const unrecognisedUploads = variants.flatMap((variant) =>
+      getUnrecognisedGarmentColourWords(variant.name, knownGarmentColours).map(({ word, index }) => ({
+        garmentId: activeGarment.id,
+        variantId: variant.id,
+        variantName: variant.name,
+        unknownWord: word,
+        wordIndex: index,
+        previewColor: variant.previewColor,
+      }))
+    );
 
     if (libraryAssetsWritten > 0) {
       setDesktopLibraryInfo((current) => current
@@ -2930,6 +3009,9 @@ function App() {
       });
       updateGarment(updatedGarment);
       setActiveVariantId(variants[variants.length - 1].id);
+      if (unrecognisedUploads.length) {
+        setUnrecognisedColourQueue((current) => [...current, ...unrecognisedUploads]);
+      }
       setStatus(
         variants.length === 1
           ? 'Garment colour added'
@@ -2942,6 +3024,96 @@ function App() {
           ? `Project save failed. ${libraryAssetsWritten} image(s) were copied to the library but are not linked to this project; the files have been kept.`
           : 'Could not save garment colours'
       );
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function deleteUnrecognisedGarmentColour() {
+    const pending = unrecognisedColourQueue[0];
+    if (!pending) return;
+    const deleted = await removeGarmentVariant(pending.variantId, true);
+    if (deleted) {
+      setUnrecognisedColourQueue((current) => current.filter(
+        (item) => item.variantId !== pending.variantId
+      ));
+    }
+  }
+
+  async function addManualGarmentColour() {
+    const pending = unrecognisedColourQueue[0];
+    const enteredName = String(manualColourName || '').trim();
+    const colourKey = enteredName.toLowerCase();
+    if (!pending) return;
+    if (!/^[a-z]+$/i.test(enteredName)) {
+      setStatus('Enter a single-word colour name using letters only');
+      return;
+    }
+    if (!/^#[0-9a-f]{6}$/i.test(manualColourHex)) {
+      setStatus('Choose a valid colour swatch');
+      return;
+    }
+
+    const targetGarment = garments.find((garment) => garment.id === pending.garmentId);
+    const targetVariant = targetGarment?.variants?.find((variant) => variant.id === pending.variantId);
+    if (!targetGarment || !targetVariant) {
+      setUnrecognisedColourQueue((current) => current.slice(1));
+      return;
+    }
+
+    const displayName = enteredName.charAt(0).toUpperCase() + enteredName.slice(1).toLowerCase();
+    const standardHex = GARMENT_COLOUR_HEX[colourKey]
+      || (NEON_GARMENT_COLOUR_HEX[colourKey] || null);
+    const existingCustom = knownGarmentColours.find(
+      (colour) => String(colour.name || '').toLowerCase() === colourKey
+    );
+    const newCustomColour = !standardHex && !existingCustom
+      ? {
+          id: colourKey,
+          name: displayName,
+          hex: manualColourHex.toLowerCase(),
+          createdAt: new Date().toISOString(),
+        }
+      : null;
+    const nextKnownColours = newCustomColour
+      ? [...knownGarmentColours, newCustomColour]
+      : knownGarmentColours;
+    const correctedName = replaceGarmentColourWord(
+      targetVariant.name,
+      pending.wordIndex,
+      displayName
+    );
+    const swatchColors = getGarmentColourSwatch(correctedName, nextKnownColours);
+    if (!swatchColors) {
+      setStatus('Another part of this colour name is still unrecognised');
+      return;
+    }
+
+    const updatedGarment = {
+      ...targetGarment,
+      variants: targetGarment.variants.map((variant) => (
+        variant.id === pending.variantId
+          ? { ...variant, name: correctedName, swatchColors }
+          : variant
+      )),
+    };
+
+    beginProjectAction();
+    try {
+      if (newCustomColour) {
+        await saveRecord('garmentColours', newCustomColour);
+      }
+      await saveRecord('garments', {
+        ...updatedGarment,
+        placement: targetGarment.placement || defaultPlacement(),
+      });
+      if (newCustomColour) setKnownGarmentColours(nextKnownColours);
+      updateGarment(updatedGarment);
+      setUnrecognisedColourQueue((current) => current.slice(1));
+      setStatus(`Known colour saved: ${displayName}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save the known colour');
     } finally {
       endProjectAction();
     }
@@ -2960,7 +3132,7 @@ function App() {
       ...activeGarment,
       variants: activeGarment.variants.map((item) =>
         item.id === variantId
-          ? { ...item, name, swatchColors: getGarmentColourSwatch(name) }
+          ? { ...item, name, swatchColors: getGarmentColourSwatch(name, knownGarmentColours) }
           : item
       ),
     };
@@ -3652,6 +3824,7 @@ function App() {
         clubs,
         garments,
         layoutPresets,
+        garmentColours: knownGarmentColours,
       });
       if (saveVersion === autosaveVersionRef.current) {
         autosaveVersionRef.current += 1;
@@ -3778,6 +3951,7 @@ function App() {
         clubs,
         garments,
         layoutPresets,
+        garmentColours: knownGarmentColours,
       });
       if (backupVersion === autosaveVersionRef.current) {
         autosaveVersionRef.current += 1;
@@ -3792,6 +3966,7 @@ function App() {
           clubs,
           garments,
           layoutPresets,
+          garmentColours: knownGarmentColours,
         }),
       };
 
@@ -3824,7 +3999,8 @@ function App() {
         !parsed.stores ||
         !Array.isArray(parsed.stores.clubs) ||
         !Array.isArray(parsed.stores.garments) ||
-        !Array.isArray(parsed.stores.layoutPresets)
+        !Array.isArray(parsed.stores.layoutPresets) ||
+        (parsed.stores.garmentColours !== undefined && !Array.isArray(parsed.stores.garmentColours))
       ) {
         throw new Error('This file is not a supported Club Kit Studio backup');
       }
@@ -3839,7 +4015,8 @@ function App() {
       if (
         !hasValidIds(parsed.stores.clubs) ||
         !hasValidIds(parsed.stores.garments) ||
-        !hasValidIds(parsed.stores.layoutPresets)
+        !hasValidIds(parsed.stores.layoutPresets) ||
+        !hasValidIds(parsed.stores.garmentColours || [])
       ) {
         throw new Error('The backup contains an invalid project record');
       }
@@ -3885,11 +4062,15 @@ function App() {
         };
       });
       const restoredPresets = decoded.layoutPresets;
+      const restoredGarmentColours = Array.isArray(decoded.garmentColours)
+        ? decoded.garmentColours
+        : [];
 
       await writeRecordCollections({
         clubs: restoredClubs,
         garments: restoredGarments,
         layoutPresets: restoredPresets,
+        garmentColours: restoredGarmentColours,
       }, true);
       autosaveVersionRef.current += 1;
       autosavePendingRef.current = false;
@@ -3897,6 +4078,8 @@ function App() {
       setClubs(restoredClubs);
       setGarments(restoredGarments);
       setLayoutPresets(restoredPresets);
+      setKnownGarmentColours(restoredGarmentColours);
+      setUnrecognisedColourQueue([]);
       setWorkflowPage(1);
 
       const firstClub = restoredClubs[0];
@@ -5384,7 +5567,7 @@ function App() {
                   <div className="workflow-variant-list">
                     {(activeGarment.variants || []).map((variant) => {
                       const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
-                      const swatch = getVariantColourSwatch(variant);
+                      const swatch = getVariantColourSwatch(variant, knownGarmentColours);
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
                           <div
@@ -5410,15 +5593,19 @@ function App() {
                                 ? <img src={variantPreviewUrls[variant.id]} alt="" />
                                 : <span aria-hidden="true">◈</span>}
                             </span>
-                            <span
-                              className="workflow-colour-swatch"
-                              aria-hidden="true"
-                              style={{
-                                background: swatch.first === swatch.second
-                                  ? swatch.first
-                                  : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`,
-                              }}
-                            />
+                            {swatch ? (
+                              <span
+                                className="workflow-colour-swatch"
+                                aria-hidden="true"
+                                style={{
+                                  background: swatch.first === swatch.second
+                                    ? swatch.first
+                                    : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`,
+                                }}
+                              />
+                            ) : (
+                              <span className="workflow-colour-swatch is-unknown" aria-label="Unrecognised colour">?</span>
+                            )}
                             <strong>{variant.name}</strong>
                           </div>
                         </div>
@@ -5523,6 +5710,73 @@ function App() {
               )}
             </aside>
           </div>
+
+          {pendingUnrecognisedColour && (
+            <div className="workflow-unknown-colour-backdrop">
+              <section
+                className="workflow-unknown-colour-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="workflow-unknown-colour-title"
+              >
+                <div className="workflow-unknown-colour-heading">
+                  <span>COLOUR NOT RECOGNISED</span>
+                  <strong id="workflow-unknown-colour-title">{pendingUnrecognisedColour.unknownWord}</strong>
+                </div>
+                <p>
+                  This uploaded image contains a colour name the studio does not know yet.
+                  Add its correct name and swatch to your known colours, or delete this image.
+                </p>
+                <div className="workflow-unknown-colour-preview">
+                  <span className="workflow-unknown-colour-thumb">
+                    {variantPreviewUrls[pendingUnrecognisedColour.variantId]
+                      ? <img src={variantPreviewUrls[pendingUnrecognisedColour.variantId]} alt="" />
+                      : '◈'}
+                  </span>
+                  <span>
+                    <strong>{pendingUnrecognisedColour.variantName}</strong>
+                    <small>Unrecognised colour term: {pendingUnrecognisedColour.unknownWord}</small>
+                  </span>
+                </div>
+                <label className="workflow-unknown-colour-name">
+                  <span>CORRECT COLOUR NAME</span>
+                  <input
+                    type="text"
+                    value={manualColourName}
+                    onChange={(event) => setManualColourName(event.target.value)}
+                    placeholder="Enter the correct spelling"
+                    autoComplete="off"
+                  />
+                </label>
+                <label className="workflow-unknown-colour-picker">
+                  <span>SWATCH COLOUR</span>
+                  <input
+                    type="color"
+                    value={manualColourHex}
+                    onChange={(event) => setManualColourHex(event.target.value)}
+                    aria-label="Choose the swatch colour"
+                  />
+                </label>
+                <div className="workflow-unknown-colour-actions">
+                  <button
+                    type="button"
+                    className="workflow-unknown-colour-delete"
+                    onClick={deleteUnrecognisedGarmentColour}
+                  >
+                    Delete image
+                  </button>
+                  <button
+                    type="button"
+                    className="workflow-unknown-colour-add"
+                    onClick={addManualGarmentColour}
+                    disabled={!/^[a-z]+$/i.test(manualColourName.trim())}
+                  >
+                    Add to known colours
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
         </main>
       ) : (
       <main className="studio-main">
@@ -5724,7 +5978,7 @@ function App() {
                                   style={{
                                     background: (() => {
                                       const swatch = shopVariantSwatches.get(variant.id)
-                                        || getGarmentColourSwatch(variant.name);
+                                        || getGarmentColourSwatch(variant.name, knownGarmentColours);
                                       return swatch.first === swatch.second
                                         ? swatch.first
                                         : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`;
