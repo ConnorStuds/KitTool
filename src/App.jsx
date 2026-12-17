@@ -6362,8 +6362,8 @@ function App() {
             <p>Open an existing club shop or create a new club preset to get started.</p>
           </header>
 
-          {activeClub && (
-            <div className="workflow-page-one-actions">
+          <div className="workflow-page-one-actions">
+            {activeClub && (
               <button
                 type="button"
                 key={activeClubId}
@@ -6376,8 +6376,8 @@ function App() {
                 </span>
                 <span className="workflow-page-one-continue-arrow" aria-hidden="true">→</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className="workflow-club-content">
             <section className="workflow-club-list-area" aria-label="Existing club shops">
