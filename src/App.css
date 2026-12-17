@@ -9799,3 +9799,24 @@ small,
     box-sizing: border-box;
   }
 }
+
+/* Page 2 desktop colour grid: four columns with enough tile height and image-to-label spacing. */
+@media (min-width: 761px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail > .workflow-variant-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(88px, auto);
+    column-gap: 8px;
+    row-gap: 10px;
+    align-content: start;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-variant-row {
+    min-height: 88px;
+    box-sizing: border-box;
+    padding: 6px 4px 8px;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice {
+    gap: 10px;
+  }
+}
