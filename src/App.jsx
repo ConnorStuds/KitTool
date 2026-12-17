@@ -6419,7 +6419,6 @@ function App() {
                               <strong>{club.name}</strong>
                               <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
                             </span>
-                            {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
                           </button>
                           <button
                             type="button"
