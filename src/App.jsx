@@ -5014,13 +5014,13 @@ function App() {
         </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
-          <header className="workflow-club-page-heading">
-            
-            <h1>CHOOSE YOUR CLUB SHOP</h1>
-            <p>Open an existing club shop or create a new club preset to get started.</p>
-          </header>
+          <div className="workflow-club-header-row">
+            <header className="workflow-club-page-heading">
+              <h1>CHOOSE YOUR CLUB SHOP</h1>
+              <p>Open an existing club shop or create a new club preset to get started.</p>
+            </header>
 
-          <div className="workflow-page-one-actions">
+            <div className="workflow-page-one-actions">
             {activeClub && (
               <button
                 type="button"
@@ -5035,6 +5035,7 @@ function App() {
                 <span className="workflow-page-one-continue-arrow" aria-hidden="true">→</span>
               </button>
             )}
+            </div>
           </div>
 
           <div className="workflow-club-content">
