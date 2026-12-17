@@ -8625,12 +8625,13 @@ small,
   display: none !important;
 }
 .accordion-panel-toggle {
+  position: relative;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   align-self: center;
   width: 95%;
+  height: 22px;
   min-width: 0;
   min-height: 22px;
   margin: -12px auto 14px;
@@ -8648,12 +8649,17 @@ small,
     color 130ms ease;
 }
 .accordion-panel-toggle > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   display: block;
-  width: 100%;
+  width: auto;
   color: #b5cc46;
   font-size: 15px;
   line-height: 1;
   text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 .accordion-panel-toggle:hover:not(:disabled) {
   border-color: #d1e66a;
