@@ -6499,8 +6499,11 @@ function App() {
               <h1>SELECT YOUR BASE GARMENTS</h1>
               <p>Select the garments you want for this club</p>
             </div>
-            {shopExportCount > 0 && (
-              <div className="workflow-heading-actions workflow-garment-heading-actions">
+            <div
+              className={`workflow-heading-actions workflow-garment-heading-actions${shopExportCount > 0 ? '' : ' is-hidden'}`}
+              aria-hidden={shopExportCount === 0}
+            >
+              {shopExportCount > 0 && (
                 <button
                   type="button"
                   className="workflow-primary-button workflow-garment-continue workflow-page-one-continue"
@@ -6512,8 +6515,8 @@ function App() {
                   </span>
                   <span className="workflow-page-one-continue-arrow" aria-hidden="true">→</span>
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div className="workflow-garment-layout">
