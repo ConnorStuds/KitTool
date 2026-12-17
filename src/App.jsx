@@ -4648,7 +4648,7 @@ function App() {
             </div>
           )}
         </main>
-      ) : workflowPage >= 5 && workflowPage <= 8 ? (
+      ) : workflowPage >= 5 && workflowPage <= 7 ? (
         <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
           <header className="style-guide-heading">
             <div>
@@ -4825,7 +4825,60 @@ function App() {
             <span>Agree the named treatments here first. Then apply them across the app in focused passes, verify each pass, and only after that remove CSS selectors proven to be unused.</span>
           </footer>
         </main>
-      ) : (workflowPage === 1 || workflowPage === 8) ? (
+      ) : workflowPage === 8 ? (
+        <main className="workflow-stage club-stage page-one-monolith-preview">
+          <header className="workflow-club-page-heading">
+            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>
+              <span aria-hidden="true">✳</span> STYLE WORKSHOP
+            </button>
+            <h1>CHOOSE YOUR CLUB SHOP</h1>
+            <p>Open an existing club shop or create a new club preset to get started.</p>
+          </header>
+
+          <div className="workflow-club-content">
+            <section className="workflow-club-list-area" aria-label="Existing club shops">
+              <div className="workflow-club-list-panel">
+                <div className="workflow-club-list-toolbar">
+                  <input className="workflow-club-search" type="search" value={clubSearch} readOnly placeholder="Search club shops..." aria-label="Search club shops by name" />
+                </div>
+                <div className="workflow-club-list-scroll">
+                  {clubs.length ? (
+                    <div className="workflow-club-grid">
+                      {clubs.map((club) => (
+                        <article className={`workflow-club-card ${activeClubId === club.id ? 'selected' : ''}`} key={club.id}>
+                          <div className="workflow-club-select">
+                            <span className="workflow-club-avatar">
+                              {club.badge ? <img src={club.badge} alt="" /> : club.name?.slice(0, 1).toUpperCase() || 'C'}
+                            </span>
+                            <span className="workflow-club-copy">
+                              <strong>{club.name}</strong>
+                              <small>{Object.values(club.shopVariantIds || {}).filter((ids) => Array.isArray(ids) && ids.length).length} garments in shop</small>
+                            </span>
+                            {activeClubId === club.id && <span className="workflow-selected-mark">✓</span>}
+                          </div>
+                          <span className="workflow-card-edit" aria-hidden="true">Edit</span>
+                          <span className="workflow-card-delete" aria-hidden="true">×</span>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="workflow-empty compact">
+                      <strong>No club shops yet</strong>
+                      <span>Set up your first club to start its shop.</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <aside className="workflow-create-panel workflow-create-panel-compact">
+              <h2>NEW CLUB</h2>
+              <p>Create a new club preset to add it to your club shops.</p>
+              <span className="workflow-secondary-button workflow-create-launch">START</span>
+            </aside>
+          </div>
+        </main>
+      ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>

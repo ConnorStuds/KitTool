@@ -87,7 +87,7 @@ The Styling Workshop is a temporary, isolated design exploration, not an app-wid
 - Page 5: Current — the existing interface reference.
 - Page 6: Field Manual — the preferred reference direction: structured editorial grid, graphite panels, green navigation rails and selected-state markers. Preserve this page as the leading design reference.
 - Page 7: Monolith — minimal near-black planes, larger negative space, quiet typography and precise green focus keylines. Retain as an alternative.
-- Page 8: Page 1 · Monolith — a live preview of the existing Page 1 layout using Monolith styling. It reuses the exact Page 1 markup, content, controls and layout geometry; only scoped visual styling changes. The real Page 1 remains unchanged.
+- Page 8: Page 1 · Monolith — a standalone recreation of the real Page 1 'Choose Your Club Shop' screen, matching its layout and content structure with Monolith styling. It displays the current club data as a non-interactive visual mock-up; the production Page 1 remains unchanged.
 - All concept styling is scoped to `.page-style-guide-6` through `.page-style-guide-8`; never let it affect production pages.
 - Keep the brand accent exactly #b5cc46 for keylines, hierarchy, selected states and important actions. Canopy may use subdued forest/olive surface tones, but do not introduce a competing bright accent.
 - These are exploratory directions only. Do not apply any concept app-wide or remove the Current reference page without explicit agreement.
@@ -231,4 +231,4 @@ No packaging implementation has started yet. Full checklist and release consider
 
 - Styling Workshop readability pass: page and section headings, panel sample names, reference IDs, explanatory notes and footer copy have been brightened/enlarged within the workshop scope only. The rainbow title experiment was replaced by a clear white title; live typography specimens remain representative of their intended text treatments.
 
-- Aegis and Canopy were removed from the Styling Workshop at the user's request. The fourth workshop option is now a Page 1 · Monolith mock-up, reusing the live Page 1 JSX rather than maintaining a second copy. It is scoped to page-style-guide-8 and does not alter the production Page 1 styling.
+- Aegis and Canopy were removed from the Styling Workshop at the user's request. The fourth workshop option is now a Page 1 · Monolith mock-up, as a separate visual mock-up in the workshop, not a route to the production Page 1. It is scoped to page-style-guide-8 and does not alter the production Page 1 styling.

@@ -7391,8 +7391,9 @@ small,
 }
 
 
-/* Page 1 preview — MONOLITH. Same Page 1 markup and geometry; visual treatment only. */
+/* Workshop Page 1 recreation — MONOLITH. Isolated mock-up; live Page 1 remains unchanged. */
 .studio-shell.page-style-guide-8 { background: #080a08; }
+.studio-shell.page-style-guide-8 .page-one-monolith-preview { background: #080a08; }
 .studio-shell.page-style-guide-8 .workflow-steps {
   background: #070907; border-bottom-color: #252a22;
 }
