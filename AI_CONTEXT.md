@@ -402,9 +402,8 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The old Page 1 in-layout workshop shortcut has been removed. The Admin Area is now the single entry point.
 
 
-## Page 1 title group spacing (2026-12-17)
+## Page 1 title group and action-slot stability (2026-12-17)
 
-- Treat the Page 1 heading and supporting sentence as one visual group.
-- The shared title group now receives equal top and bottom padding from the existing Page 1 spacing token. The stage's top padding was moved into the heading container so the two spaces are measured consistently.
-- Removed the individual relative vertical offsets on the title and supporting sentence; their internal typography spacing remains unchanged.
-- Scoped to the live Page 1 layout; Styling Workshop examples and other workflow pages are unaffected.
+- Treat the Page 1 heading and supporting sentence as one visual group, with equal top and bottom padding from the existing Page 1 spacing token. The stage's top padding is carried by the heading container; individual title/subtitle vertical offsets are removed.
+- The Continue action stays in a permanently reserved 58px row below the heading. The row has a fixed height (not just a minimum height), so rendering the button cannot increase its dimensions or move the title or Club Library content.
+- Keep the existing action alignment and button styling. This applies to the live Page 1 only; Styling Workshop examples and other workflow pages are unaffected.
