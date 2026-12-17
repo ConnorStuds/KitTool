@@ -3,7 +3,7 @@ document_type: project_context
 project: ClubKitStudio
 repository: ConnorStuds/KitTool
 default_branch: main
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 audience: AI assistants working on this repository in future chats
 ---
 
@@ -55,7 +55,7 @@ Apply these as the standing visual-design rules for future branding/UI work. The
 - **App name:** Keep `CLUB KIT STUDIO` horizontally centred in the top bar (not in the left brand area), use the existing Bitcount Grid Double typeface, and set the lettering to the app's lime green accent. The wordmark is absolutely centred independently of the right-hand controls.
 - **Studio version:** Do not keep the version label permanently visible in the top bar. Place it as small, understated text at the bottom of the Project dropdown, separated from the menu actions by a thin hairline divider.
 - **Three-stage workflow bar:** Use a near-black background (the selected reference was Option B, approximately `#050805`). Preserve the existing bar dimensions and the numbered 1–2–3 stage indicators unless the user asks otherwise.
-- **Club selection panels:** The two equal-width panels on the club-selection screen should use a very dark green-black surface with a restrained, soft green gradient that fades in as a subtle wave. Keep the effect understated, like a faint glow behind dark glass; retain the existing two-column layout and dimensions.
+- **Page 1 live panels — approved style: Luminous bevel.** Apply this finish to both the Existing Club Shops panel and the New Club panel: a near-black forest-green surface, a restrained upper-left forest light wash, a fine muted lime/green illuminated rim, and a subtle inner contour. Keep the bevel and glow understated; avoid a bright neon outline or heavy outer glow. Preserve the current unequal two-column proportions, panel alignment, dimensions, and content layout. The four background exploration previews have been removed and are not part of the app.
 - **Overall palette:** Keep the near-black, green-toned direction already established. Avoid introducing unrelated grey/blue-grey surfaces or making the glow/texture stronger than the user-approved reference.
 - **Reference layout:** The user liked the dropdown/menu layout shown in the HTML mockup, but asked to defer any further changes to that layout. Treat it as a saved design reference, not a task to implement now.
 
