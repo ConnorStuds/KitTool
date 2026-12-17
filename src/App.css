@@ -9737,3 +9737,27 @@ small,
 .layout-debug-on.layout-debug-panels [data-layout-debug~="panel"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
 @media (max-width: 600px) { .layout-debug-toolbar { right: 10px; bottom: 10px; } .layout-debug-options { gap: 8px; } }
 
+/* Page 1: stretch the Club List panel to the bottom of row 2 and scroll its contents. */
+@media (min-width: 761px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-content {
+    align-items: stretch;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
