@@ -209,3 +209,6 @@ No packaging implementation has started yet. Full checklist and release consider
 - Typography samples document existing CSS text treatments. There are currently no separate persisted/user-managed text preset records; do not imply otherwise.
 - Use the reference names (PANEL-01 onward and TYPE-01 onward) when discussing styling decisions.
 - Agree styles on the workshop page before applying them across the app. Keep rollout and CSS cleanup separate: remove selectors only after confirming they are unused and the relevant screens have been checked.
+
+
+- Styling Workshop readability pass: page and section headings, panel sample names, reference IDs, explanatory notes and footer copy have been brightened/enlarged within the workshop scope only. The rainbow title experiment was replaced by a clear white title; live typography specimens remain representative of their intended text treatments.
