@@ -4931,6 +4931,7 @@ function App() {
         </main>
       ) : workflowPage === 11 ? (
         <main className="club-setup-stage monolith-page-preview monolith-setup-preview">
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step active"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line" /><div className="workflow-step"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line" /><div className="workflow-step"><span>3</span><strong>Review &amp; export</strong></div></div>
           <header className="club-setup-header">
             <div><span className="eyebrow">WORKFLOW / CLUB PRESET</span><h1>NEW CLUB SETUP</h1><p>Set up the club identity, artwork, sponsors and kit colours.</p></div>
             <div className="club-setup-header-actions"><span className="workflow-secondary-button monolith-static-action">CANCEL</span><span className="workflow-primary-button monolith-static-action">SAVE CLUB</span></div>
