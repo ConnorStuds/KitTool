@@ -55,7 +55,7 @@ function Invoke-UpdateCheck {
     }
 
     Write-Host "Checking $Remote/$Branch..."
-    Invoke-Git @('fetch', $Remote, $Branch) | Out-Null
+    Invoke-Git @('fetch', $Remote, 'refs/heads/main:refs/remotes/origin/main') | Out-Null
 
     $behind = [int](Invoke-Git @('rev-list', '--count', "HEAD..$Remote/$Branch"))
     $ahead = [int](Invoke-Git @('rev-list', '--count', "$Remote/$Branch..HEAD"))
