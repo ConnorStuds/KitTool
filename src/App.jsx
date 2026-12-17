@@ -4844,6 +4844,7 @@ function App() {
                 <p className="style-guide-note"><strong>Note:</strong> Not a content card; a dashed empty-state boundary used when a collection has no items.</p>
               </article>
             </div>
+            <p className="style-guide-note"><strong>PRODUCT IMAGE RULE:</strong> Keep garment and colourway thumbnail image wells, their immediate parent rows/cards, and the product-preview canvas on a flat near-black <code>#090b09</code> surface with no gradient. This applies to the garment and colourway rows in the library and edit lists as well as the image holders themselves. Do not carry the panel gradient into either the image well or its thumbnail-row/card parent. Larger surrounding panels remain separate: left-side panels keep the Luminous highlight at upper-left; right-side panels mirror it to upper-right.</p>
           </section>
           <section className="style-guide-section style-guide-motion-section">
             <div className="style-guide-section-heading">
