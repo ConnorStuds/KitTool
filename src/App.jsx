@@ -4975,7 +4975,7 @@ function App() {
                 className="workflow-secondary-button workflow-create-launch"
                 onClick={() => openClubSetup()}
               >
-                START
+                <span className="workflow-create-launch-label">START</span>
               </button>
             </aside>
           </div>
