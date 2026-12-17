@@ -332,3 +332,11 @@ The live production workflow now uses the approved Styling Workshop references b
   - Reference clarification: the Page 7 guide currently labels **PANEL-09** as **Empty State Panel**, not an upload-box specimen. The upload-box mapping above therefore uses the actual saved Page 11 upload-card mock rule rather than mislabelling PANEL-09.
 
 The temporary diagnostic magenta review outlines have been removed after the references were supplied. Keep workshop/mock pages intact until the user explicitly approves their cleanup. No IndexedDB, project data, or portable image-library behaviour is changed by this CSS rollout.
+
+
+### Page 1 live Club Library refinements (2026-12-17)
+
+- Live club cards use a wider minimum grid track (270px on desktop) and a compact 69px overall card height built around the 47px badge image container. Copy and action affordances must remain within that badge-height row.
+- Per-card Edit buttons are removed. The Club Library panel toolbar owns the **EDIT CLUBS** action; it opens a simple club-name picker, and choosing a club opens the existing Page 4 Club Setup editor via `openClubSetup(club)`.
+- Per-card Delete remains in the lower-right corner, reduced to a 17px square. The X is drawn with centred CSS pseudo-elements on `.workflow-delete-x`, not a text glyph, for consistent alignment.
+- These changes apply to the live Page 1 only. The inert Page 8 workshop copy must remain unchanged.
