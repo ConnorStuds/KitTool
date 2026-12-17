@@ -6835,9 +6835,13 @@ small,
 }
 .style-guide-heading h1 {
   margin: 7px 0 8px;
-  color: #f4f5f6;
+  color: transparent;
+  background: linear-gradient(90deg, #ff4d4d 0%, #ff9f43 16%, #ffe14d 32%, #4cd964 48%, #36c5f0 64%, #6475ff 80%, #c45cff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   font-size: clamp(26px, 2.4vw, 36px);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.015em;
 }
 .style-guide-heading p,
