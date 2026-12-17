@@ -7672,3 +7672,40 @@ small,
     animation: none;
   }
 }
+
+
+/* Monolith workshop extensions: scoped read-only Page 2 and Page 3 previews. */
+.studio-shell.page-style-guide-8 .monolith-preview-steps{flex:0 0 62px;min-height:62px;margin:0 -24px 24px;background:#070907;border-bottom:1px solid #252a22}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step{pointer-events:none;border-radius:2px;color:#858b7d}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step.active{border-color:#b5cc46;background:#0d100b;color:#b5cc46}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step>span{border-radius:2px;border-color:#343a30}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step.active>span,.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step.complete>span{border-color:#b5cc46;background:#b5cc46;color:#080a07}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step-line{background:#30362b}
+.studio-shell.page-style-guide-8 .monolith-page-preview{min-height:0;overflow:auto;background:#080a08;color:#f0f1ec}
+.studio-shell.page-style-guide-8 .monolith-page-preview h1{color:#f2f3ef;font-weight:600;letter-spacing:-.045em}
+.studio-shell.page-style-guide-8 .monolith-preview-card{border:1px solid #30362c;border-radius:2px;background:#10120f;box-shadow:none;color:#f0f1ec;padding:18px}
+.studio-shell.page-style-guide-8 .monolith-preview-card h2{color:#f0f1ec}
+.monolith-garment-layout{grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr)}
+.monolith-static-toolbar{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #292f27;color:#9a9f93;font-size:11px}
+.monolith-static-toolbar span:last-child,.monolith-static-action{border:1px solid #b5cc46;color:#b5cc46;padding:9px 12px;pointer-events:none}
+.monolith-garment-detail{display:flex;flex-direction:column;gap:12px}
+.monolith-garment-detail-visual{display:grid;place-items:center;min-height:200px;background:#090b09;border:1px solid #292f27;color:#59634d;font-size:50px}
+.monolith-garment-detail-visual img{max-width:100%;max-height:200px;object-fit:contain}
+.monolith-colourway-row,.monolith-control-static-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #292f27;color:#d7dbd0;font-size:11px}
+.monolith-colourway-row small,.monolith-control-static-row strong{color:#b5cc46;font-size:9px}
+.monolith-preview-page-footer,.monolith-preview-footnote{display:flex;justify-content:space-between;gap:12px;padding:14px 0;color:#858b7d;font-size:9px;letter-spacing:1px}
+.monolith-review-layout{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(330px,1.5fr) minmax(220px,.85fr);gap:14px;min-height:0;flex:1}
+.monolith-review-workspace{display:flex;flex-direction:column;padding:14px;border:1px solid #30362c;background:#0c0f0c}
+.monolith-review-canvas{display:grid;place-items:center;flex:1;min-height:280px;border:1px solid #292f27;background:radial-gradient(ellipse at center,#171b14,#090b09 72%)}
+.monolith-review-canvas img{max-width:88%;max-height:420px;object-fit:contain}
+.monolith-review-canvas-heading,.monolith-review-canvas-footer{display:flex;justify-content:space-between;padding:10px 0;color:#92998a;font-size:9px;letter-spacing:1px}
+.monolith-review-placeholder{display:grid;justify-items:center;gap:10px;color:#92998a;text-align:center}
+.monolith-review-placeholder span{font-size:52px;color:#59634d}
+.monolith-review-garment-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #292f27;color:#f0f1ec}
+.monolith-review-controls{display:grid;align-content:start;gap:14px}
+.monolith-review-controls .workflow-card{border:1px solid #30362c;background:#10120f;padding:16px}
+.monolith-preview-heading-meta{display:grid;gap:5px;padding:12px;border:1px solid #30362c;color:#92998a}
+.monolith-preview-heading-meta strong{font-size:22px;color:#b5cc46}
+@media(max-width:1000px){.monolith-review-layout{grid-template-columns:1fr 1.5fr}.monolith-review-controls{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.monolith-garment-layout,.monolith-review-layout{grid-template-columns:1fr}.monolith-review-controls{grid-column:auto;grid-template-columns:1fr}.monolith-preview-page-footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.studio-shell.page-style-guide-8 .monolith-page-preview *{animation:none!important;transition:none!important}}

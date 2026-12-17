@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage >= 5 && workflowPage <= 8 ? `page-style-guide page-style-guide-${workflowPage}` : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 10 ? 'page-style-guide page-style-guide-8' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4307,7 +4307,7 @@ function App() {
       )}
 
       <nav
-        className={`workflow-steps ${workflowPage === 4 ? 'club-setup-nav-hidden' : ''}`}
+        className={`workflow-steps ${workflowPage >= 4 ? 'club-setup-nav-hidden' : ''}`}
         aria-label="Club shop workflow"
       >
         {workflowPage > 1 && (
@@ -4648,21 +4648,21 @@ function App() {
             </div>
           )}
         </main>
-      ) : workflowPage >= 5 && workflowPage <= 7 ? (
+      ) : workflowPage === 7 ? (
         <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
           <header className="style-guide-heading">
             <div>
-              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / FIELD MANUAL' : workflowPage === 7 ? 'CONCEPT 03 / MONOLITH' : 'PAGE MOCK-UP / MONOLITH SYSTEM'}</span>
-              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'FIELD MANUAL' : workflowPage === 7 ? 'MONOLITH' : 'PAGE 1 · MONOLITH'}</h1>
-              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A structured editorial system: graphite surfaces, disciplined spacing, green navigation rails and clear selected states.' : workflowPage === 7 ? 'A stripped-back premium system: near-black planes, crisp typography, hairline separators and deliberate green focus outlines.' : 'A live Page 1 layout preview, restyled with the Monolith design language. Layout and content remain unchanged.'}</p>
+              <span className="eyebrow">MONOLITH / DESIGN SYSTEM</span>
+              <h1>MONOLITH</h1>
+              <p>The locked visual reference: near-black planes, quiet typography, deliberate negative space and precise lime focus keylines.</p>
             </div>
             <div className="style-guide-heading-actions">
-              <nav className="style-guide-variant-switcher" aria-label="Workshop design concepts">
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 5 ? 'active' : ''}`} aria-pressed={workflowPage === 5} onClick={() => setWorkflowPage(5)}>01 <span>Current</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 6 ? 'active' : ''}`} aria-pressed={workflowPage === 6} onClick={() => setWorkflowPage(6)}>02 <span>Field Manual</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 7 ? 'active' : ''}`} aria-pressed={workflowPage === 7} onClick={() => setWorkflowPage(7)}>03 <span>Monolith</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 8 ? 'active' : ''}`} aria-pressed={workflowPage === 8} onClick={() => setWorkflowPage(8)}>04 <span>Page 1 · Monolith</span></button>
-              </nav>
+              <nav className="style-guide-variant-switcher" aria-label="Monolith workshop pages">
+<button type="button" className={`style-guide-variant-button ${workflowPage===7?'active':''}`} onClick={()=>setWorkflowPage(7)}>01 <span>Monolith</span></button>
+<button type="button" className={`style-guide-variant-button ${workflowPage===8?'active':''}`} onClick={()=>setWorkflowPage(8)}>02 <span>Page 1</span></button>
+<button type="button" className={`style-guide-variant-button ${workflowPage===9?'active':''}`} onClick={()=>setWorkflowPage(9)}>03 <span>Page 2</span></button>
+<button type="button" className={`style-guide-variant-button ${workflowPage===10?'active':''}`} onClick={()=>setWorkflowPage(10)}>04 <span>Page 3</span></button>
+</nav>
               <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
                 ← Back to Page 1
               </button>
@@ -4854,9 +4854,10 @@ function App() {
         </main>
       ) : workflowPage === 8 ? (
         <main className="workflow-stage club-stage page-one-monolith-preview page-one-ambient-comparison">
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${1===1?'active':1>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${1>1?'complete':''}`}/><div className={`workflow-step ${1===2?'active':1>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${1>2?'complete':''}`}/><div className={`workflow-step ${1===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
           <header className="workflow-club-page-heading">
-            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>
-              <span aria-hidden="true">✳</span> STYLE WORKSHOP
+            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
+              <span aria-hidden="true">✳</span> MONOLITH WORKSHOP
             </button>
             <h1>CHOOSE YOUR CLUB SHOP</h1>
             <p>Open an existing club shop or create a new club preset to get started.</p>
@@ -4905,11 +4906,33 @@ function App() {
             </aside>
           </div>
         </main>
+      ) : workflowPage === 9 ? (
+        <main className="workflow-stage garment-stage monolith-page-preview">
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${2===1?'active':2>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${2>1?'complete':''}`}/><div className={`workflow-step ${2===2?'active':2>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${2>2?'complete':''}`}/><div className={`workflow-step ${2===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
+          <header className="workflow-page-heading workflow-garment-heading monolith-preview-heading"><div><span className="eyebrow">WORKFLOW 02 / GARMENT LIBRARY</span><h1>SELECT YOUR BASE GARMENTS</h1><p>Select the garments you want for this club.</p></div><span className="workflow-primary-button monolith-static-action">CUSTOMISE GARMENTS →</span></header>
+          <div className="workflow-garment-layout monolith-garment-layout">
+            <section className="workflow-card monolith-preview-card"><div className="workflow-card-heading"><div><span className="eyebrow">GARMENT LIBRARY</span><h2>Select Garments</h2></div><span className="workflow-count">{garments.length} in library</span></div>
+              <div className="monolith-static-toolbar"><span>Search garments...</span><span>+ Add New Garment</span></div>
+              <div className="workflow-garment-list">{garments.length?garments.map(g=>{const count=(activeShopVariantIds[g.id]||[]).filter(id=>g.variants?.some(v=>v.id===id&&v.image)).length;return <article className={`workflow-garment-card ${count?'in-shop':''} ${activeGarmentId===g.id?'focused':''}`} key={g.id}><span className="workflow-garment-icon">{garmentPreviewUrls[g.id]?<img src={garmentPreviewUrls[g.id]} alt=""/>:'◈'}</span><span><strong>{g.name}</strong><small>{g.variants?.length||0} colour options</small></span><span className="workflow-garment-count">{count?count+' colours selected':'Choose colours'}</span></article>}) : <div className="workflow-empty compact"><strong>Your garment library is empty</strong><span>Create your first garment above.</span></div>}</div>
+            </section>
+            <aside className="workflow-card monolith-preview-card monolith-garment-detail"><span className="eyebrow">CURRENT SELECTION</span><h2>{activeGarment?.name||'Garment details'}</h2><div className="monolith-garment-detail-visual">{activeGarmentId&&garmentPreviewUrls[activeGarmentId]?<img src={garmentPreviewUrls[activeGarmentId]} alt=""/>:'◈'}</div><strong className="eyebrow">AVAILABLE COLOURWAYS</strong>{(activeGarment?.variants||[]).slice(0,6).map(v=><div className="monolith-colourway-row" key={v.id}><span>{v.name}</span><small>{(activeShopVariantIds[activeGarment.id]||[]).includes(v.id)?'IN SHOP':'AVAILABLE'}</small></div>)}</aside>
+          </div><footer className="monolith-preview-page-footer">02 / GARMENT SELECTION <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </main>
+      ) : workflowPage === 10 ? (
+        <main className="workflow-stage monolith-page-preview">
+          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className={`workflow-step ${3===1?'active':3>1?'complete':''}`}><span>1</span><strong>Choose club</strong></div><div className={`workflow-step-line ${3>1?'complete':''}`}/><div className={`workflow-step ${3===2?'active':3>2?'complete':''}`}><span>2</span><strong>Choose garments</strong></div><div className={`workflow-step-line ${3>2?'complete':''}`}/><div className={`workflow-step ${3===3?'active':''}`}><span>3</span><strong>Review &amp; export</strong></div></div>
+          <header className="workflow-page-heading monolith-preview-heading"><div><span className="eyebrow">WORKFLOW 03 / DESIGN REVIEW</span><h1>REVIEW &amp; EXPORT</h1><p>Review garment artwork and prepare your club shop export.</p></div><div className="monolith-preview-heading-meta"><span>SHOP ITEMS</span><strong>{activeShopGarments.length}</strong></div></header>
+          <div className="monolith-review-layout">
+            <aside className="workflow-card monolith-preview-card"><span className="eyebrow">SHOP CONTENTS</span><h2>Selected Garments</h2>{activeShopGarments.map(g=><div className="monolith-review-garment-row" key={g.id}><span className="workflow-garment-icon">{garmentPreviewUrls[g.id]?<img src={garmentPreviewUrls[g.id]} alt=""/>:'◈'}</span><strong>{g.name}</strong></div>)}<div className="monolith-preview-footnote">CLUB <strong>{activeClub?.name||'NO CLUB SELECTED'}</strong></div></aside>
+            <section className="monolith-review-workspace"><div className="monolith-review-canvas-heading">GARMENT PREVIEW <span>{activeGarment?.name||'PRODUCT VIEW'}</span></div><div className="monolith-review-canvas">{activeGarmentId&&garmentPreviewUrls[activeGarmentId]?<img src={garmentPreviewUrls[activeGarmentId]} alt=""/>:<div className="monolith-review-placeholder"><span>◈</span><strong>PRODUCT PREVIEW</strong><small>Select a garment and colourway to see the finished artwork.</small></div>}</div><div className="monolith-review-canvas-footer">DESIGN CANVAS <span>1200 × 1200 PX</span></div></section>
+            <aside className="monolith-review-controls"><section className="workflow-card monolith-preview-card"><span className="eyebrow">DESIGN CONTROLS</span><h2>Artwork placement</h2>{['Club badge','Horizontal position','Vertical position','Layer size','Rotation'].map((v,i)=><div className="monolith-control-static-row" key={v}><span>{v}</span><strong>{['ACTIVE','600 PX','600 PX','150 PX','0°'][i]}</strong></div>)}</section><section className="workflow-card monolith-preview-card"><span className="eyebrow">DELIVERY</span><h2>Export shop</h2><div className="monolith-control-static-row">Format <strong>WEBP</strong></div><div className="monolith-control-static-row">Resolution <strong>1200 × 1200</strong></div><span className="workflow-primary-button monolith-static-action">EXPORT SHOP →</span></section></aside>
+          </div><footer className="monolith-preview-page-footer">03 / REVIEW &amp; EXPORT <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
           <header className="workflow-club-page-heading">
-            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>
-              <span aria-hidden="true">✳</span> STYLE WORKSHOP
+            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
+              <span aria-hidden="true">✳</span> MONOLITH WORKSHOP
             </button>
             <h1>CHOOSE YOUR CLUB SHOP</h1>
             <p>Open an existing club shop or create a new club preset to get started.</p>

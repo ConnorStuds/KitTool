@@ -246,3 +246,8 @@ No packaging implementation has started yet. Full checklist and release consider
 - Disable the background and button animations under `prefers-reduced-motion: reduce`. Keep the existing brand accent exactly `#b5cc46`; do not increase brightness or add glow elsewhere.
 
 - The Start-button shimmer is approved as a reusable action treatment and documented in the Style Workshop as MOTION-02: a narrow, soft sweep of about 4 seconds, repeating on a 10-second cycle with a quiet pause. Use sparingly on primary start actions and disable for `prefers-reduced-motion: reduce`.
+
+
+## 5. Styling Workshop — Monolith-only visual copies (2026-12-17)
+
+This supersedes the earlier temporary workshop page list. The workshop retains Page 7 Monolith and adds isolated read-only visual copies: Page 8 Page 1 (Choose Your Club Shop), Page 9 Page 2 (Select Your Base Garments), and Page 10 Page 3 (Review & Export). Current/default and Field Manual are removed from workshop navigation/rendering. Copies may display current club and garment data but do not invoke production actions or mutate IndexedDB. Three-stage bars are static specimens; global live workflow navigation is hidden in the workshop. New styles are scoped to workshop preview pages and reuse approved Monolith colors and surfaces. Do not change locked Monolith base styling or production pages without explicit user agreement.
