@@ -14,15 +14,25 @@
   --muted: #91a183;
   --line: #34432a;
   --field: #10180e;
+  /* Exact Page 1 Luminous bevel treatment — shared by both guide panels. */
   --surface:
-    linear-gradient(145deg, rgba(203,231,145,.095) 0%, rgba(129,160,83,.025) 25%, transparent 48%),
-    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89,127,54,.24), transparent 72%),
+    linear-gradient(
+      145deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 0% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
     linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
   --bevel:
-    inset 0 1px 0 rgba(237,247,214,.16),
-    inset 1px 0 0 rgba(201,225,151,.09),
-    inset 0 -1px 0 rgba(0,0,0,.44),
-    0 12px 30px rgba(0,0,0,.16);
+    inset 0 1px 0 rgba(237, 247, 214, 0.16),
+    inset 1px 0 0 rgba(201, 225, 151, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
+    0 12px 30px rgba(0, 0, 0, 0.16);
 }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 28px; background: #10150f; color: var(--text); font-family: Poppins, Arial, sans-serif; }
@@ -48,7 +58,52 @@ body { margin: 0; padding: 28px; background: #10150f; color: var(--text); font-f
 .btn-cancel { color: #d2dacb; background: rgba(5,8,5,.42); border: 1px solid #4a5543; }
 .btn-save { color: var(--lime); background: linear-gradient(145deg, rgba(35,48,20,.76), rgba(5,8,5,.96)); border: 1px solid var(--lime); box-shadow: inset 0 1px 0 rgba(237,247,214,.07); }
 .setup-layout { max-width: 1370px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); align-items: start; gap: clamp(20px, 2.2vw, 32px); }
-.panel { min-width: 0; border: 1px solid rgba(181,204,70,.32); border-radius: 10px; background: var(--surface); box-shadow: var(--bevel); }
+.panel {
+  min-width: 0;
+  border: 1px solid rgba(181, 204, 70, 0.32);
+  border-radius: 9px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 0% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 247, 214, 0.16),
+    inset 1px 0 0 rgba(201, 225, 151, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
+    0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* Prepared horizontal mirror modifier for the Page 1 New Club surface.
+   This class is intentionally not applied to the live app or guide panels yet. */
+.panel--mirrored {
+  background:
+    linear-gradient(
+      215deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 100% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 247, 214, 0.16),
+    inset -1px 0 0 rgba(201, 225, 151, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.44),
+    0 12px 30px rgba(0, 0, 0, 0.16);
+}
 .form-panel { padding: 24px; }
 .section { padding: 0 0 24px; }
 .section + .section { padding-top: 24px; border-top: 1px solid rgba(177,199,139,.16); }
@@ -115,6 +170,8 @@ body { margin: 0; padding: 28px; background: #10150f; color: var(--text); font-f
 .guide-item { padding: 12px; border: 1px solid rgba(161,181,132,.16); border-radius: 6px; background: rgba(3,7,3,.3); }
 .guide-item strong { display: block; margin-bottom: 5px; color: #e9eee2; font-size: 10px; font-weight: 500; }
 .guide-item span { color: #9eac92; font-size: 9px; line-height: 1.6; }
+.mirror-note { margin-top: 12px; }
+.mirror-note code { color: #d8e69a; font-size: 9px; }
 .footer-note { margin-top: 12px !important; color: #7f8d73 !important; }
 @media (max-width: 1050px) {
   .setup-layout { grid-template-columns: minmax(0,1fr) minmax(320px,.9fr); }
@@ -246,6 +303,7 @@ body { margin: 0; padding: 28px; background: #10150f; color: var(--text); font-f
       <div class="guide-item"><strong>03 · Live preview</strong><span>Keep the preview prominent on the right, with the generated artwork first, followed by sponsor and kit summaries.</span></div>
     </div>
     <p class="footer-note">Functional behaviour stays as it is today in the eventual implementation: badge upload and removal, multiple sponsor uploads with rename/removal, kit colour editing, adding/removing kits, live preview updates, Cancel and Save. The existing page background, app top bar and workflow bar are not part of this redesign.</p>
+    <div class="guide-item mirror-note"><strong>Optional: horizontal mirror for the Page 1 New Club panel</strong><span>The CSS modifier <code>.panel--mirrored</code> is prepared but deliberately unused. It swaps the diagonal gradient angles, moves the radial light from the top-left to the top-right, and reverses the inner side highlight. This mirrors the lighting treatment in CSS; it does not flip or transform the panel contents, and it has not been applied to the live app.</span></div>
   </section>
 </div>
 </body>
