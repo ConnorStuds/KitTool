@@ -7923,3 +7923,40 @@ small,
     ),
     linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
 }
+
+
+/* Monolith mock product imagery: flat dark image surfaces, with panel gradients kept separate. */
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-icon,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-colour-image,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-thumb {
+  background: #090b09;
+  background-image: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-icon img,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-colour-image img,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-thumb img {
+  background: transparent;
+  background-image: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-stage {
+  background: #090b09;
+  background-image: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-wrap,
+.studio-shell.page-style-guide-8 .monolith-live-copy .product-canvas,
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty {
+  background: #090b09;
+  background-image: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty,
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty-shop {
+  color: #e7e9e2;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty h3,
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty-shop h3 {
+  color: #e7e9e2;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty p,
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty-shop p {
+  color: #9a9f93;
+}
