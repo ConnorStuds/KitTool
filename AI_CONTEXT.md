@@ -362,3 +362,9 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The action uses the Monolith hero treatment: thin lime outline, dark angled gradient, restrained diagonal shimmer, and the existing 10-second shimmer loop. The loop is phase-shifted so the button appears during its first sweep when it mounts after club selection.
 - The two-line label is centred, with “Continue” intentionally larger than “to garments” so the lines read as a balanced lock-up; the arrow is kept separate.
 - The button's left edge aligns with the left edge of the New Club panel by matching the Page 1 content grid width, column proportions and gap. On narrow screens both use the single-column layout.
+
+
+### Page 1 action and initial selection follow-up (2026-12-17)
+- The live Page 1 “Continue to garments” Hero button is 70% of its previous column width, retaining its left alignment with the New Club panel.
+- The New Club panel's START action uses the same lime-outline, dark-gradient Hero treatment and MOTION-02 shimmer as Continue, while retaining its existing 41px minimum height and full panel width.
+- A fresh studio load no longer auto-selects the first saved club. Page 1 opens with no active club; selecting a club explicitly reveals Continue to garments. Existing saved clubs and all IndexedDB records remain untouched.
