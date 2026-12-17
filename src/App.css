@@ -7476,3 +7476,22 @@ small,
   .studio-shell.page-style-guide-8 .workflow-primary-button,
   .studio-shell.page-style-guide-8 .workflow-secondary-button { transition: none; }
 }
+
+
+/* Monolith Page 1 — restrained one-time entrance; isolated to the workshop preview. */
+@keyframes monolith-preview-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.studio-shell.page-style-guide-8 .page-one-monolith-preview > .workflow-club-page-heading {
+  animation: monolith-preview-enter 240ms ease-out both;
+}
+.studio-shell.page-style-guide-8 .page-one-monolith-preview > .workflow-club-content {
+  animation: monolith-preview-enter 280ms 35ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-shell.page-style-guide-8 .page-one-monolith-preview > .workflow-club-page-heading,
+  .studio-shell.page-style-guide-8 .page-one-monolith-preview > .workflow-club-content {
+    animation: none;
+  }
+}

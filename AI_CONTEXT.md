@@ -92,6 +92,7 @@ The Styling Workshop is a temporary, isolated design exploration, not an app-wid
 - Keep the brand accent exactly #b5cc46 for keylines, hierarchy, selected states and important actions. Canopy may use subdued forest/olive surface tones, but do not introduce a competing bright accent.
 - These are exploratory directions only. Do not apply any concept app-wide or remove the Current reference page without explicit agreement.
 - Respect reduced-motion preferences and preserve the white live-preview canvas.
+- The Page 1 · Monolith workshop preview uses a restrained, one-time 4px fade/settle entrance (240–280ms); it is scoped to that preview and disabled for reduced-motion preferences.
 
 Design references used for the earlier workshop exploration:
 - Apple Human Interface Guidelines, Materials: https://developer.apple.com/design/human-interface-guidelines/materials
