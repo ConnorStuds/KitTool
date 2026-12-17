@@ -2152,7 +2152,7 @@ function App() {
       window.removeEventListener('pagehide', flushWorkspaceOnExit);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [clubs, garments, layoutPresets]);
+  }, [clubs, garments, layoutPresets, knownGarmentColours]);
 
   // Keep the previous canvas visible until the latest composition is ready.
   useEffect(() => {
@@ -3084,10 +3084,6 @@ function App() {
       displayName
     );
     const swatchColors = getGarmentColourSwatch(correctedName, nextKnownColours);
-    if (!swatchColors) {
-      setStatus('Another part of this colour name is still unrecognised');
-      return;
-    }
 
     const updatedGarment = {
       ...targetGarment,
@@ -4022,7 +4018,7 @@ function App() {
       }
 
       const shouldReplace = window.confirm(
-        'Restore this backup? This will replace all clubs, garments and saved layout presets currently stored in this browser. Export a backup of the current library first if you need to keep it.'
+        'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
       );
       if (!shouldReplace) {
         setStatus('Restore cancelled — current project kept');
@@ -5744,7 +5740,7 @@ function App() {
                     type="text"
                     value={manualColourName}
                     onChange={(event) => setManualColourName(event.target.value)}
-                    placeholder="Enter the correct spelling"
+                    placeholder="Correct name (one word)"
                     autoComplete="off"
                   />
                 </label>
@@ -5979,6 +5975,9 @@ function App() {
                                     background: (() => {
                                       const swatch = shopVariantSwatches.get(variant.id)
                                         || getGarmentColourSwatch(variant.name, knownGarmentColours);
+                                      if (!swatch) {
+                                        return 'repeating-linear-gradient(135deg, #28291f 0, #28291f 4px, #39382a 4px, #39382a 8px)';
+                                      }
                                       return swatch.first === swatch.second
                                         ? swatch.first
                                         : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`;
