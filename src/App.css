@@ -9666,50 +9666,59 @@ small,
 }
 
 
-/* TEMP PAGE 1 LAYOUT DEBUG — REMOVE THIS ENTIRE BLOCK WHEN REVIEW IS COMPLETE.
-   Visual-only outlines: outline does not participate in box sizing or layout. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage {
-  outline: 3px solid #ff00ff;
-  outline-offset: -3px;
+
+
+
+/* Page 1: keep the title and Continue action together in the same 3:1 header row. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
+  width: 100%;
+  max-width: 1420px;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
+  align-items: center;
+  gap: clamp(36px, 4.2vw, 60px);
+  margin: 0 auto clamp(22px, 4vw, 52px);
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-page-heading {
-  outline: 2px dashed #ff00ff;
-  outline-offset: -2px;
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding-top: var(--club-title-space);
+  padding-bottom: var(--club-title-space);
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-page-one-actions {
-  outline: 2px solid #ff00ff;
-  outline-offset: -2px;
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-content {
-  outline: 2px dashed #ff00ff;
-  outline-offset: -2px;
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-continue {
+  width: 70%;
+  min-width: 0;
+  margin: 0;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
-  outline: 2px dotted #ff00ff;
-  outline-offset: -2px;
+
+@media (max-width: 760px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
+    padding: 0;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
+    justify-content: flex-start;
+  }
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
-  outline: 2px solid #ff00ff;
-  outline-offset: -2px;
-}
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-toolbar {
-  outline: 2px dashed #ff00ff;
-  outline-offset: -2px;
-}
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-scroll {
-  outline: 2px dotted #ff00ff;
-  outline-offset: -2px;
-}
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
-  outline: 2px dashed #ff00ff;
-  outline-offset: -2px;
-}
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
-  outline: 1px solid #ff00ff;
-  outline-offset: -1px;
-}
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel-compact {
-  outline: 2px solid #ff00ff;
-  outline-offset: -2px;
-}
-/* END TEMP PAGE 1 LAYOUT DEBUG */
