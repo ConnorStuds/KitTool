@@ -259,4 +259,6 @@ The mock-ups reuse the production JSX layout structure and current club/garment 
 
 All styling overrides are scoped to `.page-style-guide-8 .monolith-live-copy` / the workshop page wrapper and use the approved Monolith palette, including `#b5cc46`. Do not alter the production Page 1–3 layouts or the locked Monolith reference styling when refining these workshop copies.
 
+The user-approved product-image surface rule for the Monolith workflow mock-ups is locked: garment and colourway thumbnail image wells **and their immediate parent rows/cards** use a flat near-black `#090b09` surface with no gradient. This includes garment/colourway rows in the library and edit lists, plus the product-preview canvas. Do not let a Luminous panel gradient bleed into an image well or its thumbnail-row/card parent. Keep gradients on the larger surrounding panels: left-side panels highlight at the upper-left, while right-side panels mirror the highlight to the upper-right. This is a documented Monolith styling rule; do not extend it to production pages without a separate request.
+
 Page 11 remains a separate read-only Monolith visual copy of Page 4 / Club Preset Setup. It is not one of the three-stage workflow screens.
