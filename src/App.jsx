@@ -4846,6 +4846,98 @@ function App() {
             </div>
             <p className="style-guide-note"><strong>PRODUCT IMAGE RULE:</strong> Keep garment and colourway thumbnail image wells, their immediate parent rows/cards, and the product-preview canvas on a flat near-black <code>#090b09</code> surface with no gradient. This applies to the garment and colourway rows in the library and edit lists as well as the image holders themselves. Do not carry the panel gradient into either the image well or its thumbnail-row/card parent. Larger surrounding panels remain separate: left-side panels keep the Luminous highlight at upper-left; right-side panels mirror it to upper-right.</p>
           </section>
+          <section className="style-guide-section style-guide-control-section">
+            <div className="style-guide-section-heading">
+              <div><span className="eyebrow">03 / CONTROL LIBRARY</span><h2>Interactive elements</h2></div>
+              <p>Reference examples for the control families used by the workflow. Samples show representative normal, selected, focus and disabled states without triggering app actions.</p>
+            </div>
+            <div className="style-guide-panel-grid style-guide-control-grid">
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-01</span><h3>Text entry</h3><code>search · text · number</code></div>
+                <div className="style-guide-control-fields">
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">SEARCH / TEXT</span><input className="style-guide-control-input is-focused" type="search" value="Search club shops..." readOnly aria-label="Text field example"/></label>
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">PRECISE VALUE</span><input className="style-guide-control-input style-guide-control-number" type="number" value="1200" readOnly aria-label="Number field example"/></label>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Near-black fill, fine dark green-grey border, 2px corners, pale text, muted placeholder and a quiet focus border. Preserve each field's own dimensions.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-02</span><h3>Selection controls</h3><code>select · checkbox</code></div>
+                <div className="style-guide-control-fields">
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">EDITING LAYER</span><select className="style-guide-control-select" defaultValue="badge" aria-label="Select example"><option value="badge">Club badge</option><option value="sponsor">Sponsor logo</option></select></label>
+                  <label className="style-guide-control-check"><input type="checkbox" defaultChecked disabled/><span>Include in this shop</span></label>
+                  <label className="style-guide-control-check"><input type="checkbox" disabled/><span>Optional setting</span></label>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Use the same restrained palette and lime accent, but retain the correct native interaction and a clear checked/unchecked state.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-03</span><h3>Range and colour</h3><code>range · colour input</code></div>
+                <div className="style-guide-control-fields">
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">LAYER SIZE</span><input className="style-guide-control-range" type="range" min="30" max="350" defaultValue="210" aria-label="Range example"/></label>
+                  <label className="style-guide-control-colour"><span className="style-guide-field-label">KIT COLOUR</span><input type="color" defaultValue="#b5cc46" aria-label="Colour picker example"/><code>#B5CC46</code></label>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Sliders use a slim track and the brand lime for progress/thumb emphasis. Colour inputs show the actual colour clearly and remain distinct from text fields.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-04</span><h3>File upload</h3><code>upload-dropzone</code></div>
+                <label className="upload-dropzone style-guide-control-upload">
+                  <span className="upload-plus">+</span><strong>Upload garment colour</strong><small>PNG, JPG or WebP image</small>
+                  <input type="file" accept="image/*" disabled aria-label="Disabled upload example"/>
+                </label>
+                <p className="style-guide-note"><strong>Rule:</strong> A clear, spacious drop target with a fine dashed boundary, simple upload symbol and concise file guidance. Keep uploaded image previews on their separate flat surface.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-05</span><h3>Action buttons</h3><code>primary · secondary · Hero · utility · destructive</code></div>
+                <div className="style-guide-control-buttons">
+                  <button type="button" className="workflow-primary-button">Save changes</button>
+                  <button type="button" className="workflow-secondary-button">Cancel</button>
+                  <button type="button" className="style-guide-control-hero"><span>START</span></button>
+                  <button type="button" className="toolbar-button">Undo</button>
+                  <button type="button" className="style-guide-control-danger">×</button>
+                  <button type="button" className="workflow-primary-button" disabled>Unavailable</button>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Keep primary, secondary, Hero, utility and destructive actions distinct. Hover/press effects are subtle; the shimmer belongs only to Hero. Disabled actions must remain visibly unavailable.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-06</span><h3>Workflow navigation</h3><code>workflow-step · progress line</code></div>
+                <div className="style-guide-control-steps">
+                  <span className="workflow-step complete"><span>1</span><strong>Choose club</strong></span>
+                  <span className="workflow-step-line complete"/>
+                  <span className="workflow-step active"><span>2</span><strong>Garments</strong></span>
+                  <span className="workflow-step-line"/>
+                  <span className="workflow-step"><span>3</span><strong>Review</strong></span>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Completed and active steps use the lime accent; future steps stay muted. Keep step labels readable and the connecting line understated.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-07</span><h3>Counts and status</h3><code>count · selected · library health</code></div>
+                <div className="style-guide-control-status">
+                  <span className="workflow-count">6 in library</span>
+                  <span className="workflow-garment-count selected">3 selected</span>
+                  <span className="library-health-indicator library-health-ok"><i className="library-health-dot"/>READY</span>
+                  <span className="library-health-indicator library-health-working"><i className="library-health-dot"/>WORKING</span>
+                  <span className="library-health-indicator library-health-error"><i className="library-health-dot"/>ISSUE</span>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Small counts remain quiet and pill-shaped. Health states use green for ready, amber for working and red for an issue, always with a text label as well as colour.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-08</span><h3>Disclosure / accordion</h3><code>details · summary</code></div>
+                <details className="inspector-accordion style-guide-control-accordion" open>
+                  <summary><strong>POSITION &amp; SIZE</strong><span>⌄</span></summary>
+                  <div><p>Expandable settings and secondary controls sit within the parent panel without creating another full panel level.</p></div>
+                </details>
+                <p className="style-guide-note"><strong>Rule:</strong> Use a clear heading and quiet chevron. Open/closed state should be obvious without a heavy background or glow.</p>
+              </article>
+            </div>
+            <p className="style-guide-note"><strong>TEXT FIELD STANDARD:</strong> The Page 1 club-list search field is the reference for mock Pages 2 and 3: <code>#090b09</code> fill, <code>#30362c</code> border, <code>2px</code> corners, <code>#f0f1ec</code> text, <code>#777f70</code> placeholder and a restrained <code>#454c3e</code> focus border. Keep role-specific dimensions.</p>
+            <p className="style-guide-note"><strong>PANEL GEOMETRY &amp; EXCEPTIONS:</strong> Structural Monolith panels use square <code>2px</code> corners, a fine muted lime/green rim and subtle edge glow over the approved Luminous bevel. Right-side panels mirror the upper-left highlight to the upper-right. This does not apply to intentionally pill-shaped counters, circular avatars or flat near-black product image wells and canvas.</p>
+          </section>
           <section className="style-guide-section style-guide-motion-section">
             <div className="style-guide-section-heading">
               <div><span className="eyebrow">03 / MOTION SYSTEM</span><h2>Page entry</h2></div>
