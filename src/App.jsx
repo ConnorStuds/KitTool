@@ -1216,6 +1216,8 @@ function App() {
   const [rightOpen, setRightOpen] = useState(true);
   const [clubsSectionOpen, setClubsSectionOpen] = useState(true);
   const [garmentsSectionOpen, setGarmentsSectionOpen] = useState(true);
+  const [sponsorLogosAccordionOpen, setSponsorLogosAccordionOpen] = useState(false);
+  const [positionSizeAccordionOpen, setPositionSizeAccordionOpen] = useState(true);
 
   const [, setStatus] = useState('');
   const [libraryHealth, setLibraryHealth] = useState('working');
@@ -5494,8 +5496,7 @@ function App() {
                   <h3>CLUBS</h3>
                   <span className="count-pill">{clubs.length}</span>
                 </div>
-                {clubsSectionOpen ? (
-                  <div className="library-section-content">
+                <div className="library-section-content" id="shop-items-clubs-content" hidden={!clubsSectionOpen}>
 
                 <div className="create-row club-library-create">
                   <button
@@ -5550,12 +5551,18 @@ function App() {
                     <p className="empty-message compact">No clubs match that search.</p>
                   )}
                   </div>
-                  </div>
-                ) : null}
-                <button className="library-blind-button accordion-footer-toggle" onClick={() => setClubsSectionOpen((value) => !value)}>
-                  <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
-                </button>
+                </div>
               </section>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={clubsSectionOpen}
+                aria-controls="shop-items-clubs-content"
+                aria-label={clubsSectionOpen ? 'Collapse clubs section' : 'Expand clubs section'}
+                onClick={() => setClubsSectionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="sidebar-divider" />
 
@@ -5564,8 +5571,7 @@ function App() {
                   <h3>SHOP GARMENTS</h3>
                   <span className="count-pill">{activeShopGarments.length}</span>
                 </div>
-                {garmentsSectionOpen ? (
-                  <div className="library-section-content">
+                <div className="library-section-content" id="shop-items-garments-content" hidden={!garmentsSectionOpen}>
 
                 <div className="create-row">
                   <input
@@ -5684,11 +5690,17 @@ function App() {
                   </>
                 )}
                   </div>
-                ) : null}
-                <button className="library-blind-button accordion-footer-toggle" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                </section>
+                <button
+                  type="button"
+                  className="accordion-panel-toggle"
+                  aria-expanded={garmentsSectionOpen}
+                  aria-controls="shop-items-garments-content"
+                  aria-label={garmentsSectionOpen ? 'Collapse shop garments section' : 'Expand shop garments section'}
+                  onClick={() => setGarmentsSectionOpen((value) => !value)}
+                >
                   <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
-              </section>
             </div>
           )}
 
@@ -5924,10 +5936,7 @@ function App() {
             <div className="sidebar-content inspector-content">
               <div className="panel-section inspector-panel">
                 <h3 className="inspector-accordion-title">SPONSOR LOGOS</h3>
-                <details className="inspector-accordion">
-                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
-                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                  </summary>
+                <div className="inspector-accordion" id="sponsor-logos-content" hidden={!sponsorLogosAccordionOpen}>
                   <div className="inspector-accordion-content">
                 {!activeClub ? (
                   <p className="empty-message">
@@ -5978,15 +5987,22 @@ function App() {
                   </>
                 )}
                   </div>
-                </details>
+                </div>
               </div>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={sponsorLogosAccordionOpen}
+                aria-controls="sponsor-logos-content"
+                aria-label={sponsorLogosAccordionOpen ? 'Collapse sponsor logos' : 'Expand sponsor logos'}
+                onClick={() => setSponsorLogosAccordionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{sponsorLogosAccordionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="panel-section positioning-section inspector-panel">
                 <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
-                <details className="inspector-accordion" open>
-                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
-                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                  </summary>
+                <div className="inspector-accordion" id="position-size-content" hidden={!positionSizeAccordionOpen}>
                   <div className="inspector-accordion-content">
                 {!activeGarment ? (
                   <p className="empty-message">
@@ -6290,8 +6306,18 @@ function App() {
                   </>
                 )}
                   </div>
-                </details>
+                </div>
               </div>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={positionSizeAccordionOpen}
+                aria-controls="position-size-content"
+                aria-label={positionSizeAccordionOpen ? 'Collapse position and size' : 'Expand position and size'}
+                onClick={() => setPositionSizeAccordionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{positionSizeAccordionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="inspector-note">
                 <span>✥</span>
@@ -6786,8 +6812,7 @@ function App() {
                   <h3>CLUBS</h3>
                   <span className="count-pill">{clubs.length}</span>
                 </div>
-                {clubsSectionOpen ? (
-                  <div className="library-section-content">
+                <div className="library-section-content" id="shop-items-clubs-content" hidden={!clubsSectionOpen}>
 
                 <div className="create-row club-library-create">
                   <button
@@ -6842,12 +6867,18 @@ function App() {
                     <p className="empty-message compact">No clubs match that search.</p>
                   )}
                   </div>
-                  </div>
-                ) : null}
-                <button className="library-blind-button accordion-footer-toggle" onClick={() => setClubsSectionOpen((value) => !value)}>
-                  <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
-                </button>
+                </div>
               </section>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={clubsSectionOpen}
+                aria-controls="shop-items-clubs-content"
+                aria-label={clubsSectionOpen ? 'Collapse clubs section' : 'Expand clubs section'}
+                onClick={() => setClubsSectionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{clubsSectionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="sidebar-divider" />
 
@@ -6856,8 +6887,7 @@ function App() {
                   <h3>SHOP GARMENTS</h3>
                   <span className="count-pill">{activeShopGarments.length}</span>
                 </div>
-                {garmentsSectionOpen ? (
-                  <div className="library-section-content">
+                <div className="library-section-content" id="shop-items-garments-content" hidden={!garmentsSectionOpen}>
 
                 <div className="create-row">
                   <input
@@ -6976,11 +7006,17 @@ function App() {
                   </>
                 )}
                   </div>
-                ) : null}
-                <button className="library-blind-button accordion-footer-toggle" onClick={() => setGarmentsSectionOpen((value) => !value)}>
+                </section>
+                <button
+                  type="button"
+                  className="accordion-panel-toggle"
+                  aria-expanded={garmentsSectionOpen}
+                  aria-controls="shop-items-garments-content"
+                  aria-label={garmentsSectionOpen ? 'Collapse shop garments section' : 'Expand shop garments section'}
+                  onClick={() => setGarmentsSectionOpen((value) => !value)}
+                >
                   <span aria-hidden="true">{garmentsSectionOpen ? '⌃' : '⌄'}</span>
                 </button>
-              </section>
             </div>
           )}
 
@@ -7216,10 +7252,7 @@ function App() {
             <div className="sidebar-content inspector-content">
               <div className="panel-section inspector-panel">
                 <h3 className="inspector-accordion-title">SPONSOR LOGOS</h3>
-                <details className="inspector-accordion">
-                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
-                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                  </summary>
+                <div className="inspector-accordion" id="sponsor-logos-content" hidden={!sponsorLogosAccordionOpen}>
                   <div className="inspector-accordion-content">
                 {!activeClub ? (
                   <p className="empty-message">
@@ -7270,15 +7303,22 @@ function App() {
                   </>
                 )}
                   </div>
-                </details>
+                </div>
               </div>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={sponsorLogosAccordionOpen}
+                aria-controls="sponsor-logos-content"
+                aria-label={sponsorLogosAccordionOpen ? 'Collapse sponsor logos' : 'Expand sponsor logos'}
+                onClick={() => setSponsorLogosAccordionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{sponsorLogosAccordionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="panel-section positioning-section inspector-panel">
                 <h3 className="inspector-accordion-title">POSITION & SIZE</h3>
-                <details className="inspector-accordion" open>
-                  <summary className="library-blind-button accordion-footer-toggle inspector-accordion-toggle">
-                    <span className="accordion-chevron" aria-hidden="true">⌄</span>
-                  </summary>
+                <div className="inspector-accordion" id="position-size-content" hidden={!positionSizeAccordionOpen}>
                   <div className="inspector-accordion-content">
                 {!activeGarment ? (
                   <p className="empty-message">
@@ -7582,8 +7622,18 @@ function App() {
                   </>
                 )}
                   </div>
-                </details>
+                </div>
               </div>
+              <button
+                type="button"
+                className="accordion-panel-toggle"
+                aria-expanded={positionSizeAccordionOpen}
+                aria-controls="position-size-content"
+                aria-label={positionSizeAccordionOpen ? 'Collapse position and size' : 'Expand position and size'}
+                onClick={() => setPositionSizeAccordionOpen((value) => !value)}
+              >
+                <span aria-hidden="true">{positionSizeAccordionOpen ? '⌃' : '⌄'}</span>
+              </button>
 
               <div className="inspector-note">
                 <span>✥</span>
