@@ -9664,3 +9664,52 @@ small,
   align-self: start;
   margin: 0;
 }
+
+
+/* TEMP PAGE 1 LAYOUT DEBUG — REMOVE THIS ENTIRE BLOCK WHEN REVIEW IS COMPLETE.
+   Visual-only outlines: outline does not participate in box sizing or layout. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage {
+  outline: 3px solid #ff00ff;
+  outline-offset: -3px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-page-heading {
+  outline: 2px dashed #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-page-one-actions {
+  outline: 2px solid #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-content {
+  outline: 2px dashed #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
+  outline: 2px dotted #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
+  outline: 2px solid #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-toolbar {
+  outline: 2px dashed #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-scroll {
+  outline: 2px dotted #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
+  outline: 2px dashed #ff00ff;
+  outline-offset: -2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+  outline: 1px solid #ff00ff;
+  outline-offset: -1px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel-compact {
+  outline: 2px solid #ff00ff;
+  outline-offset: -2px;
+}
+/* END TEMP PAGE 1 LAYOUT DEBUG */
