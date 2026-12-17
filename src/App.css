@@ -8455,3 +8455,166 @@ small,
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Monolith Style Guide — toggle, top-bar menu and media surface specimens. */
+.studio-shell.page-style-guide-7 .style-guide-control-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle {
+  border-radius: 2px;
+  border-color: #454c3e;
+  background: #090b09;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle.enabled {
+  border-color: #b5cc46;
+  background: #11160d;
+  color: #b5cc46;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle strong {
+  color: #8e9d80;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle.enabled strong {
+  color: #b5cc46;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-menu-wrap {
+  position: relative;
+  min-height: 146px;
+  padding: 2px 0;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu {
+  position: relative;
+  width: max-content;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu > .project-actions-trigger {
+  border-radius: 2px;
+  border-color: #30362c;
+  background: #090b09;
+  color: #e7e9e2;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu[open] > .project-actions-trigger {
+  border-color: #b5cc46;
+  background: #11160d;
+  color: #b5cc46;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu > .project-actions-menu {
+  top: calc(100% + 5px);
+  right: auto;
+  left: 0;
+  min-width: 190px;
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #10120f;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .38);
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu .project-action-button {
+  justify-content: flex-start;
+  border-radius: 2px;
+  border-color: #30362c;
+  background: #090b09;
+  color: #dfe3d7;
+  font-size: 10px;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-project-menu .project-action-button:hover {
+  border-color: #b5cc46;
+  background: #151a0e;
+  color: #b5cc46;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-surfaces {
+  display: grid;
+  grid-template-columns: minmax(84px, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: 12px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-thumbnail,
+.studio-shell.page-style-guide-7 .style-guide-media-canvas {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 9px;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #090b09;
+  background-image: none;
+  color: #59634d;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-thumbnail {
+  width: 100%;
+  max-width: 112px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-canvas {
+  width: 100%;
+  max-width: 205px;
+  justify-self: center;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-thumbnail > span,
+.studio-shell.page-style-guide-7 .style-guide-media-canvas > span {
+  font-size: 34px;
+  line-height: 1;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-canvas > span {
+  font-size: 58px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-thumbnail small,
+.studio-shell.page-style-guide-7 .style-guide-media-canvas small {
+  color: #77816d;
+  font-size: 8px;
+  letter-spacing: .08em;
+  text-align: center;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 112px;
+  padding: 14px;
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #090b09;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-brand .workflow-club-avatar {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-brand-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-right: auto;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-brand-copy strong {
+  color: #e7e9e2;
+  font-size: 11px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-brand-copy small {
+  color: #92998a;
+  font-size: 9px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-swatches {
+  display: flex;
+  gap: 5px;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-swatches i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 2px;
+  background: #263b30;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-swatches i:nth-child(2) {
+  background: #b5cc46;
+}
+.studio-shell.page-style-guide-7 .style-guide-media-swatches i:nth-child(3) {
+  background: #ffffff;
+}
+@media (max-width: 700px) {
+  .studio-shell.page-style-guide-7 .style-guide-media-surfaces {
+    grid-template-columns: minmax(76px, .72fr) minmax(0, 1.28fr);
+  }
+}
