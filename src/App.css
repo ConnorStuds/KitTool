@@ -9359,3 +9359,62 @@ small,
     height: 73px;
   }
 }
+
+
+/* Live workflow refinements: white Page 2 heading, underline navigation, and restored Page 1 action. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-page-heading h1 {
+  color: #f2f3ef;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active {
+  border-color: transparent;
+  background: transparent;
+  color: #b5cc46;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active::after {
+  position: absolute;
+  right: 9px;
+  bottom: 1px;
+  left: 9px;
+  height: 2px;
+  background: #b5cc46;
+  content: "";
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active > span {
+  border-color: #b5cc46;
+  background: transparent;
+  color: #b5cc46;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading {
+  padding-bottom: 0;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 clamp(22px, 4vw, 52px);
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions .workflow-garment-continue {
+  min-width: 190px;
+}
+
+@media (max-width: 700px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+    justify-content: stretch;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions .workflow-garment-continue {
+    width: 100%;
+  }
+}
