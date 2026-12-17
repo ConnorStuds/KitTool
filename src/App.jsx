@@ -4855,7 +4855,13 @@ function App() {
         </main>
       ) : workflowPage === 8 ? (
         <>
-          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
+          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews">
+            <button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button>
+            <div className="workflow-step-line complete"/>
+            <button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button>
+            <div className="workflow-step-line complete"/>
+            <button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button>
+          </nav>
           <main className="workflow-stage club-stage monolith-live-copy" inert>
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
