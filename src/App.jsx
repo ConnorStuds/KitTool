@@ -4855,8 +4855,9 @@ function App() {
               <article className="style-guide-sample">
                 <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-01</span><h3>Text entry</h3><code>search · text · number</code></div>
                 <div className="style-guide-control-fields">
-                  <label className="style-guide-control-field"><span className="style-guide-field-label">SEARCH / TEXT</span><input className="style-guide-control-input is-focused" type="search" value="Search club shops..." readOnly aria-label="Text field example"/></label>
-                  <label className="style-guide-control-field"><span className="style-guide-field-label">PRECISE VALUE</span><input className="style-guide-control-input style-guide-control-number" type="number" value="1200" readOnly aria-label="Number field example"/></label>
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">SEARCH / TEXT</span><input className="workflow-club-search style-guide-control-input is-focused" type="search" value="Search club shops..." readOnly aria-label="Search field example"/></label>
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">CLUB NAME</span><input className="style-guide-control-input" type="text" value="Northside FC" readOnly aria-label="Text field example"/></label>
+                  <label className="style-guide-control-field"><span className="style-guide-field-label">PRECISE VALUE</span><input className="precision-number style-guide-control-input style-guide-control-number" type="number" value="1200" readOnly aria-label="Number field example"/></label>
                 </div>
                 <p className="style-guide-note"><strong>Rule:</strong> Near-black fill, fine dark green-grey border, 2px corners, pale text, muted placeholder and a quiet focus border. Preserve each field's own dimensions.</p>
               </article>
@@ -4906,9 +4907,9 @@ function App() {
                 <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-06</span><h3>Workflow navigation</h3><code>workflow-step · progress line</code></div>
                 <div className="style-guide-control-steps">
                   <span className="workflow-step complete"><span>1</span><strong>Choose club</strong></span>
-                  <span className="workflow-step-line complete"/>
+                  <div className="workflow-step-line complete"/>
                   <span className="workflow-step active"><span>2</span><strong>Garments</strong></span>
-                  <span className="workflow-step-line"/>
+                  <div className="workflow-step-line"/>
                   <span className="workflow-step"><span>3</span><strong>Review</strong></span>
                 </div>
                 <p className="style-guide-note"><strong>Rule:</strong> Completed and active steps use the lime accent; future steps stay muted. Keep step labels readable and the connecting line understated.</p>
