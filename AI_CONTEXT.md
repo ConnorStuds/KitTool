@@ -301,3 +301,34 @@ Monolith workshop interaction and club-list rules:
 
 
 Page 11 remains a separate read-only Monolith visual copy of Page 4 / Club Preset Setup. It is not one of the three-stage workflow screens.
+
+
+## 10. Live Monolith style rollout — reference map (2026-12-17)
+
+The live production workflow now uses the approved Styling Workshop references below. These are explicit source-of-truth mappings for future UI decisions; keep the reference labels and update this map when a reusable treatment is transferred or changed. All production selectors exclude `.page-style-guide-7` and `.page-style-guide-8`, so the guide and read-only mock-ups remain unchanged.
+
+- **Page 1 / Choose Your Club Shop**
+  - Club library panel → **PANEL-01 / Club Library Panel** (Luminous bevel, upper-left highlight).
+  - New Club panel → **PANEL-02 / Action / Create Panel** (same family, mirrored upper-right highlight).
+  - Edit and rename actions throughout production pages → **CONTROL-05, fourth specimen / utility button** (the Undo example).
+  - Delete/remove actions throughout production pages → **CONTROL-05, fifth specimen / destructive button**. Preserve each control's existing size and placement while using the destructive palette.
+
+- **Page 2 / Select Your Base Garments**
+  - Main garment library/content panel → **PANEL-03 / Standard Content Card**.
+  - Garment and colour rows, thumbnails and image wells → **PANEL-04 / Garment Row Card** plus **MEDIA-01** flat-image rule: near-black `#090b09`, no panel gradient.
+  - Manage Garment List → **PANEL-05 / Inline Management Panel**.
+  - Right-side garment detail/inspector → the Page 9 mock's mirrored upper-right Luminous panel treatment.
+  - Upload dropzones/cards and remaining panel/control treatments → copied from the matching Page 9 mock selectors. Keep image wells and their immediate rows flat.
+
+- **Page 3 / Review & Export**
+  - Full Export bar → the saved **Page 10 mock's `preview-export-panel`** treatment (Luminous panel finish).
+  - Zoom, Undo, Redo and Reset controls → the saved **Page 10 mock's utility-control treatment**, matching CONTROL-05's fourth specimen where applicable.
+  - Accordion/collapse buttons → existing locked CONTROL-08 treatment. Do not modify as part of this rollout.
+
+- **Page 4 / Club Preset Setup**
+  - Club details, Club artwork and Team colours form cards → **PANEL-06 / Setup Form Card** as the shared base.
+  - Live branding preview → **PANEL-07 / Live Preview Panel**; keep the preview canvas white.
+  - Upload boxes → saved Page 11 mock's `.club-setup-upload-card` surface treatment (dark `#0c0f0c`, `#30362c` border, 2px corners).
+  - Reference clarification: the Page 7 guide currently labels **PANEL-09** as **Empty State Panel**, not an upload-box specimen. The upload-box mapping above therefore uses the actual saved Page 11 upload-card mock rule rather than mislabelling PANEL-09.
+
+The temporary diagnostic magenta review outlines have been removed after the references were supplied. Keep workshop/mock pages intact until the user explicitly approves their cleanup. No IndexedDB, project data, or portable image-library behaviour is changed by this CSS rollout.
