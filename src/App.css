@@ -4025,34 +4025,37 @@ textarea:focus {
   border-radius: 0;
 }
 
-/* Let the Page 2 library use the full available desktop height. */
-@media (min-width: 1101px) and (min-height: 650px) {
+/* Page 2 desktop layout: keep the garment row within the stage and scroll contents inside each panel. */
+@media (min-width: 761px) {
   .garment-stage {
     display: flex;
     flex-direction: column;
-    overflow-y: hidden;
+    overflow: hidden;
   }
 
-  .garment-stage > .workflow-page-heading,
-  .garment-stage > .workflow-range-summary {
+  .garment-stage > .workflow-page-heading {
     flex: 0 0 auto;
+    margin-bottom: 16px;
   }
 
   .garment-stage > .workflow-garment-layout {
     flex: 1 1 0;
     min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
   }
 
-  .workflow-garment-library {
+  .garment-stage > .workflow-garment-layout > .workflow-card {
     display: flex;
     flex-direction: column;
-    min-height: 0;
     height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .workflow-garment-library > .workflow-card-heading,
-  .workflow-garment-library > .workflow-tools-row {
+  .workflow-garment-library > .workflow-tools-row,
+  .workflow-garment-library > .workflow-garment-list-editor {
     flex: 0 0 auto;
   }
 
@@ -4062,6 +4065,26 @@ textarea:focus {
     max-height: none;
     align-content: start;
     overflow-y: auto;
+  }
+
+  .workflow-garment-detail > .workflow-card-heading,
+  .workflow-garment-detail > .workflow-upload-dropzone,
+  .workflow-garment-detail > .workflow-variant-heading,
+  .workflow-garment-detail > .workflow-variant-list-editor {
+    flex: 0 0 auto;
+  }
+
+  .workflow-garment-detail > .workflow-variant-list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .workflow-garment-detail > .workflow-empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
   }
 }
 
@@ -4187,30 +4210,7 @@ textarea:focus {
   flex: 0 1 auto;
 }
 
-/* Page 2: remove summary row from the vertical layout and let the library fill its space. */
-@media (min-width: 1101px) and (min-height: 650px) {
-  .garment-stage {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
 
-  .garment-stage > .workflow-page-heading {
-    flex: 0 0 auto;
-    margin-bottom: 16px;
-  }
-
-  .garment-stage > .workflow-garment-layout {
-    min-height: 0;
-    flex: 1 1 0;
-  }
-
-  .workflow-garment-library > .workflow-garment-list {
-    min-height: 0;
-    max-height: none;
-    flex: 1 1 0;
-  }
-}
 
 .workflow-garment-focus {
   gap: 10px;
