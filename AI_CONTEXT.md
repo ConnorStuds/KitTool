@@ -368,3 +368,8 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The live Page 1 “Continue to garments” Hero button is 70% of its previous column width, retaining its left alignment with the New Club panel.
 - The New Club panel's START action uses the same lime-outline, dark-gradient Hero treatment and MOTION-02 shimmer as Continue, while retaining its existing 41px minimum height and full panel width.
 - A fresh studio load no longer auto-selects the first saved club. Page 1 opens with no active club; selecting a club explicitly reveals Continue to garments. Existing saved clubs and all IndexedDB records remain untouched.
+
+
+### Page 1 action-row layout correction (2026-12-17)
+- Keep the Page 1 action-row container in the layout at all times, reserving a consistent 58px row whether or not a club is selected. The title-to-Club-Library spacing therefore stays constant as Continue appears/disappears.
+- Match the action row's desktop grid columns to the Club Library/New Club panel grid. The 70%-width Continue button is right-aligned within the New Club column so it sits in line with that panel rather than drifting left.
