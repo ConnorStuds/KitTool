@@ -188,19 +188,18 @@ Planning requirements:
 
 No packaging implementation has started yet. Full checklist and release considerations: `docs/STANDALONE_RELEASE_PLAN.md`. This is a final-delivery workstream, not permission to start implementation immediately.
 
-## 9. Current priority and next-session guidance
+## 9. Development updater — current status and next-session guidance
 
-- Current active task: roll out a development-only GitHub updater so the local `main` checkout can safely fast-forward while ClubKit Studio is running.
-- Stage 1 is committed on `main`: `scripts/dev-updater.ps1` checks every 60 seconds, fetches `origin/main`, and only runs `git pull --ff-only` when the local branch is `main`, the working tree is clean, and no detected Git operation is in progress. It never resets, stashes, deletes project files, or accesses the portable image library.
-- The `npm run app` command starts the updater alongside Vite and Electron. Vite should hot-refresh renderer changes. The updater warns in the terminal if dependency files or Electron main/preload files change; automatic dependency installation and Electron restarts are not implemented yet.
-- Stage 1 has not yet been run or tested on the user's Windows machine. Do not claim it works until the user pulls the changes, starts the app, and confirms the test.
-- The existing backup `backup/pre-auto-updater-2026-12-17` is the pre-updater restore point. Never create, update, move, overwrite, or replace a backup branch without the user's explicit permission.
-- The user is also collecting QOL ideas; do not start unrelated work while rolling out the updater.
-- Keep future desktop Admin Catalogue requirements in `docs/ADMIN_CATALOGUE_PLAN.md`.
-- Keep website-only future ideas in `docs/WEBAPP_FUTURE_IDEAS.md`.
-- Keep portable-library implementation details in `docs/PORTABLE_CATALOGUE_SPEC.md`.
-- When the user is ready to implement, inspect the latest `main` source and current saved data structures before proposing migrations or editing code.
-- Update these documents when durable decisions or implementation status materially change. Keep them concise and current; do not append raw chat transcripts.
+- A development-only updater is active on `main` in `scripts/dev-updater.ps1`. It checks GitHub every 60 seconds, fetches `origin/main`, and only runs `git pull --ff-only origin main` when the local branch is `main`, the working tree is clean, and no detected Git operation is in progress. It never resets, stashes, deletes project files, or accesses the portable image library.
+- The app is launched on the user's Windows machine with `npm.cmd run app`. This starts Vite, Electron, and the updater together.
+- The user successfully ran the updater on Windows. Terminal output confirmed Git was found through the GitHub Desktop bundled installation and that the check completed with `Already up to date.`.
+- Renderer React/CSS changes should hot-refresh through Vite after the updater pulls them. Changes to Electron main/preload files require restarting Electron. Changes to dependency manifests require manual `npm install` and an app restart; the updater warns about these cases and does not perform them automatically.
+- The user asked about GitHub-triggered/push-notification updates, but decided to leave the current 60-second polling setup as it is for now. Do not implement a notification service, webhook listener, or other push mechanism unless the user asks.
+- A Styling Workshop heading CSS test was committed to `main` as `575b25d51e3b890f46ed3d331de9135c0e6a3098`: the existing “STYLING WORKSHOP” heading has a rainbow gradient. The user was asked to allow up to 60 seconds for the updater and Vite HMR; confirmation that it appeared locally is still pending.
+- The updater uses ordinary Git fetch/pull rather than GitHub's REST API for its periodic checks. Do not promise unlimited traffic: GitHub fair-use/abuse protections, connectivity, and transfer size still apply.
+- The existing backup `backup/pre-auto-updater-2026-12-17` is the pre-updater restore point. Never create, update, move, overwrite, or replace a backup branch without the user's explicit permission for that specific action.
+- The user is also collecting QOL ideas; do not start unrelated work. Keep future desktop Admin Catalogue requirements in `docs/ADMIN_CATALOGUE_PLAN.md`, website-only ideas in `docs/WEBAPP_FUTURE_IDEAS.md`, and portable-library implementation details in `docs/PORTABLE_CATALOGUE_SPEC.md`.
+- Inspect the latest `main` source and current saved data structures before future code changes. Update this document when durable decisions or implementation status materially change; keep it concise and do not append raw chat transcripts.
 
 
 ## Temporary styling workshop
