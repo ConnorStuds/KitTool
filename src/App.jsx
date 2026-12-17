@@ -4931,11 +4931,18 @@ function App() {
 
               <article className="style-guide-sample">
                 <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-08</span><h3>Disclosure / accordion</h3><code>details · summary</code></div>
-                <details className="inspector-accordion style-guide-control-accordion" open>
-                  <summary><strong>POSITION &amp; SIZE</strong><span>⌄</span></summary>
-                  <div><p>Expandable settings and secondary controls sit within the parent panel without creating another full panel level.</p></div>
-                </details>
-                <p className="style-guide-note"><strong>Rule:</strong> Use a clear heading and quiet chevron. Open/closed state should be obvious without a heavy background or glow.</p>
+                <div className="style-guide-control-accordion-wrap">
+                  <section className="panel-section inspector-panel style-guide-control-accordion-panel">
+                    <h3 className="inspector-accordion-title">POSITION &amp; SIZE</h3>
+                    <div className="inspector-accordion-content">
+                      <p>Expandable settings and secondary controls sit within the parent panel without creating another full panel level.</p>
+                    </div>
+                  </section>
+                  <button type="button" className="accordion-panel-toggle" aria-expanded={true}>
+                    <span aria-hidden="true">⌃</span>
+                  </button>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Keep the trigger outside and directly below its panel. Use a square flat-dark button, lime arrow and restrained hover/press feedback. Open/closed state must remain clear.</p>
               </article>
               <article className="style-guide-sample">
                 <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-09</span><h3>On / off toggle</h3><code>badge-warp-toggle</code></div>
