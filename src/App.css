@@ -9765,3 +9765,35 @@ small,
     overflow-y: auto;
   }
 }
+
+
+/* Page 2 desktop layout: vertically centre the title/copy group without shifting it horizontally,
+   and keep both garment panels inside the available row width. */
+@media (min-width: 761px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading {
+    align-items: center;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > div:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout {
+    width: 100%;
+    max-width: 1420px;
+    min-width: 0;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
