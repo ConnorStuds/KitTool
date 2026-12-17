@@ -9850,3 +9850,208 @@ small,
     display: none;
   }
 }
+
+
+/* Page 2: compact review prompt for uploaded colour names the palette does not recognise. */
+.workflow-unknown-colour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4, 6, 4, .76);
+  backdrop-filter: blur(4px);
+}
+
+.workflow-unknown-colour-dialog {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 19px;
+  border: 1px solid #444b3d;
+  border-radius: 3px;
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .075), transparent 42%),
+    linear-gradient(155deg, #151c12 0%, #0b100a 100%);
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .62);
+}
+
+.workflow-unknown-colour-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.workflow-unknown-colour-heading > span,
+.workflow-unknown-colour-name > span,
+.workflow-unknown-colour-picker > span {
+  color: #9ba78c;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.workflow-unknown-colour-heading > strong {
+  color: #f0f2e9;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.workflow-unknown-colour-dialog > p {
+  margin: 0;
+  color: #b3bcaa;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.workflow-unknown-colour-preview {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #30382d;
+  background: rgba(5, 8, 5, .56);
+}
+
+.workflow-unknown-colour-thumb {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #444b3d;
+  background: #090b09;
+  color: #89987c;
+}
+
+.workflow-unknown-colour-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.workflow-unknown-colour-preview > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workflow-unknown-colour-preview strong {
+  overflow-wrap: anywhere;
+  color: #e8ece1;
+  font-size: 10px;
+}
+
+.workflow-unknown-colour-preview small {
+  color: #89957f;
+  font-size: 8px;
+}
+
+.workflow-unknown-colour-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-unknown-colour-name input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #444b3d;
+  border-radius: 2px;
+  outline: none;
+  background: #090b09;
+  color: #eef1e8;
+  font-size: 11px;
+}
+
+.workflow-unknown-colour-name input:focus {
+  border-color: #b5cc46;
+}
+
+.workflow-unknown-colour-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workflow-unknown-colour-picker input[type="color"] {
+  width: 48px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #444b3d;
+  border-radius: 2px;
+  background: #090b09;
+  cursor: pointer;
+}
+
+.workflow-unknown-colour-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.workflow-unknown-colour-actions button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font: 700 9px/1 Poppins, sans-serif;
+  cursor: pointer;
+}
+
+.workflow-unknown-colour-delete {
+  border: 1px solid #444b3d;
+  background: #10150e;
+  color: #d0d6c9;
+}
+
+.workflow-unknown-colour-delete:hover {
+  border-color: #8b6058;
+  color: #f0c1b6;
+}
+
+.workflow-unknown-colour-add {
+  border: 1px solid #b5cc46;
+  background: #20291a;
+  color: #e1e9c1;
+}
+
+.workflow-unknown-colour-add:hover:not(:disabled) {
+  background: #2b3820;
+  color: #ffffff;
+}
+
+.workflow-unknown-colour-add:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.workflow-garment-detail .workflow-colour-swatch.is-unknown {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #b5a36b;
+  background: repeating-linear-gradient(
+    135deg,
+    #28291f 0,
+    #28291f 4px,
+    #39382a 4px,
+    #39382a 8px
+  );
+  color: #e4d39b;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
