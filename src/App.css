@@ -7960,3 +7960,16 @@ small,
 .studio-shell.page-style-guide-8 .monolith-live-copy .canvas-empty-shop p {
   color: #9a9f93;
 }
+
+
+/* Monolith mock product image containers: keep thumbnail cards flat like the image wells. */
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card.focused,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card.in-shop,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row.selected,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-item,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-edit-item {
+  background: #090b09 !important;
+  background-image: none !important;
+}
