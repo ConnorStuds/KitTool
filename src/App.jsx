@@ -1981,6 +1981,25 @@ function App() {
           }
         }
 
+        const savedUnrecognisedColours = upgradedGarments.flatMap((garment) =>
+          (garment.variants || []).flatMap((variant) =>
+            getUnrecognisedGarmentColourWords(variant.name, storedGarmentColours).map(({ word, index }) => ({
+              garmentId: garment.id,
+              variantId: variant.id,
+              variantName: variant.name,
+              unknownWord: word,
+              wordIndex: index,
+              previewColor: variant.previewColor,
+            }))
+          )
+        );
+        setUnrecognisedColourQueue(savedUnrecognisedColours);
+        if (savedUnrecognisedColours.length) {
+          const firstPending = savedUnrecognisedColours[0];
+          setActiveGarmentId(firstPending.garmentId);
+          setActiveVariantId(firstPending.variantId);
+        }
+
         setStatus('Your studio is ready');
       } catch (error) {
         console.error(error);
