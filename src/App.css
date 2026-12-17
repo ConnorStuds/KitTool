@@ -7845,3 +7845,22 @@ small,
 .studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step:hover{border-color:#7e9139;background:#171c12;color:#d6e78a;}
 .studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step:focus-visible{outline:2px solid #b5cc46;outline-offset:3px;}
 .studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step[aria-current="step"]{border-color:#b5cc46;background:#0d100b;color:#b5cc46;}
+
+
+/* Monolith guide: match the Page 1 Club Library and New Club panel fills. */
+.studio-shell.page-style-guide-7 .workflow-club-list-panel.style-guide-live-panel,
+.studio-shell.page-style-guide-7 .workflow-create-panel-compact.style-guide-live-panel {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 0% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
