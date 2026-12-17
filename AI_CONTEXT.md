@@ -24,19 +24,22 @@ Confirmed project concepts include:
 
 Treat this as a concise handover, not a substitute for inspecting the current source. Verify exact behaviour and call sites before making code changes.
 
-## 2. Source of truth and collaboration workflow
+## 2. Source of truth, backup, and collaboration workflow
 
-**GitHub `main` is the shared source of truth.** The user works locally in VS Code and GitHub Desktop, pulls updates, and runs/tests the app.
+**GitHub `main` is the active development and test branch.** The user works locally in VS Code and GitHub Desktop, with ClubKit Studio normally left running during development.
 
-Expected workflow:
-1. Inspect the current `main` branch and relevant files before editing.
-2. Make requested code/documentation changes directly in GitHub, normally on `main`.
-3. Keep changes small and focused; work on one task at a time.
-4. Commit with a clear message and report the commit and files changed.
-5. The user pulls and tests locally, then shares results.
-6. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
+**Mandatory backup-first rule:**
+1. Before starting a new implementation task or experiment, inspect the current `main` branch and relevant files.
+2. Create or update a dated `backup/<description>-YYYY-MM-DD` branch pointing to the exact current `main` commit. This preserves the complete known-good project state before changes begin. Do not overwrite older dated backup branches; retain them as historical restore points.
+3. Only after confirming the backup points to the current pre-change `main` commit, make the agreed changes on `main`.
+4. Treat `main` as the test branch for the work. Keep changes small and focused; work on one task at a time.
+5. Commit with a clear message and report the commit, files changed, backup branch, and what the user needs to do locally.
+6. The user pulls and tests locally, ideally with ClubKit Studio left open when the task concerns live development updates, then shares results.
+7. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
 
-Do not default to giving the user manual code-edit instructions. Do not inspect backup branches unless the user asks or something has gone wrong. Do not bundle speculative improvements or future planning into an implementation task.
+Never force-pull, reset, or overwrite the user's local uncommitted work. If local changes or a Git conflict prevent a safe update, stop and explain what needs attention. Protect IndexedDB/local app data and the separate `D:\\KitStudioLib` image library. Do not let development-updater work touch either.
+
+Do not default to giving the user manual code-edit instructions. Do not bundle speculative improvements or future planning into an implementation task.
 
 ## 3. User workflow and preferences
 
