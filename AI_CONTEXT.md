@@ -349,3 +349,9 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - Remove the selected-club checkmark; selected state remains communicated by the card styling.
 - Keep the delete control on each card, vertically centre it, inset it 8px from the right edge, and increase it from 17px to 22px with the CSS-drawn X.
 - Scope these refinements to the live Page 1 Club Library, leaving Page 8 workshop mock-ups untouched.
+
+
+### Live workflow polish — Page 1 and Page 2 (2026-12-17)
+- Page 2's “SELECT YOUR BASE GARMENTS” heading is explicitly white in the live workflow.
+- The live 1–2–3 workflow navigation uses a lime underline for the active stage instead of a filled/bordered active button. Number markers remain visible; completed stages retain their completion treatment. Styling Workshop/mock-up navigation is excluded.
+- Page 1's “Continue to garments” action is restored as a standalone action row between the page heading and the club panels, right-aligned on wider screens and full-width on small screens. It remains disabled until a club is selected and uses the established primary garment action styling.
