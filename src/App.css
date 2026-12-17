@@ -7709,3 +7709,18 @@ small,
 @media(max-width:1000px){.monolith-review-layout{grid-template-columns:1fr 1.5fr}.monolith-review-controls{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.monolith-garment-layout,.monolith-review-layout{grid-template-columns:1fr}.monolith-review-controls{grid-column:auto;grid-template-columns:1fr}.monolith-preview-page-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.studio-shell.page-style-guide-8 .monolith-page-preview *{animation:none!important;transition:none!important}}
+
+
+/* Monolith visual copy of the dedicated club setup screen. */
+.studio-shell.page-style-guide-8 .monolith-setup-preview{background:#080a08;color:#f0f1ec}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-header h1{color:#f2f3ef;font-weight:600;letter-spacing:-.045em}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-header p{color:#9a9f93}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-card{border:1px solid #30362c;border-radius:2px;background:#10120f;box-shadow:none}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-card h2,.studio-shell.page-style-guide-8 .monolith-setup-preview .club-brand-preview-heading h2{color:#f0f1ec}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-card-heading>span{border-radius:2px;background:#b5cc46;color:#080a07}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-field strong{display:block;padding:12px;border:1px solid #30362c;background:#090b09;color:#f0f1ec;font-size:12px}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-upload-card,.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-kit-card{border:1px solid #30362c;border-radius:2px;background:#0c0f0c;box-shadow:none}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-kit-colours strong{display:flex;align-items:center;gap:8px;color:#cbd0c3;font-size:10px}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-kit-colours i{width:16px;height:16px;border:1px solid #59634d;display:inline-block}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-brand-preview-panel{border:1px solid #30362c;border-radius:2px;background:#10120f;box-shadow:none}
+.studio-shell.page-style-guide-8 .monolith-setup-preview .club-brand-preview-hero{background:#fff}

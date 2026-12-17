@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 10 ? 'page-style-guide page-style-guide-8' : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 11 ? 'page-style-guide page-style-guide-8' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4662,7 +4662,8 @@ function App() {
 <button type="button" className={`style-guide-variant-button ${workflowPage===8?'active':''}`} onClick={()=>setWorkflowPage(8)}>02 <span>Page 1</span></button>
 <button type="button" className={`style-guide-variant-button ${workflowPage===9?'active':''}`} onClick={()=>setWorkflowPage(9)}>03 <span>Page 2</span></button>
 <button type="button" className={`style-guide-variant-button ${workflowPage===10?'active':''}`} onClick={()=>setWorkflowPage(10)}>04 <span>Page 3</span></button>
-</nav>
+<button type="button" className={`style-guide-variant-button ${workflowPage===11?'active':''}`} onClick={()=>setWorkflowPage(11)}>05 <span>Page 4</span></button>
+              </nav>
               <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
                 ← Back to Page 1
               </button>
@@ -4927,6 +4928,22 @@ function App() {
             <section className="monolith-review-workspace"><div className="monolith-review-canvas-heading">GARMENT PREVIEW <span>{activeGarment?.name||'PRODUCT VIEW'}</span></div><div className="monolith-review-canvas">{activeGarmentId&&garmentPreviewUrls[activeGarmentId]?<img src={garmentPreviewUrls[activeGarmentId]} alt=""/>:<div className="monolith-review-placeholder"><span>◈</span><strong>PRODUCT PREVIEW</strong><small>Select a garment and colourway to see the finished artwork.</small></div>}</div><div className="monolith-review-canvas-footer">DESIGN CANVAS <span>1200 × 1200 PX</span></div></section>
             <aside className="monolith-review-controls"><section className="workflow-card monolith-preview-card"><span className="eyebrow">DESIGN CONTROLS</span><h2>Artwork placement</h2>{['Club badge','Horizontal position','Vertical position','Layer size','Rotation'].map((v,i)=><div className="monolith-control-static-row" key={v}><span>{v}</span><strong>{['ACTIVE','600 PX','600 PX','150 PX','0°'][i]}</strong></div>)}</section><section className="workflow-card monolith-preview-card"><span className="eyebrow">DELIVERY</span><h2>Export shop</h2><div className="monolith-control-static-row">Format <strong>WEBP</strong></div><div className="monolith-control-static-row">Resolution <strong>1200 × 1200</strong></div><span className="workflow-primary-button monolith-static-action">EXPORT SHOP →</span></section></aside>
           </div><footer className="monolith-preview-page-footer">03 / REVIEW &amp; EXPORT <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
+        </main>
+      ) : workflowPage === 11 ? (
+        <main className="club-setup-stage monolith-page-preview monolith-setup-preview">
+          <header className="club-setup-header">
+            <div><span className="eyebrow">WORKFLOW / CLUB PRESET</span><h1>NEW CLUB SETUP</h1><p>Set up the club identity, artwork, sponsors and kit colours.</p></div>
+            <div className="club-setup-header-actions"><span className="workflow-secondary-button monolith-static-action">CANCEL</span><span className="workflow-primary-button monolith-static-action">SAVE CLUB</span></div>
+          </header>
+          <div className="club-setup-grid">
+            <div className="club-setup-form-list">
+              <section className="club-setup-card monolith-preview-card"><div className="club-setup-card-heading"><span>01</span><div><h2>Club details</h2><p>Give this club preset a name.</p></div></div><div className="club-setup-field"><span>CLUB NAME</span><strong>{clubDraft?.name||activeClub?.name||'Northside FC'}</strong></div></section>
+              <section className="club-setup-card monolith-preview-card"><div className="club-setup-card-heading"><span>02</span><div><h2>Club artwork</h2><p>Add the club badge and sponsor logos.</p></div></div><div className="club-setup-upload-grid"><div className="club-setup-upload-card">{(clubDraft?.badge||activeClub?.badge)?<img className="club-setup-badge-preview" src={clubDraft?.badge||activeClub?.badge} alt=""/>:<span className="club-setup-upload-placeholder">◇ Club badge</span>}<span className="club-setup-upload-caption"><strong>UPLOAD BADGE</strong><small>Club crest or logo</small></span></div></div><div className="club-setup-sponsors-heading"><div><h3>Sponsor logos</h3><p>{(clubDraft?.sponsors||activeClub?.sponsors||[]).length} sponsors added</p></div><span className="workflow-secondary-button">+ ADD SPONSORS</span></div><div className="club-setup-sponsor-list">{(clubDraft?.sponsors||activeClub?.sponsors||[]).map(sp=><div className="club-setup-sponsor-row" key={sp.id}><img src={sp.image} alt=""/><strong>{sp.name}</strong></div>)}{!(clubDraft?.sponsors||activeClub?.sponsors||[]).length&&<p className="club-setup-empty">No sponsors added yet. You can add as many as you need.</p>}</div></section>
+              <section className="club-setup-card monolith-preview-card"><div className="club-setup-card-heading"><span>03</span><div><h2>Team colours</h2><p>Start with one kit. Add Away, Third or any extra kits when needed.</p></div></div><div className="club-setup-kit-list">{(clubDraft?.kitColours||activeClub?.kitColours||[{id:'preview-kit',name:'Home',primary:'#263b30',secondary:'#ffffff'}]).map((kit,index)=><article className="club-setup-kit-card" key={kit.id}><div className="club-setup-kit-heading"><span className="club-setup-kit-number">{index+1}</span><strong>{kit.name||`Kit ${index+1}`}</strong></div><div className="club-setup-kit-colours"><div><span>PRIMARY COLOUR</span><strong><i style={{background:kit.primary||'#263b30'}}/>{(kit.primary||'#263b30').toUpperCase()}</strong></div><div><span>SECONDARY COLOUR</span><strong><i style={{background:kit.secondary||'#ffffff'}}/>{(kit.secondary||'#ffffff').toUpperCase()}</strong></div></div></article>)}</div><span className="workflow-secondary-button monolith-static-action">+ ADD ANOTHER KIT</span></section>
+            </div>
+            <aside className="club-brand-preview-panel monolith-preview-card"><div className="club-brand-preview-heading"><h2>Club branding</h2><span className="eyebrow club-brand-preview-label">LIVE PREVIEW</span></div><div className="club-brand-preview-hero club-brand-preview-generated style-guide-preview-placeholder"><span>PREVIEW CANVAS</span></div><div className="club-brand-preview-section-heading"><h3>Team colours</h3><span>{(clubDraft?.kitColours||activeClub?.kitColours||[]).length} kits</span></div></aside>
+          </div>
+          <footer className="monolith-preview-page-footer">PAGE 4 / CLUB PRESET SETUP <span>VISUAL WORKSHOP COPY · LIVE DATA UNCHANGED</span></footer>
         </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">

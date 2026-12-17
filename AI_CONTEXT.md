@@ -251,3 +251,6 @@ No packaging implementation has started yet. Full checklist and release consider
 ## 5. Styling Workshop — Monolith-only visual copies (2026-12-17)
 
 This supersedes the earlier temporary workshop page list. The workshop retains Page 7 Monolith and adds isolated read-only visual copies: Page 8 Page 1 (Choose Your Club Shop), Page 9 Page 2 (Select Your Base Garments), and Page 10 Page 3 (Review & Export). Current/default and Field Manual are removed from workshop navigation/rendering. Copies may display current club and garment data but do not invoke production actions or mutate IndexedDB. Three-stage bars are static specimens; global live workflow navigation is hidden in the workshop. New styles are scoped to workshop preview pages and reuse approved Monolith colors and surfaces. Do not change locked Monolith base styling or production pages without explicit user agreement.
+
+
+The Styling Workshop also includes Page 11, a read-only Monolith visual copy of the dedicated Page 4 / Club Preset Setup screen. This setup screen is separate from the three-stage workflow, so its preview does not display the 1–2–3 progress bar.
