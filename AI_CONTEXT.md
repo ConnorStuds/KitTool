@@ -238,7 +238,9 @@ No packaging implementation has started yet. Full checklist and release consider
 
 ### Page 1 · Monolith ambient motion comparison (workshop only)
 
-- The standalone Page 1 Monolith preview includes a vertical split-background comparison: a very slow, low-contrast scrolling line/grid pattern on the left and a soft, slowly shifting forest/lime ambient glow on the right.
+- The standalone Page 1 Monolith preview combines a very subtle, slowly shifting forest/lime ambient glow with a fine, low-contrast scrolling dot pattern layered above it. The effects keep the original restrained intensity.
 - The preview's START control has a restrained shimmer sweep lasting approximately 4 seconds in a 10-second animation cycle, leaving a quiet pause between passes.
 - All comparison effects are scoped to `.page-one-ambient-comparison` / `.page-style-guide-8`; production Page 1 is unchanged.
 - Disable the background and button animations under `prefers-reduced-motion: reduce`. Keep the existing brand accent exactly `#b5cc46`; do not increase brightness or add glow elsewhere.
+
+- The Start-button shimmer is approved as a reusable action treatment and documented in the Style Workshop as MOTION-02: a narrow, soft sweep of about 4 seconds, repeating on a 10-second cycle with a quiet pause. Use sparingly on primary start actions and disable for `prefers-reduced-motion: reduce`.

@@ -4838,6 +4838,14 @@ function App() {
               </div>
             </article>
             <p className="style-guide-note"><strong>Standard:</strong> ease-out, one-time entrance; heading first, content just behind. No bounce, glow or looping. Disable the animation when <code>prefers-reduced-motion: reduce</code> is active.</p>
+            <div className="style-guide-shimmer-reference">
+              <div>
+                <span className="style-guide-token">MOTION-02 · ACTION SHIMMER</span>
+                <p>One narrow highlight sweeps across the action in about 4 seconds, then rests before repeating on a 10-second cycle.</p>
+              </div>
+              <button type="button" className="style-guide-shimmer-demo"><span>START</span></button>
+            </div>
+            <p className="style-guide-note"><strong>Standard:</strong> use sparingly on a primary start action. Keep the highlight soft, preserve the button's normal contrast, and disable it for reduced-motion preferences.</p>
           </section>
           <footer className="style-guide-footer">
             <strong>WORKING RULE</strong>
