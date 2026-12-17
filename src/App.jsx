@@ -3086,7 +3086,7 @@ function App() {
     const swatchColors = getGarmentColourSwatch(correctedName, nextKnownColours);
 
     const updatedGarment = {
-      ...targetGarment,
+      ...(activeGarment?.id === targetGarment.id ? activeGarment : targetGarment),
       variants: targetGarment.variants.map((variant) => (
         variant.id === pending.variantId
           ? { ...variant, name: correctedName, swatchColors }
