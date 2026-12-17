@@ -9743,6 +9743,10 @@ small,
     align-items: stretch;
   }
 
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel-compact {
+    align-self: start;
+  }
+
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
     display: flex;
     flex-direction: column;
