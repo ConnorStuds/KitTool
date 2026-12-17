@@ -190,8 +190,12 @@ No packaging implementation has started yet. Full checklist and release consider
 
 ## 9. Current priority and next-session guidance
 
-- No new coding task is currently authorised.
-- User is using the app and collecting QOL ideas.
+- Current active task: roll out a development-only GitHub updater so the local `main` checkout can safely fast-forward while ClubKit Studio is running.
+- Stage 1 is committed on `main`: `scripts/dev-updater.ps1` checks every 60 seconds, fetches `origin/main`, and only runs `git pull --ff-only` when the local branch is `main`, the working tree is clean, and no detected Git operation is in progress. It never resets, stashes, deletes project files, or accesses the portable image library.
+- The `npm run app` command starts the updater alongside Vite and Electron. Vite should hot-refresh renderer changes. The updater warns in the terminal if dependency files or Electron main/preload files change; automatic dependency installation and Electron restarts are not implemented yet.
+- Stage 1 has not yet been run or tested on the user's Windows machine. Do not claim it works until the user pulls the changes, starts the app, and confirms the test.
+- The existing backup `backup/pre-auto-updater-2026-12-17` is the pre-updater restore point. Never create, update, move, overwrite, or replace a backup branch without the user's explicit permission.
+- The user is also collecting QOL ideas; do not start unrelated work while rolling out the updater.
 - Keep future desktop Admin Catalogue requirements in `docs/ADMIN_CATALOGUE_PLAN.md`.
 - Keep website-only future ideas in `docs/WEBAPP_FUTURE_IDEAS.md`.
 - Keep portable-library implementation details in `docs/PORTABLE_CATALOGUE_SPEC.md`.
