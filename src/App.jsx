@@ -4744,7 +4744,62 @@ function App() {
               </button>
             </aside>
           </div>
-        </main>
+        
+          <section className="workflow-surface-showcase" aria-labelledby="workflow-surface-showcase-title">
+            <header className="workflow-surface-showcase-heading">
+              <span>DESIGN EXPLORATIONS</span>
+              <h2 id="workflow-surface-showcase-title">PANEL BACKGROUND OPTIONS</h2>
+              <p>Four alternative finishes. The panels above are unchanged.</p>
+            </header>
+
+            <div className="workflow-surface-options">
+              <article className="workflow-surface-option workflow-surface-option-forest">
+                <div className="workflow-surface-option-meta"><span>OPTION 01</span><span>Deep forest glass</span></div>
+                <h3>Deep forest glass</h3>
+                <p>A richer evergreen wash with a soft diagonal light falloff and quiet edge.</p>
+                <div className="workflow-surface-option-sample">
+                  <span className="workflow-surface-sample-badge">C</span>
+                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
+                  <span className="workflow-surface-sample-check">✓</span>
+                </div>
+              </article>
+
+              <article className="workflow-surface-option workflow-surface-option-satin">
+                <div className="workflow-surface-option-meta"><span>OPTION 02</span><span>Satin evergreen</span></div>
+                <h3>Satin evergreen</h3>
+                <p>A smoother, more solid green-black surface with a restrained top highlight.</p>
+                <div className="workflow-surface-option-sample">
+                  <span className="workflow-surface-sample-badge">C</span>
+                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
+                  <span className="workflow-surface-sample-check">✓</span>
+                </div>
+              </article>
+
+              <article className="workflow-surface-option workflow-surface-option-graphite">
+                <div className="workflow-surface-option-meta"><span>OPTION 03</span><span>Smoked graphite</span></div>
+                <h3>Smoked graphite</h3>
+                <p>A more neutral charcoal-green tone, relying on surface contrast rather than glow.</p>
+                <div className="workflow-surface-option-sample">
+                  <span className="workflow-surface-sample-badge">C</span>
+                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
+                  <span className="workflow-surface-sample-check">✓</span>
+                </div>
+              </article>
+
+              <article className="workflow-surface-option workflow-surface-option-edge">
+                <div className="workflow-surface-option-meta"><span>OPTION 04</span><span>Soft edge glow</span></div>
+                <h3>Soft edge glow</h3>
+                <p>A deep near-black base with a subtle olive glow around the upper edge.</p>
+                <div className="workflow-surface-option-sample">
+                  <span className="workflow-surface-sample-badge">C</span>
+                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
+                  <span className="workflow-surface-sample-check">✓</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+</main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
           <div className="workflow-page-heading workflow-garment-heading">
