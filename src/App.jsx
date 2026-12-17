@@ -4972,7 +4972,7 @@ function App() {
               <p>Create a new club preset to add it to your club shops.</p>
               <button
                 type="button"
-                className="workflow-secondary-button workflow-create-launch"
+                className="workflow-secondary-button workflow-create-launch monolith-button-hero"
                 onClick={() => openClubSetup()}
               >
                 <span className="workflow-create-launch-label">START</span>
