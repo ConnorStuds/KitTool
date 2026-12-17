@@ -7724,3 +7724,66 @@ small,
 .studio-shell.page-style-guide-8 .monolith-setup-preview .club-setup-kit-colours i{width:16px;height:16px;border:1px solid #59634d;display:inline-block}
 .studio-shell.page-style-guide-8 .monolith-setup-preview .club-brand-preview-panel{border:1px solid #30362c;border-radius:2px;background:#10120f;box-shadow:none}
 .studio-shell.page-style-guide-8 .monolith-setup-preview .club-brand-preview-hero{background:#fff}
+
+/* Full live-workflow layout copies inside the Monolith workshop. */
+.studio-shell.page-style-guide-8 .monolith-live-copy { color: #e7e9e2; }
+.studio-shell.page-style-guide-8 .workflow-stage.monolith-live-copy,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy { background: #080a08; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-page-heading h1,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-page-heading h1,
+.studio-shell.page-style-guide-8 .monolith-live-copy .preview-heading h1 { color: #f2f3ef; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-page-heading p,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-page-heading p { color: #9a9f93; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-list-panel,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-create-panel,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar,
+.studio-shell.page-style-guide-8 .monolith-live-copy .panel-section,
+.studio-shell.page-style-guide-8 .monolith-live-copy .preview-export-panel,
+.studio-shell.page-style-guide-8 .monolith-live-copy .inspector-panel {
+  background: #10120f; border-color: #30362c; box-shadow: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-card-heading,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-heading,
+.studio-shell.page-style-guide-8 .monolith-live-copy .preview-heading { border-color: #30362c; }
+.studio-shell.page-style-guide-8 .monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]),
+.studio-shell.page-style-guide-8 .monolith-live-copy select,
+.studio-shell.page-style-guide-8 .monolith-live-copy textarea {
+  color: #e7e9e2; background: #090b09; border-color: #343a30;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy input::placeholder,
+.studio-shell.page-style-guide-8 .monolith-live-copy textarea::placeholder { color: #777e70; }
+.studio-shell.page-style-guide-8 .monolith-live-copy button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-secondary-button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-primary-button { border-radius: 2px; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-primary-button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .export-primary {
+  color: #080a07; background: #b5cc46; border-color: #b5cc46;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-secondary-button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .toolbar-button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-list-button {
+  color: #c5cbb9; background: #151813; border-color: #3a4033;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-step.active,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-step.complete { border-color: #b5cc46; color: #b5cc46; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-selected-mark,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-count.selected { color: #b5cc46; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-stage { background: #090b09; border-color: #30362c; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .canvas-wrap { border-color: #30362c; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-title-wrap h2,
+.studio-shell.page-style-guide-8 .monolith-live-copy .preview-export-title { color: #e7e9e2; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .eyebrow,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-count { color: #a8b28e; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row,
+.studio-shell.page-style-guide-8 .monolith-live-copy .sponsor-row,
+.studio-shell.page-style-guide-8 .monolith-live-copy .layout-preset-item {
+  border-color: #30362c; background: #0d100c;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card.focused,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card.in-shop,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row.selected { border-color: #b5cc46; }
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-empty,
+.studio-shell.page-style-guide-8 .monolith-live-copy .empty-message { color: #9a9f93; }
+.studio-shell.page-style-guide-8 .monolith-live-copy button:disabled { opacity: .48; }
