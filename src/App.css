@@ -7611,7 +7611,7 @@ small,
 
 
 /* MOTION-02 — reusable, restrained 4s shimmer in a 10s cycle. */
-.studio-shell.page-style-guide-5 .style-guide-shimmer-reference {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-reference {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7620,16 +7620,16 @@ small,
   border: 1px solid #30362c;
   background: #0b0e0b;
 }
-.studio-shell.page-style-guide-5 .style-guide-shimmer-reference > div {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-reference > div {
   display: grid;
   gap: 8px;
 }
-.studio-shell.page-style-guide-5 .style-guide-shimmer-reference p {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-reference p {
   margin: 0;
   color: #a5aa9d;
   font: 12px/1.6 Poppins, sans-serif;
 }
-.studio-shell.page-style-guide-5 .style-guide-shimmer-demo {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-demo {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
@@ -7647,7 +7647,7 @@ small,
   font: 600 12px/1 Poppins, sans-serif;
   letter-spacing: .1em;
 }
-.studio-shell.page-style-guide-5 .style-guide-shimmer-demo::after {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-demo::after {
   position: absolute;
   inset: -35% auto -35% -65%;
   width: 42%;
@@ -7657,18 +7657,18 @@ small,
   transform: skewX(-18deg);
   animation: monolith-start-shimmer 10s ease-in-out infinite;
 }
-.studio-shell.page-style-guide-5 .style-guide-shimmer-demo span {
+.studio-shell.page-style-guide-7 .style-guide-shimmer-demo span {
   position: relative;
   z-index: 1;
 }
 @media (max-width: 600px) {
-  .studio-shell.page-style-guide-5 .style-guide-shimmer-reference {
+  .studio-shell.page-style-guide-7 .style-guide-shimmer-reference {
     align-items: flex-start;
     flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-shell.page-style-guide-5 .style-guide-shimmer-demo::after {
+  .studio-shell.page-style-guide-7 .style-guide-shimmer-demo::after {
     animation: none;
   }
 }
