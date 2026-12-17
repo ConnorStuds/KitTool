@@ -9,7 +9,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "app": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\""
+    "app": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\" \"powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-updater.ps1\""
   },
   "dependencies": {
     "electron": "^40.0.0",
