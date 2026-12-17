@@ -391,4 +391,4 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The Hero button's size and right-side position remain unchanged. Showing/hiding it must not shift the title, heading, or garment panel.
 
 
-- Page 2 Hero button follow-up: shift the visible button 10px to the right with a transform, leaving the reserved action slot and all surrounding layout dimensions unchanged.
+- Page 2 Hero button follow-up: shift the visible button 10px to the left with a transform, leaving the reserved action slot and all surrounding layout dimensions unchanged. This leftward adjustment supersedes the earlier rightward nudge.
