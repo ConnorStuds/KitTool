@@ -1314,6 +1314,22 @@ function App() {
   }, [pendingUnrecognisedColour?.variantId, pendingUnrecognisedColour?.wordIndex]);
 
   useEffect(() => {
+    if (workflowPage !== 2 || !pendingUnrecognisedColour) return;
+    if (activeGarmentId !== pendingUnrecognisedColour.garmentId) {
+      setActiveGarmentId(pendingUnrecognisedColour.garmentId);
+    }
+    if (activeVariantId !== pendingUnrecognisedColour.variantId) {
+      setActiveVariantId(pendingUnrecognisedColour.variantId);
+    }
+  }, [
+    workflowPage,
+    pendingUnrecognisedColour?.garmentId,
+    pendingUnrecognisedColour?.variantId,
+    activeGarmentId,
+    activeVariantId,
+  ]);
+
+  useEffect(() => {
     if (!window.clubKitDesktop?.isDesktop) return undefined;
     let cancelled = false;
 
@@ -4094,14 +4110,26 @@ function App() {
       setGarments(restoredGarments);
       setLayoutPresets(restoredPresets);
       setKnownGarmentColours(restoredGarmentColours);
-      setUnrecognisedColourQueue([]);
+      const restoredUnrecognisedColours = restoredGarments.flatMap((garment) =>
+        (garment.variants || []).flatMap((variant) =>
+          getUnrecognisedGarmentColourWords(variant.name, restoredGarmentColours).map(({ word, index }) => ({
+            garmentId: garment.id,
+            variantId: variant.id,
+            variantName: variant.name,
+            unknownWord: word,
+            wordIndex: index,
+            previewColor: variant.previewColor,
+          }))
+        )
+      );
+      setUnrecognisedColourQueue(restoredUnrecognisedColours);
       setWorkflowPage(1);
 
       const firstClub = restoredClubs[0];
       const firstGarment = restoredGarments[0];
       setActiveClubId(firstClub?.id || '');
-      setActiveGarmentId(firstGarment?.id || '');
-      setActiveVariantId(firstGarment?.variants?.[0]?.id || '');
+      setActiveGarmentId(restoredUnrecognisedColours[0]?.garmentId || firstGarment?.id || '');
+      setActiveVariantId(restoredUnrecognisedColours[0]?.variantId || firstGarment?.variants?.[0]?.id || '');
       setPlacementTarget('badge');
       setWarpEditMode(false);
 
