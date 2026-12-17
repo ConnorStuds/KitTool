@@ -407,3 +407,13 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - Treat the Page 1 heading and supporting sentence as one visual group, with equal top and bottom padding from the existing Page 1 spacing token. The stage's top padding is carried by the heading container; individual title/subtitle vertical offsets are removed.
 - The Continue action stays in a permanently reserved 58px row below the heading. The row has a fixed height (not just a minimum height), so rendering the button cannot increase its dimensions or move the title or Club Library content.
 - Keep the existing action alignment and button styling. This applies to the live Page 1 only; Styling Workshop examples and other workflow pages are unaffected.
+
+
+## Temporary Page 1 layout debug outlines (2026-12-17)
+
+**Temporary — remove after the user finishes the layout review.** All diagnostic rules are grouped at the very end of `src/App.css` between the comments `TEMP PAGE 1 LAYOUT DEBUG — REMOVE THIS ENTIRE BLOCK` and `END TEMP PAGE 1 LAYOUT DEBUG`.
+
+- Bright magenta (`#ff00ff`) outlines expose the live Page 1 stage, title group, reserved action row, two-column Club Library/New Club content grid, left list area and panel, toolbar, scroll viewport, club-card grid, individual club cards, and right New Club panel.
+- The rules are scoped away from the Styling Workshop pages.
+- This is visual-only instrumentation: it uses CSS `outline` / `outline-offset` only. No margins, padding, dimensions, display, positioning, grid/flex settings, DOM, state, or application data are changed.
+- To remove the diagnostics, delete the single marked temporary block at the end of `src/App.css`; also remove this documentation section. Do not remove unrelated Page 1 layout rules.
