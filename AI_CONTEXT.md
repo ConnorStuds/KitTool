@@ -81,7 +81,22 @@ Do not make additional visual changes simply because these rules are documented.
 - This is the exact panel around the `clubBrandPreviewRef` canvas in `src/App.jsx`. Avoid changing unrelated preview panels or stale selectors.
 - Latest focused commits: `bc6b3b3` (white preview background), `ac390cf` (heading layout/status removal), `ed03e1d` (label size). User confirmed the latest result is correct.
 
-## 4. Technology and persistence cautions
+## 4. Temporary Styling Workshop concept pages
+
+The Styling Workshop is a temporary, isolated design exploration, not an app-wide theme rollout. Page 5 remains the current reference. Pages 6 and 7 reuse the same specimen content and switch only scoped visual treatments:
+- Page 6: Emerald Glass — layered translucent dark surfaces, restrained emerald light, soft entrance motion.
+- Page 7: Obsidian Pulse — sharper near-black panels, fine illuminated edges, restrained hover response.
+- The workshop selector switches between Current, Emerald Glass and Obsidian Pulse. All concept CSS is scoped to `.page-style-guide-6` / `.page-style-guide-7`; do not let it affect production pages.
+- Green is the hero accent; keep body copy high-contrast and use green for primary hierarchy and focus, not every line of text. The white live-preview canvas remains white.
+- Glass is used as a limited surface treatment, not a blanket blur. Keep opaque/darker fallbacks for reduced transparency and respect reduced-motion preferences.
+- These are exploratory directions pending user selection. Do not apply either concept app-wide or remove the original reference page without explicit agreement.
+
+Design references used for the exploration:
+- Apple Human Interface Guidelines, Materials: https://developer.apple.com/design/human-interface-guidelines/materials
+- W3C WCAG 2.2, contrast minimum: https://www.w3.org/TR/WCAG22/#contrast-minimum
+- MDN, color contrast: https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast
+
+## 5. Technology and persistence cautions
 
 - React hooks are used in the app.
 - Vite is used for the renderer.

@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 5 ? 'page-style-guide' : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage >= 5 && workflowPage <= 7 ? `page-style-guide page-style-guide-${workflowPage}` : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4648,17 +4648,24 @@ function App() {
             </div>
           )}
         </main>
-      ) : workflowPage === 5 ? (
-        <main className="workflow-stage style-guide-stage">
+      ) : workflowPage >= 5 && workflowPage <= 7 ? (
+        <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
           <header className="style-guide-heading">
             <div>
-              <span className="eyebrow">TEMPORARY DESIGN WORKSPACE</span>
-              <h1>STYLING WORKSHOP</h1>
-              <p>A live reference of the interface styles currently in use. Each sample is named so we can agree the system before applying it app-wide.</p>
+              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / EMERALD GLASS' : 'CONCEPT 03 / OBSIDIAN PULSE'}</span>
+              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'EMERALD GLASS' : 'OBSIDIAN PULSE'}</h1>
+              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A layered, translucent studio language with soft emerald illumination and a calm sense of depth.' : 'A sharper, more technical direction: near-black surfaces, precise green light lines and restrained motion.'}</p>
             </div>
-            <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
-              ← Back to Page 1
-            </button>
+            <div className="style-guide-heading-actions">
+              <nav className="style-guide-variant-switcher" aria-label="Workshop design concepts">
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 5 ? 'active' : ''}`} aria-pressed={workflowPage === 5} onClick={() => setWorkflowPage(5)}>01 <span>Current</span></button>
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 6 ? 'active' : ''}`} aria-pressed={workflowPage === 6} onClick={() => setWorkflowPage(6)}>02 <span>Emerald Glass</span></button>
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 7 ? 'active' : ''}`} aria-pressed={workflowPage === 7} onClick={() => setWorkflowPage(7)}>03 <span>Obsidian Pulse</span></button>
+              </nav>
+              <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
+                ← Back to Page 1
+              </button>
+            </div>
           </header>
 
           {/* Typography inventory: these are the existing CSS text treatments, not separate saved user presets. */}
