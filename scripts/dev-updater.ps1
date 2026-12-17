@@ -7,9 +7,52 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $Branch = 'main'
 $Remote = 'origin'
 $CheckIntervalSeconds = 60
+$script:GitExecutable = $null
+
+function Resolve-GitExecutable {
+    # Prefer Git on PATH, then check common standalone Git and GitHub Desktop locations.
+    $command = Get-Command git.exe -ErrorAction SilentlyContinue
+    if ($command -and $command.Source -and (Test-Path $command.Source)) {
+        return $command.Source
+    }
+
+    $candidates = @()
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Git\cmd\git.exe')
+        $candidates += (Join-Path $env:ProgramFiles 'Git\bin\git.exe')
+    }
+    if (${env:ProgramFiles(x86)}) {
+        $candidates += (Join-Path ${env:ProgramFiles(x86)} 'Git\cmd\git.exe')
+        $candidates += (Join-Path ${env:ProgramFiles(x86)} 'Git\bin\git.exe')
+    }
+    if ($env:LOCALAPPDATA) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe')
+        $desktopRoot = Join-Path $env:LOCALAPPDATA 'GitHubDesktop'
+        if (Test-Path $desktopRoot) {
+            $desktopApps = Get-ChildItem -Path $desktopRoot -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
+                Sort-Object LastWriteTime -Descending
+            foreach ($app in $desktopApps) {
+                $candidates += (Join-Path $app.FullName 'resources\app\git\cmd\git.exe')
+                $candidates += (Join-Path $app.FullName 'resources\app\git\mingw64\bin\git.exe')
+            }
+        }
+    }
+
+    foreach ($candidate in $candidates) {
+        if ($candidate -and (Test-Path $candidate -PathType Leaf)) {
+            return $candidate
+        }
+    }
+
+    throw 'Git was not found on PATH or in the usual Git for Windows/GitHub Desktop install locations. Install Git for Windows or add its cmd folder to PATH.'
+}
 
 function Invoke-Git([string[]]$Arguments) {
-    $output = & git -C $ProjectRoot @Arguments 2>&1
+    if (-not $script:GitExecutable) {
+        $script:GitExecutable = Resolve-GitExecutable
+        Write-Host "Using Git: $script:GitExecutable"
+    }
+    $output = & $script:GitExecutable -C $ProjectRoot @Arguments 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "git $($Arguments -join ' ') failed: $($output | Out-String)"
     }
