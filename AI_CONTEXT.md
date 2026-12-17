@@ -193,3 +193,12 @@ No packaging implementation has started yet. Full checklist and release consider
 - Keep portable-library implementation details in `docs/PORTABLE_CATALOGUE_SPEC.md`.
 - When the user is ready to implement, inspect the latest `main` source and current saved data structures before proposing migrations or editing code.
 - Update these documents when durable decisions or implementation status materially change. Keep them concise and current; do not append raw chat transcripts.
+
+
+## Temporary styling workshop
+
+- A temporary in-app Styling Workshop is available from the top-left of Page 1. It is a visual reference page, not a permanent workflow stage.
+- The workshop names the existing panel families and shows representative examples using their current classes. It excludes the Design page's editor panels.
+- Typography samples document existing CSS text treatments. There are currently no separate persisted/user-managed text preset records; do not imply otherwise.
+- Use the reference names (PANEL-01 onward and TYPE-01 onward) when discussing styling decisions.
+- Agree styles on the workshop page before applying them across the app. Keep rollout and CSS cleanup separate: remove selectors only after confirming they are unused and the relevant screens have been checked.

@@ -6812,3 +6812,334 @@ small,
     inset 0 -1px 0 rgba(0, 0, 0, 0.44),
     0 12px 30px rgba(0, 0, 0, 0.16);
 }
+
+
+/* Temporary Styling Workshop — scoped specimens; remove the page and this block when the style system is finalised. */
+.studio-shell.page-style-guide .workflow-steps { display: none; }
+.style-guide-stage {
+  overflow-y: auto;
+  padding-top: 30px;
+}
+.style-guide-heading,
+.style-guide-section,
+.style-guide-footer {
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto 28px;
+}
+.style-guide-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.style-guide-heading h1 {
+  margin: 7px 0 8px;
+  color: #f4f5f6;
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+.style-guide-heading p,
+.style-guide-section-heading > p {
+  max-width: 720px;
+  margin: 0;
+  color: #91a183;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 1.7;
+}
+.style-guide-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 7px 11px;
+  border: 1px solid #59634a;
+  border-radius: 5px;
+  background: #151f12;
+  color: #b5cc46;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.style-guide-launch:hover {
+  border-color: #b5cc46;
+  background: #222b1c;
+}
+.style-guide-section {
+  padding-top: 22px;
+  border-top: 1px solid #293426;
+}
+.style-guide-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 16px;
+}
+.style-guide-section-heading h2 {
+  margin: 5px 0 0;
+  color: #eef1f3;
+  font-size: 19px;
+  font-weight: 700;
+}
+.style-guide-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.style-guide-type-sample {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid #33392e;
+  border-radius: 7px;
+  background: #121b10;
+}
+.style-guide-token {
+  display: block;
+  margin-bottom: 10px;
+  color: #a6b896;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+.style-guide-type-sample > p {
+  margin: 9px 0 0;
+  color: #829075;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.style-guide-wordmark {
+  color: #b5cc46;
+  font-family: "Bitcount Grid Double Variable", monospace;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+.style-guide-page-title {
+  color: #f4f5f6;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+.style-guide-panel-title {
+  color: #eef0f2;
+  font-size: 15px;
+  font-weight: 850;
+}
+.style-guide-section-title {
+  color: #eef1f3;
+  font-size: 16px;
+  font-weight: 850;
+}
+.style-guide-eyebrow {
+  color: #b5cc46;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.style-guide-body {
+  color: #dce1e6;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.style-guide-helper {
+  color: #8e9d80;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.style-guide-field-label {
+  color: #a6b896;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+.style-guide-code {
+  display: inline-block;
+  padding: 7px 9px;
+  border: 1px solid #3c4336;
+  border-radius: 4px;
+  background: #10180e;
+  color: #c4d38d;
+  font-size: 11px;
+}
+.style-guide-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.style-guide-sample {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #2d3828;
+  border-radius: 8px;
+  background: rgba(10, 16, 9, 0.55);
+}
+.style-guide-sample-meta {
+  margin-bottom: 12px;
+}
+.style-guide-sample-meta h3 {
+  margin: 0 0 4px;
+  color: #eef1f3;
+  font-size: 13px;
+  font-weight: 800;
+}
+.style-guide-sample-meta code {
+  color: #829075;
+  font-size: 9px;
+}
+.style-guide-live-panel {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.style-guide-live-panel.workflow-club-list-panel {
+  min-height: 0;
+  padding: 12px;
+}
+.style-guide-live-panel .workflow-club-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+.style-guide-live-panel .workflow-club-card {
+  min-width: 0;
+}
+.style-guide-live-panel .workflow-club-select {
+  min-height: 70px;
+  gap: 8px;
+  padding: 8px;
+}
+.style-guide-live-panel .workflow-club-avatar {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  font-size: 14px;
+}
+.style-guide-live-panel .workflow-club-copy strong {
+  font-size: 10px;
+}
+.style-guide-live-panel .workflow-club-copy small {
+  font-size: 8px;
+}
+.style-guide-live-panel.workflow-create-panel {
+  min-height: 110px;
+  padding: 14px;
+}
+.style-guide-live-panel.workflow-card {
+  padding: 15px;
+}
+.style-guide-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 10px;
+  color: #dce1e6;
+  font-size: 10px;
+}
+.style-guide-inline-row > strong { flex: 1; }
+.style-guide-check {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #b5cc46;
+  color: #141e11;
+  font-weight: 900;
+}
+.style-guide-live-panel.workflow-garment-card {
+  margin: 0;
+}
+.style-guide-live-panel.workflow-garment-edit-panel {
+  margin-top: 0;
+}
+.style-guide-live-panel.club-setup-card {
+  padding: 16px;
+}
+.style-guide-live-panel.club-brand-preview-panel {
+  position: relative;
+  top: auto;
+  padding: 14px;
+}
+.style-guide-live-panel .style-guide-preview-placeholder {
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #68705d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.style-guide-live-panel .club-brand-preview-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.style-guide-live-panel .club-brand-preview-section-heading h3 {
+  margin: 0;
+  color: #eef1f3;
+  font-size: 11px;
+}
+.style-guide-live-panel .club-brand-preview-section-heading span {
+  color: #8e9d80;
+  font-size: 9px;
+}
+.style-guide-dialog-sample {
+  width: 100%;
+  max-height: none;
+  box-shadow: 0 12px 28px rgba(0,0,0,.25);
+}
+.style-guide-dialog-sample .library-log-list {
+  padding: 10px 14px;
+}
+.style-guide-close {
+  color: #dce1e6;
+  font-size: 20px;
+}
+.style-guide-empty-sample {
+  max-width: none;
+  min-height: 110px;
+  margin: 0;
+}
+.style-guide-note {
+  margin: 11px 1px 0;
+  color: #91a183;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.style-guide-note strong {
+  color: #b5cc46;
+}
+.style-guide-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 15px 17px;
+  border: 1px solid #3e4538;
+  border-radius: 7px;
+  background: #151f12;
+}
+.style-guide-footer strong {
+  flex: 0 0 auto;
+  color: #b5cc46;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.style-guide-footer span {
+  color: #a6b896;
+  font-size: 10px;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .style-guide-type-grid,
+  .style-guide-panel-grid { grid-template-columns: minmax(0, 1fr); }
+  .style-guide-heading,
+  .style-guide-section-heading { align-items: flex-start; flex-direction: column; }
+}

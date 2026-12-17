@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 5 ? 'page-style-guide' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4648,9 +4648,181 @@ function App() {
             </div>
           )}
         </main>
+      ) : workflowPage === 5 ? (
+        <main className="workflow-stage style-guide-stage">
+          <header className="style-guide-heading">
+            <div>
+              <span className="eyebrow">TEMPORARY DESIGN WORKSPACE</span>
+              <h1>STYLING WORKSHOP</h1>
+              <p>A live reference of the interface styles currently in use. Each sample is named so we can agree the system before applying it app-wide.</p>
+            </div>
+            <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
+              ← Back to Page 1
+            </button>
+          </header>
+
+          {/* Typography inventory: these are the existing CSS text treatments, not separate saved user presets. */}
+          <section className="style-guide-section">
+            <div className="style-guide-section-heading">
+              <div><span className="eyebrow">01 / TYPE SYSTEM</span><h2>Current text styles</h2></div>
+              <p>No independent text-preset records currently exist. These samples identify the typography treatments already used by the app.</p>
+            </div>
+            <div className="style-guide-type-grid">
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-01 · BRAND WORDMARK</span>
+                <div className="style-guide-wordmark">CLUB KIT STUDIO</div>
+                <p>Bitcount Grid Double · lime accent · reserved for the app identity.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-02 · PAGE TITLE</span>
+                <div className="style-guide-page-title">CHOOSE YOUR CLUB SHOP</div>
+                <p>Large Poppins heading · medium weight · primary page hierarchy.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-03 · PANEL TITLE</span>
+                <div className="style-guide-panel-title">Select Garments</div>
+                <p>Poppins bold · compact title for cards and panels.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-04 · SECTION HEADING</span>
+                <div className="style-guide-section-title">Club details</div>
+                <p>Poppins bold · sub-section title within a larger panel.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-05 · EYEBROW / OVERLINE</span>
+                <div className="style-guide-eyebrow">CLUB PRESET · LIVE PREVIEW</div>
+                <p>Uppercase, tracked, lime or muted green utility label.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-06 · BODY COPY</span>
+                <div className="style-guide-body">Open an existing club shop or create a new club preset to get started.</div>
+                <p>Regular/light Poppins · readable supporting description.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-07 · HELPER / CAPTION</span>
+                <div className="style-guide-helper">Your background is generated from the first kit's colours.</div>
+                <p>Small muted green copy for hints, empty states and secondary context.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-08 · FIELD LABEL</span>
+                <div className="style-guide-field-label">PRIMARY COLOUR</div>
+                <p>Uppercase, compact and tracked · used above inputs and controls.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-09 · CONTROL / BUTTON</span>
+                <button type="button" className="workflow-primary-button">Save changes <span aria-hidden="true">→</span></button>
+                <p>Compact semibold Poppins · clear action contrast.</p>
+              </article>
+              <article className="style-guide-type-sample">
+                <span className="style-guide-token">TYPE-10 · DATA / CODE</span>
+                <code className="style-guide-code">#B5CC46 · 1200 × 1200</code>
+                <p>Monospaced or tabular data for values, dimensions and colour codes.</p>
+              </article>
+            </div>
+          </section>
+
+          {/* Each sample below reuses an existing app panel class; the note records its current purpose. */}
+          <section className="style-guide-section">
+            <div className="style-guide-section-heading">
+              <div><span className="eyebrow">02 / PANEL LIBRARY</span><h2>Existing panel types</h2></div>
+              <p>Names below are reference names for future styling discussions. The examples intentionally exclude the Design page's editor panels.</p>
+            </div>
+            <div className="style-guide-panel-grid">
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-01</span><h3>Club Library Panel</h3><code>workflow-club-list-panel</code></div>
+                <div className="workflow-club-list-panel style-guide-live-panel">
+                  <div className="workflow-club-list-toolbar"><input className="workflow-club-search" value="Search club shops..." readOnly aria-label="Search example"/><span className="workflow-count">2 clubs</span></div>
+                  <div className="workflow-club-grid">
+                    <article className="workflow-club-card selected"><div className="workflow-club-select"><span className="workflow-club-avatar">N</span><span className="workflow-club-copy"><strong>Northside FC</strong><small>4 garments in shop</small></span><span className="workflow-selected-mark">✓</span></div></article>
+                    <article className="workflow-club-card"><div className="workflow-club-select"><span className="workflow-club-avatar">R</span><span className="workflow-club-copy"><strong>Riverside United</strong><small>2 garments in shop</small></span></div></article>
+                  </div>
+                </div>
+                <p className="style-guide-note"><strong>Note:</strong> Large Page 1 content container for browsing and selecting existing clubs. Preserve the approved Luminous bevel treatment.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-02</span><h3>Action / Create Panel</h3><code>workflow-create-panel-compact</code></div>
+                <aside className="workflow-create-panel workflow-create-panel-compact style-guide-live-panel">
+                  <div><h2>NEW CLUB</h2><p>Create a new club preset to add it to your club shops.</p></div>
+                  <button type="button" className="workflow-secondary-button workflow-create-launch">START</button>
+                </aside>
+                <p className="style-guide-note"><strong>Note:</strong> Compact companion panel for a single primary action. Should visually belong to the same family as the Club Library Panel.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-03</span><h3>Standard Content Card</h3><code>workflow-card</code></div>
+                <section className="workflow-card style-guide-live-panel">
+                  <div className="workflow-card-heading"><div><h2>Select Garments</h2><p>Choose the garments you want for this club.</p></div><span className="workflow-count">6 in library</span></div>
+                  <div className="style-guide-inline-row"><span className="workflow-garment-icon">◈</span><strong>Training Shirt</strong><span className="workflow-garment-count selected">3 colours selected</span></div>
+                </section>
+                <p className="style-guide-note"><strong>Note:</strong> General-purpose Page 2 card used for garment library and detail content. Candidate for a shared standard panel token.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-04</span><h3>Garment Row Card</h3><code>workflow-garment-card</code></div>
+                <article className="workflow-garment-card focused style-guide-live-panel">
+                  <span className="workflow-garment-icon">◈</span><span><strong>Training Shirt</strong></span><span className="workflow-garment-count selected">In shop</span>
+                </article>
+                <p className="style-guide-note"><strong>Note:</strong> Repeated selectable row, not a full content container. Keep its density and selected state distinct from standard cards.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-05</span><h3>Inline Management Panel</h3><code>workflow-garment-edit-panel</code></div>
+                <div className="workflow-garment-edit-panel style-guide-live-panel">
+                  <div className="workflow-garment-edit-heading"><strong>MANAGE GARMENT LIST</strong><span>2 selected</span></div>
+                  <div className="style-guide-inline-row"><span className="style-guide-check">✓</span><span>Training Shirt</span><span className="workflow-garment-edit-count">3 colours</span></div>
+                  <div className="style-guide-inline-row"><span className="style-guide-check">✓</span><span>Match Shorts</span><span className="workflow-garment-edit-count">2 colours</span></div>
+                </div>
+                <p className="style-guide-note"><strong>Note:</strong> Nested, denser utility surface inside another card. Should read as a subordinate level, not compete with its parent.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-06</span><h3>Setup Form Card</h3><code>club-setup-card</code></div>
+                <section className="club-setup-card style-guide-live-panel">
+                  <div className="club-setup-card-heading"><span>01</span><div><h2>Club details</h2><p>Give this club preset a name.</p></div></div>
+                  <label className="club-setup-field"><span>CLUB NAME</span><input value="Northside FC" readOnly aria-label="Club name example"/></label>
+                </section>
+                <p className="style-guide-note"><strong>Note:</strong> Numbered form section used during club setup. Its hierarchy comes from the step marker, heading and field spacing.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-07</span><h3>Live Preview Panel</h3><code>club-brand-preview-panel</code></div>
+                <aside className="club-brand-preview-panel style-guide-live-panel">
+                  <div className="club-brand-preview-heading"><h2>Club branding</h2><span className="eyebrow club-brand-preview-label">LIVE PREVIEW</span></div>
+                  <div className="club-brand-preview-hero club-brand-preview-generated style-guide-preview-placeholder"><span>PREVIEW CANVAS</span></div>
+                  <div className="club-brand-preview-section-heading"><h3>Team colours</h3><span>2 kits</span></div>
+                </aside>
+                <p className="style-guide-note"><strong>Note:</strong> Sticky preview surface pairing live visual output with supporting information. The canvas itself keeps its white background.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-08</span><h3>Dialog / Utility Panel</h3><code>library-log-panel</code></div>
+                <section className="library-log-panel style-guide-dialog-sample">
+                  <div className="library-log-heading"><div><span className="eyebrow">IMAGE LIBRARY</span><h2>Library log</h2></div><span className="style-guide-close">×</span></div>
+                  <div className="library-log-list"><div className="library-log-entry"><div className="library-log-entry-top"><strong>Example asset check</strong><span>ISSUE</span></div><small>Images / Garments</small><p>A missing file would be described here with enough context to diagnose it.</p></div></div>
+                  <div className="library-log-actions"><button type="button">Close</button></div>
+                </section>
+                <p className="style-guide-note"><strong>Note:</strong> Elevated utility/dialog surface. Retain stronger separation from the page and a clear header/footer structure.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">PANEL-09</span><h3>Empty State Panel</h3><code>workflow-empty</code></div>
+                <div className="workflow-empty compact style-guide-empty-sample"><strong>No club shops yet</strong><span>Set up your first club to start its shop.</span></div>
+                <p className="style-guide-note"><strong>Note:</strong> Not a content card; a dashed empty-state boundary used when a collection has no items.</p>
+              </article>
+            </div>
+          </section>
+          <footer className="style-guide-footer">
+            <strong>WORKING RULE</strong>
+            <span>Agree the named treatments here first. Then apply them across the app in focused passes, verify each pass, and only after that remove CSS selectors proven to be unused.</span>
+          </footer>
+        </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
           <header className="workflow-club-page-heading">
+            <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>
+              <span aria-hidden="true">✳</span> STYLE WORKSHOP
+            </button>
             <h1>CHOOSE YOUR CLUB SHOP</h1>
             <p>Open an existing club shop or create a new club preset to get started.</p>
           </header>
