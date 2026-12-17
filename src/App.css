@@ -8653,13 +8653,18 @@ small,
   left: 50%;
   top: 50%;
   display: block;
-  width: auto;
+  width: 10px;
+  height: 7px;
+  background: currentColor;
   color: #b5cc46;
-  font-size: 15px;
-  line-height: 1;
-  text-align: center;
+  font-size: 0;
+  line-height: 0;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 38%, 50% 100%, 0 38%);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+.accordion-panel-toggle[aria-expanded="true"] > span {
+  transform: translate(-50%, -50%) rotate(180deg);
 }
 .accordion-panel-toggle:hover:not(:disabled) {
   border-color: #d1e66a;
