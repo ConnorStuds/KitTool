@@ -4940,7 +4940,7 @@ function App() {
           </section>
           <section className="style-guide-section style-guide-motion-section">
             <div className="style-guide-section-heading">
-              <div><span className="eyebrow">03 / MOTION SYSTEM</span><h2>Page entry</h2></div>
+              <div><span className="eyebrow">04 / MOTION SYSTEM</span><h2>Page entry</h2></div>
               <p>The default opening treatment for app pages: quiet, brief and consistent. Use it for the page heading and main content, not every individual control.</p>
             </div>
             <article className="style-guide-motion-demo" aria-label="Page entry animation example">
