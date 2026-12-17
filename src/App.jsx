@@ -5060,15 +5060,7 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
-                  <button
-                    type="button"
-                    className="workflow-club-library-edit"
-                    onClick={() => setClubEditListOpen(true)}
-                    aria-haspopup="dialog"
-                    aria-expanded={clubEditListOpen}
-                  >EDIT CLUBS</button>
-                  
-                  <button
+<button
                     type="button"
                     key={activeClubId || 'no-active-club'}
                     className="workflow-primary-button workflow-continue-button workflow-garment-continue workflow-page-one-continue-hidden"
@@ -5111,7 +5103,7 @@ function App() {
                             onClick={() => removeClub(club.id)}
                             title={`Delete ${club.name}`}
                             aria-label={`Delete ${club.name}`}
-                          ><span className="workflow-delete-x" aria-hidden="true" /></button>
+                          >×</button>
                         </article>
                       ))}
                     </div>
@@ -6384,6 +6376,13 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
+                  <button
+                    type="button"
+                    className="workflow-club-library-edit"
+                    onClick={() => setClubEditListOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={clubEditListOpen}
+                  >EDIT CLUBS</button>
                   
                   <button
                     type="button"
@@ -6424,18 +6423,11 @@ function App() {
                           </button>
                           <button
                             type="button"
-                            className="workflow-card-edit"
-                            onClick={() => openClubSetup(club)}
-                            title={`Edit ${club.name} setup`}
-                            aria-label={`Edit ${club.name} setup`}
-                          >Edit</button>
-                          <button
-                            type="button"
                             className="workflow-card-delete"
                             onClick={() => removeClub(club.id)}
                             title={`Delete ${club.name}`}
                             aria-label={`Delete ${club.name}`}
-                          >×</button>
+                          ><span className="workflow-delete-x" aria-hidden="true" /></button>
                         </article>
                       ))}
                     </div>
