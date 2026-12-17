@@ -8618,3 +8618,114 @@ small,
     grid-template-columns: minmax(76px, .72fr) minmax(0, 1.28fr);
   }
 }
+
+/* Accordion panel toggles — separate square controls placed directly beneath their panels. */
+.library-section-content[hidden],
+.inspector-accordion[hidden] {
+  display: none !important;
+}
+.accordion-panel-toggle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  margin: -4px 0 14px;
+  padding: 0;
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #090b09;
+  color: #b5cc46;
+  font: 500 15px/1 Poppins, sans-serif;
+  cursor: pointer;
+  transition:
+    border-color 130ms ease,
+    background 130ms ease,
+    box-shadow 130ms ease,
+    color 130ms ease;
+}
+.accordion-panel-toggle > span {
+  display: block;
+  color: #b5cc46;
+  font-size: 15px;
+  line-height: 1;
+}
+.accordion-panel-toggle:hover:not(:disabled) {
+  border-color: #d1e66a;
+  background: linear-gradient(
+    145deg,
+    rgba(35, 48, 20, 0.76),
+    rgba(5, 8, 5, 0.96)
+  );
+  color: #d1e66a;
+}
+.accordion-panel-toggle:hover:not(:disabled) > span {
+  color: #d1e66a;
+}
+.accordion-panel-toggle:active:not(:disabled) {
+  transform: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.48),
+    rgba(20, 30, 14, 0.12)
+  );
+  box-shadow:
+    inset 0 2px 11px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 1px rgba(181, 204, 70, 0.18);
+}
+.accordion-panel-toggle:focus-visible {
+  outline: 2px solid #b5cc46;
+  outline-offset: 2px;
+}
+.accordion-panel-toggle:disabled {
+  opacity: .45;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-panel-toggle {
+    transition: none;
+  }
+}
+
+/* Style Guide CONTROL-08 — accordion panel with its separate external trigger. */
+.studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel {
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 0% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow: 0 0 4px rgba(181, 204, 70, .10);
+}
+.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel .inspector-accordion-title {
+  margin: 0;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel .inspector-accordion-content p {
+  margin: 0;
+  color: #aeb5a5;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap > .accordion-panel-toggle {
+  margin: 0;
+}
