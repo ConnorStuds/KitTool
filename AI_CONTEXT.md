@@ -392,3 +392,11 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 
 
 - Page 2 Hero button follow-up: shift the visible button 10px to the left with a transform, leaving the reserved action slot and all surrounding layout dimensions unchanged. This leftward adjustment supersedes the earlier rightward nudge.
+
+
+## Admin Area and workshop cleanup (2026-12-17)
+
+- The Monolith Styling Workshop is retained as the single style reference page and is opened from **Project → Admin Area**.
+- The Admin Area menu entry sits directly below the **STUDIO 1.4** version marker and deliberately reuses its muted text styling rather than looking like a conventional button. It remains a real, keyboard-focusable button and closes the Project menu before opening the workshop.
+- The four read-only workflow mock-up routes (Page 1 through Page 4) have been removed from the rendered app and from the workshop's page switcher. The live workflow and the full Monolith design-system examples remain intact.
+- The old Page 1 in-layout workshop shortcut has been removed. The Admin Area is now the single entry point.
