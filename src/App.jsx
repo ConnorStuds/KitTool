@@ -32,6 +32,7 @@ const tintedTemplateCache = new WeakMap();
 
 const GARMENT_COLOUR_HEX = {
   red: '#e32636', scarlet: '#ff2400', crimson: '#dc143c', maroon: '#800000',
+  burgundy: '#800020', burgandy: '#800020',
   orange: '#ff8c00', amber: '#ffbf00', yellow: '#ffd900', gold: '#d4af37',
   green: '#228b22', lime: '#84cc16', olive: '#808000', teal: '#008080',
   turquoise: '#40e0d0', cyan: '#00bcd4', blue: '#1769d2', navy: '#001f5b',
@@ -50,8 +51,11 @@ const NEON_GARMENT_COLOUR_HEX = {
 
 function getGarmentColourSwatch(name) {
   const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
-  const neon = words[0] === 'neon';
-  const colourWords = words.filter((word) => word !== 'neon');
+  const neon = words.includes('neon');
+  const colourWords = words.filter((word) => (
+    word !== 'neon'
+    && (GARMENT_COLOUR_HEX[word] || (neon && NEON_GARMENT_COLOUR_HEX[word]))
+  ));
   const firstWord = colourWords[0];
   const secondWord = colourWords[1];
   const first = (neon && NEON_GARMENT_COLOUR_HEX[firstWord])
@@ -1364,7 +1368,7 @@ function App() {
       )
       .map((variant) => [
         variant.id,
-        variant.swatchColors || getGarmentColourSwatch(variant.name),
+        getGarmentColourSwatch(variant.name),
       ])),
     [activeGarmentLibrary?.variants, selectedVariantIdsForActiveGarment]
   );
@@ -5376,7 +5380,7 @@ function App() {
                   <div className="workflow-variant-list">
                     {(activeGarment.variants || []).map((variant) => {
                       const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
-                      const swatch = variant.swatchColors || getGarmentColourSwatch(variant.name);
+                      const swatch = getGarmentColourSwatch(variant.name);
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
                           <div
