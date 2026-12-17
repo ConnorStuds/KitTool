@@ -5606,6 +5606,8 @@ textarea:focus {
 .project-actions-admin {
   display: block;
   width: calc(100% - 8px);
+  margin: 0 4px 1px;
+  padding: 2px 6px;
   border: 0;
   background: transparent;
   text-align: left;
