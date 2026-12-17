@@ -5376,6 +5376,7 @@ function App() {
                   <div className="workflow-variant-list">
                     {(activeGarment.variants || []).map((variant) => {
                       const selected = selectedVariantIdsForActiveGarment.includes(variant.id);
+                      const swatch = variant.swatchColors || getGarmentColourSwatch(variant.name);
                       return (
                         <div className={`workflow-variant-row ${selected ? 'selected' : ''}`} key={variant.id}>
                           <div
@@ -5401,6 +5402,15 @@ function App() {
                                 ? <img src={variantPreviewUrls[variant.id]} alt="" />
                                 : <span aria-hidden="true">◈</span>}
                             </span>
+                            <span
+                              className="workflow-colour-swatch"
+                              aria-hidden="true"
+                              style={{
+                                background: swatch.first === swatch.second
+                                  ? swatch.first
+                                  : `linear-gradient(135deg, ${swatch.first} 0 50%, ${swatch.second} 50% 100%)`,
+                              }}
+                            />
                             <strong>{variant.name}</strong>
                           </div>
                         </div>
