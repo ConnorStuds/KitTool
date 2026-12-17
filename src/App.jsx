@@ -4820,6 +4820,25 @@ function App() {
               </article>
             </div>
           </section>
+          <section className="style-guide-section style-guide-motion-section">
+            <div className="style-guide-section-heading">
+              <div><span className="eyebrow">03 / MOTION SYSTEM</span><h2>Page entry</h2></div>
+              <p>The default opening treatment for app pages: quiet, brief and consistent. Use it for the page heading and main content, not every individual control.</p>
+            </div>
+            <article className="style-guide-motion-demo" aria-label="Page entry animation example">
+              <div className="style-guide-motion-heading">
+                <span className="style-guide-token">MOTION-01 · PAGE HEADING</span>
+                <strong>CHOOSE YOUR CLUB SHOP</strong>
+                <small>Fade in · settle upward 4px · 240ms</small>
+              </div>
+              <div className="style-guide-motion-content">
+                <span className="style-guide-token">MAIN CONTENT · 35MS LATER</span>
+                <div className="style-guide-motion-lines"><i /><i /><i /></div>
+                <small>Fade in · settle upward 4px · 280ms</small>
+              </div>
+            </article>
+            <p className="style-guide-note"><strong>Standard:</strong> ease-out, one-time entrance; heading first, content just behind. No bounce, glow or looping. Disable the animation when <code>prefers-reduced-motion: reduce</code> is active.</p>
+          </section>
           <footer className="style-guide-footer">
             <strong>WORKING RULE</strong>
             <span>Agree the named treatments here first. Then apply them across the app in focused passes, verify each pass, and only after that remove CSS selectors proven to be unused.</span>
