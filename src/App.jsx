@@ -4142,6 +4142,9 @@ function App() {
       ].map((point) => `${point.x},${point.y}`).join(' ')
     : '';
 
+  const isWorkshopPreviewPage = workflowPage >= 8 && workflowPage <= 10;
+  const workflowPreviewStep = isWorkshopPreviewPage ? workflowPage - 7 : workflowPage;
+
   return (
     <div className={`studio-shell ${(workflowPage === 3 || workflowPage === 10) ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : workflowPage >= 8 && workflowPage <= 11 ? 'page-style-guide page-style-guide-8' : ''}`}>
       <header className="topbar">
@@ -4307,14 +4310,18 @@ function App() {
       )}
 
       <nav
-        className={`workflow-steps ${workflowPage >= 4 ? 'club-setup-nav-hidden' : ''}`}
+        className={`workflow-steps ${workflowPage >= 4 && !isWorkshopPreviewPage ? 'club-setup-nav-hidden' : ''}`}
         aria-label="Club shop workflow"
       >
-        {workflowPage > 1 && (
+        {(isWorkshopPreviewPage ? workflowPreviewStep > 1 : workflowPage > 1) && (
           <button
             type="button"
             className="workflow-back-button"
             onClick={() => {
+              if (isWorkshopPreviewPage) {
+                setWorkflowPage((current) => Math.max(8, current - 1));
+                return;
+              }
               if (workflowPage === 3) {
                 returningReviewSelectionRef.current = {
                   clubId: activeClubId,
@@ -4334,20 +4341,30 @@ function App() {
         )}
         <button
           type="button"
-          className={`workflow-step ${workflowPage === 1 ? 'active' : workflowPage > 1 ? 'complete' : ''}`}
+          className={`workflow-step ${workflowPreviewStep === 1 ? 'active' : workflowPreviewStep > 1 ? 'complete' : ''}`}
+          aria-current={workflowPreviewStep === 1 ? 'step' : undefined}
           onClick={() => {
+            if (isWorkshopPreviewPage) {
+              setWorkflowPage(8);
+              return;
+            }
             returningReviewSelectionRef.current = null;
             setWorkflowPage(1);
           }}
         >
           <span>1</span><strong>Choose club</strong>
         </button>
-        <div className={`workflow-step-line ${workflowPage > 1 ? 'complete' : ''}`} />
+        <div className={`workflow-step-line ${workflowPreviewStep > 1 ? 'complete' : ''}`} />
         <button
           type="button"
-          className={`workflow-step ${workflowPage === 2 ? 'active' : workflowPage > 2 ? 'complete' : ''}`}
-          disabled={!activeClub}
+          className={`workflow-step ${workflowPreviewStep === 2 ? 'active' : workflowPreviewStep > 2 ? 'complete' : ''}`}
+          disabled={!isWorkshopPreviewPage && !activeClub}
+          aria-current={workflowPreviewStep === 2 ? 'step' : undefined}
           onClick={() => {
+            if (isWorkshopPreviewPage) {
+              setWorkflowPage(9);
+              return;
+            }
             if (workflowPage === 3) {
               returningReviewSelectionRef.current = {
                 clubId: activeClubId,
@@ -4360,14 +4377,21 @@ function App() {
         >
           <span>2</span><strong>Choose garments</strong>
         </button>
-        <div className={`workflow-step-line ${workflowPage > 2 ? 'complete' : ''}`} />
+        <div className={`workflow-step-line ${workflowPreviewStep > 2 ? 'complete' : ''}`} />
         <button
           type="button"
-          className={`workflow-step ${workflowPage === 3 ? 'active' : ''}`}
-          disabled={!activeClub || workflowPage === 3}
-          onClick={continueToReview}
+          className={`workflow-step ${workflowPreviewStep === 3 ? 'active' : ''}`}
+          disabled={!isWorkshopPreviewPage && (!activeClub || workflowPage === 3)}
+          aria-current={workflowPreviewStep === 3 ? 'step' : undefined}
+          onClick={() => {
+            if (isWorkshopPreviewPage) {
+              setWorkflowPage(10);
+              return;
+            }
+            continueToReview();
+          }}
         >
-          <span>3</span><strong>Review & export</strong>
+          <span>3</span><strong>Review &amp; export</strong>
         </button>
       </nav>
 
@@ -4855,13 +4879,7 @@ function App() {
         </main>
       ) : workflowPage === 8 ? (
         <>
-          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews">
-            <button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button>
-            <div className="workflow-step-line complete"/>
-            <button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button>
-            <div className="workflow-step-line complete"/>
-            <button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button>
-          </nav>
+          
           <main className="workflow-stage club-stage monolith-live-copy" inert>
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
@@ -4968,7 +4986,7 @@ function App() {
         </>
       ) : workflowPage === 9 ? (
         <>
-          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step " aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line complete" /><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
+          
           <main className="workflow-stage garment-stage monolith-live-copy" inert>
           <div className="workflow-page-heading workflow-garment-heading">
             <div>
@@ -5306,7 +5324,7 @@ function App() {
         </>
       ) : workflowPage === 10 ? (
         <>
-          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step " aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line complete" /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line complete" /><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
+          
           <main className="studio-main monolith-live-copy" inert>
         <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-heading">
