@@ -93,6 +93,7 @@ The Styling Workshop is a temporary, isolated design exploration, not an app-wid
 - These are exploratory directions only. Do not apply any concept app-wide or remove the Current reference page without explicit agreement.
 - Respect reduced-motion preferences and preserve the white live-preview canvas.
 - The Page 1 · Monolith workshop preview uses a restrained, one-time 4px fade/settle entrance (240–280ms); it is scoped to that preview and disabled for reduced-motion preferences.
+- Selected club tiles in the Monolith preview use an even four-sided lime outline; do not add a heavier inset stripe to one edge.
 - Default page-opening motion standard: a one-time ease-out fade with a 4px upward settle; page heading 240ms, main content 280ms with a 35ms delay. Keep it subtle, avoid bounce/glow/looping, and disable it for `prefers-reduced-motion: reduce`. The Style Workshop includes a motion specimen; apply this standard to future page openings consistently.
 
 Design references used for the earlier workshop exploration:

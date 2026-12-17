@@ -7444,7 +7444,7 @@ small,
   border-color: #687343; transform: none;
 }
 .studio-shell.page-style-guide-8 .workflow-club-card.selected {
-  border-color: #b5cc46; background: #11150e; box-shadow: inset 2px 0 0 #b5cc46;
+  border-color: #b5cc46; background: #11150e; box-shadow: 0 0 0 1px rgba(181,204,70,.2);
 }
 .studio-shell.page-style-guide-8 .workflow-club-avatar {
   border: 1px solid #3b4332; border-radius: 2px; background: #11150e; color: #b5cc46;
