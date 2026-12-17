@@ -377,3 +377,9 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 
 ### Page 1 Continue button centring follow-up (2026-12-17)
 - Keep the 70%-width Continue to garments Hero button centred horizontally within the New Club panel's matching grid column on desktop and mobile. The action row remains reserved when no club is selected, preserving title-to-library spacing.
+
+
+### Page 2 Customise Garments Hero action (2026-12-17)
+- The live Page 2 “Customise Garments” action uses the same two-line Monolith Hero styling and restrained shimmer as Page 1's “Continue to garments” button.
+- Render the action only when at least one garment colourway with an image is selected in the active club shop (`shopExportCount > 0`). Do not show a disabled placeholder when no garment colour is selected.
+- Keep the action in the Page 2 heading row at its established right-side position. The inert Page 9 workshop recreation remains unchanged.
