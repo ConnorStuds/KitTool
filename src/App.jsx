@@ -1193,6 +1193,8 @@ function App() {
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
   const [workflowPage, setWorkflowPage] = useState(1);
+  const [layoutDebugEnabled, setLayoutDebugEnabled] = useState(false);
+  const [layoutDebugTargets, setLayoutDebugTargets] = useState({ rows: true, columns: true, panels: true });
   const [garmentListEditOpen, setGarmentListEditOpen] = useState(false);
   const [selectedGarmentIdsForDeletion, setSelectedGarmentIdsForDeletion] = useState([]);
 
@@ -4146,7 +4148,19 @@ function App() {
   const workflowPreviewStep = workflowPage;
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : ''} ${layoutDebugEnabled ? 'layout-debug-on ' + Object.keys(layoutDebugTargets).filter((key) => layoutDebugTargets[key]).map((key) => 'layout-debug-' + key).join(' ') : ''}`}>
+      <div className="layout-debug-toolbar">
+        <button type="button" className="layout-debug-toggle" onClick={() => setLayoutDebugEnabled((enabled) => !enabled)} aria-pressed={layoutDebugEnabled}>
+          <span className="layout-debug-indicator" /> LAYOUT DEBUG {layoutDebugEnabled ? 'ON' : 'OFF'}
+        </button>
+        {layoutDebugEnabled && (
+          <div className="layout-debug-options" aria-label="Layout debug overlay options">
+            {[["rows", "Rows"], ["columns", "Columns"], ["panels", "Panels"]].map(([key, label]) => (
+              <label key={key}><input type="checkbox" checked={layoutDebugTargets[key]} onChange={(event) => setLayoutDebugTargets((current) => ({ ...current, [key]: event.target.checked }))} /> {label}</label>
+            ))}
+          </div>
+        )}
+      </div>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -5014,7 +5028,7 @@ function App() {
         </main>
       ) : workflowPage === 1 ? (
         <main className="workflow-stage club-stage">
-          <div className="workflow-club-header-row">
+          <div className="workflow-club-header-row" data-layout-debug="row">
             <header className="workflow-club-page-heading">
               <h1>CHOOSE YOUR CLUB SHOP</h1>
               <p>Open an existing club shop or create a new club preset to get started.</p>
@@ -5038,9 +5052,9 @@ function App() {
             </div>
           </div>
 
-          <div className="workflow-club-content">
-            <section className="workflow-club-list-area" aria-label="Existing club shops">
-              <div className="workflow-club-list-panel">
+          <div className="workflow-club-content" data-layout-debug="row">
+            <section className="workflow-club-list-area" data-layout-debug="column" aria-label="Existing club shops">
+              <div className="workflow-club-list-panel" data-layout-debug="panel">
                 <div className="workflow-club-list-toolbar">
                   <input
                     className="workflow-club-search"
@@ -5103,7 +5117,7 @@ function App() {
               </div>
             </section>
 
-            <aside className="workflow-create-panel workflow-create-panel-compact">
+            <aside className="workflow-create-panel workflow-create-panel-compact" data-layout-debug="column panel">
               <h2>NEW CLUB</h2>
               <p>Create a new club preset to add it to your club shops.</p>
               <button
