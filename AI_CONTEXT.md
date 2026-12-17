@@ -83,18 +83,22 @@ Do not make additional visual changes simply because these rules are documented.
 
 ## 4. Temporary Styling Workshop concept pages
 
-The Styling Workshop is a temporary, isolated design exploration, not an app-wide theme rollout. Page 5 remains the current reference. Pages 6 and 7 reuse the same specimen content and switch only scoped visual treatments:
-- Page 6: Field Manual — structured editorial grid, graphite panels, green navigation rails and selected-state markers.
-- Page 7: Monolith — minimal near-black planes, larger negative space, quiet typography and precise green focus keylines.
-- The workshop selector switches between Current, Emerald Glass and Obsidian Pulse. All concept CSS is scoped to `.page-style-guide-6` / `.page-style-guide-7`; do not let it affect production pages.
-- Both concepts use the existing brand green exactly: #b5cc46. Do not introduce alternate lime/emerald shades. Use it selectively for hierarchy, outlines, selected states, keylines and primary actions. Keep body copy high-contrast and the white live-preview canvas white.
-- Avoid glow, blur, glassmorphism and decorative lighting in these two directions. Respect reduced-motion preferences.
-- These are exploratory directions pending user selection. Do not apply either concept app-wide or remove the original reference page without explicit agreement.
+The Styling Workshop is a temporary, isolated design exploration, not an app-wide theme rollout. It contains five selectable pages that reuse the same typography and panel specimens:
+- Page 5: Current — the existing interface reference.
+- Page 6: Field Manual — the preferred reference direction: structured editorial grid, graphite panels, green navigation rails and selected-state markers. Preserve this page as the leading design reference.
+- Page 7: Monolith — minimal near-black planes, larger negative space, quiet typography and precise green focus keylines. Retain as an alternative.
+- Page 8: Aegis — original forward-military / science-fiction operational styling, using tactical readouts, segmented controls, fine grid structure, compact status labels and precise signal-green indicators. It is a broad genre reference, not a recreation of any named game's interface or assets.
+- Page 9: Canopy — layered forest and olive-toned surfaces, restrained organic gradients and softer asymmetric corner geometry, while retaining clear contrast and the established brand accent. This explores the subtle green tonal quality requested from the saved Mock B reference; verify against that mock if it is available in the project.
+- All concept styling is scoped to `.page-style-guide-6` through `.page-style-guide-9`; never let it affect production pages.
+- Keep the brand accent exactly #b5cc46 for keylines, hierarchy, selected states and important actions. Canopy may use subdued forest/olive surface tones, but do not introduce a competing bright accent.
+- These are exploratory directions only. Do not apply any concept app-wide or remove the Current reference page without explicit agreement.
+- Respect reduced-motion preferences and preserve the white live-preview canvas.
 
-Design references used for the exploration:
+Design references used for the earlier workshop exploration:
 - Apple Human Interface Guidelines, Materials: https://developer.apple.com/design/human-interface-guidelines/materials
 - W3C WCAG 2.2, contrast minimum: https://www.w3.org/TR/WCAG22/#contrast-minimum
 - MDN, color contrast: https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast
+
 
 ## 5. Technology and persistence cautions
 
