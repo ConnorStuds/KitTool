@@ -4935,13 +4935,62 @@ function App() {
                 </details>
                 <p className="style-guide-note"><strong>Rule:</strong> Use a clear heading and quiet chevron. Open/closed state should be obvious without a heavy background or glow.</p>
               </article>
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-09</span><h3>On / off toggle</h3><code>badge-warp-toggle</code></div>
+                <div className="style-guide-control-toggle-row">
+                  <button type="button" className="badge-warp-toggle enabled"><span>Badge Warp</span><strong>ON</strong></button>
+                  <button type="button" className="badge-warp-toggle"><span>Badge Warp</span><strong>OFF</strong></button>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Keep a clear label and explicit ON/OFF state. Enabled uses the lime accent; disabled remains readable and subdued.</p>
+              </article>
+
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-10</span><h3>Menu / popover</h3><code>project-actions</code></div>
+                <div className="style-guide-control-menu-wrap">
+                  <details className="project-actions style-guide-control-project-menu" open>
+                    <summary className="project-actions-trigger"><span className="project-action-icon">☰</span><span>Project</span><span className="project-actions-chevron">▾</span></summary>
+                    <div className="project-actions-menu">
+                      <button type="button" className="project-action-button"><span>✓</span><span>Save</span></button>
+                      <button type="button" className="project-action-button"><span>▣</span><span>Choose image library</span></button>
+                      <button type="button" className="project-action-button"><span>↶</span><span>Restore backup</span></button>
+                    </div>
+                  </details>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Anchor the menu to its trigger, keep the surface distinct from the page, align actions consistently and close it after an action is chosen.</p>
+              </article>
             </div>
             <p className="style-guide-note"><strong>TEXT FIELD STANDARD:</strong> The Page 1 club-list search field is the reference for mock Pages 2 and 3: <code>#090b09</code> fill, <code>#30362c</code> border, <code>2px</code> corners, <code>#f0f1ec</code> text, <code>#777f70</code> placeholder and a restrained <code>#454c3e</code> focus border. Keep role-specific dimensions.</p>
+          <section className="style-guide-section style-guide-media-section">
+            <div className="style-guide-section-heading">
+              <div><span className="eyebrow">04 / IMAGE &amp; MEDIA</span><h2>Artwork surfaces</h2></div>
+              <p>Image wells, product canvases, badges and colour swatches are media elements, not structural panels. Keep their surfaces and fit behaviour distinct.</p>
+            </div>
+            <div className="style-guide-panel-grid style-guide-media-grid">
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">MEDIA-01</span><h3>Garment thumbnail and product canvas</h3><code>workflow-garment-icon · product-canvas</code></div>
+                <div className="style-guide-media-surfaces">
+                  <div className="style-guide-media-thumbnail"><span>◈</span><small>GARMENT THUMBNAIL</small></div>
+                  <div className="style-guide-media-canvas"><span>◈</span><small>PRODUCT PREVIEW</small></div>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Both surfaces stay flat near-black <code>#090b09</code>, with no panel gradient or ambient glow. Contain artwork without cropping; keep transparent image backgrounds transparent.</p>
+              </article>
+              <article className="style-guide-sample">
+                <div className="style-guide-sample-meta"><span className="style-guide-token">MEDIA-02</span><h3>Club identity and kit swatches</h3><code>club avatar · colour swatches</code></div>
+                <div className="style-guide-media-brand">
+                  <span className="workflow-club-avatar">N</span>
+                  <div className="style-guide-media-brand-copy"><strong>Northside FC</strong><small>Club badge / identity</small></div>
+                  <div className="style-guide-media-swatches"><i/><i/><i/></div>
+                </div>
+                <p className="style-guide-note"><strong>Rule:</strong> Keep avatars circular and legible at small sizes. Swatches are simple, accurately coloured chips; they do not inherit the panel gradient.</p>
+              </article>
+            </div>
+          </section>
+
             <p className="style-guide-note"><strong>PANEL GEOMETRY &amp; EXCEPTIONS:</strong> Structural Monolith panels use square <code>2px</code> corners, a fine muted lime/green rim and subtle edge glow over the approved Luminous bevel. Right-side panels mirror the upper-left highlight to the upper-right. This does not apply to intentionally pill-shaped counters, circular avatars or flat near-black product image wells and canvas.</p>
           </section>
           <section className="style-guide-section style-guide-motion-section">
             <div className="style-guide-section-heading">
-              <div><span className="eyebrow">04 / MOTION SYSTEM</span><h2>Page entry</h2></div>
+              <div><span className="eyebrow">05 / MOTION SYSTEM</span><h2>Page entry</h2></div>
               <p>The default opening treatment for app pages: quiet, brief and consistent. Use it for the page heading and main content, not every individual control.</p>
             </div>
             <article className="style-guide-motion-demo" aria-label="Page entry animation example">
