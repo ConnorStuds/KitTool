@@ -5603,6 +5603,19 @@ textarea:focus {
   font-weight: 400;
   letter-spacing: 1.2px;
 }
+.project-actions-admin {
+  display: block;
+  width: calc(100% - 8px);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.project-actions-admin:focus-visible {
+  outline: 1px solid #89987b;
+  outline-offset: 2px;
+}
 .project-actions-menu .project-action-button {
   width: 100%;
   min-height: 34px;
