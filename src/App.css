@@ -8619,7 +8619,7 @@ small,
   }
 }
 
-/* Accordion panel toggles — separate square controls placed directly beneath their panels. */
+/* Accordion panel toggles — separate square controls placed flush beneath their panels. */
 .library-section-content[hidden],
 .inspector-accordion[hidden] {
   display: none !important;
@@ -8633,7 +8633,7 @@ small,
   width: 100%;
   min-width: 0;
   min-height: 28px;
-  margin: -4px 0 14px;
+  margin: -12px 0 14px;
   padding: 0;
   border: 1px solid #30362c;
   border-radius: 2px;
@@ -8694,7 +8694,7 @@ small,
 .studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0;
 }
 .studio-shell.page-style-guide-7 .style-guide-control-accordion-panel {
   gap: 10px;
