@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Kit Studio — Edit Club Setup Redesign Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+:root {
+  --page: #080d08;
+  --top: #0d140b;
+  --lime: #b5cc46;
+  --text: #f2f3f5;
+  --muted: #91a183;
+  --line: #34432a;
+  --field: #10180e;
+  --surface:
+    linear-gradient(145deg, rgba(203,231,145,.095) 0%, rgba(129,160,83,.025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89,127,54,.24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  --bevel:
+    inset 0 1px 0 rgba(237,247,214,.16),
+    inset 1px 0 0 rgba(201,225,151,.09),
+    inset 0 -1px 0 rgba(0,0,0,.44),
+    0 12px 30px rgba(0,0,0,.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; background: #10150f; color: var(--text); font-family: Poppins, Arial, sans-serif; }
+.guide-wrap { width: min(1480px, 100%); margin: 0 auto; }
+.guide-intro { margin: 0 0 20px; }
+.kicker { color: var(--lime); font-size: 10px; letter-spacing: .17em; font-weight: 600; }
+.guide-intro h1 { margin: 7px 0 6px; font-size: 23px; font-weight: 500; }
+.guide-intro p { margin: 0; max-width: 850px; color: #aab49f; font-size: 12px; line-height: 1.7; font-weight: 300; }
+.preview-frame { overflow: hidden; border: 1px solid #394333; border-radius: 12px; background: var(--page); box-shadow: 0 22px 60px rgba(0,0,0,.36); }
+.app-topbar { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; background: var(--top); border-bottom: 1px solid #253022; position: relative; }
+.brand { position: absolute; left: 50%; transform: translateX(-50%); color: var(--lime); font-size: 13px; font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
+.top-side { display: flex; align-items: center; gap: 10px; color: #a8b29d; font-size: 10px; }
+.top-side.right { margin-left: auto; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #9ebd4e; box-shadow: 0 0 9px rgba(181,204,70,.35); }
+.screen { min-height: 790px; padding: clamp(28px, 4vw, 56px) clamp(22px, 5vw, 70px) 48px; background: var(--page); }
+.page-heading { max-width: 1370px; margin: 0 auto 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+.heading-copy { min-width: 0; }
+.eyebrow { color: var(--lime); font-size: 9px; font-weight: 600; letter-spacing: .17em; }
+.page-heading h2 { margin: 8px 0 9px; color: #f4f5f6; font-size: clamp(27px, 2.6vw, 36px); line-height: 1.2; font-weight: 500; letter-spacing: .01em; }
+.page-heading p { margin: 0; max-width: 720px; color: var(--muted); font-size: 12px; line-height: 1.7; font-weight: 300; }
+.actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.btn { min-height: 42px; padding: 0 18px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; font-size: 11px; font-weight: 500; letter-spacing: .04em; }
+.btn-cancel { color: #d2dacb; background: rgba(5,8,5,.42); border: 1px solid #4a5543; }
+.btn-save { color: var(--lime); background: linear-gradient(145deg, rgba(35,48,20,.76), rgba(5,8,5,.96)); border: 1px solid var(--lime); box-shadow: inset 0 1px 0 rgba(237,247,214,.07); }
+.setup-layout { max-width: 1370px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); align-items: start; gap: clamp(20px, 2.2vw, 32px); }
+.panel { min-width: 0; border: 1px solid rgba(181,204,70,.32); border-radius: 10px; background: var(--surface); box-shadow: var(--bevel); }
+.form-panel { padding: 24px; }
+.section { padding: 0 0 24px; }
+.section + .section { padding-top: 24px; border-top: 1px solid rgba(177,199,139,.16); }
+.section:last-child { padding-bottom: 0; }
+.section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.number { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border: 1px solid rgba(181,204,70,.4); border-radius: 6px; background: rgba(181,204,70,.08); color: var(--lime); font-size: 9px; font-weight: 600; }
+.section-head h3 { margin: 0 0 4px; color: #eef1e9; font-size: 15px; font-weight: 500; }
+.section-head p { margin: 0; color: #9eac92; font-size: 10px; line-height: 1.55; font-weight: 300; }
+.field-label { display: block; margin: 0 0 7px; color: #b2c09f; font-size: 9px; font-weight: 500; letter-spacing: .11em; }
+.input { width: 100%; height: 42px; padding: 0 13px; border: 1px solid #45513d; border-radius: 6px; background: rgba(5,9,5,.72); color: #eff2eb; font-family: inherit; font-size: 12px; }
+.artwork-row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 12px; }
+.upload-tile { min-height: 124px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed rgba(166,188,125,.48); border-radius: 7px; background: rgba(4,8,4,.28); text-align: center; }
+.upload-icon { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid rgba(181,204,70,.32); border-radius: 8px; background: rgba(181,204,70,.07); color: var(--lime); font-size: 21px; }
+.upload-tile strong { color: #e8eee0; font-size: 10px; font-weight: 500; }
+.upload-tile small { color: #93a286; font-size: 9px; }
+.sponsor-area { min-width: 0; }
+.subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 9px; }
+.subhead strong { color: #e9eee2; font-size: 11px; font-weight: 500; }
+.add-link { color: var(--lime); font-size: 9px; font-weight: 500; white-space: nowrap; }
+.sponsor-list { display: flex; flex-direction: column; gap: 7px; }
+.sponsor-row { min-height: 42px; display: grid; grid-template-columns: 34px minmax(0,1fr) 24px; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid rgba(161,181,132,.2); border-radius: 6px; background: rgba(3,7,3,.32); }
+.logo-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 5px; background: #e8eade; color: #273322; font-size: 8px; font-weight: 700; }
+.sponsor-row span:nth-child(2) { color: #e4eadd; font-size: 10px; }
+.remove { color: #a58b82; text-align: center; font-size: 15px; }
+.kit-list { display: flex; flex-direction: column; gap: 10px; }
+.kit-card { padding: 12px; border: 1px solid rgba(161,181,132,.2); border-radius: 7px; background: rgba(3,7,3,.32); }
+.kit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.kit-name { display: flex; align-items: center; gap: 9px; color: #eef1e9; font-size: 11px; font-weight: 500; }
+.kit-name b { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 5px; background: rgba(181,204,70,.09); color: var(--lime); font-size: 9px; }
+.colours { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.colour { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid rgba(161,181,132,.2); border-radius: 5px; background: rgba(4,8,4,.54); }
+.swatch { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); }
+.colour small { color: #dbe2d4; font-family: ui-monospace, monospace; font-size: 9px; }
+.add-kit { width: 100%; min-height: 37px; margin-top: 10px; border: 1px dashed rgba(181,204,70,.46); border-radius: 6px; background: rgba(181,204,70,.045); color: #c7dc75; font-family: inherit; font-size: 10px; font-weight: 500; }
+.preview-panel { padding: 22px; }
+.preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.preview-heading h3 { margin: 0; color: #eef1e9; font-size: 17px; font-weight: 500; }
+.live { display: inline-flex; align-items: center; gap: 7px; color: var(--lime); font-size: 10px; font-weight: 500; letter-spacing: .08em; }
+.live:before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px rgba(181,204,70,.45); }
+.brand-art { position: relative; min-height: 255px; overflow: hidden; display: flex; align-items: flex-start; justify-content: flex-start; padding: 19px; border-radius: 7px; background:
+  radial-gradient(ellipse at 23% 20%, rgba(112,146,74,.54), transparent 37%),
+  radial-gradient(ellipse at 85% 80%, rgba(27,54,29,.72), transparent 48%),
+  linear-gradient(140deg, #263c2b, #0b160e 66%, #080d08); }
+.brand-art:after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(231,244,209,.08), transparent 38%, rgba(0,0,0,.18)); pointer-events: none; }
+.crest { position: relative; z-index: 1; width: 49px; height: 58px; display: grid; place-items: center; border: 1px solid rgba(245,247,234,.75); clip-path: polygon(0 0,100% 0,92% 72%,50% 100%,8% 72%); background: rgba(245,247,234,.92); color: #203326; font-size: 10px; font-weight: 700; }
+.preview-section { padding: 18px 0 0; }
+.preview-section + .preview-section { margin-top: 17px; border-top: 1px solid rgba(177,199,139,.15); }
+.preview-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.preview-section-head h4 { margin: 0; color: #e9eee2; font-size: 11px; font-weight: 500; }
+.preview-section-head span { color: #a5b58e; font-size: 9px; }
+.preview-sponsors { display: flex; gap: 9px; align-items: center; }
+.sponsor-preview { width: 49px; height: 39px; display: grid; place-items: center; border-radius: 5px; background: #e8eade; color: #293526; font-size: 8px; font-weight: 700; }
+.preview-kit { display: flex; align-items: center; gap: 13px; padding: 8px 0; }
+.shirt { width: 42px; height: 43px; clip-path: polygon(27% 0, 39% 9%, 61% 9%, 73% 0, 100% 20%, 85% 42%, 74% 34%, 74% 100%, 26% 100%, 26% 34%, 15% 42%, 0 20%); background: linear-gradient(90deg,#1d392b 0 49%,#e7e9dd 50% 100%); border: 1px solid rgba(255,255,255,.22); }
+.preview-kit-copy { min-width: 0; flex: 1; }
+.preview-kit-copy strong { display: block; color: #e8eee0; font-size: 10px; font-weight: 500; margin-bottom: 5px; }
+.swatches { display: flex; gap: 5px; }
+.swatches i { width: 17px; height: 5px; border-radius: 3px; }
+.preview-kit small { color: #9eac92; font-size: 8px; }
+.guide-notes { margin-top: 24px; padding: 20px 22px; border: 1px solid #34432a; border-radius: 9px; background: #0c120b; }
+.guide-notes h3 { margin: 0 0 9px; color: var(--lime); font-size: 12px; font-weight: 500; letter-spacing: .08em; }
+.guide-notes p { margin: 0; color: #b2bda9; font-size: 10px; line-height: 1.7; }
+.guide-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.guide-item { padding: 12px; border: 1px solid rgba(161,181,132,.16); border-radius: 6px; background: rgba(3,7,3,.3); }
+.guide-item strong { display: block; margin-bottom: 5px; color: #e9eee2; font-size: 10px; font-weight: 500; }
+.guide-item span { color: #9eac92; font-size: 9px; line-height: 1.6; }
+.footer-note { margin-top: 12px !important; color: #7f8d73 !important; }
+@media (max-width: 1050px) {
+  .setup-layout { grid-template-columns: minmax(0,1fr) minmax(320px,.9fr); }
+  .artwork-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  body { padding: 12px; }
+  .screen { padding: 28px 18px; }
+  .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 24px; }
+  .actions { width: 100%; justify-content: flex-end; }
+  .setup-layout { grid-template-columns: minmax(0,1fr); }
+  .preview-panel { order: -1; }
+  .brand-art { min-height: 210px; }
+  .guide-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .app-topbar { padding: 0 13px; }
+  .top-side { font-size: 8px; }
+  .brand { font-size: 10px; }
+  .form-panel,.preview-panel { padding: 16px; }
+  .artwork-row,.colours { grid-template-columns: minmax(0,1fr); }
+  .upload-tile { min-height: 100px; }
+}
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-intro">
+    <span class="kicker">CLUB KIT STUDIO · DESIGN PROPOSAL</span>
+    <h1>Edit Club Setup — visual redesign guide</h1>
+    <p>This is a standalone visual proposal, not a live app change. It keeps the existing setup tasks and live preview, while using the Page 1 heading rhythm, two-panel structure and approved Luminous bevel surface.</p>
+  </header>
+
+  <div class="preview-frame">
+    <div class="app-topbar">
+      <div class="top-side">Project <span aria-hidden="true">⌄</span></div>
+      <div class="brand">CLUB KIT STUDIO</div>
+      <div class="top-side right"><span class="dot"></span> IMAGE LIBRARY</div>
+    </div>
+    <main class="screen">
+      <header class="page-heading">
+        <div class="heading-copy">
+          <span class="eyebrow">CLUB PRESET</span>
+          <h2>EDIT CLUB SETUP</h2>
+          <p>Manage the club identity, artwork, sponsors and team colours in one place.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-cancel" type="button">Cancel</button>
+          <button class="btn btn-save" type="button">Save Club</button>
+        </div>
+      </header>
+
+      <div class="setup-layout">
+        <section class="panel form-panel" aria-label="Club setup form">
+          <section class="section">
+            <div class="section-head">
+              <span class="number">01</span>
+              <div><h3>Club details</h3><p>The name used to identify this club shop.</p></div>
+            </div>
+            <label class="field-label" for="club-name">CLUB NAME</label>
+            <input class="input" id="club-name" value="Example Athletic" readonly>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <span class="number">02</span>
+              <div><h3>Club artwork</h3><p>Add the crest and sponsor logos. Your background preview updates from the first kit's colours.</p></div>
+            </div>
+            <div class="artwork-row">
+              <div class="upload-tile">
+                <div class="upload-icon">◇</div>
+                <strong>Club badge</strong>
+                <small>Replace or remove badge</small>
+              </div>
+              <div class="sponsor-area">
+                <div class="subhead"><strong>Sponsor logos</strong><span class="add-link">+ Add sponsors</span></div>
+                <div class="sponsor-list">
+                  <div class="sponsor-row"><span class="logo-mark">AC</span><span>Academy partner</span><span class="remove">×</span></div>
+                  <div class="sponsor-row"><span class="logo-mark">SP</span><span>Shirt sponsor</span><span class="remove">×</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <span class="number">03</span>
+              <div><h3>Team colours</h3><p>Keep home, away and additional kit colourways together.</p></div>
+            </div>
+            <div class="kit-list">
+              <article class="kit-card">
+                <div class="kit-top"><div class="kit-name"><b>1</b> Home</div><span class="eyebrow">PRIMARY KIT</span></div>
+                <div class="colours">
+                  <div><label class="field-label">PRIMARY COLOUR</label><div class="colour"><i class="swatch" style="background:#1d392b"></i><small>#1D392B</small></div></div>
+                  <div><label class="field-label">SECONDARY COLOUR</label><div class="colour"><i class="swatch" style="background:#e7e9dd"></i><small>#E7E9DD</small></div></div>
+                </div>
+              </article>
+              <button class="add-kit" type="button">+ Add another kit</button>
+            </div>
+          </section>
+        </section>
+
+        <aside class="panel preview-panel" aria-label="Live club branding preview">
+          <div class="preview-heading"><h3>Club branding</h3><span class="live">LIVE PREVIEW</span></div>
+          <div class="brand-art"><div class="crest">EA</div></div>
+          <section class="preview-section">
+            <div class="preview-section-head"><h4>Sponsors</h4><span>2 added</span></div>
+            <div class="preview-sponsors"><div class="sponsor-preview">AC</div><div class="sponsor-preview">SP</div></div>
+          </section>
+          <section class="preview-section">
+            <div class="preview-section-head"><h4>Team colours</h4><span>1 kit</span></div>
+            <div class="preview-kit">
+              <div class="shirt"></div>
+              <div class="preview-kit-copy"><strong>Home</strong><div class="swatches"><i style="background:#1d392b"></i><i style="background:#e7e9dd"></i></div></div>
+              <small>#1D392B / #E7E9DD</small>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <section class="guide-notes">
+    <h3>THE DESIGN GUIDE</h3>
+    <p>The form and preview become two clear, aligned work areas. The page title sits outside the panels, as it does on Page 1. Both panels share the approved Luminous bevel finish; inner sections are separated with quiet dividers and recessed fields, rather than stacking lots of competing boxes.</p>
+    <div class="guide-grid">
+      <div class="guide-item"><strong>01 · Page hierarchy</strong><span>Open title and subtitle above the content, with Cancel and Save kept together at the top right.</span></div>
+      <div class="guide-item"><strong>02 · Form structure</strong><span>Three numbered sections: Club details, Club artwork and Team colours. Related controls sit together to reduce visual clutter.</span></div>
+      <div class="guide-item"><strong>03 · Live preview</strong><span>Keep the preview prominent on the right, with the generated artwork first, followed by sponsor and kit summaries.</span></div>
+    </div>
+    <p class="footer-note">Functional behaviour stays as it is today in the eventual implementation: badge upload and removal, multiple sponsor uploads with rename/removal, kit colour editing, adding/removing kits, live preview updates, Cancel and Save. The existing page background, app top bar and workflow bar are not part of this redesign.</p>
+  </section>
+</div>
+</body>
+</html>
