@@ -6364,18 +6364,22 @@ function App() {
             <p>Open an existing club shop or create a new club preset to get started.</p>
           </header>
 
-          <div className="workflow-page-one-actions">
-            <button
-              type="button"
-              key={activeClubId || 'no-active-club'}
-              className={`workflow-primary-button workflow-continue-button workflow-garment-continue ${activeClub ? 'has-selection continue-ready' : ''}`}
-              disabled={!activeClub}
-              onClick={continueToGarments}
-            >
-              <span className="workflow-garment-continue-label">Continue<br />to garments</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
+          {activeClub && (
+            <div className="workflow-page-one-actions">
+              <button
+                type="button"
+                key={activeClubId}
+                className="workflow-page-one-continue"
+                onClick={continueToGarments}
+              >
+                <span className="workflow-page-one-continue-label">
+                  <span className="workflow-page-one-continue-first">Continue</span>
+                  <span className="workflow-page-one-continue-second">to garments</span>
+                </span>
+                <span className="workflow-page-one-continue-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
 
           <div className="workflow-club-content">
             <section className="workflow-club-list-area" aria-label="Existing club shops">
