@@ -8158,16 +8158,11 @@ small,
 }
 
 /* Monolith mock Pages 2–3: text-entry fields follow the Page 1 club-list search field.
-   Preserve each control's existing dimensions and role-specific layout; only unify the finish. */
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="text"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="search"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="number"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="email"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="url"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="tel"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input[type="password"],
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:not([type]),
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea {
+   Preserve role-specific dimensions; this more-specific selector wins over the generic mock input reset. */
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]),
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]),
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy textarea,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy textarea {
   box-sizing: border-box;
   border: 1px solid #30362c;
   border-radius: 2px;
@@ -8180,16 +8175,22 @@ small,
   line-height: normal;
 }
 
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input::placeholder,
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea::placeholder {
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"])::placeholder,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"])::placeholder,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy textarea::placeholder,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy textarea::placeholder {
   color: #777f70;
   opacity: 1;
 }
 
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:focus,
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy input:focus-visible,
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea:focus,
-.studio-shell.page-style-guide-8 :is(.garment-stage, .studio-main).monolith-live-copy textarea:focus-visible {
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]):focus,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]):focus-visible,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]):focus,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy input:not([type="file"]):not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([type="radio"]):focus-visible,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy textarea:focus,
+.studio-shell.page-style-guide-8 .garment-stage.monolith-live-copy textarea:focus-visible,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy textarea:focus,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy textarea:focus-visible {
   outline: none;
   border-color: #454c3e;
   box-shadow: none;
