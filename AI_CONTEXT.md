@@ -383,3 +383,9 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The live Page 2 “Customise Garments” action uses the same two-line Monolith Hero styling and restrained shimmer as Page 1's “Continue to garments” button.
 - Render the action only when at least one garment colourway with an image is selected in the active club shop (`shopExportCount > 0`). Do not show a disabled placeholder when no garment colour is selected.
 - Keep the action in the Page 2 heading row at its established right-side position. The inert Page 9 workshop recreation remains unchanged.
+
+
+### Page 2 heading and Hero-slot stability (2026-12-17)
+- Keep the Page 2 heading container on the same 1420px content axis as the Select Garments library panel, so the title's left edge stays aligned with that panel.
+- Reserve a fixed 190px-wide, 58px-high action slot in the heading row at all times. When no valid garment colourway is selected, hide the slot with visibility rather than removing it from layout; when selected, show the existing Customise Garments Hero button in the same position.
+- The Hero button's size and right-side position remain unchanged. Showing/hiding it must not shift the title, heading, or garment panel.
