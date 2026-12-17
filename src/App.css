@@ -9767,17 +9767,11 @@ small,
 }
 
 
-/* Page 2 desktop layout: vertically centre the title/copy group without shifting it horizontally,
-   and keep both garment panels inside the available row width. */
+/* Page 2 desktop layout: give the heading row enough height for its existing
+   title wrapper to centre the heading and supporting copy vertically. */
 @media (min-width: 761px) {
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading {
-    align-items: center;
-  }
-
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > div:first-child {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    min-height: 90px;
   }
 
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout {
