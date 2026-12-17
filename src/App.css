@@ -9671,29 +9671,13 @@ small,
 
 /* Page 1: keep the title and Continue action together in the same 3:1 header row. */
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
-  position: relative;
   width: 100%;
   max-width: 1420px;
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
   align-items: center;
   gap: clamp(36px, 4.2vw, 60px);
-  margin: 0 auto clamp(22px, 4vw, 52px);
-}
-
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row::after {
-  content: "";
-  position: absolute;
-  z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: calc(-1 * clamp(22px, 4vw, 52px));
-  height: clamp(22px, 4vw, 52px);
-  box-sizing: border-box;
-  background: rgba(255, 35, 181, .24);
-  border-top: 2px solid #ff23b5;
-  border-bottom: 2px dashed #ff23b5;
-  pointer-events: none;
+  margin: 0 auto 0;
 }
 
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
