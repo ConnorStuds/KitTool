@@ -9649,3 +9649,18 @@ small,
   position: static;
   top: auto;
 }
+
+
+/* Page 1: make the Continue action a fixed-size overlay within its reserved slot. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+  position: relative;
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  box-sizing: border-box;
+}
+
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions .workflow-page-one-continue {
+  align-self: start;
+  margin: 0;
+}
