@@ -8804,48 +8804,253 @@ small,
   background: #090b09;
   background-image: none;
 }
+/* LIVE MONOLITH ROLLOUT — production pages 1–4.
+   Every rule below cites its approved Styling Workshop source.
+   The workshop copies (Pages 8–11) and Page 7 guide are deliberately excluded. */
 
-/* TEMPORARY REVIEW MARKER — #ff4fd8 is intentionally outside the Monolith
-   palette. These outlines identify only the elements awaiting your reference. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-edit,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-library,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-upload-dropzone,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-edit-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-delete-selected,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .variant-delete-button,
-.studio-shell:not(.page-style-guide-8).page-review .preview-export-panel,
-.studio-shell:not(.page-style-guide-8).page-review .preview-export-panel select,
-.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls button,
-.studio-shell:not(.page-style-guide-8).page-review .toolbar-actions .toolbar-button,
-.studio-shell:not(.page-style-guide-8).page-review .edge-collapse-button,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-upload-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-add-sponsor,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-sponsor-row,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-remove-image,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-remove-kit,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-add-kit,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section {
-  outline: 2px solid #ff4fd8 !important;
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 999px rgba(255, 79, 216, .10) !important;
+/* PAGE 1
+   PANEL-01 — Club Library Panel: Luminous bevel, upper-left highlight.
+   PANEL-02 — Action / Create Panel: same family, mirrored upper-right. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel {
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
 }
 
-/* Controls with unresolved CONTROL references are marked individually. */
+/* CONTROL-05 / fourth specimen (Undo utility button):
+   apply the same restrained utility-button finish to every live edit/rename action. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-edit,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-rename-button {
+  border: 1px solid #3a4033;
+  border-radius: 2px;
+  background: #151813;
+  color: #c5cbb9;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-edit:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-rename-button:hover:not(:disabled) {
+  border-color: #d1e66a;
+  background: linear-gradient(145deg, rgba(35, 48, 20, .76), rgba(5, 8, 5, .96));
+  color: #d1e66a;
+}
+
+/* CONTROL-05 / fifth specimen (destructive):
+   preserve each control's existing dimensions and placement; standardise its visual treatment. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-delete,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-delete-button,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-delete-selected,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-image,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-kit,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-sponsor-row button,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .remove-button {
+  border-color: #5a3938;
+  border-radius: 2px;
+  background: #211311;
+  color: #e58b86;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-delete:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-delete-button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-delete-selected:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-image:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-kit:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-sponsor-row button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .remove-button:hover:not(:disabled) {
+  border-color: #b96c67;
+  background: #321a18;
+  color: #ffaaa4;
+}
+
+/* PAGE 2 — Page 9 mock-up panel mapping.
+   PANEL-03: standard content / garment-library container.
+   PANEL-04: repeated garment row is a flat image-bearing selection surface.
+   PANEL-05: nested management surface.
+   The right-hand garment detail panel mirrors the Luminous highlight to upper-right. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-library,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-card:not(.workflow-garment-library),
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-panel,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .upload-dropzone,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-upload-dropzone,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .upload-card,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-empty {
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail {
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
+}
+
+/* PANEL-04 / MEDIA-01: keep thumbnail rows and image wells flat, not bevelled. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-card,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-row,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-item,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-edit-item,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-icon,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+  border-radius: 2px;
+  background: #090b09;
+  background-image: none;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+  border-color: #30362c;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-icon img,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image img,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb img {
+  background: transparent;
+  background-image: none;
+}
+
+/* Page 9 mock-up field/control finish transferred without changing control behaviour. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input:not([type="file"]):not([type="checkbox"]):not([type="color"]),
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage select,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage textarea {
+  color: #e7e9e2;
+  background: #090b09;
+  border-color: #343a30;
+  border-radius: 2px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input::placeholder,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage textarea::placeholder {
+  color: #777e70;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="range"],
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="checkbox"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="color"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="file"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage input[type="file"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage input[type="color"],
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="color"] {
+  accent-color: #b5cc46;
+}
+
+/* PAGE 3 — Page 10 Review & Export mock-up.
+   Transfer the complete Export bar panel finish and the mock's utility-control treatment.
+   The already-approved accordion/collapse buttons are intentionally not selected here. */
+.studio-shell:not(.page-style-guide-8).page-review .preview-export-panel {
+  border: 1px solid rgba(181, 204, 70, .42);
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+  filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
+}
 .studio-shell:not(.page-style-guide-8).page-review .preview-export-panel select {
-  outline: 2px solid #ff4fd8 !important;
+  color: #e7e9e2;
+  background: #090b09;
+  border-color: #343a30;
+  border-radius: 2px;
+}
+.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls {
+  border: 1px solid #3a4033;
+  border-radius: 2px;
+  background: #151813;
+}
+.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls button,
+.studio-shell:not(.page-style-guide-8).page-review .toolbar-actions .toolbar-button {
+  border: 1px solid #3a4033;
+  border-radius: 2px;
+  background: #151813;
+  color: #c5cbb9;
+}
+.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-8).page-review .toolbar-actions .toolbar-button:hover:not(:disabled) {
+  border-color: #d1e66a;
+  background: linear-gradient(145deg, rgba(35, 48, 20, .76), rgba(5, 8, 5, .96));
+  color: #d1e66a;
+}
+.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls button:active:not(:disabled),
+.studio-shell:not(.page-style-guide-8).page-review .toolbar-actions .toolbar-button:active:not(:disabled) {
+  transform: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .48), rgba(20, 30, 14, .12));
+  box-shadow: inset 0 2px 11px rgba(0, 0, 0, .78), inset 0 0 0 1px rgba(181, 204, 70, .18);
+}
+.studio-shell:not(.page-style-guide-8).page-review .preview-zoom-controls button:focus-visible,
+.studio-shell:not(.page-style-guide-8).page-review .toolbar-actions .toolbar-button:focus-visible {
+  outline: 2px solid #b5cc46;
   outline-offset: 2px;
+}
+
+/* PAGE 4 — Page 11 Club Preset Setup mock-up.
+   PANEL-06: all numbered setup form cards.
+   PANEL-07: live preview panel; preserve its white preview canvas.
+   Upload-box surface is copied from the saved Page 11 .club-setup-upload-card mock rule. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #10120f;
+  box-shadow: none;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card h2,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading h2,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-heading h2 {
+  color: #f0f1ec;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading > span {
+  border-radius: 2px;
+  background: #b5cc46;
+  color: #080a07;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-field input {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #090b09;
+  color: #f0f1ec;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-upload-card,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-card {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #0c0f0c;
+  box-shadow: none;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-sponsor-row {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #0c0f0c;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-panel {
+  border: 1px solid #30362c;
+  border-radius: 2px;
+  background: #10120f;
+  box-shadow: none;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-hero {
+  border-radius: 2px;
+  background: #fff;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading h3,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading > span {
+  color: #cbd0c3;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours strong {
+  color: #cbd0c3;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours i {
+  border: 1px solid #59634d;
 }
