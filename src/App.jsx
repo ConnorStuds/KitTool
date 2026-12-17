@@ -4745,59 +4745,7 @@ function App() {
             </aside>
           </div>
         
-          <section className="workflow-surface-showcase" aria-labelledby="workflow-surface-showcase-title">
-            <header className="workflow-surface-showcase-heading">
-              <span>DESIGN EXPLORATIONS</span>
-              <h2 id="workflow-surface-showcase-title">PANEL BACKGROUND OPTIONS</h2>
-              <p>Four new directions inspired by Deep forest glass and Soft edge glow. The panels above are unchanged.</p>
-            </header>
 
-            <div className="workflow-surface-options">
-              <article className="workflow-surface-option workflow-surface-option-canopy">
-                <div className="workflow-surface-option-meta"><span>OPTION 01</span><span>Canopy glass</span></div>
-                <h3>Canopy glass</h3>
-                <p>A deep evergreen glass finish with broad forest light falling in from the upper corner.</p>
-                <div className="workflow-surface-option-sample">
-                  <span className="workflow-surface-sample-badge">C</span>
-                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
-                  <span className="workflow-surface-sample-check">✓</span>
-                </div>
-              </article>
-
-              <article className="workflow-surface-option workflow-surface-option-mosslight">
-                <div className="workflow-surface-option-meta"><span>OPTION 02</span><span>Mosslight rim</span></div>
-                <h3>Mosslight rim</h3>
-                <p>A darker glass-like centre framed by a restrained olive glow along the outer edges.</p>
-                <div className="workflow-surface-option-sample">
-                  <span className="workflow-surface-sample-badge">C</span>
-                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
-                  <span className="workflow-surface-sample-check">✓</span>
-                </div>
-              </article>
-
-              <article className="workflow-surface-option workflow-surface-option-veil">
-                <div className="workflow-surface-option-meta"><span>OPTION 03</span><span>Forest veil</span></div>
-                <h3>Forest veil</h3>
-                <p>Layered translucent green washes create a soft canopy of light over a deep base.</p>
-                <div className="workflow-surface-option-sample">
-                  <span className="workflow-surface-sample-badge">C</span>
-                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
-                  <span className="workflow-surface-sample-check">✓</span>
-                </div>
-              </article>
-
-              <article className="workflow-surface-option workflow-surface-option-bevel">
-                <div className="workflow-surface-option-meta"><span>OPTION 04</span><span>Luminous bevel</span></div>
-                <h3>Luminous bevel</h3>
-                <p>A near-black forest surface with a fine illuminated rim and a subtle inner contour.</p>
-                <div className="workflow-surface-option-sample">
-                  <span className="workflow-surface-sample-badge">C</span>
-                  <span className="workflow-surface-sample-copy"><strong>Example club</strong><small>4 garments in shop</small></span>
-                  <span className="workflow-surface-sample-check">✓</span>
-                </div>
-              </article>
-            </div>
-          </section>
 
 </main>
       ) : workflowPage === 2 ? (
