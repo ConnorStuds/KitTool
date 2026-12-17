@@ -9824,9 +9824,10 @@ small,
     position: relative;
     isolation: isolate;
     display: block;
-    width: 100%;
+    width: 70%;
     height: 13px;
     flex: 0 0 13px;
+    align-self: center;
     box-sizing: border-box;
     overflow: hidden;
     border: 0;
