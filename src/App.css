@@ -4140,10 +4140,6 @@ textarea:focus {
     font-size: 10px;
   }
 
-  .workflow-club-search:focus {
-    border-color: #b5cc46;
-  }
-
   .workflow-club-list-scroll {
     min-height: 0;
     flex: 1 1 0;
@@ -6348,10 +6344,6 @@ small,
   color: #829075;
 }
 
-.workflow-club-search:focus {
-  border-color: #b5cc46;
-}
-
 .workflow-club-list-scroll {
   min-height: 100px;
   max-height: min(58vh, 620px);
@@ -6719,6 +6711,59 @@ small,
 .workflow-create-panel-compact .workflow-create-launch:active:not(:disabled) {
   transform: translateY(1px);
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(20, 30, 14, 0.12));
+  box-shadow:
+    inset 0 2px 11px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 1px rgba(181, 204, 70, 0.18);
+}
+
+
+/* Page 1 refinements: consistent badge frame, quiet search focus and stationary interactions. */
+.workflow-club-avatar {
+  border-color: #34432a;
+}
+
+/* Keep the search field's normal border when focused; remove the global lime focus ring here only. */
+.club-stage .workflow-club-search:focus,
+.club-stage .workflow-club-search:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: #454c3e !important;
+  box-shadow: none !important;
+}
+
+/* One interaction treatment for the Page 1 club tiles and their primary actions. */
+.workflow-club-card,
+.workflow-club-select,
+.workflow-card-edit,
+.workflow-create-panel-compact .workflow-create-launch {
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease,
+    color 140ms ease;
+}
+
+.workflow-club-card:hover,
+.workflow-club-select:hover,
+.workflow-card-edit:hover,
+.workflow-create-panel-compact .workflow-create-launch:hover:not(:disabled) {
+  transform: none !important;
+  background: linear-gradient(
+    145deg,
+    rgba(35, 48, 20, 0.76),
+    rgba(5, 8, 5, 0.96)
+  );
+}
+
+.workflow-club-select:active,
+.workflow-card-edit:active,
+.workflow-create-panel-compact .workflow-create-launch:active:not(:disabled) {
+  transform: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.48),
+    rgba(20, 30, 14, 0.12)
+  );
   box-shadow:
     inset 0 2px 11px rgba(0, 0, 0, 0.78),
     inset 0 0 0 1px rgba(181, 204, 70, 0.18);
