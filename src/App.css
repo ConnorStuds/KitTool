@@ -7974,25 +7974,18 @@ small,
   background-image: none !important;
 }
 
-/* Designer mock-up experiment only — Page 3 / Review & Export in the Styling Workshop.
-   Keep the left Shop Garments section unchanged; flatten only its outer Shop Items shell.
-   Keep the right Design Controls shell graduated; flatten the two titled inspector panels inside it. */
+/* Approved Designer mock-up sidebar treatment — Styling Workshop Page 10 only.
+   Both outer toolbars use flat dark surfaces. Nested tool panels use Luminous bevel:
+   left Shop Garments highlights upper-left; right inspector panels mirror upper-right. */
 .studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left,
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-heading {
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-heading,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-heading {
   background: #090b09 !important;
   background-image: none !important;
 }
 
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-content > .inspector-panel {
-  background: #090b09 !important;
-  background-image: none !important;
-}
-
-/* Designer mock-up experiment — swapped comparison.
-   Left: gradient outer Shop Items shell, flat Shop Garments panel.
-   Right: flat outer Design Controls shell, gradient Sponsor Logos and Position & Size panels. */
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left,
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-heading {
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-content > .garment-library-section {
   background:
     linear-gradient(
       145deg,
@@ -8006,17 +7999,6 @@ small,
       transparent 72%
     ),
     linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%) !important;
-}
-
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-content > .garment-library-section {
-  background: #090b09 !important;
-  background-image: none !important;
-}
-
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right,
-.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-heading {
-  background: #090b09 !important;
-  background-image: none !important;
 }
 
 .studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-content > .inspector-panel {
