@@ -4942,7 +4942,7 @@ function App() {
                     <span aria-hidden="true">⌃</span>
                   </button>
                 </div>
-                <p className="style-guide-note"><strong>Rule:</strong> Keep the trigger outside, directly below and flush against its panel edge. Make it slightly shorter and 90% of the panel width, centered beneath it with the lime arrow centered in the button. Retain the square flat-dark finish and restrained hover/press feedback.</p>
+                <p className="style-guide-note"><strong>Rule:</strong> Keep the trigger outside, directly below and flush against its panel edge. Make it slightly shorter (22px minimum height) and 95% of the panel width, centered beneath it with the lime arrow centered in the button. Retain the square flat-dark finish and restrained hover/press feedback.</p>
               </article>
               <article className="style-guide-sample">
                 <div className="style-guide-sample-meta"><span className="style-guide-token">CONTROL-09</span><h3>On / off toggle</h3><code>badge-warp-toggle</code></div>
