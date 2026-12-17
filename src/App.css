@@ -7987,3 +7987,50 @@ small,
   background: #090b09 !important;
   background-image: none !important;
 }
+
+/* Designer mock-up experiment — swapped comparison.
+   Left: gradient outer Shop Items shell, flat Shop Garments panel.
+   Right: flat outer Design Controls shell, gradient Sponsor Logos and Position & Size panels. */
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-heading {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 0% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%) !important;
+}
+
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-left > .sidebar-content > .garment-library-section {
+  background: #090b09 !important;
+  background-image: none !important;
+}
+
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right,
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-heading {
+  background: #090b09 !important;
+  background-image: none !important;
+}
+
+.studio-shell.page-style-guide-8 .studio-main.monolith-live-copy .sidebar-right > .sidebar-content > .inspector-panel {
+  background:
+    linear-gradient(
+      215deg,
+      rgba(203, 231, 145, 0.095) 0%,
+      rgba(129, 160, 83, 0.025) 25%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 100% 0%,
+      rgba(89, 127, 54, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%) !important;
+}
