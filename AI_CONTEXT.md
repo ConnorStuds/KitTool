@@ -340,3 +340,12 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - Per-card Edit buttons are removed. The Club Library panel toolbar owns the **EDIT CLUBS** action; it opens a simple club-name picker, and choosing a club opens the existing Page 4 Club Setup editor via `openClubSetup(club)`.
 - Per-card Delete remains in the lower-right corner, reduced to a 17px square. The X is drawn with centred CSS pseudo-elements on `.workflow-delete-x`, not a text glyph, for consistent alignment.
 - These changes apply to the live Page 1 only. The inert Page 8 workshop copy must remain unchanged.
+
+
+### Page 1 Club Library card sizing follow-up (2026-12-17)
+- Keep the existing Page 1 Club Library card layout and overall styling.
+- Increase the live club badge frame from 47px to 56px.
+- Increase the club name and garment-count text to 19px and 14px respectively (approximately 60% larger than the previous 12px / 9px treatment).
+- Remove the selected-club checkmark; selected state remains communicated by the card styling.
+- Keep the delete control on each card, vertically centre it, inset it 8px from the right edge, and increase it from 17px to 22px with the CSS-drawn X.
+- Scope these refinements to the live Page 1 Club Library, leaving Page 8 workshop mock-ups untouched.
