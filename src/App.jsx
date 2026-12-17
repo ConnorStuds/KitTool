@@ -1204,6 +1204,7 @@ function App() {
   const [clubDraftSaving, setClubDraftSaving] = useState(false);
   const [garmentName, setGarmentName] = useState('');
   const [clubSearch, setClubSearch] = useState('');
+  const [clubEditListOpen, setClubEditListOpen] = useState(false);
   const [garmentSearch, setGarmentSearch] = useState('');
   const [exportSize, setExportSize] = useState(1200);
   const [batchFormat, setBatchFormat] = useState('webp');
@@ -5059,6 +5060,13 @@ function App() {
                     placeholder="Search club shops..."
                     aria-label="Search club shops by name"
                   />
+                  <button
+                    type="button"
+                    className="workflow-club-library-edit"
+                    onClick={() => setClubEditListOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={clubEditListOpen}
+                  >EDIT CLUBS</button>
                   
                   <button
                     type="button"
@@ -5099,18 +5107,11 @@ function App() {
                           </button>
                           <button
                             type="button"
-                            className="workflow-card-edit"
-                            onClick={() => openClubSetup(club)}
-                            title={`Edit ${club.name} setup`}
-                            aria-label={`Edit ${club.name} setup`}
-                          >Edit</button>
-                          <button
-                            type="button"
                             className="workflow-card-delete"
                             onClick={() => removeClub(club.id)}
                             title={`Delete ${club.name}`}
                             aria-label={`Delete ${club.name}`}
-                          >×</button>
+                          ><span className="workflow-delete-x" aria-hidden="true" /></button>
                         </article>
                       ))}
                     </div>
@@ -6460,10 +6461,42 @@ function App() {
               </button>
             </aside>
           </div>
-        
-
-
-</main>
+          {clubEditListOpen && (
+            <div className="club-edit-dialog-backdrop" onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setClubEditListOpen(false);
+            }}>
+              <section className="club-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="club-edit-dialog-title">
+                <div className="club-edit-dialog-heading">
+                  <div>
+                    <span className="eyebrow">CLUB LIBRARY</span>
+                    <h2 id="club-edit-dialog-title">EDIT A CLUB</h2>
+                  </div>
+                  <button type="button" className="club-edit-dialog-close" onClick={() => setClubEditListOpen(false)} aria-label="Close club editor list"><span aria-hidden="true" /></button>
+                </div>
+                {clubs.length ? (
+                  <div className="club-edit-dialog-list">
+                    {clubs.map((club) => (
+                      <button
+                        type="button"
+                        className="club-edit-dialog-item"
+                        key={club.id}
+                        onClick={() => {
+                          setClubEditListOpen(false);
+                          openClubSetup(club);
+                        }}
+                      >
+                        <span>{club.name || 'Unnamed club'}</span>
+                        <span aria-hidden="true">EDIT <b>→</b></span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="club-edit-dialog-empty">There are no clubs to edit yet.</p>
+                )}
+              </section>
+            </div>
+          )}
+        </main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
           <div className="workflow-page-heading workflow-garment-heading">
