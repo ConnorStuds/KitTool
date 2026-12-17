@@ -9576,3 +9576,11 @@ small,
     width: 70%;
   }
 }
+
+
+/* Page 2: mirror the Page 1 Hero treatment, while keeping the action in the heading row. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-heading-actions .workflow-page-one-continue {
+  width: 190px;
+  min-width: 190px;
+  justify-self: auto;
+}
