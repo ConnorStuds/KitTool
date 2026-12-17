@@ -248,9 +248,15 @@ No packaging implementation has started yet. Full checklist and release consider
 - The Start-button shimmer is approved as a reusable action treatment and documented in the Style Workshop as MOTION-02: a narrow, soft sweep of about 4 seconds, repeating on a 10-second cycle with a quiet pause. Use sparingly on primary start actions and disable for `prefers-reduced-motion: reduce`.
 
 
-## 5. Styling Workshop — Monolith-only visual copies (2026-12-17)
+## 5. Styling Workshop — Monolith workflow recreations (2026-12-17)
 
-This supersedes the earlier temporary workshop page list. The workshop retains Page 7 Monolith and adds isolated read-only visual copies: Page 8 Page 1 (Choose Your Club Shop), Page 9 Page 2 (Select Your Base Garments), and Page 10 Page 3 (Review & Export). Current/default and Field Manual are removed from workshop navigation/rendering. Copies may display current club and garment data but do not invoke production actions or mutate IndexedDB. Three-stage bars are static specimens; global live workflow navigation is hidden in the workshop. New styles are scoped to workshop preview pages and reuse approved Monolith colors and surfaces. Do not change locked Monolith base styling or production pages without explicit user agreement.
+The workshop retains Page 7 Monolith and Pages 8–10 as read-only recreations of the three production workflow screens:
+- Page 8 reproduces the live Page 1 / Choose Your Club Shop layout.
+- Page 9 reproduces the live Page 2 / Select Your Base Garments layout, including the complete garment library, list management, colour upload/list and selection panels.
+- Page 10 reproduces the live Page 3 / Review & Export layout, including the shop-item sidebar, product canvas, export panel and design-controls sidebar.
 
+The mock-ups reuse the production JSX layout structure and current club/garment data. Their three-stage navigation is a static workshop-only bar with the correct stage highlighted. The copied main content is marked inert/read-only so its controls cannot invoke production actions or mutate IndexedDB. Page 10 uses the existing composition renderer to display the current garment artwork without enabling canvas interaction.
 
-The Styling Workshop also includes Page 11, a read-only Monolith visual copy of the dedicated Page 4 / Club Preset Setup screen. This setup screen is separate from the three-stage workflow, so its preview does not display the 1–2–3 progress bar.
+All styling overrides are scoped to `.page-style-guide-8 .monolith-live-copy` / the workshop page wrapper and use the approved Monolith palette, including `#b5cc46`. Do not alter the production Page 1–3 layouts or the locked Monolith reference styling when refining these workshop copies.
+
+Page 11 remains a separate read-only Monolith visual copy of Page 4 / Club Preset Setup. It is not one of the three-stage workflow screens.
