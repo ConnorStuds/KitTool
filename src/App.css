@@ -7901,7 +7901,8 @@ small,
 
 
 /* Monolith panel orientation rule: right-side panels mirror the approved left-side gradient. */
-.studio-shell.page-style-guide-7 .style-guide-live-panel.workflow-create-panel-compact,
+.studio-shell.page-style-guide-7 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-live-panel,
+.studio-shell.page-style-guide-7 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-dialog-sample,
 .studio-shell.page-style-guide-8 .monolith-live-copy .workflow-create-panel-compact,
 .studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-detail,
 .studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right,
