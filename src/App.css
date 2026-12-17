@@ -7838,3 +7838,10 @@ small,
   border-color: #343a30;
   background: #151813;
 }
+
+
+/* The Monolith workshop's three stage bar is a real preview navigator. */
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step{pointer-events:auto;appearance:none;-webkit-appearance:none;font:inherit;cursor:pointer;}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step:hover{border-color:#7e9139;background:#171c12;color:#d6e78a;}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step:focus-visible{outline:2px solid #b5cc46;outline-offset:3px;}
+.studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step[aria-current="step"]{border-color:#b5cc46;background:#0d100b;color:#b5cc46;}
