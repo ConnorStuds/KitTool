@@ -9819,4 +9819,33 @@ small,
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice {
     gap: 10px;
   }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    height: 13px;
+    flex: 0 0 13px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 0;
+    border-radius: 4px;
+    background-clip: padding-box;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    box-sizing: border-box;
+    border: 2px solid #b5cc46;
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > strong {
+    display: none;
+  }
 }
