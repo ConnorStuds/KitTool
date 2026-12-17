@@ -4934,12 +4934,18 @@ function App() {
                 <div className="style-guide-control-accordion-wrap">
                   <section className="panel-section inspector-panel style-guide-control-accordion-panel">
                     <h3 className="inspector-accordion-title">POSITION &amp; SIZE</h3>
-                    <div className="inspector-accordion-content">
+                    <div className="inspector-accordion-content" id="style-guide-accordion-content">
                       <p>Expandable settings and secondary controls sit within the parent panel without creating another full panel level.</p>
                     </div>
                   </section>
-                  <button type="button" className="accordion-panel-toggle" aria-expanded={true}>
-                    <span aria-hidden="true">⌃</span>
+                  <button
+                    type="button"
+                    className="accordion-panel-toggle"
+                    aria-expanded={true}
+                    aria-controls="style-guide-accordion-content"
+                    aria-label="Collapse Position and Size example"
+                  >
+                    <span aria-hidden="true" />
                   </button>
                 </div>
                 <p className="style-guide-note"><strong>Rule:</strong> Keep the trigger outside, directly below and flush against its panel edge. Make it slightly shorter (22px minimum height) and 95% of the panel width, centered beneath it with the lime arrow centered in the button. Retain the square flat-dark finish and restrained hover/press feedback.</p>
