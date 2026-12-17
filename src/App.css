@@ -7787,3 +7787,54 @@ small,
 .studio-shell.page-style-guide-8 .monolith-live-copy .workflow-empty,
 .studio-shell.page-style-guide-8 .monolith-live-copy .empty-message { color: #9a9f93; }
 .studio-shell.page-style-guide-8 .monolith-live-copy button:disabled { opacity: .48; }
+
+.studio-shell.page-style-guide-8 .monolith-live-copy h1,
+.studio-shell.page-style-guide-8 .monolith-live-copy h2,
+.studio-shell.page-style-guide-8 .monolith-live-copy h3,
+.studio-shell.page-style-guide-8 .monolith-live-copy h4,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-copy strong,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card strong,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row strong,
+.studio-shell.page-style-guide-8 .monolith-live-copy .inspector-accordion-title,
+.studio-shell.page-style-guide-8 .monolith-live-copy .field-label {
+  color: #e7e9e2;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy p,
+.studio-shell.page-style-guide-8 .monolith-live-copy small,
+.studio-shell.page-style-guide-8 .monolith-live-copy label,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-count,
+.studio-shell.page-style-guide-8 .monolith-live-copy .empty-message {
+  color: #9a9f93;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-panel,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-edit-item,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-edit-item,
+.studio-shell.page-style-guide-8 .monolith-live-copy .upload-dropzone,
+.studio-shell.page-style-guide-8 .monolith-live-copy .upload-card {
+  color: #dfe3d7;
+  background: #0d100c;
+  border-color: #30362c;
+  box-shadow: none;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-club-card.selected,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-card.focused,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-variant-row.selected {
+  border-color: #b5cc46;
+  background: #11160d;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy input[type="range"],
+.studio-shell.page-style-guide-8 .monolith-live-copy input[type="checkbox"],
+.studio-shell.page-style-guide-8 .monolith-live-copy input[type="color"] {
+  accent-color: #b5cc46;
+}
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-card-edit,
+.studio-shell.page-style-guide-8 .monolith-live-copy .workflow-card-delete,
+.studio-shell.page-style-guide-8 .monolith-live-copy .remove-button,
+.studio-shell.page-style-guide-8 .monolith-live-copy .edge-collapse-button {
+  color: #aeb69f;
+  border-color: #343a30;
+  background: #151813;
+}
