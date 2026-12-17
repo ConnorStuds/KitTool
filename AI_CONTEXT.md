@@ -28,14 +28,15 @@ Treat this as a concise handover, not a substitute for inspecting the current so
 
 **GitHub `main` is the active development and test branch.** The user works locally in VS Code and GitHub Desktop, with ClubKit Studio normally left running during development.
 
-**Mandatory backup-first rule:**
+**Explicit-permission backup rule — mandatory:**
 1. Before starting a new implementation task or experiment, inspect the current `main` branch and relevant files.
-2. Create or update a dated `backup/<description>-YYYY-MM-DD` branch pointing to the exact current `main` commit. This preserves the complete known-good project state before changes begin. Do not overwrite older dated backup branches; retain them as historical restore points.
-3. Only after confirming the backup points to the current pre-change `main` commit, make the agreed changes on `main`.
-4. Treat `main` as the test branch for the work. Keep changes small and focused; work on one task at a time.
-5. Commit with a clear message and report the commit, files changed, backup branch, and what the user needs to do locally.
-6. The user pulls and tests locally, ideally with ClubKit Studio left open when the task concerns live development updates, then shares results.
-7. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
+2. **Never create, update, move, overwrite, or replace a backup branch unless the user has explicitly approved that specific backup action.** A general request to implement a feature is not backup permission.
+3. If a backup is appropriate, ask plainly and wait: **“May I create a backup of the current `main` branch as `backup/<description>-YYYY-MM-DD` before I make these changes?”** State exactly what commit/state it will preserve. Do not proceed with the backup unless the user clearly says yes.
+4. If permission is not given, do not create or alter any backup. Explain the consequence briefly and follow the user's instruction about whether to proceed without a new backup.
+5. Use `main` as the active development and test branch. Keep changes small and focused; work on one task at a time.
+6. Commit with a clear message and report the commit, files changed, any backup actually authorised, and what the user needs to do locally.
+7. The user pulls and tests locally, ideally with ClubKit Studio left open when the task concerns live development updates, then shares results.
+8. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
 
 Never force-pull, reset, or overwrite the user's local uncommitted work. If local changes or a Git conflict prevent a safe update, stop and explain what needs attention. Protect IndexedDB/local app data and the separate `D:\\KitStudioLib` image library. Do not let development-updater work touch either.
 
