@@ -234,3 +234,11 @@ No packaging implementation has started yet. Full checklist and release consider
 - Styling Workshop readability pass: page and section headings, panel sample names, reference IDs, explanatory notes and footer copy have been brightened/enlarged within the workshop scope only. The rainbow title experiment was replaced by a clear white title; live typography specimens remain representative of their intended text treatments.
 
 - Aegis and Canopy were removed from the Styling Workshop at the user's request. The fourth workshop option is now a Page 1 · Monolith mock-up, as a separate visual mock-up in the workshop, not a route to the production Page 1. It is scoped to page-style-guide-8 and does not alter the production Page 1 styling.
+
+
+### Page 1 · Monolith ambient motion comparison (workshop only)
+
+- The standalone Page 1 Monolith preview includes a vertical split-background comparison: a very slow, low-contrast scrolling line/grid pattern on the left and a soft, slowly shifting forest/lime ambient glow on the right.
+- The preview's START control has a restrained shimmer sweep lasting approximately 4 seconds in a 10-second animation cycle, leaving a quiet pause between passes.
+- All comparison effects are scoped to `.page-one-ambient-comparison` / `.page-style-guide-8`; production Page 1 is unchanged.
+- Disable the background and button animations under `prefers-reduced-motion: reduce`. Keep the existing brand accent exactly `#b5cc46`; do not increase brightness or add glow elsewhere.

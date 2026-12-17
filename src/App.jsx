@@ -4845,7 +4845,7 @@ function App() {
           </footer>
         </main>
       ) : workflowPage === 8 ? (
-        <main className="workflow-stage club-stage page-one-monolith-preview">
+        <main className="workflow-stage club-stage page-one-monolith-preview page-one-ambient-comparison">
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>
               <span aria-hidden="true">✳</span> STYLE WORKSHOP
@@ -4893,7 +4893,7 @@ function App() {
             <aside className="workflow-create-panel workflow-create-panel-compact">
               <h2>NEW CLUB</h2>
               <p>Create a new club preset to add it to your club shops.</p>
-              <span className="workflow-secondary-button workflow-create-launch">START</span>
+              <span className="workflow-secondary-button workflow-create-launch"><span className="workflow-create-launch-label">START</span></span>
             </aside>
           </div>
         </main>
