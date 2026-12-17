@@ -263,4 +263,10 @@ The user-approved product-image surface rule for the Monolith workflow mock-ups 
 
 The user-approved Designer sidebar treatment for the Styling Workshop Page 10 mock-up is now locked: both outer toolbars/sidebars (Shop Items and Design Controls) use a flat near-black `#090b09` surface. Their nested tool panels use the Luminous bevel gradient: the left Shop Garments panel has its highlight at the upper-left, while the right Sponsor Logos and Position & Size panels mirror the highlight to the upper-right. Keep this treatment scoped to the read-only mock-up; do not apply it to the production Designer page unless separately requested.
 
+Monolith workshop interaction and club-list rules:
+- The club cards in the read-only Page 1 mock-up use the same dark forest gradient as the live Page 1 club cards, including a slightly brighter selected-card gradient. Apply this only to club listing cards; garment/product image wells and their parent rows/cards retain the approved flat near-black `#090b09` treatment.
+- Standard button hover and press effects in Monolith mock-ups reuse the live Page 1 START button's interaction response: a brighter lime hover border/text with a subtle forest gradient, plus a small pressed movement and inset shadow. These are interaction effects only; preserve each button's existing resting appearance. Scope this behaviour to the Monolith workshop mock-ups only. It is not the default behaviour for buttons across the app.
+- The complete START action appearance (lime outline/text, Poppins weight/letter spacing, and the slow shimmer) is a distinct **Hero** button treatment, identified in the mock-up by `.monolith-button-hero`. Do not apply the full Hero appearance or shimmer to standard buttons.
+
+
 Page 11 remains a separate read-only Monolith visual copy of Page 4 / Club Preset Setup. It is not one of the three-stage workflow screens.
