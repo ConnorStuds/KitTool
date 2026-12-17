@@ -4652,15 +4652,15 @@ function App() {
         <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
           <header className="style-guide-heading">
             <div>
-              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / EMERALD GLASS' : 'CONCEPT 03 / OBSIDIAN PULSE'}</span>
-              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'EMERALD GLASS' : 'OBSIDIAN PULSE'}</h1>
-              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A layered, translucent studio language with soft emerald illumination and a calm sense of depth.' : 'A sharper, more technical direction: near-black surfaces, precise green light lines and restrained motion.'}</p>
+              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / FIELD MANUAL' : 'CONCEPT 03 / MONOLITH'}</span>
+              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'FIELD MANUAL' : 'MONOLITH'}</h1>
+              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A structured editorial system: graphite surfaces, disciplined spacing, green navigation rails and clear selected states.' : 'A stripped-back premium system: near-black planes, crisp typography, hairline separators and deliberate green focus outlines.'}</p>
             </div>
             <div className="style-guide-heading-actions">
               <nav className="style-guide-variant-switcher" aria-label="Workshop design concepts">
                 <button type="button" className={`style-guide-variant-button ${workflowPage === 5 ? 'active' : ''}`} aria-pressed={workflowPage === 5} onClick={() => setWorkflowPage(5)}>01 <span>Current</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 6 ? 'active' : ''}`} aria-pressed={workflowPage === 6} onClick={() => setWorkflowPage(6)}>02 <span>Emerald Glass</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 7 ? 'active' : ''}`} aria-pressed={workflowPage === 7} onClick={() => setWorkflowPage(7)}>03 <span>Obsidian Pulse</span></button>
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 6 ? 'active' : ''}`} aria-pressed={workflowPage === 6} onClick={() => setWorkflowPage(6)}>02 <span>Field Manual</span></button>
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 7 ? 'active' : ''}`} aria-pressed={workflowPage === 7} onClick={() => setWorkflowPage(7)}>03 <span>Monolith</span></button>
               </nav>
               <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
                 ← Back to Page 1

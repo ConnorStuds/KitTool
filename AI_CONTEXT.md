@@ -84,11 +84,11 @@ Do not make additional visual changes simply because these rules are documented.
 ## 4. Temporary Styling Workshop concept pages
 
 The Styling Workshop is a temporary, isolated design exploration, not an app-wide theme rollout. Page 5 remains the current reference. Pages 6 and 7 reuse the same specimen content and switch only scoped visual treatments:
-- Page 6: Emerald Glass — layered translucent dark surfaces, restrained emerald light, soft entrance motion.
-- Page 7: Obsidian Pulse — sharper near-black panels, fine illuminated edges, restrained hover response.
+- Page 6: Field Manual — structured editorial grid, graphite panels, green navigation rails and selected-state markers.
+- Page 7: Monolith — minimal near-black planes, larger negative space, quiet typography and precise green focus keylines.
 - The workshop selector switches between Current, Emerald Glass and Obsidian Pulse. All concept CSS is scoped to `.page-style-guide-6` / `.page-style-guide-7`; do not let it affect production pages.
-- Green is the hero accent; keep body copy high-contrast and use green for primary hierarchy and focus, not every line of text. The white live-preview canvas remains white.
-- Glass is used as a limited surface treatment, not a blanket blur. Keep opaque/darker fallbacks for reduced transparency and respect reduced-motion preferences.
+- Both concepts use the existing brand green exactly: #b5cc46. Do not introduce alternate lime/emerald shades. Use it selectively for hierarchy, outlines, selected states, keylines and primary actions. Keep body copy high-contrast and the white live-preview canvas white.
+- Avoid glow, blur, glassmorphism and decorative lighting in these two directions. Respect reduced-motion preferences.
 - These are exploratory directions pending user selection. Do not apply either concept app-wide or remove the original reference page without explicit agreement.
 
 Design references used for the exploration:
