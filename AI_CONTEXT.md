@@ -355,3 +355,10 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - Page 2's “SELECT YOUR BASE GARMENTS” heading is explicitly white in the live workflow.
 - The live 1–2–3 workflow navigation uses a lime underline for the active stage instead of a filled/bordered active button. Number markers remain visible; completed stages retain their completion treatment. Styling Workshop/mock-up navigation is excluded.
 - Page 1's “Continue to garments” action is restored as a standalone action row between the page heading and the club panels, right-aligned on wider screens and full-width on small screens. It remains disabled until a club is selected and uses the established primary garment action styling.
+
+
+### Page 1 continue hero refinement (2026-12-17)
+- “Continue to garments” now renders only while an active club is selected; it is removed from layout entirely when no club is selected.
+- The action uses the Monolith hero treatment: thin lime outline, dark angled gradient, restrained diagonal shimmer, and the existing 10-second shimmer loop. The loop is phase-shifted so the button appears during its first sweep when it mounts after club selection.
+- The two-line label is centred, with “Continue” intentionally larger than “to garments” so the lines read as a balanced lock-up; the arrow is kept separate.
+- The button's left edge aligns with the left edge of the New Club panel by matching the Page 1 content grid width, column proportions and gap. On narrow screens both use the single-column layout.
