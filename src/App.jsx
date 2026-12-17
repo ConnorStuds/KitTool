@@ -4143,7 +4143,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage >= 5 && workflowPage <= 9 ? `page-style-guide page-style-guide-${workflowPage}` : ''}`}>
+    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage >= 5 && workflowPage <= 8 ? `page-style-guide page-style-guide-${workflowPage}` : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-copy">
@@ -4648,21 +4648,20 @@ function App() {
             </div>
           )}
         </main>
-      ) : workflowPage >= 5 && workflowPage <= 9 ? (
+      ) : workflowPage >= 5 && workflowPage <= 8 ? (
         <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
           <header className="style-guide-heading">
             <div>
-              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / FIELD MANUAL' : workflowPage === 7 ? 'CONCEPT 03 / MONOLITH' : workflowPage === 8 ? 'CONCEPT 04 / AEGIS TACTICAL' : 'CONCEPT 05 / CANOPY ORGANIC'}</span>
-              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'FIELD MANUAL' : workflowPage === 7 ? 'MONOLITH' : workflowPage === 8 ? 'AEGIS' : 'CANOPY'}</h1>
-              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A structured editorial system: graphite surfaces, disciplined spacing, green navigation rails and clear selected states.' : workflowPage === 7 ? 'A stripped-back premium system: near-black planes, crisp typography, hairline separators and deliberate green focus outlines.' : workflowPage === 8 ? 'A forward-operational interface: tactical readouts, segmented controls, mission-board structure and precise signal-green indicators.' : 'A quieter natural direction: layered forest tones, softened organic surfaces and restrained green accents.'}</p>
+              <span className="eyebrow">{workflowPage === 5 ? 'REFERENCE / CURRENT SYSTEM' : workflowPage === 6 ? 'CONCEPT 02 / FIELD MANUAL' : workflowPage === 7 ? 'CONCEPT 03 / MONOLITH' : 'PAGE MOCK-UP / MONOLITH SYSTEM'}</span>
+              <h1>{workflowPage === 5 ? 'STYLING WORKSHOP' : workflowPage === 6 ? 'FIELD MANUAL' : workflowPage === 7 ? 'MONOLITH' : 'PAGE 1 · MONOLITH'}</h1>
+              <p>{workflowPage === 5 ? 'The existing interface reference. Use the concept pages to compare more unified dark, illuminated directions.' : workflowPage === 6 ? 'A structured editorial system: graphite surfaces, disciplined spacing, green navigation rails and clear selected states.' : workflowPage === 7 ? 'A stripped-back premium system: near-black planes, crisp typography, hairline separators and deliberate green focus outlines.' : 'A live Page 1 layout preview, restyled with the Monolith design language. Layout and content remain unchanged.'}</p>
             </div>
             <div className="style-guide-heading-actions">
               <nav className="style-guide-variant-switcher" aria-label="Workshop design concepts">
                 <button type="button" className={`style-guide-variant-button ${workflowPage === 5 ? 'active' : ''}`} aria-pressed={workflowPage === 5} onClick={() => setWorkflowPage(5)}>01 <span>Current</span></button>
                 <button type="button" className={`style-guide-variant-button ${workflowPage === 6 ? 'active' : ''}`} aria-pressed={workflowPage === 6} onClick={() => setWorkflowPage(6)}>02 <span>Field Manual</span></button>
                 <button type="button" className={`style-guide-variant-button ${workflowPage === 7 ? 'active' : ''}`} aria-pressed={workflowPage === 7} onClick={() => setWorkflowPage(7)}>03 <span>Monolith</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 8 ? 'active' : ''}`} aria-pressed={workflowPage === 8} onClick={() => setWorkflowPage(8)}>04 <span>Aegis</span></button>
-                <button type="button" className={`style-guide-variant-button ${workflowPage === 9 ? 'active' : ''}`} aria-pressed={workflowPage === 9} onClick={() => setWorkflowPage(9)}>05 <span>Canopy</span></button>
+                <button type="button" className={`style-guide-variant-button ${workflowPage === 8 ? 'active' : ''}`} aria-pressed={workflowPage === 8} onClick={() => setWorkflowPage(8)}>04 <span>Page 1 · Monolith</span></button>
               </nav>
               <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
                 ← Back to Page 1
@@ -4826,7 +4825,7 @@ function App() {
             <span>Agree the named treatments here first. Then apply them across the app in focused passes, verify each pass, and only after that remove CSS selectors proven to be unused.</span>
           </footer>
         </main>
-      ) : workflowPage === 1 ? (
+      ) : (workflowPage === 1 || workflowPage === 8) ? (
         <main className="workflow-stage club-stage">
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(5)}>

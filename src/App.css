@@ -7391,141 +7391,87 @@ small,
 }
 
 
-/* Concept 04 — AEGIS: original sci-fi military interface language; tactical, precise, operational. */
-.studio-shell.page-style-guide-8 .style-guide-stage {
-  background: #080c0b;
-  background-image: linear-gradient(90deg, rgba(181,204,70,.035) 1px, transparent 1px), linear-gradient(rgba(181,204,70,.025) 1px, transparent 1px);
-  background-size: 34px 34px;
+/* Page 1 preview — MONOLITH. Same Page 1 markup and geometry; visual treatment only. */
+.studio-shell.page-style-guide-8 { background: #080a08; }
+.studio-shell.page-style-guide-8 .workflow-steps {
+  background: #070907; border-bottom-color: #252a22;
 }
-.studio-shell.page-style-guide-8 .style-guide-heading {
-  align-items: stretch; padding: 20px 22px; border: 1px solid #3b4638;
-  border-left: 3px solid #b5cc46; border-radius: 2px; background: #101713; position: relative;
+.studio-shell.page-style-guide-8 .workflow-step {
+  border-radius: 2px; color: #858b7d;
 }
-.studio-shell.page-style-guide-8 .style-guide-heading::after {
-  content: "CKS // SYSTEM ONLINE"; align-self: flex-end; margin-left: 18px; padding: 7px 9px;
-  border: 1px solid #46523b; color: #b5cc46; font: 800 9px/1 Poppins, sans-serif;
-  letter-spacing: .14em; white-space: nowrap;
+.studio-shell.page-style-guide-8 .workflow-step.active {
+  border-color: #b5cc46; background: #0d100b; color: #b5cc46;
 }
-.studio-shell.page-style-guide-8 .style-guide-heading h1 {
-  color: #f0f4ed; background: none; -webkit-text-fill-color: currentColor;
-  font-size: clamp(34px, 3vw, 46px); font-weight: 800; letter-spacing: .035em; text-transform: uppercase;
+.studio-shell.page-style-guide-8 .workflow-step > span {
+  border-radius: 2px; border-color: #343a30; color: #a0a694;
 }
-.studio-shell.page-style-guide-8 .style-guide-heading .eyebrow,
-.studio-shell.page-style-guide-8 .style-guide-section-heading .eyebrow { color: #b5cc46; letter-spacing: .2em; }
-.studio-shell.page-style-guide-8 .style-guide-section {
-  padding: 18px 18px 20px; border: 1px solid #303b32; border-radius: 2px; background: rgba(12,18,15,.88);
+.studio-shell.page-style-guide-8 .workflow-step.active > span,
+.studio-shell.page-style-guide-8 .workflow-step.complete > span {
+  border-color: #b5cc46; background: #b5cc46; color: #080a07;
 }
-.studio-shell.page-style-guide-8 .style-guide-section-heading { padding-bottom: 13px; border-bottom: 1px solid #344136; }
-.studio-shell.page-style-guide-8 .style-guide-section-heading h2 {
-  color: #f0f4ed; font-size: 20px; letter-spacing: .025em; text-transform: uppercase;
+.studio-shell.page-style-guide-8 .workflow-step-line,
+.studio-shell.page-style-guide-8 .workflow-step-line.complete { background: #30362b; }
+.studio-shell.page-style-guide-8 .club-stage { background: #080a08; }
+.studio-shell.page-style-guide-8 .workflow-club-page-heading h1 {
+  color: #f2f3ef; font-weight: 600; letter-spacing: -.045em;
 }
-.studio-shell.page-style-guide-8 .style-guide-type-grid,
-.studio-shell.page-style-guide-8 .style-guide-panel-grid { gap: 10px; }
-.studio-shell.page-style-guide-8 .style-guide-type-sample,
-.studio-shell.page-style-guide-8 .style-guide-sample {
-  border: 1px solid #354238; border-radius: 2px; background: #111a15; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+.studio-shell.page-style-guide-8 .workflow-club-page-heading p { color: #9a9f93; }
+.studio-shell.page-style-guide-8 .style-guide-launch {
+  border-radius: 2px; border-color: #343a30; background: transparent;
+  color: #b5cc46; box-shadow: none;
 }
-.studio-shell.page-style-guide-8 .style-guide-sample { position: relative; padding: 16px; }
-.studio-shell.page-style-guide-8 .style-guide-sample::before {
-  content: ""; position: absolute; top: -1px; left: -1px; width: 22px; height: 3px; background: #b5cc46;
+.studio-shell.page-style-guide-8 .style-guide-launch:hover {
+  border-color: #b5cc46; background: #10130d; box-shadow: none;
 }
-.studio-shell.page-style-guide-8 .style-guide-sample-meta h3 { color: #f0f4ed; font-size: 15px; }
-.studio-shell.page-style-guide-8 .style-guide-token,
-.studio-shell.page-style-guide-8 .style-guide-note strong,
-.studio-shell.page-style-guide-8 .style-guide-field-label { color: #b5cc46; }
-.studio-shell.page-style-guide-8 .style-guide-note,
-.studio-shell.page-style-guide-8 .style-guide-type-sample > p { color: #b0bcae; }
-.studio-shell.page-style-guide-8 .style-guide-wordmark,
-.studio-shell.page-style-guide-8 .style-guide-eyebrow { color: #b5cc46; text-shadow: none; }
-.studio-shell.page-style-guide-8 .style-guide-page-title,
-.studio-shell.page-style-guide-8 .style-guide-panel-title,
-.studio-shell.page-style-guide-8 .style-guide-section-title { color: #f0f4ed; }
-.studio-shell.page-style-guide-8 .style-guide-live-panel,
 .studio-shell.page-style-guide-8 .workflow-club-list-panel,
-.studio-shell.page-style-guide-8 .workflow-create-panel,
-.studio-shell.page-style-guide-8 .workflow-card,
-.studio-shell.page-style-guide-8 .workflow-garment-card,
-.studio-shell.page-style-guide-8 .workflow-garment-edit-panel,
-.studio-shell.page-style-guide-8 .club-setup-card,
-.studio-shell.page-style-guide-8 .club-brand-preview-panel,
-.studio-shell.page-style-guide-8 .library-log-panel {
-  border: 1px solid #3a493c; border-radius: 2px; background: #17211a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+.studio-shell.page-style-guide-8 .workflow-create-panel-compact {
+  border: 1px solid #30362c; border-radius: 2px; background: #10120f;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.studio-shell.page-style-guide-8 .workflow-club-card.selected,
-.studio-shell.page-style-guide-8 .workflow-garment-card.focused { border-color: #b5cc46; box-shadow: inset 3px 0 0 #b5cc46; }
-.studio-shell.page-style-guide-8 .workflow-count,
-.studio-shell.page-style-guide-8 .workflow-garment-count.selected { border-color: #b5cc46; color: #b5cc46; background: #202b20; }
-.studio-shell.page-style-guide-8 .workflow-primary-button {
-  border: 1px solid #b5cc46; border-radius: 2px; background: #b5cc46; color: #10150f;
-  box-shadow: none; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+.studio-shell.page-style-guide-8 .workflow-club-search {
+  border: 1px solid #30362c; border-radius: 2px; background: #090b09; color: #f0f1ec;
 }
-.studio-shell.page-style-guide-8 .style-guide-footer {
-  border: 1px solid #354238; border-left: 3px solid #b5cc46; border-radius: 2px; background: #101713; box-shadow: none;
+.studio-shell.page-style-guide-8 .workflow-club-search::placeholder { color: #777f70; }
+.studio-shell.page-style-guide-8 .workflow-club-search:focus {
+  border-color: #b5cc46; box-shadow: 0 0 0 1px rgba(181,204,70,.12);
 }
-
-/* Concept 05 — CANOPY: layered forest/olive tonal surfaces with softer organic geometry. */
-.studio-shell.page-style-guide-9 .style-guide-stage {
-  background: #080d09;
-  background-image: radial-gradient(ellipse at 8% 12%, rgba(181,204,70,.055), transparent 34%), radial-gradient(ellipse at 92% 40%, rgba(43,76,39,.22), transparent 38%), linear-gradient(145deg, #0b120c 0%, #0d160f 48%, #090f0a 100%);
+.studio-shell.page-style-guide-8 .workflow-club-card {
+  border: 1px solid #292f27; border-radius: 2px; background: #0c0f0c;
+  box-shadow: none; transition: border-color 140ms ease, background 140ms ease;
 }
-.studio-shell.page-style-guide-9 .style-guide-heading {
-  align-items: flex-start; padding: 25px 28px; border: 1px solid #344332;
-  border-radius: 15px 5px 15px 5px; background: linear-gradient(125deg, #172318, #111a12 68%, #121b13);
+.studio-shell.page-style-guide-8 .workflow-club-card:hover {
+  border-color: #687343; transform: none;
 }
-.studio-shell.page-style-guide-9 .style-guide-heading h1 {
-  color: #f0f4eb; background: none; -webkit-text-fill-color: currentColor;
-  font-size: clamp(34px, 3vw, 45px); font-weight: 700; letter-spacing: -.035em;
+.studio-shell.page-style-guide-8 .workflow-club-card.selected {
+  border-color: #b5cc46; background: #11150e; box-shadow: inset 2px 0 0 #b5cc46;
 }
-.studio-shell.page-style-guide-9 .style-guide-heading .eyebrow,
-.studio-shell.page-style-guide-9 .style-guide-section-heading .eyebrow { color: #b5cc46; }
-.studio-shell.page-style-guide-9 .style-guide-section { padding: 20px 0 0; border-top: 1px solid rgba(143,165,116,.24); }
-.studio-shell.page-style-guide-9 .style-guide-section-heading { padding: 0 0 12px 15px; border-left: 2px solid #b5cc46; }
-.studio-shell.page-style-guide-9 .style-guide-section-heading h2 { color: #edf2e8; font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
-.studio-shell.page-style-guide-9 .style-guide-type-grid,
-.studio-shell.page-style-guide-9 .style-guide-panel-grid { gap: 13px; }
-.studio-shell.page-style-guide-9 .style-guide-type-sample,
-.studio-shell.page-style-guide-9 .style-guide-sample {
-  border: 1px solid rgba(137,160,113,.28); border-radius: 10px 4px 10px 4px;
-  background: linear-gradient(145deg, rgba(28,43,28,.96), rgba(16,27,18,.98));
-  box-shadow: inset 0 1px 0 rgba(210,226,184,.035);
+.studio-shell.page-style-guide-8 .workflow-club-avatar {
+  border: 1px solid #3b4332; border-radius: 2px; background: #11150e; color: #b5cc46;
 }
-.studio-shell.page-style-guide-9 .style-guide-type-sample { padding: 18px 19px; }
-.studio-shell.page-style-guide-9 .style-guide-sample { padding: 16px; }
-.studio-shell.page-style-guide-9 .style-guide-sample-meta h3 { color: #f0f4eb; font-size: 16px; }
-.studio-shell.page-style-guide-9 .style-guide-token,
-.studio-shell.page-style-guide-9 .style-guide-note strong,
-.studio-shell.page-style-guide-9 .style-guide-field-label { color: #b5cc46; }
-.studio-shell.page-style-guide-9 .style-guide-note,
-.studio-shell.page-style-guide-9 .style-guide-type-sample > p { color: #b5c2ae; }
-.studio-shell.page-style-guide-9 .style-guide-wordmark,
-.studio-shell.page-style-guide-9 .style-guide-eyebrow { color: #b5cc46; text-shadow: none; }
-.studio-shell.page-style-guide-9 .style-guide-page-title,
-.studio-shell.page-style-guide-9 .style-guide-panel-title,
-.studio-shell.page-style-guide-9 .style-guide-section-title { color: #f0f4eb; }
-.studio-shell.page-style-guide-9 .style-guide-live-panel,
-.studio-shell.page-style-guide-9 .workflow-club-list-panel,
-.studio-shell.page-style-guide-9 .workflow-create-panel,
-.studio-shell.page-style-guide-9 .workflow-card,
-.studio-shell.page-style-guide-9 .workflow-garment-card,
-.studio-shell.page-style-guide-9 .workflow-garment-edit-panel,
-.studio-shell.page-style-guide-9 .club-setup-card,
-.studio-shell.page-style-guide-9 .club-brand-preview-panel,
-.studio-shell.page-style-guide-9 .library-log-panel {
-  border: 1px solid rgba(137,160,113,.34); border-radius: 10px 4px 10px 4px;
-  background: linear-gradient(145deg, #1a291b, #111b12); box-shadow: inset 0 1px 0 rgba(210,226,184,.035);
-  backdrop-filter: none; -webkit-backdrop-filter: none;
+.studio-shell.page-style-guide-8 .workflow-club-copy strong { color: #f0f1ec; font-weight: 600; }
+.studio-shell.page-style-guide-8 .workflow-club-copy small { color: #92998a; }
+.studio-shell.page-style-guide-8 .workflow-card-edit,
+.studio-shell.page-style-guide-8 .workflow-card-delete { border-radius: 2px; }
+.studio-shell.page-style-guide-8 .workflow-create-panel-compact h2 {
+  color: #f1f2ed; font-weight: 650; letter-spacing: -.025em;
 }
-.studio-shell.page-style-guide-9 .workflow-club-card.selected,
-.studio-shell.page-style-guide-9 .workflow-garment-card.focused { border-color: #b5cc46; box-shadow: inset 3px 0 0 #b5cc46; }
-.studio-shell.page-style-guide-9 .workflow-count,
-.studio-shell.page-style-guide-9 .workflow-garment-count.selected { border-color: #b5cc46; color: #b5cc46; background: rgba(181,204,70,.09); }
-.studio-shell.page-style-guide-9 .workflow-primary-button {
-  border: 1px solid #b5cc46; border-radius: 7px 3px 7px 3px; background: #b5cc46; color: #11170f; box-shadow: none;
+.studio-shell.page-style-guide-8 .workflow-create-panel-compact p { color: #9a9f93; }
+.studio-shell.page-style-guide-8 .workflow-primary-button,
+.studio-shell.page-style-guide-8 .workflow-secondary-button {
+  border: 1px solid #b5cc46; border-radius: 2px; background: transparent;
+  color: #b5cc46; box-shadow: none; font-weight: 650; letter-spacing: .025em;
 }
-.studio-shell.page-style-guide-9 .style-guide-footer {
-  border: 1px solid rgba(137,160,113,.32); border-left: 3px solid #b5cc46;
-  border-radius: 10px 4px 10px 4px; background: linear-gradient(120deg, #172318, #101911); box-shadow: none;
+.studio-shell.page-style-guide-8 .workflow-primary-button:hover:not(:disabled),
+.studio-shell.page-style-guide-8 .workflow-secondary-button:hover:not(:disabled) {
+  border-color: #b5cc46; background: #151a0e; color: #f2f3ed;
 }
-@media (max-width: 1050px) {
-  .studio-shell.page-style-guide-8 .style-guide-heading::after { display: none; }
+.studio-shell.page-style-guide-8 .workflow-empty.compact {
+  border-color: #30362c; border-radius: 2px; background: #0c0f0c;
+}
+.studio-shell.page-style-guide-8 .workflow-empty.compact strong { color: #f0f1ec; }
+.studio-shell.page-style-guide-8 .workflow-empty.compact span { color: #9a9f93; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-shell.page-style-guide-8 .workflow-club-card,
+  .studio-shell.page-style-guide-8 .workflow-primary-button,
+  .studio-shell.page-style-guide-8 .workflow-secondary-button { transition: none; }
 }
