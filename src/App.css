@@ -9615,5 +9615,5 @@ small,
 
 /* Page 2 Hero action: small optical adjustment without changing its reserved slot. */
 .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions .workflow-page-one-continue {
-  transform: translateX(10px);
+  transform: translateX(-10px);
 }
