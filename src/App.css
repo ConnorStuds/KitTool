@@ -8125,7 +8125,7 @@ small,
 }
 
 .studio-shell.page-style-guide-8 .monolith-live-copy button:not(.monolith-button-hero):not(.edge-collapse-button):not(.workflow-step):not(.workflow-card-delete):not(.remove-button):active:not(:disabled) {
-  transform: translateY(1px);
+  transform: none !important;
   background: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.48),
