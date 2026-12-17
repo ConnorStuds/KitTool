@@ -9303,3 +9303,39 @@ small,
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   }
 }
+
+
+/* Page 1 final club-card sizing and control alignment. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-avatar {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy strong {
+  font-size: 19px;
+  line-height: 1.05;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete {
+  top: 50%;
+  right: 8px;
+  bottom: auto;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0;
+  transform: translateY(-50%);
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x {
+  width: 10px;
+  height: 10px;
+}
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::before,
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
+  top: 4px;
+  width: 10px;
+}
