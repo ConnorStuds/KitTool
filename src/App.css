@@ -9736,3 +9736,11 @@ small,
 .layout-debug-on.layout-debug-columns [data-layout-debug~="column"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
 .layout-debug-on.layout-debug-panels [data-layout-debug~="panel"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
 @media (max-width: 600px) { .layout-debug-toolbar { right: 10px; bottom: 10px; } .layout-debug-options { gap: 8px; } }
+
+
+/* Page 1: remove the horizontal gap between Club List and New Club columns. */
+@media (min-width: 761px) {
+  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-content {
+    column-gap: 0;
+  }
+}
