@@ -5167,7 +5167,7 @@ function App() {
         </main>
       ) : workflowPage === 2 ? (
         <main className="workflow-stage garment-stage">
-          <div className="workflow-page-heading workflow-garment-heading">
+          <div className="workflow-page-heading workflow-garment-heading" data-layout-debug="row">
             <div>
               <h1>SELECT YOUR BASE GARMENTS</h1>
               <p>Select the garments you want for this club</p>
@@ -5192,8 +5192,8 @@ function App() {
             </div>
           </div>
 
-          <div className="workflow-garment-layout">
-            <section className="workflow-card workflow-garment-library">
+          <div className="workflow-garment-layout" data-layout-debug="row">
+            <section className="workflow-card workflow-garment-library" data-layout-debug="column panel">
               <div className="workflow-card-heading">
                 <div>
                   <h2>Select Garments</h2>
@@ -5345,7 +5345,7 @@ function App() {
               </div>
             </section>
 
-            <aside className="workflow-card workflow-garment-detail">
+            <aside className="workflow-card workflow-garment-detail" data-layout-debug="column panel">
               {activeGarment ? (
                 <>
                   <div className="workflow-card-heading">
