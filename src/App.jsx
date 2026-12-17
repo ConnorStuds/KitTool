@@ -4855,7 +4855,7 @@ function App() {
         </main>
       ) : workflowPage === 8 ? (
         <>
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step active"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>3</span><strong>Review &amp; export</strong></div></div>
+          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
           <main className="workflow-stage club-stage monolith-live-copy" inert>
           <header className="workflow-club-page-heading">
             <button type="button" className="style-guide-launch" onClick={() => setWorkflowPage(7)}>
@@ -4962,7 +4962,7 @@ function App() {
         </>
       ) : workflowPage === 9 ? (
         <>
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step complete"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line complete"/><div className="workflow-step active"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line "/><div className="workflow-step "><span>3</span><strong>Review &amp; export</strong></div></div>
+          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step " aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line complete/><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line /><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
           <main className="workflow-stage garment-stage monolith-live-copy" inert>
           <div className="workflow-page-heading workflow-garment-heading">
             <div>
@@ -5300,7 +5300,7 @@ function App() {
         </>
       ) : workflowPage === 10 ? (
         <>
-          <div className="workflow-steps monolith-preview-steps" aria-label="Three-stage workflow preview"><div className="workflow-step complete"><span>1</span><strong>Choose club</strong></div><div className="workflow-step-line complete"/><div className="workflow-step complete"><span>2</span><strong>Choose garments</strong></div><div className="workflow-step-line complete"/><div className="workflow-step active"><span>3</span><strong>Review &amp; export</strong></div></div>
+          <nav className="workflow-steps monolith-preview-steps" aria-label="Navigate workflow previews"><button type="button" className="workflow-step " aria-current="false" onClick={() => setWorkflowPage(8)}><span>1</span><strong>Choose club</strong></button><div className="workflow-step-line complete/><button type="button" className="workflow-step complete" aria-current="false" onClick={() => setWorkflowPage(9)}><span>2</span><strong>Choose garments</strong></button><div className="workflow-step-line complete/><button type="button" className="workflow-step active" aria-current="step" onClick={() => setWorkflowPage(10)}><span>3</span><strong>Review &amp; export</strong></button></nav>
           <main className="studio-main monolith-live-copy" inert>
         <section className={`sidebar sidebar-left ${leftOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-heading">
