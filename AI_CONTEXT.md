@@ -263,10 +263,15 @@ The user-approved product-image surface rule for the Monolith workflow mock-ups 
 
 The user-approved Designer sidebar treatment for the Styling Workshop Page 10 mock-up is now locked: both outer toolbars/sidebars (Shop Items and Design Controls) use a flat near-black `#090b09` surface. Their nested tool panels use the Luminous bevel gradient: the left Shop Garments panel has its highlight at the upper-left, while the right Sponsor Logos and Position & Size panels mirror the highlight to the upper-right. Keep this treatment scoped to the read-only mock-up; do not apply it to the production Designer page unless separately requested.
 
-The Monolith panel geometry is now locked to a 2px corner radius in the read-only Page 2 and Page 3 mock-ups.
+The Monolith panel geometry is locked to square 2px corners for structural panels and nested management/upload/inspector surfaces in the read-only Page 2 and Page 3 mock-ups. Preserve the approved Page 3 flat outer sidebars, Luminous bevel treatment on nested panels, and flat near-black product image wells, thumbnail rows and central canvas. The subtle rim/glow is part of the larger panel treatment, not the image surfaces. This is mock-up-only styling; do not change production workflow panels.
 
-Monolith mock Pages 2 and 3 text-entry fields follow the Page 1 club-list search field as their shared reference: near-black #090b09 fill, #30362c border, 2px corners, #f0f1ec text, #777f70 placeholder, and the same restrained focus border (#454c3e) without a glow. Apply to text, search, number and other text-entry inputs plus textareas in the read-only Page 2/3 mock-ups. Preserve each field's established dimensions and layout. Keep dropdowns, range sliders, checkboxes, colour pickers and file inputs on their own control styling. Scope this rule to the mock pages; do not alter production workflow fields or Page 1.
- Apply it to the structural panels and nested management/upload/inspector surfaces, while preserving the approved Page 3 flat outer sidebars, Luminous bevel treatment on nested panels, and flat near-black product image wells, thumbnail rows and central canvas. This is mock-up-only styling; do not change production workflow panels.
+Monolith mock Pages 2 and 3 text-entry fields follow the Page 1 club-list search field as their shared reference: near-black #090b09 fill, #30362c border, 2px corners, #f0f1ec text, #777f70 placeholder, and the same restrained focus border (#454c3e) without a glow. Preserve each field's established dimensions and layout. Dropdowns, range sliders, checkboxes, colour pickers and file inputs retain their own control styling. Scope this rule to the mock pages; do not alter production workflow fields or Page 1.
+
+The Page 7 Monolith Style Guide now contains CONTROL-01 through CONTROL-08 specimens for text entry, select/checkbox, range/colour, file upload, action buttons (including Hero and destructive/utility examples), workflow navigation, count/health status and disclosure/accordion controls. Maintain representative default, selected, focus, disabled and open/closed states where relevant. PANEL-01 through PANEL-09, TYPE-01 through TYPE-10, MOTION-01 and MOTION-02 remain the other reference groups. Keep counters/badges intentionally pill-shaped and avatars circular; these are deliberate exceptions to the 2px structural panel geometry.
+
+The current app JSX has no textarea or radio-group controls. Do not invent standards for unused control families; add a specimen when one is introduced, and make sure every new recurring element family has at least one named guide reference.
+
+
 
 
 Monolith workshop interaction and club-list rules:
