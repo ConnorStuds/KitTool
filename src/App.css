@@ -7847,9 +7847,10 @@ small,
 .studio-shell.page-style-guide-8 .monolith-preview-steps .workflow-step[aria-current="step"]{border-color:#b5cc46;background:#0d100b;color:#b5cc46;}
 
 
-/* Monolith guide: match the Page 1 Club Library and New Club panel fills. */
-.studio-shell.page-style-guide-7 .workflow-club-list-panel.style-guide-live-panel,
-.studio-shell.page-style-guide-7 .workflow-create-panel-compact.style-guide-live-panel {
+/* Monolith guide: use the approved Page 1 panel background on every panel specimen. */
+.studio-shell.page-style-guide-7 .style-guide-live-panel,
+.studio-shell.page-style-guide-7 .style-guide-dialog-sample,
+.studio-shell.page-style-guide-7 .style-guide-empty-sample {
   background:
     linear-gradient(
       145deg,
