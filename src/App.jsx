@@ -1892,9 +1892,7 @@ function App() {
         setLayoutPresets(storedLayoutPresets);
         setWorkspaceLoaded(true);
 
-        if (upgradedClubs.length) {
-          setActiveClubId(upgradedClubs[0].id);
-        }
+        // Start Page 1 with no club selected; the user chooses the shop to open.
 
         if (upgradedGarments.length) {
           const firstGarment = upgradedGarments[0];
