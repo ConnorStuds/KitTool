@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module passed user-run lint/build checks; the renderer desktop image-library bridge wrapper is now extracted and awaits local verification.
+**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module and desktop image-library bridge wrapper have both passed user-run lint/build checks. The next small image-library extraction is committed and awaits local verification.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have now been moved behind src/services/imageLibrary/desktopBridge.js; this second Stage 3 chunk awaits user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have been moved behind src/services/imageLibrary/desktopBridge.js and passed user-run lint/build. File-to-byte preparation for library asset imports has now also moved into that service; this third Stage 3 chunk awaits user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -174,3 +174,20 @@ Commits:
 - `2de05789fe3111bec378f6e7b82edbb7959b3413` — route App.jsx calls through the service.
 
 Source-level verification: re-fetched App.jsx, service module, and preload from `main`; confirmed all eight service exports are imported/used, no direct `window.clubKitDesktop` reference remains in App.jsx, and the preload API is unchanged. No lint/build/runtime/visual test has yet been run for this second Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
+### Stage 3 verification and third image-library service extraction (2026-12-18)
+
+**User-run verification of the desktop bridge wrapper:**
+- `npm run lint`: passed with no diagnostics.
+- `npm run build`: passed with Vite 8.4.1; 32 modules transformed; completed in 437 ms.
+- These are local user-reported checks; no Electron runtime or visual test was reported.
+
+Moved the renderer-side file preparation for image-library imports into `src/services/imageLibrary/desktopBridge.js` as `addImageFile(file, category, libraryInfo)`. It preserves the prior guard (`!isDesktopApp() || !libraryInfo` returns `null`), reads the selected file into a `Uint8Array`, and calls the existing `addImageAsset` bridge operation with the same filename, MIME type fallback, category and bytes.
+
+App.jsx now imports/calls `addImageFile` at the five existing badge, sponsor, background and garment asset call sites, passing the same `desktopLibraryInfo` value. Removed the old component-local `addImageToDesktopLibrary` helper and direct `file.arrayBuffer()` / `addImageAsset` use from App.jsx. No intended change to asset metadata or import behaviour.
+
+Commits:
+- `b43d1e7892915961798f9d3a8d34031d8e423ae4` — add file preparation to image-library service.
+- `6ace96396a919c9e944317d9dffbe7e41fb612d3` — switch App.jsx call sites (initial intermediate edit; corrected immediately to preserve the readiness guard).
+- `1471f9e71b0ac8346b3c4b58f5d194f7e69d9049` — pass `desktopLibraryInfo` to preserve the original guard.
+
+Source-level verification after the correction: App.jsx imports the service export; all five call sites pass `desktopLibraryInfo`; the old helper, `file.arrayBuffer()` and `addImageAsset` references are absent from App.jsx. The service retains the exact guard and payload fields. App.jsx is 6,347 lines. No lint/build/runtime/visual test has yet been run for this third Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
