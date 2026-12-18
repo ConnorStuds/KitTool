@@ -232,3 +232,29 @@ User tested the grouped canvas/ZIP/backup extraction batch:
 Removed only that obsolete import from App.jsx. No functional code changed.
 - Commit: `ec04618e411694b4342170a56d16c0a190206669`.
 - The previous build result remains valid for the grouped extraction batch; lint has not yet been rerun after this one-line cleanup. Ask the user to rerun `npm run lint` to confirm zero diagnostics before the next extraction batch.
+### Stage 3 grouped batch: composition, export download and range utility (2026-12-18)
+
+Following the user's request to use larger grouped batches where this does not compromise the process, the next cohesive set of helpers has been extracted. The previous grouped batch and its one-line CRC32 import cleanup were confirmed by the user as fixed/clean.
+
+**1. Club composition and product preview/export — `src/services/composition/clubComposition.js`**
+- Moved `drawClubBackgroundTemplate`, `drawClubSetupBrandPreview`, `makeComposition`, and `createProductExportBlob` from App.jsx.
+- Moved the shared `CANVAS_SIZE` constant into this composition module and imported it back into App.jsx for existing editor/canvas JSX and pointer-coordinate calculations.
+- The service imports the same background image assets, existing placement/warp helpers, and canvas image utilities. Composition ordering, placement, drawing, error handling, output dimensions, MIME selection and quality remain unchanged.
+- App.jsx retains orchestration and all original call sites; `drawClubBackgroundTemplate` is internal to the composition module.
+- Commits: `273a43b1dae342fd24ad32df7bf7fd4feb9b44d4` (module); `56b80275d51b7eaa5d41033f14964acc875981da` (App.jsx imports/removal); `cf925f2697c9e33e4a26e7381d3d85b4756d6527` (correct export declarations after source inspection).
+
+**2. Browser download helper — `src/services/exports/download.js`**
+- Moved `downloadBlob(blob, filename)` unchanged. Backup and ZIP workflows in App.jsx continue calling it.
+- Commit: `1c5a2dbccd9777da15765a571ea99b77f4f5c588`.
+
+**3. Range progress calculation — `src/utils/range.js`**
+- Moved `getRangeProgress(value, min, max)` unchanged. Existing six range-control style call sites remain in App.jsx.
+- Commit: `d671b370a498c549855122e576df204df90e65a0`.
+
+**Source-level verification:**
+- App.jsx reduced from 5,869 to 5,606 lines (263 lines removed).
+- Confirmed imports and remaining call sites for `CANVAS_SIZE`, `drawClubSetupBrandPreview`, `makeComposition`, `createProductExportBlob`, `downloadBlob`, and `getRangeProgress`.
+- Confirmed old helper definitions and old `CANVAS_SIZE` declaration are absent from App.jsx.
+- Confirmed composition module exports the four async functions with valid `export async function` declarations and imports the existing assets/helpers; download and range modules expose their expected functions.
+- No intended JSX, CSS, mobile styling, IndexedDB schema, persisted record shape, Electron bridge, asset metadata, backup format, ZIP format, or visual behaviour changes.
+- No lint/build/Electron runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before proceeding.
