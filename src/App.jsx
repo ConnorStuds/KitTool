@@ -1251,6 +1251,8 @@ function App() {
   const [garments, setGarments] = useState([]);
   const [knownGarmentColours, setKnownGarmentColours] = useState([]);
   const [unrecognisedColourQueue, setUnrecognisedColourQueue] = useState([]);
+  const [bulkDeleteInProgress, setBulkDeleteInProgress] = useState(false);
+  const bulkDeleteInProgressRef = useRef(false);
   const [manualColourName, setManualColourName] = useState('');
   const [manualColourHex, setManualColourHex] = useState('#808080');
   const [workflowPage, setWorkflowPage] = useState(1);
@@ -3073,6 +3075,177 @@ function App() {
         (item) => item.variantId !== pending.variantId
       ));
     }
+  }
+
+  async function deleteAllUnrecognisedGarmentColours() {
+    if (bulkDeleteInProgressRef.current || !unrecognisedColourQueue.length) return;
+
+    const queuedVariants = [...new Map(
+      unrecognisedColourQueue.map((item) => [
+        JSON.stringify([item.garmentId, item.variantId]),
+        item,
+      ])
+    ).values()];
+    const imageCount = queuedVariants.length;
+    const confirmed = window.confirm(
+      `Delete all ${imageCount} queued unrecognised colour image${imageCount === 1 ? '' : 's'}?\n\n`
+      + 'Each colour will be removed from its project. Its exact local image-library file will also be deleted unless another project record still references it. Shared files will be kept.\n\n'
+      + 'This action cannot be undone.'
+    );
+    if (!confirmed) return;
+
+    bulkDeleteInProgressRef.current = true;
+    setBulkDeleteInProgress(true);
+    beginProjectAction();
+
+    let workingGarments = [...garments];
+    let workingClubs = [...clubs];
+    const report = [];
+
+    try {
+      for (const queuedItem of queuedVariants) {
+        const targetGarment = workingGarments.find(
+          (garment) => garment.id === queuedItem.garmentId
+        );
+        const targetVariant = targetGarment?.variants?.find(
+          (variant) => variant.id === queuedItem.variantId
+        );
+        const itemLabel = targetGarment && targetVariant
+          ? `${targetGarment.name} — ${targetVariant.name}`
+          : queuedItem.variantName || queuedItem.unknownWord || 'Queued colour';
+
+        if (!targetGarment || !targetVariant) {
+          report.push(`FAILED — ${itemLabel}: the queued project colour could not be found; it remains queued.`);
+          continue;
+        }
+
+        const assetId = targetVariant.libraryAssetId;
+        if (!assetId) {
+          report.push(`FAILED — ${itemLabel}: no exact library asset ID is recorded, so no file was guessed or deleted; it remains queued.`);
+          continue;
+        }
+
+        if (
+          !window.clubKitDesktop?.isDesktop
+          || !desktopLibraryInfo
+          || typeof window.clubKitDesktop.deleteImageAsset !== 'function'
+        ) {
+          report.push(`FAILED — ${itemLabel}: the desktop image library is not available; it remains queued.`);
+          continue;
+        }
+
+        const remainingAssetIds = [
+          ...workingGarments.flatMap((garment) =>
+            (garment.variants || [])
+              .filter((variant) => !(
+                garment.id === targetGarment.id && variant.id === targetVariant.id
+              ))
+              .map((variant) => variant.libraryAssetId)
+          ),
+          ...workingClubs.flatMap((club) => [
+            club.badgeLibraryAssetId,
+            club.backgroundLibraryAssetId,
+            ...(club.sponsors || []).map((sponsor) => sponsor.libraryAssetId),
+          ]),
+        ].filter((id) => typeof id === 'string' && id);
+
+        let libraryResult;
+        try {
+          libraryResult = await window.clubKitDesktop.deleteImageAsset({
+            assetId,
+            referencedAssetIds: [...new Set(remainingAssetIds)],
+          });
+        } catch (error) {
+          console.error(`Could not delete the library image for ${itemLabel}:`, error);
+          report.push(`FAILED — ${itemLabel}: local image deletion failed (${error.message || 'unknown library error'}); the project colour was left unchanged and remains queued.`);
+          continue;
+        }
+
+        const updatedGarment = {
+          ...targetGarment,
+          variants: (targetGarment.variants || []).filter(
+            (variant) => variant.id !== targetVariant.id
+          ),
+        };
+        const updatedClubs = workingClubs
+          .filter((club) => (club.shopVariantIds?.[targetGarment.id] || []).includes(targetVariant.id))
+          .map((club) => {
+            const remainingShopVariantIds = (club.shopVariantIds[targetGarment.id] || [])
+              .filter((id) => id !== targetVariant.id);
+            const nextShopVariantIds = { ...(club.shopVariantIds || {}) };
+            if (remainingShopVariantIds.length) {
+              nextShopVariantIds[targetGarment.id] = remainingShopVariantIds;
+            } else {
+              delete nextShopVariantIds[targetGarment.id];
+            }
+            return {
+              ...club,
+              shopVariantIds: nextShopVariantIds,
+              shopGarmentIds: remainingShopVariantIds.length
+                ? (club.shopGarmentIds || [])
+                : (club.shopGarmentIds || []).filter((id) => id !== targetGarment.id),
+            };
+          });
+
+        try {
+          // Save the garment and every affected club in one IndexedDB transaction.
+          // The library file is handled first so a failed project save leaves this
+          // queue entry available for a safe retry.
+          await writeRecordCollections({
+            garments: [updatedGarment],
+            clubs: updatedClubs,
+          });
+        } catch (error) {
+          console.error(`Could not save the project deletion for ${itemLabel}:`, error);
+          report.push(`FAILED — ${itemLabel}: the local file was ${libraryResult.status === 'retained' ? 'retained as shared' : 'deleted or already absent'}, but the project save failed; the queue entry remains for retry.`);
+          continue;
+        }
+
+        workingGarments = workingGarments.map((garment) =>
+          garment.id === updatedGarment.id ? updatedGarment : garment
+        );
+        workingClubs = workingClubs.map((club) => {
+          const updated = updatedClubs.find((item) => item.id === club.id);
+          return updated || club;
+        });
+        setGarments(workingGarments);
+        setClubs(workingClubs);
+        setBatchVariantIds((current) => current.filter((id) => id !== targetVariant.id));
+        setUnrecognisedColourQueue((current) => current.filter(
+          (item) => item.garmentId !== targetGarment.id || item.variantId !== targetVariant.id
+        ));
+
+        if (
+          activeGarmentId === targetGarment.id
+          && activeVariantId === targetVariant.id
+        ) {
+          setActiveVariantId(updatedGarment.variants[0]?.id || '');
+        }
+
+        if (libraryResult.status !== 'retained') {
+          setDesktopLibraryInfo((current) => current
+            ? { ...current, assetCount: Math.max(0, current.assetCount - 1) }
+            : current
+          );
+          report.push(`DELETED — ${itemLabel}: removed from the project and local image library.`);
+        } else {
+          report.push(`REMOVED — ${itemLabel}: removed from the project; the local image file was kept because another project record still references it.`);
+        }
+      }
+    } finally {
+      bulkDeleteInProgressRef.current = false;
+      setBulkDeleteInProgress(false);
+      endProjectAction();
+    }
+
+    const succeeded = report.filter((line) => line.startsWith('DELETED') || line.startsWith('REMOVED')).length;
+    const failed = report.length - succeeded;
+    setStatus(
+      failed
+        ? `Bulk delete finished: ${succeeded} removed, ${failed} failed and still queued`
+        : `Bulk delete finished: ${succeeded} unrecognised colour image${succeeded === 1 ? '' : 's'} removed`
+    );
+    if (report.length) window.alert(report.join('\n\n'));
   }
 
   async function addManualGarmentColour() {
@@ -5805,6 +5978,7 @@ function App() {
                     type="button"
                     className="workflow-unknown-colour-delete"
                     onClick={deleteUnrecognisedGarmentColour}
+                    disabled={bulkDeleteInProgress}
                   >
                     Delete image
                   </button>
@@ -5812,11 +5986,21 @@ function App() {
                     type="button"
                     className="workflow-unknown-colour-add"
                     onClick={addManualGarmentColour}
-                    disabled={!/^[a-z]+$/i.test(manualColourName.trim())}
+                    disabled={bulkDeleteInProgress || !/^[a-z]+$/i.test(manualColourName.trim())}
                   >
                     Add to known colours
                   </button>
                 </div>
+                <button
+                  type="button"
+                  className="workflow-unknown-colour-bulk-delete"
+                  onClick={deleteAllUnrecognisedGarmentColours}
+                  disabled={bulkDeleteInProgress}
+                >
+                  {bulkDeleteInProgress
+                    ? 'Deleting queued colours…'
+                    : `Delete all unrecognised (${new Set(unrecognisedColourQueue.map((item) => JSON.stringify([item.garmentId, item.variantId]))).size})`}
+                </button>
               </section>
             </div>
           )}
