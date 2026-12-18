@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp, placement-helper, filename-helper, and CRC32-helper chunks have been extracted. The first three chunks passed user-run lint/build checks; the CRC32-helper chunk is committed and awaiting user-run lint/build verification.
+**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress; the first IndexedDB helper module has been extracted and is awaiting user-run lint/build verification.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress. Four pure-helper chunks have been extracted; the first three have passed user-run local lint and Vite production build checks. The CRC32-helper chunk is awaiting local verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js; this first Stage 3 chunk is awaiting user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -136,4 +136,28 @@ Commits:
 
 App.jsx reduced from 6,549 to 6,534 lines (15 lines net). Re-fetched both files from `main` and verified the import exists, the old inline table/function are absent, and the two remaining references are the import and ZIP-builder call site. No JSX, CSS, UI, persistence, data shape, Electron or mobile changes were made.
 
-This is source-level verification only. No lint, build, Electron runtime, application runtime, or visual test has been run for this chunk. Ask the user to run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
+**User-run verification (2026-12-18):** `npm run lint` passed with no diagnostics. `npm run build` passed with Vite 8.4.1; 30 modules transformed; completed in 515 ms. These verify lint and the Vite production build only; no Electron runtime, application runtime, or visual test has been reported. Stage 2 pure-helper extraction is complete.
+### Stage 3 first persistence-boundary extraction — IndexedDB (2026-12-18)
+
+After the user's approval to move to the next stage, moved the IndexedDB persistence boundary out of `src/App.jsx` into `src/services/persistence/indexedDb.js`.
+
+Exported persistence operations:
+- `getAllRecords`
+- `saveRecord`
+- `deleteRecord`
+- `deleteGarmentsAndSaveClubs`
+- `writeGarmentColourBatch`
+- `writeRecordCollections`
+
+The module owns `openDatabase`, the existing database name/version constants, and pending-write tracking. It exposes `getPendingDatabaseWriteCount()` so the existing unload/visibility handlers in App.jsx retain their pending-write checks without owning the persistence counter.
+
+**Preserved contracts:** database remains `ClubKitStudio`, version 4, with the same four stores (`clubs`, `garments`, `layoutPresets`, `garmentColours`) and `id` key paths. The upgrade routine and record/transaction logic were moved without intentional changes. No schema, record shape, backup/restore, preload, Electron, JSX, CSS, UI or mobile changes.
+
+Commits:
+- `bed876d188512d6a3c9a1247d3c56768e7e73a77` — add IndexedDB persistence module.
+- `ab6059a102ef1f924e5e8dbd01d96c0dcfbfb3b3` — switch App.jsx to imported persistence functions.
+- `45b4e74e18077bb95d2115f855f1dd7e90d0297f` — remove database constants now owned by the module.
+
+App.jsx reduced from 6,534 to 6,347 lines (187 lines net). Re-fetched both files from `main`; confirmed App.jsx imports all seven exports, all existing persistence call sites remain, the old inline IndexedDB implementation and pending-write variable are absent, and the new module retains DB version 4 and the four original object stores.
+
+This is source-level verification only. No lint, build, runtime, or visual test has been run for this Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
