@@ -3161,6 +3161,13 @@ function App() {
           continue;
         }
 
+        if (libraryResult.status !== 'retained') {
+          setDesktopLibraryInfo((current) => current
+            ? { ...current, assetCount: Math.max(0, current.assetCount - 1) }
+            : current
+          );
+        }
+
         const updatedGarment = {
           ...targetGarment,
           variants: (targetGarment.variants || []).filter(
@@ -3223,13 +3230,9 @@ function App() {
         }
 
         if (libraryResult.status !== 'retained') {
-          setDesktopLibraryInfo((current) => current
-            ? { ...current, assetCount: Math.max(0, current.assetCount - 1) }
-            : current
-          );
           report.push(`DELETED — ${itemLabel}: removed from the project and local image library.`);
         } else {
-          report.push(`REMOVED — ${itemLabel}: removed from the project; the local image file was kept because another project record still references it.`);
+          report.push(`REMOVED — ${itemLabel}: removed from the project; the local image file was kept because another project or library entry still references it.`);
         }
       }
     } finally {
