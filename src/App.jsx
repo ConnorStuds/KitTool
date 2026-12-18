@@ -41,7 +41,6 @@ import {
   readSkewValue,
 } from './utils/placement.js';
 import { buildProductFilename, cleanName } from './utils/filenames.js';
-import { calculateCrc32 } from './utils/crc32.js';
 import { createZipBlob } from './services/exports/zip.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
