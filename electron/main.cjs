@@ -559,10 +559,7 @@ ipcMain.handle('library:add-image', async (event, asset) => {
   if (!asset || typeof asset !== 'object' || !(asset.bytes instanceof Uint8Array)) {
     throw new Error('Invalid image data supplied to the image library.');
   }
-  const rootPath = await getSelectedLibraryPath();
-  if (!rootPath) throw new Error('Choose an image library folder before adding images.');
-  const manifest = await readExistingLibraryManifest(rootPath);
-  return addImageAssetToLibrary(rootPath, asset);
+
 });
 ipcMain.handle('library:delete-image', async (event, request) => {
   assertTrustedRenderer(event);
