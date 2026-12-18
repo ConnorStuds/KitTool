@@ -27,6 +27,12 @@
     .comparison-brand { display: flex; align-items: center; gap: 11px; }
     .comparison-mark { color: #c1d66c; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; }
     .comparison-note { color: #9da99a; font-size: 10px; }
+    .comparison-actions { display:flex; align-items:center; gap:16px; }
+    .palette-readout { display:flex; align-items:center; gap:8px; }
+    .palette-label { color:#8f9b8d; font-size:8px; letter-spacing:1px; white-space:nowrap; }
+    .palette-swatches { display:flex; align-items:center; gap:4px; }
+    .palette-swatch { width:17px; height:17px; border:1px solid #ffffff4d; border-radius:4px; box-shadow:0 1px 3px #0004; }
+    .palette-name { color:#c1cabe; font-size:9px; white-space:nowrap; }
     .version-tabs { display: flex; gap: 5px; padding: 3px; border: 1px solid #3c493b; border-radius: 6px; background: #1a241b; }
     .version-tabs button {
       min-height: 31px; padding: 0 13px; border: 0; border-radius: 4px; color: #aab5a5;
@@ -66,10 +72,10 @@
     .banner-kicker { margin-bottom: 6px; color: var(--club-accent); font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
     .banner-title { margin: 0; color: #fff; font-size: clamp(17px,2vw,23px); font-weight: 500; letter-spacing: -.35px; line-height: 1.25; }
     .banner-copy { margin: 5px 0 0; color: #dce6db; font-size: 10px; line-height: 1.5; }
-    .shape-decoration { position: absolute; top: 50%; right: 7%; display: flex; align-items: center; gap: 2px; transform: translateY(-50%); opacity: .14; pointer-events: none; }
-    .shape-decoration img { display: block; width: auto; height: auto; max-width: 47px; max-height: 70px; object-fit: contain; }
-    .shape-decoration img:nth-child(2) { max-width: 39px; max-height: 58px; }
-    .shape-decoration img:nth-child(3) { max-width: 34px; max-height: 49px; }
+    .shape-decoration { position: absolute; top: 50%; right: clamp(24px,8vw,105px); display: flex; align-items: center; gap: 3px; transform: translateY(-50%); opacity: .25; pointer-events: none; }
+    .shape-decoration img { display: block; width: auto; height: auto; max-width: 72px; max-height: 104px; object-fit: contain; }
+    .shape-decoration img:nth-child(2) { max-width: 59px; max-height: 86px; }
+    .shape-decoration img:nth-child(3) { max-width: 51px; max-height: 74px; }
 
     /* Version B: quieter editorial identity strip for a different club palette. */
     .shop-shell.northshore .shop-header { min-height: 100px; background: #faf8f3; }
@@ -88,8 +94,10 @@
     .shop-shell.northshore .banner-kicker { color: var(--club-mid); }
     .shop-shell.northshore .banner-copy { color: #68737a; }
     .shop-shell.northshore .banner-accent-block { width: 6px; height: 58px; border-radius: 3px; background: var(--club-accent); }
-    .shop-shell.northshore .shape-decoration { right: 13%; opacity: .1; }
-    .shop-shell.northshore .shape-decoration img { max-width: 40px; max-height: 60px; }
+    .shop-shell.northshore .shape-decoration { right: clamp(24px,9vw,115px); opacity: .2; }
+    .shop-shell.northshore .shape-decoration img { max-width: 66px; max-height: 96px; }
+    .shop-shell.northshore .shape-decoration img:nth-child(2) { max-width: 54px; max-height: 78px; }
+    .shop-shell.northshore .shape-decoration img:nth-child(3) { max-width: 46px; max-height: 67px; }
 
     .shop-content { max-width: 1460px; margin: 0 auto; padding: 34px clamp(20px,5vw,72px) 0; background: #fff; }
     .shop-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
@@ -215,6 +223,11 @@
     @media (max-width:1000px) { .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width:700px) {
       .comparison-note { display:none; }
+      .comparison-actions { gap:9px; }
+      .palette-readout { gap:5px; }
+      .palette-label { display:none; }
+      .palette-swatch { width:14px; height:14px; }
+      .palette-name { display:none; }
       .shop-header { min-height:80px; padding:10px 17px; }
       .header-side { gap:8px; }
       .header-side .header-link { display:none; }
@@ -234,9 +247,11 @@
       .modal-copy { padding:25px 22px; }
     }
     @media (max-width:420px) {
-      .comparison-bar { align-items:flex-start; flex-direction:column; gap:9px; }
+      .comparison-bar { align-items:stretch; flex-direction:column; gap:9px; }
       .comparison-brand { width:100%; justify-content:space-between; }
-      .version-tabs { width:100%; }
+      .comparison-actions { width:100%; justify-content:space-between; }
+      .palette-readout { gap:6px; }
+      .version-tabs { width:auto; }
       .version-tabs button { flex:1; }
       .shop-header { gap:10px; }
       .club-name { font-size:15px; }
@@ -260,11 +275,22 @@
   <header class="comparison-bar">
     <div class="comparison-brand">
       <span class="comparison-mark">CLUBKIT STUDIO</span>
-      <span class="comparison-note">Two shop-page design directions · switch to compare club branding</span>
+      <span class="comparison-note">Shop-page design directions</span>
     </div>
-    <div class="version-tabs" role="group" aria-label="Shop design version">
-      <button type="button" data-version="riverside" aria-pressed="true">Version A · Riverside</button>
-      <button type="button" data-version="northshore" aria-pressed="false">Version B · Northshore</button>
+    <div class="comparison-actions">
+      <div class="palette-readout" aria-live="polite" aria-label="Active example club colour palette">
+        <span class="palette-label">TEAM COLOURS</span>
+        <div class="palette-swatches" id="teamPalette">
+          <span class="palette-swatch" data-palette-swatch="0" title="Riverside forest green"></span>
+          <span class="palette-swatch" data-palette-swatch="1" title="Riverside lime"></span>
+          <span class="palette-swatch" data-palette-swatch="2" title="Riverside cream"></span>
+        </div>
+        <span class="palette-name" id="paletteName">Riverside</span>
+      </div>
+      <div class="version-tabs" role="group" aria-label="Shop design version">
+        <button type="button" data-version="riverside" aria-pressed="true">Version A</button>
+        <button type="button" data-version="northshore" aria-pressed="false">Version B</button>
+      </div>
     </div>
   </header>
 
@@ -286,9 +312,8 @@
         </header>
         <section class="club-banner">
           <div class="banner-message">
-            <div class="banner-kicker">Made for Riverside Athletic</div>
-            <h2 class="banner-title">The kit you asked for, ready to explore.</h2>
-            <p class="banner-copy">A clear look at the garments designed for your club.</p>
+            <h2 class="banner-title">Made for Riverside Athletic</h2>
+            <p class="banner-copy">Your club collection, ready to explore.</p>
           </div>
           <div class="shape-decoration" aria-hidden="true">
             <img src="../src/assets/Background-Element-Top.png" alt="">
@@ -349,9 +374,8 @@
         <section class="club-banner">
           <img class="banner-mini-crest" src="./assets/northshore-rovers-crest.png" alt="" aria-hidden="true">
           <div class="banner-message">
-            <div class="banner-kicker">Your Northshore Rovers collection</div>
-            <h2 class="banner-title">Your new season starts here.</h2>
-            <p class="banner-copy">Explore the garments brought together for your club.</p>
+            <h2 class="banner-title">Made for Northshore Rovers</h2>
+            <p class="banner-copy">Your club collection, ready to explore.</p>
           </div>
           <div class="banner-accent-block" aria-hidden="true"></div>
           <div class="shape-decoration" aria-hidden="true">
@@ -583,6 +607,17 @@
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(function() { toast.classList.remove("visible"); },3000);
     }
+    function updatePaletteReadout() {
+      const club = clubData();
+      document.querySelectorAll("[data-palette-swatch]").forEach(function(swatch) {
+        const index = Number(swatch.dataset.paletteSwatch);
+        swatch.style.backgroundColor = club.palette[index];
+        swatch.title = club.name + " · " + club.palette[index].toUpperCase();
+        swatch.setAttribute("aria-label", club.name + " colour " + (index + 1) + ": " + club.palette[index]);
+      });
+      document.getElementById("paletteName").textContent = club.name.replace(/\\s+(Athletic|Rovers)$/,"");
+    }
+
     function setVersion(version) {
       closeProduct();
       currentVersion = version;
@@ -591,6 +626,7 @@
       document.querySelectorAll("[data-version]").forEach(function(button) {
         button.setAttribute("aria-pressed",String(button.dataset.version === version));
       });
+      updatePaletteReadout();
       renderProductGrid();
       window.scrollTo(0,0);
     }
@@ -639,6 +675,7 @@
       }
     });
 
+    updatePaletteReadout();
     renderProductGrid();
   </script>
 </body>
