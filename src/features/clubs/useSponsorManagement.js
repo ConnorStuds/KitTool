@@ -8,6 +8,7 @@ export function useSponsorManagement({ data, actions }) {
   const {
     beginProjectAction,
     endProjectAction,
+    beginOperation,
     setDesktopLibraryInfo,
     updateClub,
     updateGarment,
@@ -20,8 +21,10 @@ export function useSponsorManagement({ data, actions }) {
     if (!activeClub || !file) return;
 
     beginProjectAction();
+    const operation = beginOperation('Uploading sponsor logo…');
     try {
       const image = await fileToDataUrl(file);
+      operation.update('Saving sponsor logo to the library…');
       const libraryAsset = await addImageFile(file, 'Sponsors', desktopLibraryInfo);
 
       const sponsor = {
@@ -59,6 +62,7 @@ export function useSponsorManagement({ data, actions }) {
         skewY: 0,
       };
 
+      operation.update('Saving sponsor details…');
       await updateClub(updatedClub);
 
       if (activeGarment) {
@@ -84,41 +88,47 @@ export function useSponsorManagement({ data, actions }) {
       setStatus('Sponsor upload failed');
     } finally {
       endProjectAction();
+      operation.finish();
     }
   }
 
   async function removeSponsor(sponsorId) {
     if (!activeClub) return;
 
-    const updatedClub = {
-      ...activeClub,
-      sponsors: (activeClub.sponsors || []).filter(
-        (sponsor) => sponsor.id !== sponsorId
-      ),
-    };
-
-    await updateClub(updatedClub);
-
-    if (activeGarment) {
-      const updatedGarment = {
-        ...activeGarment,
-        placement: {
-          ...activeGarment.placement,
-          sponsors: (activeGarment.placement?.sponsors || []).filter(
-            (item) => item.id !== sponsorId
-          ),
-        },
+    const operation = beginOperation('Removing sponsor logo…');
+    try {
+      const updatedClub = {
+        ...activeClub,
+        sponsors: (activeClub.sponsors || []).filter(
+          (sponsor) => sponsor.id !== sponsorId
+        ),
       };
 
-      updateGarment(updatedGarment, { skipHistory: true });
-    }
+      await updateClub(updatedClub);
 
-    if (placementTarget === `sponsor:${sponsorId}`) {
-      setPlacementTarget('garment');
-      setWarpEditMode(false);
-    }
+      if (activeGarment) {
+        const updatedGarment = {
+          ...activeGarment,
+          placement: {
+            ...activeGarment.placement,
+            sponsors: (activeGarment.placement?.sponsors || []).filter(
+              (item) => item.id !== sponsorId
+            ),
+          },
+        };
 
-    setStatus('Sponsor removed');
+        updateGarment(updatedGarment, { skipHistory: true });
+      }
+
+      if (placementTarget === 'sponsor:' + sponsorId) {
+        setPlacementTarget('garment');
+        setWarpEditMode(false);
+      }
+
+      setStatus('Sponsor removed');
+    } finally {
+      operation.finish();
+    }
   }
 
   return { addSponsor, removeSponsor };
