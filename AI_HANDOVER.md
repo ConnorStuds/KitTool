@@ -258,3 +258,20 @@ Following the user's request to use larger grouped batches where this does not c
 - Confirmed composition module exports the four async functions with valid `export async function` declarations and imports the existing assets/helpers; download and range modules expose their expected functions.
 - No intended JSX, CSS, mobile styling, IndexedDB schema, persisted record shape, Electron bridge, asset metadata, backup format, ZIP format, or visual behaviour changes.
 - No lint/build/Electron runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before proceeding.
+### Correction: Stage 3 composition/export extraction syntax failure (2026-12-18)
+
+The user ran `npm run lint` and `npm run build` after the composition/export/range batch. Both failed at `src/App.jsx:84` with a parse error (`async function drawClubBackreviewRef = useRef(null);`). This was caused by an extraction-script offset error: the `CANVAS_SIZE` declaration was removed before applying slice offsets calculated against the original file, shifting all subsequent boundaries. The slicing left a fragment of the old helper and removed the start of App's first ref declaration. This was an assistant implementation error; the batch was not valid at handoff.
+
+**Repair:**
+- Reconstructed `src/App.jsx` from the exact pre-extraction source at commit `ec04618e411694b4342170a56d16c0a190206669` (which already contained all previously verified work), then reapplied the helper removals using offsets calculated before any text mutation and removed `CANVAS_SIZE` only after the slices.
+- Restored the correct App component start and first ref declaration (`function App() {` / `const previewRef = useRef(null);`).
+- Reapplied imports for `CANVAS_SIZE`, `drawClubSetupBrandPreview`, `makeComposition`, `createProductExportBlob`, `downloadBlob`, and `getRangeProgress`.
+- Repair commit: `3b3b23de157e18ce2eb7b34f33631453677f40a1`.
+
+**Post-repair source inspection:**
+- Confirmed App.jsx begins with the intact `function App()` declaration and `previewRef` hook.
+- Confirmed all extracted helpers are absent as inline definitions; the expected imports and call sites remain.
+- Confirmed composition module exports are valid `export async function` declarations, and download/range modules expose their expected exports.
+- Confirmed previously removed dead export identifiers remain absent.
+- Current App.jsx: 5,608 lines.
+- No lint/build test has been run after this repair. User must rerun both commands. Do not continue extraction until both pass.
