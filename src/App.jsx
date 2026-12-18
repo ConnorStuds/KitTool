@@ -10,6 +10,7 @@ import {
   verifyLibrary,
   writeCatalogue,
 } from './services/imageLibrary/desktopBridge.js';
+import { summarizeLibraryVerification } from './services/imageLibrary/verification.js';
 import {
   deleteGarmentsAndSaveClubs,
   deleteRecord,
@@ -2698,35 +2699,17 @@ function App() {
     if (!quiet) setStatus('Checking image library files...');
     try {
       const report = await verifyLibrary();
-      const counts = report.counts || {};
-      const valid = (counts.valid || 0) + (counts['valid-duplicate-content'] || 0);
-      const duplicateContent = counts['valid-duplicate-content'] || 0;
-      const issueEntries = Object.entries(counts).filter(([status]) =>
-        !['valid', 'valid-duplicate-content'].includes(status)
-      );
-      const issueCount = issueEntries.reduce((total, [, count]) => total + count, 0);
-      const issueSummary = issueEntries.map(([status, count]) => `${status}: ${count}`).join(', ');
-      const duplicateNote = duplicateContent ? `; ${duplicateContent} duplicate-content match(es) to review` : '';
-      const fileIssueEntries = (report.results || [])
-        .filter((item) => !['valid', 'valid-duplicate-content'].includes(item.status))
-        .map((item) => ({
-          source: 'Library file',
-          status: item.status,
-          name: item.filename || item.id || 'Unknown asset',
-          details: item.expectedBytes !== undefined
-            ? `Expected ${item.expectedBytes} bytes; found ${item.actualBytes} bytes.`
-            : item.id ? `Asset ID: ${item.id}` : 'The library could not validate this entry.',
-        }));
+      const summary = summarizeLibraryVerification(report, catalogueHasIssues);
       setLibraryLog((current) => [
-        ...fileIssueEntries,
+        ...summary.fileIssueEntries,
         ...current.filter((item) => item.source !== 'Library file'),
       ]);
-      setLibraryHealth(issueCount || catalogueHasIssues ? 'error' : 'ok');
+      setLibraryHealth(summary.health);
       if (!quiet) {
         setStatus(
-          issueCount
-            ? `Library check: ${valid}/${report.assetCount} valid; ${issueSummary}${duplicateNote}`
-            : `Library check passed: ${valid}/${report.assetCount} files verified${duplicateNote}`
+          summary.issueCount
+            ? `Library check: ${summary.valid}/${report.assetCount} valid; ${summary.issueSummary}${summary.duplicateNote}`
+            : `Library check passed: ${summary.valid}/${report.assetCount} files verified${summary.duplicateNote}`
         );
       }
     } catch (error) {
