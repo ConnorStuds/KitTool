@@ -72,7 +72,7 @@
     .banner-kicker { margin-bottom: 6px; color: var(--club-accent); font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
     .banner-title { margin: 0; color: #fff; font-size: clamp(17px,2vw,23px); font-weight: 500; letter-spacing: -.35px; line-height: 1.25; }
     .banner-copy { margin: 5px 0 0; color: #dce6db; font-size: 10px; line-height: 1.5; }
-    .shape-decoration { position: absolute; top: 50%; right: clamp(24px,8vw,105px); display: flex; align-items: center; gap: 3px; transform: translateY(-50%); opacity: .25; pointer-events: none; }
+    .shape-decoration { position: absolute; z-index: 0; top: 50%; right: clamp(24px,8vw,105px); display: flex; align-items: center; gap: 3px; transform: translateY(-50%); opacity: .25; pointer-events: none; }
     .shape-decoration img { display: block; width: auto; height: auto; max-width: 72px; max-height: 104px; object-fit: contain; }
     .shape-decoration img:nth-child(2) { max-width: 59px; max-height: 86px; }
     .shape-decoration img:nth-child(3) { max-width: 51px; max-height: 74px; }
@@ -615,7 +615,7 @@
         swatch.title = club.name + " · " + club.palette[index].toUpperCase();
         swatch.setAttribute("aria-label", club.name + " colour " + (index + 1) + ": " + club.palette[index]);
       });
-      document.getElementById("paletteName").textContent = club.name.replace(/\\s+(Athletic|Rovers)$/,"");
+      document.getElementById("paletteName").textContent = currentVersion === "riverside" ? "Riverside" : "Northshore";
     }
 
     function setVersion(version) {
