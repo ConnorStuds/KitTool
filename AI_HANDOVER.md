@@ -422,3 +422,35 @@ Commits:
 Source-level verification: App.jsx is 4,807 lines, down 560 from 5,367. It contains no remaining `useEffect` calls. All 18 exported custom hooks are imported and called exactly once. The original inline load, catalogue sync, autosave, exit flush, preview composition and history shortcut effect bodies are absent from App.jsx. Comparing to the Stage 3 handover commit shows only App.jsx and the two new hook modules changed (7 commits).
 
 No lint/build/runtime/visual tests have been run for this batch. User must run `npm run lint` and `npm run build` before further Stage 4 extraction. Because these hooks now own asynchronous persistence, object-URL lifecycle and canvas rendering, treat any test failure as a stop-and-fix before continuing.
+### Stage 4 batch 1 verification and user sign-off (2026-12-18)
+
+The user ran `npm run lint` and `npm run build` after the lifecycle/workspace hook extraction. Lint completed with no diagnostics. Vite production build passed (47 modules transformed, 350 ms). The user explicitly said the batch looked clean and to sign it off. Mark Stage 4 batch 1 as user-verified and accepted. Issue #9 remains in progress, so no issue-completion backup branch is due.
+
+### Stage 4 batch 2: screen and shared UI component extraction (2026-12-18)
+
+At the user's explicit request, extracted the screen-level JSX and common workflow UI in one grouped batch. `App.jsx` remains the application composition/state/action owner and now renders focused screen components with scoped `data`, `actions` and `refs` prop groups rather than passing the entire app state.
+
+**Screen components:**
+- `src/features/clubs/ClubSetupScreen.jsx` — club details, badge/sponsor uploads, kit colours and live brand preview.
+- `src/features/admin/StyleGuideScreen.jsx` — the existing Admin Area / Monolith style reference screen.
+- `src/features/clubs/ClubSelectionScreen.jsx` — Page 1 club selection, create entry point and edit-club dialog.
+- `src/features/garments/GarmentSelectionScreen.jsx` — Page 2 garment library, colour variants, edit/delete lists and unknown-colour flow.
+- `src/features/editor/EditorWorkspaceScreen.jsx` — Page 3 editor workspace, left library, canvas preview and right inspector.
+
+**Shared UI components:**
+- `src/components/layout/StudioHeader.jsx` — brand, library health indicator, project actions and backup file input.
+- `src/components/layout/WorkflowNavigation.jsx` — workflow step navigation and back/continue behaviour.
+- `src/components/shared/LibraryLogDialog.jsx` — image-library issue log dialog.
+
+App.jsx reduced from 4,807 to 2,572 lines (2,235 fewer lines). The screen markup was copied without intended content, class, order or interaction changes; source comparison against the pre-extraction App.jsx confirmed all five screen JSX bodies match after indentation normalisation. The header, workflow navigation and library-log dialog markup also match exactly. Dependency mapping confirms the original screen-level state and handler references are supplied through the component props; imported helpers are owned by the screen that uses them.
+
+Changes are limited to `src/App.jsx` and the eight new component files (plus this handover). No CSS, responsive/mobile styling, persistence, data contracts, Electron code or business logic was changed. No hooks or state ownership were moved in this batch.
+
+Source-level checks completed:
+- App.jsx has all eight component imports and renders each component in its original workflow position.
+- All App.jsx imports have a remaining use.
+- The original JSX for club setup, style guide, club selection, garment selection, editor workspace, topbar, workflow navigation and library-log dialog was compared against the extracted component markup.
+- Screen dependencies were checked against the original App.jsx declarations and passed through scoped prop groups.
+- Compare from Stage 4 batch 1 hook commit `02d59c371cb86be8b7d5b8a8009275ba346f6f42` to current `main` reports only `App.jsx`, the eight new component files and this handover.
+
+No lint/build/runtime/visual tests have been run for this UI extraction batch. Request `npm run lint` and `npm run build` before further refactoring. User remains the final visual approver; do not change approved CSS or screen appearance.
