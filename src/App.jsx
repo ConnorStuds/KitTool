@@ -43,8 +43,6 @@ import backgroundElementTop from './assets/Background-Element-Top.png';
 import './index.css';
 import './App.css';
 
-const DB_NAME = 'ClubKitStudio';
-const DB_VERSION = 4;
 const CANVAS_SIZE = 1200;
 
 const imageCache = new Map();
