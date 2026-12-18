@@ -3134,26 +3134,35 @@ function App() {
           continue;
         }
 
+        const remainingVariants = workingGarments.flatMap((garment) =>
+          (garment.variants || [])
+            .filter((variant) => !(
+              garment.id === targetGarment.id && variant.id === targetVariant.id
+            ))
+        );
         const remainingAssetIds = [
-          ...workingGarments.flatMap((garment) =>
-            (garment.variants || [])
-              .filter((variant) => !(
-                garment.id === targetGarment.id && variant.id === targetVariant.id
-              ))
-              .map((variant) => variant.libraryAssetId)
-          ),
+          ...remainingVariants.map((variant) => variant.libraryAssetId),
           ...workingClubs.flatMap((club) => [
             club.badgeLibraryAssetId,
             club.backgroundLibraryAssetId,
             ...(club.sponsors || []).map((sponsor) => sponsor.libraryAssetId),
           ]),
         ].filter((id) => typeof id === 'string' && id);
+        const remainingAssetPaths = [
+          ...remainingVariants.map((variant) => variant.libraryRelativePath),
+          ...workingClubs.flatMap((club) => [
+            club.badgeLibraryRelativePath,
+            club.backgroundLibraryRelativePath,
+            ...(club.sponsors || []).map((sponsor) => sponsor.libraryRelativePath),
+          ]),
+        ].filter((assetPath) => typeof assetPath === 'string' && assetPath);
 
         let libraryResult;
         try {
           libraryResult = await window.clubKitDesktop.deleteImageAsset({
             assetId,
             referencedAssetIds: [...new Set(remainingAssetIds)],
+            referencedAssetPaths: [...new Set(remainingAssetPaths)],
           });
         } catch (error) {
           console.error(`Could not delete the library image for ${itemLabel}:`, error);
