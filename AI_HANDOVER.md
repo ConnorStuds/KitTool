@@ -83,3 +83,13 @@ Only one chat should implement at a time. The active task above is the sole curr
 - Commit: `d6e992ea4fb82acf1e039f99d0a2cd46cf353934`.
 - Verification: source-level check confirmed exactly one declaration remains and both JSX event props still reference it. Lint/build have not yet been rerun; ask the user to rerun the local checks before treating the baseline lint blocker as resolved.
 - This is a narrowly scoped correction to the pre-existing lint blocker, not approval to begin Stage 2 of the App.jsx refactor. Stage 2 remains pending explicit user approval.
+
+### Post-correction local lint/build verification (2026-12-18)
+
+User reran the local checks after commit `d6e992ea4fb82acf1e039f99d0a2cd46cf353934`:
+
+- `npm run lint`: completed with **0 errors and 5 warnings**. The remaining warnings are the same pre-existing unused-variable warnings from the baseline: `electron/main.cjs:564 manifest`, `src/App.jsx:1538 batchExportCount`, `src/App.jsx:2976 caught error`, `src/App.jsx:4364 exportImage`, and `src/App.jsx:4484 exportSelectedZip` (line numbers shifted after duplicate removal).
+- `npm run build`: passed with Vite 8.4.1; production build completed in 456 ms.
+- This confirms the duplicate declaration was the sole lint error in the supplied baseline. The five warnings are not addressed as part of this narrow correction.
+- These are user-run local results, not checks executed in this session.
+- App.jsx refactor Stage 2 remains unauthorised pending explicit user approval.
