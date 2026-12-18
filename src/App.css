@@ -10220,3 +10220,10 @@ small,
     animation: none;
   }
 }
+
+/* TEMPORARY DEBUG — identify only the Page 2 garment-colour upload/select target. */
+.studio-shell .garment-stage > .workflow-garment-layout > .workflow-garment-detail > label.workflow-upload-dropzone.garment-upload-dropzone {
+  outline: 4px solid #ff2bd6 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(255, 43, 214, .22) !important;
+}
