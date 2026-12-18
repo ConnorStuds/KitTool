@@ -14,7 +14,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Task owner / chat:** ChatGPT — this conversation
 - **Authorisation from user:** User explicitly requested creation of this task and asked ChatGPT to take ownership. Authorisation is for review, coordination and sign-off only; no implementation changes are authorised by this task.
 - **Objective:** Review the current desktop layout on Pages 1 and 2 and obtain the user's sign-off, including items that may already be correct.
-- **Approved scope:** Page 1 heading/action row, Club Library/New Club proportions and panels, club cards, Continue action, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; review the active LAYOUT DEBUG toolbar (default off), Page 1 / Page 2 data-layout-debug markers and magenta outline rules; ask the user whether to retain or remove this instrumentation after sign-off.
+- **Approved scope:** Page 1 heading and current same-row Continue action placement, Club Library/New Club proportions and panels, club cards, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; review the visible LAYOUT DEBUG toolbar (shows OFF by default), Page 1 / Page 2 data-layout-debug markers and magenta outline rules; resolve the AI_CONTEXT mismatch describing Continue in a separate row when current JSX/CSS place it in the heading row.
 - **Explicit exclusions:** No CSS/JSX/layout/behaviour/copy/spelling/design changes; no unrelated work or workshop redesign; do not touch mobile CSS; do not create or alter backup branches. Any corrections must be separately scoped and authorised by the user.
 - **Branch:** `main`
 - **Starting commit:** `4cca63e712174812ab27af19ab8c4a0ca68b89af`
@@ -29,7 +29,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Current status / next step:** Task #4 created. Begin the read-only layout review and prepare the sign-off checklist for the user.
 - **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
 - **Latest commit SHA:** To be recorded after this handover update.
-- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx` and `src/App.css`; confirmed a reusable layout-debug toolbar (default off), Page 1 / Page 2 markers and magenta outline rules are present.
+- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx` and `src/App.css`; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified a Page 1 header-arrangement mismatch between older AI_CONTEXT notes and current JSX/CSS.
 - **Outstanding work:** Complete the Page 1 / Page 2 review and obtain the user's sign-off.
 
 ## Handover / completion
