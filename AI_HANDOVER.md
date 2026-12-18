@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp and placement-helper chunks have passed the user's local lint and production build checks; awaiting approval before the next extraction.
+**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp and placement-helper chunks have passed user-run lint/build checks. The filename-helper extraction is now committed and awaiting user-run lint/build verification.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress: pure garment-colour/warp helpers and placement helpers have been extracted. Both chunks have passed user-run local lint and Vite production build checks. Issue #9 remains open and unassigned; wait for explicit approval before the next extraction.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress: pure garment-colour/warp helpers and placement helpers have been extracted. The first two chunks have passed user-run local lint and Vite production build checks. A third small filename-helper extraction is committed and awaiting user-run checks. Issue #9 remains open and unassigned; do not begin another extraction until the current chunk is verified and the user approves.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -218,3 +218,21 @@ After the placement helpers were moved into `src/utils/placement.js` and importe
 - `npm run build`: passed with Vite 8.4.1; 28 modules transformed; completed in 386 ms.
 
 These are user-run local results. They verify lint and the Vite production build for the placement-helper extraction. No Electron runtime, application runtime, or visual test has been reported. Stage 2 remains in progress; do not begin another extraction until the user approves the next chunk.
+
+
+### Stage 2 filename-helper extraction (2026-12-18)
+
+Following the user's approval to continue Stage 2, extracted the two pure filename helpers from `src/App.jsx` into `src/utils/filenames.js`:
+
+- `cleanName`
+- `buildProductFilename`
+
+The function bodies are unchanged. `App.jsx` imports both helpers from the new module; existing call sites remain in place, including club-background naming and club-shop product export naming. This is a dependency-free utility module with no React, browser, persistence, or app-state dependencies.
+
+Commits:
+- `d65b157743487c311dc3642a6bf609904eed867e` — add `src/utils/filenames.js`.
+- `eaab4dcd5ffecd172a978ee1c9c62c3f962ee370` — import helpers in `src/App.jsx` and remove the inline definitions.
+
+App.jsx reduced from 6,570 to 6,549 lines (21 lines net). Re-fetched both files from `main` and verified the import and exports, confirmed the old inline definitions are absent, and confirmed existing call sites remain (three `cleanName` occurrences including its import, and two `buildProductFilename` occurrences including its import). `main` points to `eaab4dcd5ffecd172a978ee1c9c62c3f962ee370`; Issue #9 remains open and unassigned.
+
+This is source-level verification only. No lint, build, Electron runtime, application runtime, or visual test has been run for this chunk. Ask the user to pull and run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
