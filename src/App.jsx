@@ -716,6 +716,7 @@ function App() {
       setLayoutPresets,
       setLayoutPresetName,
       setHistoryStatus,
+      beginOperation,
     },
     refs: {
       placementHistoryRef,
@@ -866,6 +867,7 @@ function App() {
     if (!file) return;
 
     beginProjectAction();
+    let operation = null;
     setStatus('Reading project backup...');
 
     try {
@@ -880,8 +882,11 @@ function App() {
         return;
       }
 
+      operation = beginOperation('Restoring project backup…');
+      operation.update('Reading backup data…');
       setIsRestoring(true);
       restoreInProgressRef.current = true;
+      operation.update('Preparing restored project data…');
       const decoded = await decodeBackupValue(parsed.stores);
       const {
         restoredClubs,
@@ -890,6 +895,7 @@ function App() {
         restoredGarmentColours,
       } = normalizeRestoredBackupStores(decoded);
 
+      operation.update('Saving restored project…');
       await writeRecordCollections({
         clubs: restoredClubs,
         garments: restoredGarments,
@@ -928,6 +934,7 @@ function App() {
       restoreInProgressRef.current = false;
       setIsRestoring(false);
       endProjectAction();
+      operation?.finish();
       if (backupFileInputRef.current) backupFileInputRef.current.value = '';
     }
   }
