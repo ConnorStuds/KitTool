@@ -384,3 +384,41 @@ Commits in this batch:
 Source-level checks: App.jsx reduced from 5,367 to 5,279 lines (88 net lines). The old inline backup validation, store normalisation, unknown-colour queue construction and restored history construction are absent. Backup helpers are imported and called; the verification helper is imported and called. The compare from the prior batch base reports only `src/App.jsx`, `src/services/persistence/backup.js`, and the new `src/services/imageLibrary/verification.js` changed (7 commits). No database schema, backup envelope/version, stored record shape, Electron main/preload/IPC, JSX, CSS or mobile styling changes were made.
 
 No lint/build/runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before beginning Stage 4 stateful workflow extractions.
+### Stage 4 batch 1: stateful lifecycle, persistence and preview custom hooks (2026-12-18)
+
+User explicitly requested the remaining stateful workflows and custom hooks be tackled together as one batch. Extracted the existing React effects into two focused hook modules while retaining App.jsx as the composition point and preserving call order/dependency arrays.
+
+**`src/hooks/useStudioLifecycle.js` (12 hooks):**
+- Animation-frame cleanup for editor drag refs.
+- Pending unrecognised-colour input reset and active garment/variant selection.
+- Initial desktop-library discovery.
+- Preview wheel zoom listener and club-brand preview rendering.
+- Active-layer aspect-ratio loading.
+- Placement-history reset when the active club/garment changes.
+- Garment preview object-URL creation/revocation.
+- Variant thumbnail lookup/generation/cache persistence.
+- Variant edit-state reset on garment change.
+- Editor undo/redo keyboard shortcuts.
+
+**`src/hooks/useWorkspaceWorkflows.js` (6 hooks):**
+- Initial IndexedDB workspace load and existing legacy placement normalisation.
+- Debounced portable catalogue index synchronisation.
+- Active project autosave and version/pending/in-flight ref handling.
+- Best-effort save on page hide/visibility change and unsaved-work warning.
+- Asynchronous editor canvas composition with stale-request cancellation.
+- One-shot automatic library verification when health changes to error.
+
+App.jsx now calls these hooks in the same logical positions as the former effects. It retains state declarations, UI event handlers, club/garment mutations, project-action orchestration, manual library verification and restore/backup user flows. No JSX, CSS, responsive styling, IndexedDB schema, stored record shapes, portable catalogue format or Electron IPC/preload changes were made.
+
+Commits:
+- `f81cc759bcd09aaeee6fc8714baaebcaa3184a1a` — add studio lifecycle hooks.
+- `dba0a186211e5aace03373e47b6568ecd2f1caa2` — wire lifecycle hooks.
+- `2e8873f82b3cae7b54d800d75f6dc7d32471d70d` — remove obsolete lifecycle imports.
+- `8d3124ba379f4f70b6c4e8f4fe488bad2fb83a2d` — add workspace workflow hooks.
+- `22a1565161ed93798cead6be831b399f818d6c20` — wire workspace workflow hooks.
+- `d87eb958855472c7aa2d6672197b75d08356a607` — remove the remaining inline catalogue-sync effect after hook integration.
+- `02d59c371cb86be8b7d5b8a8009275ba346f6f42` — remove dependencies now owned by hooks.
+
+Source-level verification: App.jsx is 4,807 lines, down 560 from 5,367. It contains no remaining `useEffect` calls. All 18 exported custom hooks are imported and called exactly once. The original inline load, catalogue sync, autosave, exit flush, preview composition and history shortcut effect bodies are absent from App.jsx. Comparing to the Stage 3 handover commit shows only App.jsx and the two new hook modules changed (7 commits).
+
+No lint/build/runtime/visual tests have been run for this batch. User must run `npm run lint` and `npm run build` before further Stage 4 extraction. Because these hooks now own asynchronous persistence, object-URL lifecycle and canvas rendering, treat any test failure as a stop-and-fix before continuing.
