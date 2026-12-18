@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 4 (focused club setup workflow extraction) is implemented on `main`; user-run `npm run lint` and `npm run build` verification is pending. The previous Stage 4 batch 3 lint/build checks passed cleanly. No runtime/Electron/visual regression pass has been reported.
+**Status:** Stage 4 batch 4 (club setup workflow extraction) is implemented and verified by the user's clean lint and successful Vite production build (57 modules, 331 ms). Stage 4 batch 5 (garment/variant/colour management extraction) is authorised and active on `main`. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -21,36 +21,27 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ### Issue #9 — Stage 4 batch 4: focused club setup workflow extraction (2026-12-18)
 
-The user explicitly authorised this extraction. Moved the club setup draft workflow from `src/App.jsx` into `src/features/clubs/useClubSetupWorkflow.js`.
+Moved the club setup draft workflow from `src/App.jsx` into `src/features/clubs/useClubSetupWorkflow.js`. It owns opening/editing club drafts, badge and sponsor uploads, kit-colour draft editing, cancellation, and club setup save/composition/library handling. App.jsx retains state ownership and supplies scoped `data`/`actions`; existing `ClubSetupScreen` markup, props and event wiring are unchanged. Club deletion and garment/shop/editor workflows remain separate.
 
-The hook now owns:
-- Opening a new or existing club draft.
-- Updating club draft fields, badge/background image selection and badge-library metadata.
-- Adding/removing sponsor draft images and editing sponsor names.
-- Adding, editing and removing kit-colour draft entries.
-- Cancelling and saving club setup, including the existing generated brand-background composition, portable-library asset reuse/write, sponsor placement reconciliation and IndexedDB save.
+App.jsx reduced from 2,221 to 1,945 lines (276 net); hook is 348 lines. Source checks confirmed all 12 handlers are returned and wired, expected service/helper exports exist, and only handover, App.jsx and the new hook changed. No CSS, screen markup, mobile styling, persistence schema/record shape, Electron/preload interface or dependencies changed.
 
-App.jsx retains all React state declarations and passes the existing state values, setters and project-action callbacks through a scoped `data`/`actions` interface. The existing ClubSetupScreen markup, props and event wiring are unchanged. Club deletion remains in App.jsx because it owns selection fallback and post-delete library verification. Garment workflows, shop selection/navigation, editor sponsor operations and workspace/export orchestration remain untouched.
+Commits: `471deb556dfa76e5fc8eca4f77fad3d72561d3a5` (hook), `996911fbd603f5f151af0de1256901cb4aac20d1` (App integration), `2d28ec12886fa4148a4736b9f329ca7272c1ca3b` (handover).
 
-**Files changed:** `src/App.jsx`, new `src/features/clubs/useClubSetupWorkflow.js`, and `AI_HANDOVER.md` only.
+**User-run verification (2026-12-18):** `npm run lint` passed with no diagnostics. `npm run build` passed with Vite 8.4.1; 57 modules transformed; completed in 331 ms. These verify lint and the Vite production build only. No runtime/Electron/visual regression test has been reported.
 
-**Source checks:** App.jsx reduced from 2,221 to 1,945 lines (276 lines net). The extracted module is 348 lines. Confirmed all 12 setup handlers are defined in the hook, returned by the hook, and destructured in App.jsx; existing JSX call sites remain. Confirmed App.jsx no longer imports the setup-only `CANVAS_SIZE`, `drawClubSetupBrandPreview`, `canvasToFile`, or `createDefaultKitColour`, while its remaining uses of `fileToDataUrl`, `addImageFile`, `makeId`, and placement helpers remain. Verified all imported service/helper exports exist. GitHub compare from the batch base shows only the intended three files changed. No CSS, JSX screen markup, mobile styling, persistence schema/record shape, Electron/preload interface, or dependencies were changed.
+### Active task — Issue #9, Stage 4 batch 5: garment/variant/colour management extraction
 
-**Commits:**
-- `471deb556dfa76e5fc8eca4f77fad3d72561d3a5` — add club setup workflow hook.
-- `996911fbd603f5f151af0de1256901cb4aac20d1` — wire App.jsx to the hook.
-- Handover update follows.
+The user explicitly authorised moving to the next batch after verifying batch 4. Implementation owner: this ChatGPT session. Starting `main` state: App.jsx blob `67c7dcaf311a62b294773a281d0378f2cd01a2f9`, 1,945 lines; handover blob `9abaff668428830b9072d4c36efb615b8cb4edc2`. Issue #9 remains open/unassigned.
 
-**Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been run.
+**Proposed boundary:** move the cohesive garment library and colour-image management handlers into `src/features/garments/useGarmentManagement.js`: create/delete garment, bulk garment deletion, remove garment variant, upload garment colour images, delete one/all queued unrecognised colours, add a manually recognised colour, rename a variant, and begin/cancel variant rename. Keep shop selection/navigation, sponsor operations, garment list/search presentation state and screen markup in App.jsx. Preserve all existing child action props and handler names.
 
-### Remaining Issue #9 work
+**Ownership plan:** App.jsx retains React state and passes explicit `data`, `actions`, and `refs`. Data dependencies include clubs/garments/known colours/unknown-colour queue, active club/garment/library/variant IDs, garment name and selection state, colour modal values, library information, and workflow page. Actions include state setters, `updateGarment`, library verification, and project-action busy callbacks. Refs include autosave version/pending flags, placement history, and bulk-delete in-progress guard. Hook imports should own the existing persistence, image-library and colour utility calls required by the extracted operations.
 
-1. Map and extract the remaining garment/variant/colour-queue workflows into a focused controller only where state and side-effect ownership stay cohesive.
-2. Review remaining club selection/shop navigation and review/export orchestration; extract only genuinely self-contained responsibilities.
-3. Reassess App.jsx and complete the final architecture/dependency review, including import direction and circular-dependency checks.
-4. Prepare the final architecture map and state-ownership notes; complete manual regression checks for club setup/selection, garment/variant/colour management, editor interactions/history, workspace save/restore, library verification and shop export.
+**Important behaviour to preserve:** atomic IndexedDB bulk colour deletion; image-library exact asset-ID/reference protection and retryable failure queue; active garment/variant fallback; autosave invalidation; library asset counts; colour name/swatch correction; existing confirmation/status/alert messages; project-action busy-state sequencing. Do not change any record shapes or persistence transaction semantics.
 
-Issue #9 remains open and unassigned. No new test framework, features, styling, schema, Electron boundary or webapp work is authorised by this refactor.
+No CSS, mobile styling, screen JSX, Electron/preload API, persistence schema, data shape, feature or dependency changes. This batch must remain separate from club setup, sponsor management, shop selection/navigation, editor interactions, and workspace/export orchestration. Stop if inspection reveals a tighter boundary is needed; do not force a catch-all hook.
+
+**Verification:** batch 4 is now verified by the user's clean lint/build results above. This session cannot run local npm scripts; after this batch, request `npm run lint` and `npm run build`. No runtime/Electron/visual test has been reported.
 
 - Issue #4 is complete and closed.
 
