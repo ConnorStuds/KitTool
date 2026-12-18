@@ -871,8 +871,11 @@ function App() {
     setStatus('Reading project backup...');
 
     try {
+      operation = beginOperation('Reading project backup…');
       const parsed = JSON.parse(await file.text());
       validateBackupPayload(parsed);
+      operation.finish();
+      operation = null;
 
       const shouldReplace = window.confirm(
         'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
@@ -883,7 +886,7 @@ function App() {
       }
 
       operation = beginOperation('Restoring project backup…');
-      operation.update('Reading backup data…');
+      operation.update('Preparing backup data…');
       setIsRestoring(true);
       restoreInProgressRef.current = true;
       operation.update('Preparing restored project data…');
