@@ -33,3 +33,14 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Coordination
 
 Only one chat should implement at a time. The active task above is the sole current ownership marker; completed work remains summarised here only long enough to provide a useful handover record.
+
+
+## Current background design exploration
+
+- Status: In progress; awaiting the user's visual feedback before Page 1 / Page 2 final sign-off resumes.
+- Authorised scope: Create two separate darker base-background treatments for comparison, retaining the existing Monolith green/lime colour rules and preserving page layout, mobile CSS, panels, controls and product image surfaces.
+- Page 1 option: Quiet canopy — low-opacity soft green radial glow with a faint lower sweep and slow ambient drift.
+- Page 2 option: Layered current — broader curved green wave bands, a finer trailing arc and slower ambient drift.
+- Implementation: CSS-only overrides on .club-stage and .garment-stage in src/App.css; reduced-motion preferences disable the drift. No JSX, layout or component changes.
+- Review method: Open Page 1 and Page 2 in the app and compare the distinct background treatments. The user will provide feedback before either is accepted as the final direction.
+- Latest commit: c3afcdb40673100e800746199e896692b4c7ea64
