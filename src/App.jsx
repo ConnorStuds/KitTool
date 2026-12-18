@@ -37,8 +37,6 @@ import {
   clonePlacementSnapshot,
   defaultPlacement,
   ensureSponsorPlacements,
-  getTemplateBadgePlacement,
-  readSkewValue,
 } from './utils/placement.js';
 import { buildProductFilename, cleanName } from './utils/filenames.js';
 import { createZipBlob } from './services/exports/zip.js';
