@@ -3,7 +3,7 @@ import { getVariantColourSwatch } from '../../utils/garmentColours.js';
 export default function GarmentSelectionScreen({ data, actions, refs }) {
   const { garments, shopExportCount, garmentName, garmentSearch, filteredGarments, activeShopVariantIds, activeGarmentId, garmentPreviewUrls, garmentListEditOpen, selectedGarmentIdsForDeletion, activeGarment, selectedVariantIdsForActiveGarment, knownGarmentColours, variantPreviewUrls, variantListEditOpen, editingVariantId, editingVariantName, pendingUnrecognisedColour, manualColourName, manualColourHex, bulkDeleteInProgress, unrecognisedColourQueue } = data;
   const { continueToReview, setGarmentName, createGarment, setGarmentSearch, openGarmentForShop, setGarmentListEditOpen, setSelectedGarmentIdsForDeletion, deleteSelectedGarments, addGarmentVariants, toggleShopVariant, setVariantListEditOpen, setEditingVariantId, setEditingVariantName, renameGarmentVariant, cancelRenameVariant, beginRenameVariant, removeGarmentVariant, setManualColourName, setManualColourHex, deleteUnrecognisedGarmentColour, addManualGarmentColour, deleteAllUnrecognisedGarmentColours } = actions;
-  const { fileInputRef } = refs; {
+  const { fileInputRef } = refs;
   return (
     <main className="workflow-stage garment-stage">
               <div className="workflow-page-heading workflow-garment-heading">
@@ -436,5 +436,6 @@ export default function GarmentSelectionScreen({ data, actions, refs }) {
                   </section>
                 </div>
               )}
+      </main>
   );
 }
