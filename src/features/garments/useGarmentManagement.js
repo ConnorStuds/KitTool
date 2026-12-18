@@ -1,4 +1,5 @@
 import {
+  addImageFile,
   canDeleteImageAssets,
   deleteImageAssets,
   isDesktopApp,
@@ -27,6 +28,7 @@ export function useGarmentManagement({ data, actions, refs }) {
     knownGarmentColours,
     unrecognisedColourQueue,
     activeClub,
+    activeClubId,
     activeGarment,
     activeGarmentLibrary,
     activeGarmentId,
@@ -45,6 +47,7 @@ export function useGarmentManagement({ data, actions, refs }) {
     setActiveVariantId,
     setGarmentName,
     setStatus,
+    setHistoryStatus,
     setPlacementTarget,
     setWarpEditMode,
     setSelectedGarmentIdsForDeletion,
