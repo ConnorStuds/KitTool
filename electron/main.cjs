@@ -271,6 +271,94 @@ async function writeGarmentCatalogue(rootPath, garments) {
 }
 
 
+async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds) {
+  return queueLibraryWrite(async () => {
+    if (typeof assetId !== 'string' || !assetId.trim()) {
+      throw new Error('A valid image-library asset ID is required.');
+    }
+    if (
+      !Array.isArray(referencedAssetIds)
+      || referencedAssetIds.some((id) => typeof id !== 'string')
+    ) {
+      throw new Error('The remaining project image references are invalid.');
+    }
+
+    const manifest = await readExistingLibraryManifest(rootPath);
+    const assetIndex = manifest.assets.findIndex((asset) => asset?.id === assetId);
+    if (assetIndex < 0) return { status: 'already-deleted', assetId };
+
+    if (referencedAssetIds.includes(assetId)) {
+      return { status: 'retained', assetId, reason: 'referenced' };
+    }
+
+    const asset = manifest.assets[assetIndex];
+    const relativePath = asset.relativePath;
+    if (
+      typeof relativePath !== 'string'
+      || !relativePath
+      || path.posix.isAbsolute(relativePath)
+      || relativePath.includes('\\')
+      || relativePath.split('/').some((part) => !part || part === '.' || part === '..')
+    ) {
+      throw new Error('The image-library asset has an unsafe relative path; the file was retained.');
+    }
+
+    const realRoot = await fs.realpath(rootPath);
+    const absolutePath = path.resolve(realRoot, ...relativePath.split('/'));
+    const relativeFromRoot = path.relative(realRoot, absolutePath);
+    if (
+      relativeFromRoot.startsWith('..' + path.sep)
+      || relativeFromRoot === '..'
+      || path.isAbsolute(relativeFromRoot)
+    ) {
+      throw new Error('The image-library asset resolves outside the selected library; the file was retained.');
+    }
+
+    let fileWasPresent = false;
+    try {
+      const linkStats = await fs.lstat(absolutePath);
+      if (linkStats.isSymbolicLink() || !linkStats.isFile()) {
+        throw new Error('The image-library asset is not a regular file; the file was retained.');
+      }
+      const realAssetPath = await fs.realpath(absolutePath);
+      const realRelative = path.relative(realRoot, realAssetPath);
+      if (
+        realRelative.startsWith('..' + path.sep)
+        || realRelative === '..'
+        || path.isAbsolute(realRelative)
+      ) {
+        throw new Error('The image-library asset resolves outside the selected library; the file was retained.');
+      }
+      await fs.rm(absolutePath);
+      fileWasPresent = true;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+
+    const nextManifest = {
+      ...manifest,
+      updatedAt: new Date().toISOString(),
+      assets: manifest.assets.filter((item) => item?.id !== assetId),
+    };
+    const manifestPath = path.join(rootPath, 'manifest.json');
+    const temporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
+    try {
+      await fs.writeFile(temporaryPath, JSON.stringify(nextManifest, null, 2), { flag: 'wx' });
+      await fs.rename(temporaryPath, manifestPath);
+    } catch (error) {
+      await fs.rm(temporaryPath, { force: true }).catch(() => {});
+      throw error;
+    }
+
+    return {
+      status: fileWasPresent ? 'deleted' : 'already-missing',
+      assetId,
+      relativePath,
+    };
+  });
+}
+
+
 async function verifyLibraryIntegrity(rootPath) {
   return queueLibraryWrite(async () => {
     const manifest = await readExistingLibraryManifest(rootPath);
@@ -384,6 +472,15 @@ ipcMain.handle('library:add-image', async (event, asset) => {
   if (!rootPath) throw new Error('Choose an image library folder before adding images.');
   const manifest = await readExistingLibraryManifest(rootPath);
   return addImageAssetToLibrary(rootPath, asset);
+});
+ipcMain.handle('library:delete-image', async (event, request) => {
+  assertTrustedRenderer(event);
+  if (!request || typeof request !== 'object') {
+    throw new Error('Invalid image-library deletion request.');
+  }
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before deleting images.');
+  return deleteImageAssetFromLibrary(rootPath, request.assetId, request.referencedAssetIds);
 });
 ipcMain.handle('library:get-current', async (event) => {
   assertTrustedRenderer(event);
