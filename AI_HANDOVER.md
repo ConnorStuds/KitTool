@@ -28,7 +28,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Last updated:** 2026-12-18
 - **Current status / next step:** Task #4 created. Begin the read-only layout review and prepare the sign-off checklist for the user.
 - **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
-- **Latest commit SHA:** To be recorded after this handover update.
+- **Latest commit SHA:** `ccfc484abddfb79416c42b990bdb6eb934ad1edc` (latest handover/task-scope update before this bookkeeping commit).
 - **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx` and `src/App.css`; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified a Page 1 header-arrangement mismatch between older AI_CONTEXT notes and current JSX/CSS.
 - **Outstanding work:** Complete the Page 1 / Page 2 review and obtain the user's sign-off.
 
