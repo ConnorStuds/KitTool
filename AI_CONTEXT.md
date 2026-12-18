@@ -28,15 +28,17 @@ Treat this as a concise handover, not a substitute for inspecting the current so
 
 **GitHub `main` is the active development and test branch.** The user works locally in VS Code and GitHub Desktop, with ClubKit Studio normally left running during development.
 
-**Explicit-permission backup rule — mandatory:**
+**Standing post-completion backup rule — mandatory:**
 1. Before starting a new implementation task or experiment, inspect the current `main` branch and relevant files.
-2. **Never create, update, move, overwrite, or replace a backup branch unless the user has explicitly approved that specific backup action.** A general request to implement a feature is not backup permission.
-3. If a backup is appropriate, ask plainly and wait: **“May I create a backup of the current `main` branch as `backup/<description>-YYYY-MM-DD` before I make these changes?”** State exactly what commit/state it will preserve. Do not proceed with the backup unless the user clearly says yes.
-4. If permission is not given, do not create or alter any backup. Explain the consequence briefly and follow the user's instruction about whether to proceed without a new backup.
-5. Use `main` as the active development and test branch. Keep changes small and focused; work on one task at a time.
-6. Commit with a clear message and report the commit, files changed, any backup actually authorised, and what the user needs to do locally.
-7. The user pulls and tests locally, ideally with ClubKit Studio left open when the task concerns live development updates, then shares results.
-8. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
+2. **After the user explicitly signs off a completed issue, create a fresh GitHub backup branch for that signed-off state before closing the issue.** This is standing user authorisation; do not ask for separate permission each time.
+3. Create the backup from the exact final commit on `origin/main`, after all issue changes have been committed and pushed. Use a unique name such as `backup/issue-<number>-<short-description>-YYYY-MM-DD`. Never move, update, overwrite, or replace an existing backup branch; if the proposed name already exists, choose a new unique suffix.
+4. Verify that the new backup branch points to the intended final `main` commit. Then report the branch name and commit SHA, and close the issue only after the backup is confirmed.
+5. This automatic backup is a GitHub source-control snapshot of committed repository files only. It does **not** back up uncommitted/untracked local files, ignored files, IndexedDB/local app data, or the separate `D:\\KitStudioLib` image library. Do not describe it as a complete machine/data backup.
+6. Any backup requested before work starts, or any backup outside this post-sign-off process, still requires the user's explicit approval for that specific action. A general request to implement a feature is not permission for an extra pre-task backup.
+7. Use `main` as the active development and test branch. Keep changes small and focused; work on one task at a time.
+8. Commit with a clear message and report the commit, files changed, post-completion backup branch, and what the user needs to do locally.
+9. The user pulls and tests locally, ideally with ClubKit Studio left running when the task concerns live development updates, then shares results.
+10. Do not claim the app was built, run, or tested unless that actually happened and the result is available.
 
 Never force-pull, reset, or overwrite the user's local uncommitted work. If local changes or a Git conflict prevent a safe update, stop and explain what needs attention. Protect IndexedDB/local app data and the separate `D:\\KitStudioLib` image library. Do not let development-updater work touch either.
 
