@@ -10221,9 +10221,10 @@ small,
   }
 }
 
-/* TEMPORARY DEBUG — identify the complete Page 2 garment-colour panel. */
-.studio-shell .garment-stage > .workflow-garment-layout > aside.workflow-garment-detail {
-  outline: 4px solid #ff2bd6 !important;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(255, 43, 214, .22) !important;
+/* Page 2 — mirror the gradient ONLY on the garment-colour detail panel. */
+.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-garment-detail {
+  background:
+    linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
 }
