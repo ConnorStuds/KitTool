@@ -5465,7 +5465,7 @@ function App() {
             </header>
 
             <div className="workflow-page-one-actions">
-            {activeClub && (
+            {activeClub && activeShopGarments.length > 0 && (
               <button
                 type="button"
                 key={activeClubId}
