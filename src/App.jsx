@@ -1830,6 +1830,293 @@ function App() {
 
   usePlacementHistoryShortcuts(undoPlacement, redoPlacement);
 
+  async function saveWorkspace(showStatus = true, manageBusy = true) {
+    if (manageBusy) beginProjectAction();
+    const saveVersion = autosaveVersionRef.current;
+
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
+      if (saveVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
+
+      if (showStatus) setStatus('All studio data saved locally');
+      return true;
+    } catch (error) {
+      console.error(error);
+      setStatus('Save failed — your workspace is still open');
+      return false;
+    } finally {
+      if (manageBusy) endProjectAction();
+    }
+  }
+
+  async function chooseDesktopLibraryFolder() {
+    if (!isDesktopApp()) {
+      setStatus('Image library folders are available in the desktop app');
+      return;
+    }
+
+    try {
+      const result = await chooseLibraryFolder();
+      if (result?.cancelled) return;
+      setDesktopLibraryInfo(result);
+      setStatus(`Image library ready — ${result.assetCount} assets`);
+    } catch (error) {
+      console.error('Could not open the image library folder:', error);
+      setStatus(error.message || 'Could not open the image library folder');
+    }
+  }
+
+  async function verifyDesktopLibrary({ quiet = false } = {}) {
+    if (!isDesktopApp() || !desktopLibraryInfo) {
+      if (!quiet) setStatus('Choose an image library folder before checking it');
+      return;
+    }
+
+    beginProjectAction();
+    libraryAutoVerifyAttemptedRef.current = true;
+    setLibraryHealth('working');
+    if (!quiet) setStatus('Checking image library files...');
+    try {
+      const report = await verifyLibrary();
+      const summary = summarizeLibraryVerification(report, catalogueHasIssues);
+      setLibraryLog((current) => [
+        ...summary.fileIssueEntries,
+        ...current.filter((item) => item.source !== 'Library file'),
+      ]);
+      setLibraryHealth(summary.health);
+      if (!quiet) {
+        setStatus(
+          summary.issueCount
+            ? `Library check: ${summary.valid}/${report.assetCount} valid; ${summary.issueSummary}${summary.duplicateNote}`
+            : `Library check passed: ${summary.valid}/${report.assetCount} files verified${summary.duplicateNote}`
+        );
+      }
+    } catch (error) {
+      console.error('Image library verification failed:', error);
+      setLibraryLog((current) => [
+        ...current.filter((item) => item.source !== 'Verification'),
+        { source: 'Verification', status: 'verification-failed', name: 'Library check', details: error.message || 'Could not verify the image library.' },
+      ]);
+      setLibraryHealth('error');
+      if (!quiet) setStatus(error.message || 'Could not verify the image library');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  // When the health indicator first turns red, run one quiet integrity check.
+  // If the check still finds a problem, leave it red without retrying continuously;
+  // clicking the red indicator lets the user run another check.
+  useAutomaticLibraryVerification({
+    libraryHealth,
+    desktopLibraryInfo,
+    libraryAutoVerifyAttemptedRef,
+    verifyDesktopLibrary,
+  });
+
+  async function backupWorkspace() {
+    beginProjectAction();
+    setStatus('Preparing project backup...');
+    const backupVersion = autosaveVersionRef.current;
+
+    try {
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
+      if (backupVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
+
+      const payload = await createWorkspaceBackupPayload({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
+
+      const backupBlob = new Blob(
+        [JSON.stringify(payload)],
+        { type: 'application/json' }
+      );
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      downloadBlob(backupBlob, `club-kit-studio-backup-${timestamp}.json`);
+      setStatus('Project backup downloaded');
+    } catch (error) {
+      console.error(error);
+      setStatus('Backup failed — your local project is unchanged');
+    } finally {
+      endProjectAction();
+    }
+  }
+
+  async function importWorkspaceBackup(file) {
+    if (!file) return;
+
+    beginProjectAction();
+    setStatus('Reading project backup...');
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      validateBackupPayload(parsed);
+
+      const shouldReplace = window.confirm(
+        'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
+      );
+      if (!shouldReplace) {
+        setStatus('Restore cancelled — current project kept');
+        return;
+      }
+
+      setIsRestoring(true);
+      restoreInProgressRef.current = true;
+      const decoded = await decodeBackupValue(parsed.stores);
+      const {
+        restoredClubs,
+        restoredGarments,
+        restoredPresets,
+        restoredGarmentColours,
+      } = normalizeRestoredBackupStores(decoded);
+
+      await writeRecordCollections({
+        clubs: restoredClubs,
+        garments: restoredGarments,
+        layoutPresets: restoredPresets,
+        garmentColours: restoredGarmentColours,
+      }, true);
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
+
+      setClubs(restoredClubs);
+      setGarments(restoredGarments);
+      setLayoutPresets(restoredPresets);
+      setKnownGarmentColours(restoredGarmentColours);
+      const restoredUnrecognisedColours = getRestoredUnrecognisedColourQueue(
+        restoredGarments,
+        restoredGarmentColours
+      );
+      setUnrecognisedColourQueue(restoredUnrecognisedColours);
+      setWorkflowPage(1);
+
+      const firstClub = restoredClubs[0];
+      const firstGarment = restoredGarments[0];
+      setActiveClubId(firstClub?.id || '');
+      setActiveGarmentId(restoredUnrecognisedColours[0]?.garmentId || firstGarment?.id || '');
+      setActiveVariantId(restoredUnrecognisedColours[0]?.variantId || firstGarment?.variants?.[0]?.id || '');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+
+      placementHistoryRef.current = createRestoredPlacementHistory(restoredClubs, restoredGarments);
+      setHistoryStatus({ canUndo: false, canRedo: false });
+      setStatus('Backup restored successfully');
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || 'Could not restore project backup');
+    } finally {
+      restoreInProgressRef.current = false;
+      setIsRestoring(false);
+      endProjectAction();
+      if (backupFileInputRef.current) backupFileInputRef.current.value = '';
+    }
+  }
+
+  async function exportClubShopZip() {
+    if (!activeClub) {
+      setStatus('Choose a club before exporting its shop');
+      return;
+    }
+
+    const exportGarments = (activeClub.shopGarmentIds || [])
+      .map((id) => garments.find((garment) => garment.id === id))
+      .filter(Boolean);
+    const exportJobs = exportGarments.flatMap((garment) => {
+      const selectedIds = activeClub.shopVariantIds?.[garment.id] || [];
+      return (garment.variants || [])
+        .filter((variant) => selectedIds.includes(variant.id) && !!variant.image)
+        .map((variant) => ({ garment, variant }));
+    });
+
+    if (!exportJobs.length) {
+      setStatus('This club shop has no garment colour images to export');
+      return;
+    }
+
+    beginProjectAction();
+    setWorking(true);
+    setStatus(`Preparing ${exportJobs.length} shop images...`);
+
+    try {
+      const files = [];
+      const usedFilenames = new Set();
+
+      for (let index = 0; index < exportJobs.length; index += 1) {
+        const { garment, variant } = exportJobs[index];
+        setStatus(
+          `Preparing ${garment.name} · ${variant.name} (${index + 1}/${exportJobs.length})...`
+        );
+
+        const garmentForClub = {
+          ...garment,
+          placement:
+            activeClub.shopPlacements?.[garment.id] ||
+            garment.placement ||
+            defaultPlacement(),
+        };
+        const blob = await createProductExportBlob(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+
+        const baseFilename = buildProductFilename(
+          activeClub,
+          garmentForClub,
+          variant,
+          exportSize,
+          batchFormat
+        );
+        let filename = baseFilename;
+        let suffix = 2;
+
+        while (usedFilenames.has(filename)) {
+          const extensionIndex = baseFilename.lastIndexOf('.');
+          filename =
+            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
+          suffix += 1;
+        }
+
+        usedFilenames.add(filename);
+        files.push({ name: filename, blob });
+      }
+
+      setStatus('Building full club shop ZIP...');
+      const zipBlob = await createZipBlob(files);
+      const zipFilename = `${cleanName(activeClub.name)}-shop-images.zip`;
+      downloadBlob(zipBlob, zipFilename);
+      setStatus(`Exported ${files.length} images for ${activeClub.name}`);
+    } catch (error) {
+      console.error(error);
+      setStatus('Club shop export failed — no library items were changed');
+    } finally {
+      setWorking(false);
+      endProjectAction();
+    }
+  }
+
+
   const target = currentTargetPlacement();
 
   const targetLabel =
