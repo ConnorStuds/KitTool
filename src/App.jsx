@@ -3825,12 +3825,6 @@ function App() {
     }
     warpDragRef.current = null;
   }
-  function handleWarpPointerUp() {
-    if (warpDragRef.current?.historyGroupKey) {
-      endHistoryGroup(warpDragRef.current.historyGroupKey);
-    }
-    warpDragRef.current = null;
-  }
 
   function changePreviewZoom(amount) {
     setPreviewZoom((current) =>
