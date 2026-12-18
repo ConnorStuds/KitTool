@@ -275,3 +275,12 @@ The user ran `npm run lint` and `npm run build` after the composition/export/ran
 - Confirmed previously removed dead export identifiers remain absent.
 - Current App.jsx: 5,608 lines.
 - No lint/build test has been run after this repair. User must rerun both commands. Do not continue extraction until both pass.
+**Follow-up to the repair: user verification and obsolete import cleanup (2026-12-18)**
+
+The user reran local checks after repair commit `3b3b23de157e18ce2eb7b34f33631453677f40a1`: Vite build passed (38 modules, 425 ms). ESLint had zero errors but reported eight unused imports in App.jsx: five canvas drawing helpers and three background image assets. These are now owned exclusively by `src/services/composition/clubComposition.js` after the extraction.
+
+Removed only those eight now-unused App.jsx imports; retained `canvasToFile`, `fileToDataUrl`, and `loadImage`, which still have App.jsx call sites.
+
+Cleanup commit: `84040ff0f47465955721be4941a7c04a75476cf4`.
+
+Source inspection confirms the removed identifiers no longer occur in App.jsx, while the three retained canvas utilities remain imported and used. No behaviour changes intended. Build does not need rerunning for this import-only cleanup; ask the user to rerun `npm run lint` to confirm zero warnings. Do not continue to another extraction until lint is clean.
