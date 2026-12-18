@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batches 4 and 5 are user-verified by clean lint and successful Vite production builds. Final Issue #9 batch is now authorised: inspect and extract the remaining self-contained shop navigation/selection, sponsor management and club-shop export orchestration, then complete dependency/import-direction review and architecture handover. No runtime/Electron/visual regression pass has been reported.
+**Status:** Stage 4 batches 4 and 5 are user-verified by clean lint and successful Vite production builds. The final shop/sponsor/export extraction and architecture handover are implemented on `main`; user-run lint/build verification for this final batch is pending. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -60,25 +60,39 @@ App.jsx retains React state and passes explicit `data`, `actions`, and `refs`; e
 
 Commits: `4a64e29b19e547d70163d21906f6aa3bea1b0283` (hook dependency/import repair); `5057c387c5d335034e93f54e06d3e9c287eb8b1c` (App wiring).
 
-**Verification pending:** please rerun `npm run lint` and `npm run build`. Do not mark batch 5 verified or begin another extraction until both are clean.
+**User-run verification (2026-12-18):** The user reran `npm run lint` with no diagnostics and `npm run build` passed with Vite 8.4.1 (58 modules transformed, 356 ms). Stage 4 batch 5 is verified. These checks cover ESLint and the Vite production build only; no runtime/Electron/visual regression test has been performed.
+
+### Issue #9 — final consolidation batch: shop navigation, sponsors and export (2026-12-18)
+
+Extracted the remaining cohesive shop and review/export event workflows from `src/App.jsx`:
+
+- `src/features/clubs/useShopWorkflow.js`: shop colour selection and persistence, opening garments for shop/review, preserving/restoring the review selection, and Page 1→2→3 workflow transitions.
+- `src/features/clubs/useSponsorManagement.js`: sponsor image ingestion through the existing desktop bridge, sponsor placement creation, and sponsor removal/reconciliation.
+- `src/features/review-export/useClubShopExport.js`: existing selected garment/variant export loop, image composition, duplicate filename handling, ZIP assembly/download and progress/status/busy-state handling.
+
+App.jsx still owns shared React state, selected club/garment state, the review-selection ref, shared `updateClub` / `updateGarment` callbacks, project-action tracking, club deletion/selection fallback, workspace save/restore, desktop library selection/verification and screen composition. Existing screen JSX, class names, props, event wiring and export behaviour were preserved. Sponsor uploads still use the same `addImageFile` bridge; no Electron/preload contract changed.
+
+**Architecture/dependency review:** New feature hooks import only existing service/utility modules and receive state/actions/refs from App.jsx. They do not import App.jsx or screen components. Screen components remain prop-driven. The final import review found no unused App.jsx imports among the retained imports, and all new hook exports are returned/destructured and wired to their existing screen action props. No circular dependency was introduced by these three modules. The full module/state ownership map is recorded in `AI_CONTEXT.md`.
+
+**Size:** App.jsx reduced from 1,301 to 1,023 lines in this batch (278 fewer lines). Compared with the final Stage 4 batch 5 baseline of 1,301 lines, this completes the remaining focused workflow extraction without creating a catch-all hook.
+
+**Files changed in this final batch:** `src/App.jsx`, `src/features/clubs/useShopWorkflow.js`, `src/features/clubs/useSponsorManagement.js`, `src/features/review-export/useClubShopExport.js`, `AI_CONTEXT.md`, and this handover. GitHub compare from starting commit `5057c387c5d335034e93f54e06d3e9c287eb8b1c` to `3355b02c927c7eadf64793d9ea2f750c73e0fe3c` reports exactly these six files; main is 8 commits ahead and 0 behind the starting point.
+
+**Commits:**
+- `13c467a7ae97b019497de233466cebfb486586ab` — add shop workflow hook.
+- `a055b8910a768c232b444e52c4e78ac12983f19c` — add sponsor management hook.
+- `57c90c59fa0eb117d9b2177179417f27da0fdb11` — add club shop export hook.
+- `e2520a9c15fa3cf447e105196f85058fef5cf545` — wire the hooks into App.jsx.
+- `e5dd66d50da0e83c2733f5a6a0e73b9e9225ca8c` — add architecture map.
+- `3355b02c927c7eadf64793d9ea2f750c73e0fe3c` — clarify architecture ownership notes.
 
 **Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been performed.
 
-### Issue #9 — final consolidation batch (active)
-
-**Owner:** ChatGPT implementation session, with user-authorised work on `main`.
-**Starting commit:** `5057c387c5d335034e93f54e06d3e9c287eb8b1c`.
-**Objective:** Finish the remaining self-contained shop navigation/selection, sponsor management and club-shop ZIP export boundaries in one final refactor batch; review imports/dependency direction and document the resulting architecture.
-**Approved scope:** Focused feature hooks/modules and App.jsx wiring; update `AI_CONTEXT.md` only if the architecture map materially changes; update this handover and Issue #9 progress.
-**Expected files:** `src/App.jsx`, new focused modules under `src/features/clubs` / `src/features/review-export` as justified, `AI_HANDOVER.md`, and possibly `AI_CONTEXT.md`.
-**Exclusions:** No JSX screen markup, CSS/mobile styling, UI redesign, persisted schema/record shape, Electron/preload boundary, dependency changes, features, or webapp work.
-**Verification:** Source-level wiring/import review here; user must run lint/build locally. No runtime/Electron/visual tests will be claimed.
-
 ### Remaining Issue #9 work
 
-1. Review remaining club selection/shop navigation and review/export orchestration; extract only genuinely self-contained responsibilities.
-2. Reassess App.jsx and complete final architecture/dependency review, including import direction and circular-dependency checks.
-3. Prepare the final architecture map and state-ownership notes; complete manual regression checks for club setup/selection, garment/variant/colour management, editor interactions/history, workspace save/restore, library verification and shop export.
+1. User-run final `npm run lint` and `npm run build` verification after this final extraction batch.
+2. Manual regression checks in the desktop app for club setup/selection, garment/variant/colour management, shop colour selection, sponsor upload/removal, editor interactions/history, workspace save/restore, library verification and club-shop ZIP export.
+3. Record the user's final sign-off and then close Issue #9 only after acceptance checks are complete. Follow the standing post-sign-off backup-branch procedure in `AI_CONTEXT.md`.
 
 Issue #9 remains open and unassigned. No new test framework, features, styling, schema, Electron boundary or webapp work is authorised by this refactor.
 
