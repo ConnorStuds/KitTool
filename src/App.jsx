@@ -2948,7 +2948,7 @@ function App() {
         const [red, green, blue] = sampleContext.getImageData(0, 0, 1, 1).data;
         previewColor = `rgb(${red}, ${green}, ${blue})`;
         bitmap.close?.();
-      } catch (error) {
+      } catch {
         try {
           const image = await loadImage(file);
           const sampleCanvas = document.createElement('canvas');
