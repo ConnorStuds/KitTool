@@ -93,3 +93,21 @@ User reran the local checks after commit `d6e992ea4fb82acf1e039f99d0a2cd46cf3539
 - This confirms the duplicate declaration was the sole lint error in the supplied baseline. The five warnings are not addressed as part of this narrow correction.
 - These are user-run local results, not checks executed in this session.
 - App.jsx refactor Stage 2 remains unauthorised pending explicit user approval.
+
+### Unused-variable and dead-code cleanup (2026-12-18)
+
+User explicitly approved cleanup of the five remaining lint warnings after inspection. Changes made on `main`:
+
+- In `electron/main.cjs`, removed the unused `manifest` binding while retaining `await readExistingLibraryManifest(rootPath)`; manifest validation remains in the add-image flow.
+- In `src/App.jsx`, removed unused `batchExportCount` and the now-dead per-garment batch-colour selection state (`batchVariantIds`), its derived values, reset/effect logic, and cleanup calls. Repository-wide source search found no active UI for that selection and the only remaining consumer was the obsolete export handler.
+- Removed unreferenced `exportImage` and `exportSelectedZip` handlers. Their only use was their own definitions / old batch-selection flow; no JSX or other function called them.
+- Preserved `exportClubShopZip`, the current club-wide Export button, format/size controls, and manifest validation.
+- Removed the unused caught-error binding from the image colour-sampling fallback while retaining the fallback logic.
+- App.jsx reduced from 6,895 to 6,765 lines (130 lines removed).
+
+Commits:
+- `7f45f6f20955432a4ec98d54af64428fdee8b454` — App.jsx dead batch/export code removal.
+- `b612f016c75bef9f8f36a03df04bd739cd82e3c8` — Electron manifest binding cleanup.
+- `c0db22d506bbee3e4de776c9ee18bf623082d435` — unused catch binding cleanup.
+
+Verification is pending user-run `npm run lint` and `npm run build`. No runtime/visual test has been run. This is the separately approved cleanup before the App.jsx refactor; Stage 2 remains pending explicit user approval.
