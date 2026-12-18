@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batches 4 and 5 are user-verified by clean lint and successful Vite production builds. The final shop/sponsor/export extraction and architecture handover are implemented on `main`; user-run lint/build verification for this final batch is pending. No runtime/Electron/visual regression pass has been reported.
+**Status:** All planned Stage 4 extractions are implemented on `main`. Final user-run lint and Vite production build passed, and the user manually confirmed all eight Issue #9 workflows are working. A page-transition slowdown has been reported and is under investigation before final sign-off. Issue #9 remains open; no completion backup branch has been created.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -86,13 +86,22 @@ App.jsx still owns shared React state, selected club/garment state, the review-s
 - `e5dd66d50da0e83c2733f5a6a0e73b9e9225ca8c` — add architecture map.
 - `3355b02c927c7eadf64793d9ea2f750c73e0fe3c` — clarify architecture ownership notes.
 
-**Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been performed.
+**Final user-run verification (2026-12-18):** The user ran `npm run lint` with no diagnostics and `npm run build` passed with Vite 8.4.1 (61 modules transformed, 340 ms).
+
+**Manual regression (2026-12-18):** The user confirmed all eight workflows work in the desktop app: (1) club setup/selection, (2) garment/variant/colour management, (3) shop colour selection, (4) sponsor upload/removal, (5) editor interactions/history, (6) workspace save/restore, (7) desktop library verification, and (8) club-shop ZIP export.
+
+**Performance feedback requiring follow-up:** The user reports that opening/navigating between pages now feels slower than before the refactor. This is not yet measured or attributed to a specific change. Initial source review found:
+- The extracted screen JSX retains the previous page markup and conditional page-mounting structure; the component boundary itself is not yet demonstrated to be the cause.
+- `useVariantPreviewUrlsEffect` generates missing thumbnails sequentially for the active garment: image decode/load, canvas draw, WebP encode, then an IndexedDB save. It runs when `activeGarmentLibrary` changes and is a candidate source of CPU/IO contention around garment selection and Page 2.
+- `useGarmentPreviewUrlsEffect` walks the full garment collection to build preview URLs when the garments array changes.
+- App-level club/garment filtering and screen lists are recalculated/rendered as shared App state changes; cost may scale with library size.
+These are investigation leads, not confirmed root causes. Do not make broad memoization, virtualization, worker or lifecycle changes without profiling and preserving current interactions.
 
 ### Remaining Issue #9 work
 
-1. User-run final `npm run lint` and `npm run build` verification after this final extraction batch.
-2. Manual regression checks in the desktop app for club setup/selection, garment/variant/colour management, shop colour selection, sponsor upload/removal, editor interactions/history, workspace save/restore, library verification and club-shop ZIP export.
-3. Record the user's final sign-off and then close Issue #9 only after acceptance checks are complete. Follow the standing post-sign-off backup-branch procedure in `AI_CONTEXT.md`.
+1. Investigate and, if appropriate, optimise the reported page-transition slowdown. Establish which transitions are slow and profile with realistic library data before changing code.
+2. Re-run `npm run lint` and `npm run build` after any performance changes, then have the user recheck the affected navigation and workflows.
+3. Record the user's final sign-off and close Issue #9 only after the performance feedback is resolved or explicitly accepted. Follow the standing post-sign-off backup-branch procedure in `AI_CONTEXT.md`.
 
 Issue #9 remains open and unassigned. No new test framework, features, styling, schema, Electron boundary or webapp work is authorised by this refactor.
 
