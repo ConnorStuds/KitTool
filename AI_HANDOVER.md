@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** All planned Stage 4 extractions are implemented on `main`. Final user-run lint and Vite production build passed, and the user manually confirmed all eight Issue #9 workflows are working. A page-transition slowdown has been reported and is under investigation before final sign-off. Issue #9 remains open; no completion backup branch has been created.
+**Status:** Issue #9 completed and signed off by the user on 2026-12-18. All planned Stage 4 extractions are implemented on `main`; user-run lint and Vite production build passed, all eight workflows were manually confirmed working, and the initial page-navigation slowdown was reported as no longer noticeable after the first page visits. A post-completion GitHub backup branch was created from the final `main` commit and verified before Issue #9 was closed. Follow-up club-delete reliability and click-feedback work is tracked separately in Issue #10.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -97,13 +97,17 @@ App.jsx still owns shared React state, selected club/garment state, the review-s
 - App-level club/garment filtering and screen lists are recalculated/rendered as shared App state changes; cost may scale with library size.
 These are investigation leads, not confirmed root causes. Do not make broad memoization, virtualization, worker or lifecycle changes without profiling and preserving current interactions.
 
-### Remaining Issue #9 work
+### Issue #9 — final sign-off (2026-12-18)
 
-1. Investigate and, if appropriate, optimise the reported page-transition slowdown. Establish which transitions are slow and profile with realistic library data before changing code.
-2. Re-run `npm run lint` and `npm run build` after any performance changes, then have the user recheck the affected navigation and workflows.
-3. Record the user's final sign-off and close Issue #9 only after the performance feedback is resolved or explicitly accepted. Follow the standing post-sign-off backup-branch procedure in `AI_CONTEXT.md`.
+The user explicitly signed off the completed App.jsx refactor after reviewing the final status and confirming all eight key workflows work. The initial page-transition slowdown was clarified by the user as noticeable only on the first page visits; subsequent navigation felt much more responsive, so no performance code change was required.
 
-Issue #9 remains open and unassigned. No new test framework, features, styling, schema, Electron boundary or webapp work is authorised by this refactor.
+- Final user-run verification: `npm run lint` passed with no diagnostics; `npm run build` passed using Vite 8.4.1 (61 modules transformed, 340 ms).
+- Manual verification: all eight workflows listed above were confirmed working by the user.
+- Club-list delete-button inconsistency and the requested colour-only click feedback were split into follow-up Issue #10: https://github.com/ConnorStuds/KitTool/issues/10.
+- Post-completion backup: `backup/issue-9-app-js-refactor-2026-12-18`, created from and verified against the final `main` commit. See the completion comment on Issue #9 for the exact SHA.
+- Issue #9 was closed after the backup branch was verified.
+
+No performance optimisation was necessary. No new test framework, feature, styling, schema, Electron boundary or webapp work was introduced by this refactor.
 
 - Issue #4 is complete and closed.
 
