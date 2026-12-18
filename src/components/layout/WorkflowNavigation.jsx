@@ -35,7 +35,7 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
             <button
               type="button"
               className={`workflow-step ${workflowPreviewStep === APP_PAGE.CLUB_SELECTION ? 'active' : workflowPreviewStep > APP_PAGE.CLUB_SELECTION ? 'complete' : ''}`}
-              aria-current={workflowPreviewStep === 1 ? 'step' : undefined}
+              aria-current={workflowPreviewStep === APP_PAGE.CLUB_SELECTION ? 'step' : undefined}
               onClick={() => {
                 returningReviewSelectionRef.current = null;
                 setWorkflowPage(APP_PAGE.CLUB_SELECTION);
@@ -48,7 +48,7 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
               type="button"
               className={`workflow-step ${workflowPreviewStep === APP_PAGE.GARMENT_SELECTION ? 'active' : workflowPreviewStep > APP_PAGE.GARMENT_SELECTION ? 'complete' : ''}`}
               disabled={!activeClub}
-              aria-current={workflowPreviewStep === 2 ? 'step' : undefined}
+              aria-current={workflowPreviewStep === APP_PAGE.GARMENT_SELECTION ? 'step' : undefined}
               onClick={() => {
                 if (workflowPage === APP_PAGE.REVIEW_EXPORT) {
                   returningReviewSelectionRef.current = {
@@ -67,7 +67,7 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
               type="button"
               className={`workflow-step ${workflowPreviewStep === APP_PAGE.REVIEW_EXPORT ? 'active' : ''}`}
               disabled={!activeClub || workflowPage === APP_PAGE.REVIEW_EXPORT}
-              aria-current={workflowPreviewStep === 3 ? 'step' : undefined}
+              aria-current={workflowPreviewStep === APP_PAGE.REVIEW_EXPORT ? 'step' : undefined}
               onClick={() => {
                 continueToReview();
               }}
