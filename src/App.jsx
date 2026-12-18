@@ -48,22 +48,14 @@ import { getRangeProgress } from './utils/range.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
   canvasToFile,
-  containImage,
-  coverImage,
-  drawWarpedImage,
   fileToDataUrl,
-  getContainedImageDimensions,
   loadImage,
-  tintTemplateLayer,
 } from './services/images/canvas.js';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600-italic.css';
 import '@fontsource-variable/bitcount-grid-double/wght.css';
-import backgroundElementBot from './assets/Background-Element-Bot.png';
-import backgroundElementMid from './assets/Background-Element-Mid.png';
-import backgroundElementTop from './assets/Background-Element-Top.png';
 import './index.css';
 import './App.css';
 
