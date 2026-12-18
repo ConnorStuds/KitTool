@@ -314,3 +314,4 @@ The user confirmed ESLint was clean after the composition-service import cleanup
 - Previous composition module exports remain intact.
 - No JSX/CSS/mobile styling, IndexedDB schema, persisted record shape, Electron bridge, asset metadata, backup/ZIP format, or intended visible behaviour changes.
 - No lint/build/runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before proceeding.
+**User verification for the preceding batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and Vite production build passed (42 modules transformed, 366 ms). These are user-run checks. No Electron runtime or visual test was reported.
