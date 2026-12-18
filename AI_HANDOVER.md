@@ -111,3 +111,11 @@ Commits:
 - `c0db22d506bbee3e4de776c9ee18bf623082d435` — unused catch binding cleanup.
 
 Verification is pending user-run `npm run lint` and `npm run build`. No runtime/visual test has been run. This is the separately approved cleanup before the App.jsx refactor; Stage 2 remains pending explicit user approval.
+
+### Follow-up correction to unused-variable cleanup (2026-12-18)
+
+The user's first post-cleanup local lint run reported one warning: `addImageAssetToLibrary` was now unused. Inspection found that the preceding edit had accidentally emptied the `library:add-image` IPC handler. This was an implementation error; the Vite build did not catch it because Electron's main process is outside that build. The handler has been restored on `main`, including asset validation, selected-library path lookup, the manifest validation call, and `return addImageAssetToLibrary(rootPath, asset)`.
+
+Correction commit: `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`.
+
+The user's earlier lint/build results are not verification of this correction. Ask the user to rerun `npm run lint` and `npm run build`; no Electron runtime test has been run. Do not mark the cleanup verified until the new lint output is confirmed.
