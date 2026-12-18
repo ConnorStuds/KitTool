@@ -24,6 +24,7 @@ export function useEditorInteractions({ data, actions, refs }) {
     activeGarment,
     activeVariant,
     activeClub,
+    warpEditMode,
     activeGarmentId,
     placementTarget,
     activeLayerImageSource,
@@ -223,7 +224,7 @@ export function useEditorInteractions({ data, actions, refs }) {
   }
 
   function handlePointerDown(event) {
-    if (!activeGarment || !activeVariant || data.warpEditMode || placementTarget === 'garment') return;
+    if (!activeGarment || !activeVariant || warpEditMode || placementTarget === 'garment') return;
 
     const position = getPointerPosition(event);
     const target = currentTargetPlacement();
