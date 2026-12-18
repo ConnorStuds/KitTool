@@ -1,6 +1,6 @@
 export default function ClubSelectionScreen({ data, actions }) {
   const { activeClub, activeClubId, clubSearch, clubEditListOpen, filteredClubs, clubs } = data;
-  const { continueToGarments, setClubSearch, setClubEditListOpen, setActiveClubId, removeClub, openClubSetup } = actions; {
+  const { continueToGarments, setClubSearch, setClubEditListOpen, setActiveClubId, removeClub, openClubSetup } = actions;
   return (
     <main className="workflow-stage club-stage">
               <div className="workflow-club-header-row">
