@@ -10,40 +10,38 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Active task
 
-- **Issue:** [#4 — Final layout review and sign-off — Pages 1 and 2](https://github.com/ConnorStuds/KitTool/issues/4)
+- **Issue:** [#8 — Add bulk delete for unrecognised garment colours](https://github.com/ConnorStuds/KitTool/issues/8)
 - **Task owner / chat:** ChatGPT — this conversation
-- **Authorisation from user:** User explicitly requested creation of this task and asked ChatGPT to take ownership. Authorisation is for review, coordination and sign-off only; no implementation changes are authorised by this task.
-- **Objective:** Review the current desktop layout on Pages 1 and 2 and obtain the user's sign-off, including items that may already be correct.
-- **Approved scope:** Page 1 heading and current same-row Continue action placement, Club Library/New Club proportions and panels, club cards, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; review the visible LAYOUT DEBUG toolbar (shows OFF by default), Page 1 / Page 2 data-layout-debug markers and magenta outline rules. **User confirmed on 2026-12-18 that Page 1 Continue stays alongside the heading in the same header row.**
-- **Explicit exclusions:** No CSS/JSX/layout/behaviour/copy/spelling/design changes; no unrelated work or workshop redesign; do not touch mobile CSS; do not create or alter backup branches. Any corrections must be separately scoped and authorised by the user.
+- **Authorisation from user:** User explicitly confirmed on 2026-12-18 that Issue #4 should be paused and Issue #8 should become the active task. Implementation of Issue #8 is authorised.
+- **Objective:** Add a safe bulk-delete action to the Page 2 unrecognised garment-colour queue, removing each queued colour from its owning project and deleting its exact local image asset only when it is not shared or otherwise referenced.
+- **Approved scope:** Implement the behaviour and acceptance checks in Issue #8. Preserve existing per-item actions, project persistence, linked club shop cleanup, portable-library integrity and Electron/preload security boundaries.
+- **Explicit exclusions:** No IndexedDB schema/version or persisted-shape changes; no unrelated refactors, styling changes, upload/recognition changes or changes to unrelated deletion behaviour. Do not delete shared assets, thumbnails, manifests, library folders or unrelated files.
 - **Branch:** `main`
-- **Starting commit:** `4cca63e712174812ab27af19ab8c4a0ca68b89af`
-- **Files expected to change:** `AI_HANDOVER.md` only for task coordination. App source files are review-only unless the user separately authorises a specific correction.
-- **Files owned by this task (do not edit from another chat):** `AI_HANDOVER.md` task record. No app source files are reserved for editing.
-- **Acceptance checks:** Inspect current source/context; provide a concise Page 1 and Page 2 sign-off checklist; distinguish recorded approvals from items needing fresh user confirmation; log requested corrections as separate scoped work; update this handover when completed or handed back.
-- **Dependencies / risks:** User is final visual approver. Historical context may be superseded. Do not claim browser/runtime tests unless run. GitHub issue is not implementation permission.
+- **Starting commit:** To be recorded after source inspection.
+- **Files expected to change:** To be determined from current implementation; keep changes narrowly scoped.
+- **Files owned by this task:** Files required for Issue #8 implementation and its focused tests, if supported by the existing test setup.
+- **Acceptance checks:** Follow Issue #8's full acceptance checklist. Run available project checks and report exact results; do not claim runtime testing unless performed.
+
+## Paused task
+
+- **Issue:** [#4 — Final layout review and sign-off — Pages 1 and 2](https://github.com/ConnorStuds/KitTool/issues/4)
+- **Status:** Paused at the user's direction on 2026-12-18; not abandoned or marked complete.
+- **Progress preserved:** Source-only review completed. User confirmed Page 1 Continue stays alongside the heading in the same header row. Remaining items are confirmation of the visible LAYOUT DEBUG toolbar/markers and final visual sign-off for Pages 1 and 2. Findings and prior confirmations remain in Issue #4.
+- **No source changes were made for Issue #4.** Its review record is preserved in the issue.
 
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** Initial read-only source review completed. User confirmed the Page 1 Continue action should remain alongside the heading in the same header row; this resolves the old AI_CONTEXT mismatch in favour of the current implementation. Next, obtain the user's decision on the layout-debug toolbar/instrumentation and final visual sign-off for Pages 1 and 2.
-- **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
+- **Current status / next step:** Coordination switch approved. Inspect current queue creation/restoration paths, variant ownership and asset-reference model before implementing bulk deletion.
+- **Files actually changed:** `AI_HANDOVER.md` (coordination record only; this update).
 - **Latest commit SHA:** Pending this handover update.
-- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx`, `src/App.css` and relevant `AI_CONTEXT.md` sections; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified and then resolved the Page 1 header-arrangement question through explicit user confirmation; verified Page 2's reserved 190×58px action slot, -10px action shift, four-column colour grid and 70% × 13px swatches. Findings and confirmation are recorded in Issue #4. Source-only inspection; no build/browser/runtime test.
-- **Outstanding work:** Confirm whether the visible LAYOUT DEBUG toolbar and markers should remain after review; obtain final visual sign-off for Pages 1 and 2.
-
-## Handover / completion
-
-- **Handover to:** Not applicable — ChatGPT retains ownership.
-- **Handover approved by user:** Not applicable.
-- **Summary for the next chat:** Do not take over or edit while this task is active. Coordinate with the user first. This is a review/sign-off task, not permission to implement layout changes.
-- **Related issue or pull request:** https://github.com/ConnorStuds/KitTool/issues/4
-- **Final status:** In progress
+- **Checks performed and results:** Read `AI_CONTEXT.md`, this handover, the Issue #8 specification, portable catalogue specification, Electron main/preload interfaces and package scripts. No app source changes or tests performed yet.
+- **Outstanding work:** Implement and verify Issue #8.
 
 ## Rules
 
-- Do not treat this file or a GitHub Issue as permission to make changes.
-- Only one chat/assistant owns implementation at a time by default.
+- Do not treat this file or a GitHub Issue as permission beyond the user's explicit task authorisation.
+- Only one chat/assistant owns implementation at a time by default; this task is now the active implementation owner.
 - Do not edit files listed as owned by another active task.
 - Keep this file concise and current. Do not turn it into a running project diary.
 - Preserve completed task outcomes in the relevant GitHub Issue; this file is for the current handover only.
