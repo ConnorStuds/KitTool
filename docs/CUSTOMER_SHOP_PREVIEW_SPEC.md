@@ -56,9 +56,12 @@ Two visual directions are included in the current HTML mock. They are alternativ
 - Navy / coral / sand palette.
 
 Both versions follow these rules:
-- Keep the club banner shorter and visually subordinate to the club name and badge.
-- Club identity (name + badge) is the main branding focus.
-- The shop's message should communicate that ClubKit Studio has organised the designs the customer asked for and made them easy to browse. Avoid “our colours / our club” messaging.
+- Keep the club banner short and visually subordinate to the club name and badge.
+- The club identity (transparent badge + prominent club name in the top shop header) is the main branding focus.
+- Banner heading is deliberately simple: **“Made for [Club Name]”**. Use one small supporting subtitle, for example **“Your club collection, ready to explore.”** Do not add a second marketing headline or paragraph.
+- The shop's message should communicate that ClubKit Studio has prepared the collection the customer asked for and made it easy to explore. Avoid “our colours / our club” messaging.
+- Restore the existing three club background shapes as a visible but restrained decorative layer within the banner. Keep them behind the copy, preserve proportions and avoid excessive enlargement.
+- The HTML mock's top comparison bar should show three live-updating colour swatches for the active example club beside the Version A/B controls. This is a design-review aid to show which club palette each concept is based on; it is not part of the customer-facing shop page.
 - Use a flat white main storefront background.
 - Use the club's background artwork as a restrained decorative layer, without placing the club badge inside that background treatment.
 - Use the club badge separately as a transparent PNG, ideally at native or smaller display dimensions. Do not enlarge it excessively or distort it.
@@ -184,8 +187,10 @@ Current production references:
 Standalone HTML mock: `Dev Ref/club-shop-preview-mock.html`.
 
 The file now contains two shop-only design concepts that can be switched at the top:
-- Version A: Riverside Athletic, forest / lime / cream palette, compact dark banner and horizontal transparent badge + club name.
-- Version B: Northshore Rovers, navy / coral / sand palette, light editorial identity strip and smaller supporting badge in the banner.
+- Version A: Riverside Athletic, forest / lime / cream palette, compact dark banner, simple “Made for Riverside Athletic” heading and horizontal transparent badge + club-name lockup.
+- Version B: Northshore Rovers, navy / coral / sand palette, light identity strip, simple “Made for Northshore Rovers” heading and smaller supporting badge in the banner.
+- The top comparison bar includes three colour swatches that update when switching versions, showing the palette used by each club concept.
+- Both banners restore the existing club background shapes at a modest size and restrained opacity, behind the text.
 
 The Page 3 approval/entry screen is deliberately not shown in the mock. The customer is walked through designs and approves them in the designer; Page 4 is just the finished shop presentation. Production navigation remains: Page 3 is the only route into Page 4 via **Preview & Submit**, and Page 4 returns to Page 3 via **Back to editing**.
 
