@@ -41,19 +41,10 @@ import {
 } from './services/imageLibrary/desktopBridge.js';
 import { summarizeLibraryVerification } from './services/imageLibrary/verification.js';
 import {
-  deleteGarmentsAndSaveClubs,
   deleteRecord,
   saveRecord,
-  writeGarmentColourBatch,
   writeRecordCollections,
 } from './services/persistence/indexedDb.js';
-import {
-  GARMENT_COLOUR_HEX,
-  NEON_GARMENT_COLOUR_HEX,
-  getGarmentColourSwatch,
-  getUnrecognisedGarmentColourWords,
-  replaceGarmentColourWord,
-} from './utils/garmentColours.js';
 import { getValidWarp, normalizeWarp } from './utils/warp.js';
 import {
   clonePlacementSnapshot,
@@ -83,10 +74,7 @@ import {
   normalizeRestoredBackupStores,
   validateBackupPayload,
 } from './services/persistence/backup.js';
-import {
-  fileToDataUrl,
-  loadImage,
-} from './services/images/canvas.js';
+import { fileToDataUrl } from './services/images/canvas.js';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
