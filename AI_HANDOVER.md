@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp, placement-helper, and filename-helper chunks have all passed user-run lint/build checks. Await explicit approval before starting the next extraction.
+**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp, placement-helper, filename-helper, and CRC32-helper chunks have been extracted. The first three chunks passed user-run lint/build checks; the CRC32-helper chunk is committed and awaiting user-run lint/build verification.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress. Three pure-helper chunks have been extracted and each has passed user-run local lint and Vite production build checks. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress. Four pure-helper chunks have been extracted; the first three have passed user-run local lint and Vite production build checks. The CRC32-helper chunk is awaiting local verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -124,3 +124,16 @@ Only one chat should implement at a time. The active task above is the sole curr
 - **User-run verification:** `npm run lint` passed with no warnings or errors. `npm run build` passed with Vite 8.4.1; 29 modules transformed; completed in 530 ms.
 - These results verify lint and the Vite production build only. No Electron runtime, application runtime, or visual test has been reported.
 - Stage 2 remains in progress. Wait for explicit user approval before beginning another extraction group.
+
+
+### Stage 2 CRC32 helper extraction
+
+Following the user's approval to continue Stage 2, extracted the ZIP CRC32 lookup table and `calculateCrc32` into `src/utils/crc32.js`. The helper remains a pure byte-array calculation; ZIP assembly and browser-facing Blob handling remain in `App.jsx`.
+
+Commits:
+- `447df00ecae723dc1e3d7e1b26196dd901dd61b9` — add `src/utils/crc32.js`.
+- `86a98d1e56177517d2fa91a8ec03a372f7d6be0f` — import the helper in `src/App.jsx` and remove the inline table/function.
+
+App.jsx reduced from 6,549 to 6,534 lines (15 lines net). Re-fetched both files from `main` and verified the import exists, the old inline table/function are absent, and the two remaining references are the import and ZIP-builder call site. No JSX, CSS, UI, persistence, data shape, Electron or mobile changes were made.
+
+This is source-level verification only. No lint, build, Electron runtime, application runtime, or visual test has been run for this chunk. Ask the user to run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
