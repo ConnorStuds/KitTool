@@ -45,6 +45,9 @@ import { createZipBlob } from './services/exports/zip.js';
 import { CANVAS_SIZE, createProductExportBlob, drawClubSetupBrandPreview, makeComposition } from './services/composition/clubComposition.js';
 import { downloadBlob } from './services/exports/download.js';
 import { getRangeProgress } from './utils/range.js';
+import { makeId } from './utils/ids.js';
+import { createDefaultKitColour } from './features/clubs/kitColours.js';
+import { MAX_HISTORY_STEPS } from './utils/history.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
   canvasToFile,
@@ -58,20 +61,6 @@ import '@fontsource/poppins/600-italic.css';
 import '@fontsource-variable/bitcount-grid-double/wght.css';
 import './index.css';
 import './App.css';
-
-const makeId = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
-function createDefaultKitColour(name = 'Home') {
-  return {
-    id: makeId(),
-    name,
-    primary: '#263b30',
-    secondary: '#ffffff',
-  };
-}
-
-const MAX_HISTORY_STEPS = 80;
 
 
 function App() {
