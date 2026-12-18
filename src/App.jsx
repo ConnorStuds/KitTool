@@ -67,6 +67,7 @@ import {
 } from './features/editor/placementOperations.js';
 import {
   createRestoredPlacementHistory,
+  createWorkspaceBackupPayload,
   decodeBackupValue,
   encodeBackupValue,
   getRestoredUnrecognisedColourQueue,
@@ -2774,17 +2775,12 @@ function App() {
         autosavePendingRef.current = false;
       }
 
-      const payload = {
-        format: 'club-kit-studio-backup',
-        version: 1,
-        createdAt: new Date().toISOString(),
-        stores: await encodeBackupValue({
-          clubs,
-          garments,
-          layoutPresets,
-          garmentColours: knownGarmentColours,
-        }),
-      };
+      const payload = await createWorkspaceBackupPayload({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
 
       const backupBlob = new Blob(
         [JSON.stringify(payload)],
