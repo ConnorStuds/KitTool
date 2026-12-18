@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Page 4 is a customer-facing presentation of the garments selected by the club and designed in the existing Page 3 workflow. It is a read-only shop preview, not a live ecommerce store.
+Page 4 is a customer-facing shop presentation of the garments selected by the club and designed with the customer in the existing designer workflow. It is a read-only shop preview, not a live ecommerce store. Design walkthrough and approval happen in the designer; do not add a separate approval panel, approval status, or approval action to Page 4.
 
 - Internal route ID: `APP_PAGE.CUSTOMER_SHOP_PREVIEW = 4`.
 - It is not a fourth step in the visible 1–2–3 workflow navigation.
@@ -41,23 +41,45 @@ Keep stable garment and variant IDs as references. Do not copy image bytes into 
 
 ## Storefront layout and branding
 
-- Flat white main storefront background.
-- A club banner with the club name/identity and styling derived from the full kit colour palette.
-- Use the club's background artwork as a decorative branding layer, without placing the club badge in that background treatment. The badge may appear separately in the shop header or garment artwork.
-- Existing PNG artwork only; do not generate new images.
+Two visual directions are included in the current HTML mock. They are alternatives for discussion, not two separate production pages.
+
+### Version A — Riverside Athletic
+- Compact, dark forest-green banner with a small lime accent.
+- Strong horizontal club identity: transparent PNG crest beside a prominent club name in a restrained white header.
+- Short, customer-benefit-focused copy: “The kit you asked for, ready to explore.”
+- Forest / lime / cream palette.
+
+### Version B — Northshore Rovers
+- Light sand identity strip with a compact navy/coral banner.
+- Transparent PNG crest appears in the primary header and as a small supporting mark in the banner.
+- Club name remains the strongest identity element; banner copy stays about the collection made available to the customer.
+- Navy / coral / sand palette.
+
+Both versions follow these rules:
+- Keep the club banner shorter and visually subordinate to the club name and badge.
+- Club identity (name + badge) is the main branding focus.
+- The shop's message should communicate that ClubKit Studio has organised the designs the customer asked for and made them easy to browse. Avoid “our colours / our club” messaging.
+- Use a flat white main storefront background.
+- Use the club's background artwork as a restrained decorative layer, without placing the club badge inside that background treatment.
+- Use the club badge separately as a transparent PNG, ideally at native or smaller display dimensions. Do not enlarge it excessively or distort it.
+- Existing PNG artwork only; do not generate new imagery for the production screen.
 - Use CSS for layout, colour, decorative treatments and interaction.
-- Preserve PNG proportions and do not enlarge the assets excessively. Prefer natural or smaller display sizes; use opacity, positioning and cropping rather than stretching.
+- Preserve PNG proportions. Use restrained opacity, positioning and small-scale decoration rather than stretching.
 - Product catalogue contains garments only.
 - No visible borders or boxed cards around individual products. Use whitespace and image staging to define the grid.
 - Target four products across on desktop. Adapt to three/two columns at narrower widths; mobile is secondary but should remain usable.
 - Use the full garment image/colourway without stretching it.
 
-The existing PNG references are:
+Existing club-background PNG references:
 - `src/assets/Background-Element-Top.png`
 - `src/assets/Background-Element-Mid.png`
 - `src/assets/Background-Element-Bot.png`
 
-The HTML mock uses CSS-drawn garment silhouettes only as placeholders for the real composed artwork. These are not intended to replace the existing garment images in production.
+The mock includes two original sample transparent PNG crests (not real club logos):
+- `Dev Ref/assets/riverside-athletic-crest.png`
+- `Dev Ref/assets/northshore-rovers-crest.png`
+
+The mock uses CSS-drawn garment silhouettes only as placeholders for the real composed artwork. These are not intended to replace the existing garment images in production.
 
 ## Senior / Junior selection
 
@@ -111,7 +133,7 @@ The data provider supplies the pre-calculated `totalPence` and the actual `lines
 
 ## Product overview modal
 
-Clicking a garment opens a centred overlay above the shop. It is not a route change or new window.
+Clicking a garment opens a centred overlay above the shop. It is not a route change or new window. Both visual concepts use the same modal behaviour and show the active club's accent palette.
 
 Show:
 - A larger version of the garment artwork.
@@ -149,8 +171,9 @@ Current production references:
 
 ## Non-goals and future work
 
+- No separate customer approval panel or approval action; design walkthrough and approval happen in the designer.
 - No live checkout, payments, basket, order submission or fulfilment.
-- No new image generation.
+- No new image generation for production. The mock's two original sample PNG crests are design placeholders only.
 - No admin pricing editor in this task.
 - No design-status filtering in this task.
 - No changes to Page 1–3 design behaviour beyond replacing Page 3's bottom export area with the Page 4 action.
@@ -160,5 +183,11 @@ Current production references:
 
 Standalone HTML mock: `Dev Ref/club-shop-preview-mock.html`.
 
-It demonstrates the Page 3 entry action, same-window transition, Page 4 store layout, Senior/Junior switch, product overview modal, footer export settings, and return to Page 3. It is a prototype only: sample club/products and CSS garment shapes are illustrative; its export button does not create files.
+The file now contains two shop-only design concepts that can be switched at the top:
+- Version A: Riverside Athletic, forest / lime / cream palette, compact dark banner and horizontal transparent badge + club name.
+- Version B: Northshore Rovers, navy / coral / sand palette, light editorial identity strip and smaller supporting badge in the banner.
+
+The Page 3 approval/entry screen is deliberately not shown in the mock. The customer is walked through designs and approves them in the designer; Page 4 is just the finished shop presentation. Production navigation remains: Page 3 is the only route into Page 4 via **Preview & Submit**, and Page 4 returns to Page 3 via **Back to editing**.
+
+Both mock variants demonstrate the Senior/Junior switch, product overview modal, footer export settings and responsive garment grid. The badges are original sample PNG files with transparent backgrounds; the sample products and CSS garment shapes are illustrative. The mock export button does not create files.
 
