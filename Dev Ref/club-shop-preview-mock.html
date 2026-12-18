@@ -498,11 +498,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const PRICES = {
-      senior: { base: 1400, badge: 200, sponsor: 250, initials: 200, number: 200 },
-      junior: { base: 900, badge: 200, sponsor: 250, initials: 200, number: 200 }
-    };
-
     const PRODUCTS = [
       {
         id: "home-shirt", name: "Home match shirt", kind: "Match collection", art: "shirt",
@@ -510,7 +505,22 @@
           { name: "Forest / Lime", colour: "#244b3a", trim: "#b5cc46", light: false },
           { name: "Lime / Forest", colour: "#b5cc46", trim: "#244b3a", light: false }
         ],
-        charges: ["badge", "sponsor", "initials", "number"]
+                pricing: {
+          senior: { totalPence: 2250, lines: [
+            { key: "garment", label: "Garment", amountPence: 1400 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "sponsor", label: "Sponsor", amountPence: 250 },
+            { key: "initials", label: "Initials", amountPence: 200 },
+            { key: "number", label: "Number", amountPence: 200 }
+          ] },
+          junior: { totalPence: 1750, lines: [
+            { key: "garment", label: "Garment", amountPence: 900 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "sponsor", label: "Sponsor", amountPence: 250 },
+            { key: "initials", label: "Initials", amountPence: 200 },
+            { key: "number", label: "Number", amountPence: 200 }
+          ] }
+        }
       },
       {
         id: "away-shirt", name: "Away match shirt", kind: "Match collection", art: "shirt",
@@ -518,7 +528,18 @@
           { name: "Ivory / Forest", colour: "#e6e9df", trim: "#244b3a", light: true },
           { name: "Forest / Ivory", colour: "#244b3a", trim: "#e6e9df", light: false }
         ],
-        charges: ["badge", "sponsor"]
+                pricing: {
+          senior: { totalPence: 1850, lines: [
+            { key: "garment", label: "Garment", amountPence: 1400 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "sponsor", label: "Sponsor", amountPence: 250 }
+          ] },
+          junior: { totalPence: 1350, lines: [
+            { key: "garment", label: "Garment", amountPence: 900 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "sponsor", label: "Sponsor", amountPence: 250 }
+          ] }
+        }
       },
       {
         id: "training-top", name: "Training top", kind: "Training collection", art: "shirt",
@@ -526,7 +547,18 @@
           { name: "Lime / Forest", colour: "#b5cc46", trim: "#244b3a", light: false },
           { name: "Charcoal / Lime", colour: "#323a35", trim: "#b5cc46", light: false }
         ],
-        charges: ["badge", "initials"]
+                pricing: {
+          senior: { totalPence: 1800, lines: [
+            { key: "garment", label: "Garment", amountPence: 1400 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "initials", label: "Initials", amountPence: 200 }
+          ] },
+          junior: { totalPence: 1300, lines: [
+            { key: "garment", label: "Garment", amountPence: 900 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "initials", label: "Initials", amountPence: 200 }
+          ] }
+        }
       },
       {
         id: "travel-top", name: "Travel hoodie", kind: "Training collection", art: "hoodie",
@@ -534,7 +566,18 @@
           { name: "Forest / Ivory", colour: "#244b3a", trim: "#e6e9df", light: false },
           { name: "Navy / Lime", colour: "#243b50", trim: "#b5cc46", light: false }
         ],
-        charges: ["badge", "number"]
+                pricing: {
+          senior: { totalPence: 1800, lines: [
+            { key: "garment", label: "Garment", amountPence: 1400 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "number", label: "Number", amountPence: 200 }
+          ] },
+          junior: { totalPence: 1300, lines: [
+            { key: "garment", label: "Garment", amountPence: 900 },
+            { key: "badge", label: "Club badge", amountPence: 200 },
+            { key: "number", label: "Number", amountPence: 200 }
+          ] }
+        }
       }
     ];
 
@@ -557,16 +600,6 @@
       return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(pence / 100);
     }
 
-    function priceFor(product, tier) {
-      const p = PRICES[tier];
-      const lines = [{ label: "Garment", amount: p.base }];
-      if (product.charges.includes("badge")) lines.push({ label: "Club badge", amount: p.badge });
-      if (product.charges.includes("sponsor")) lines.push({ label: "Sponsor", amount: p.sponsor });
-      if (product.charges.includes("initials")) lines.push({ label: "Initials", amount: p.initials });
-      if (product.charges.includes("number")) lines.push({ label: "Number", amount: p.number });
-      return { lines: lines, total: lines.reduce(function(sum, line) { return sum + line.amount; }, 0) };
-    }
-
     function garmentArt(product, variantIndex, isLarge) {
       const variant = product.variants[variantIndex];
       const lightClass = variant.light ? " light" : "";
@@ -584,7 +617,7 @@
 
     function renderProducts() {
       productGrid.innerHTML = PRODUCTS.map(function(product) {
-        const price = priceFor(product, currentTier).total;
+        const price = product.pricing[currentTier].totalPence;
         return '<article class="product-card">' +
           '<button type="button" class="product-open" data-product="' + product.id + '" aria-label="View ' + product.name + ' details">' +
             '<div class="product-visual">' + garmentArt(product, 0, false) + '</div>' +
@@ -602,12 +635,12 @@
     }
 
     function renderBreakdown(product) {
-      const price = priceFor(product, currentTier);
+      const price = product.pricing[currentTier];
       document.getElementById("priceLines").innerHTML = price.lines.map(function(line) {
-        return '<div class="price-line"><span>' + line.label + '</span><strong>' + money(line.amount) + '</strong></div>';
+        return '<div class="price-line"><span>' + line.label + '</span><strong>' + money(line.amountPence) + '</strong></div>';
       }).join("");
-      document.getElementById("modalPrice").textContent = money(price.total);
-      document.getElementById("modalTotal").textContent = money(price.total);
+      document.getElementById("modalPrice").textContent = money(price.totalPence);
+      document.getElementById("modalTotal").textContent = money(price.totalPence);
       document.getElementById("modalTierCaption").textContent = currentTier === "senior" ? "Senior price" : "Junior price";
     }
 
