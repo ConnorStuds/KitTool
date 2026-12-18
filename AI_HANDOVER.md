@@ -315,3 +315,17 @@ The user confirmed ESLint was clean after the composition-service import cleanup
 - No JSX/CSS/mobile styling, IndexedDB schema, persisted record shape, Electron bridge, asset metadata, backup/ZIP format, or intended visible behaviour changes.
 - No lint/build/runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before proceeding.
 **User verification for the preceding batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and Vite production build passed (42 modules transformed, 366 ms). These are user-run checks. No Electron runtime or visual test was reported.
+### Stage 3 grouped batch: editor pointer and warp geometry (2026-12-18)
+
+After the user confirmed the previous batch passed lint/build, extracted pure editor geometry from App.jsx into `src/features/editor/geometry.js`:
+- `getCanvasPointerPosition(clientX, clientY, rect, canvasSize)` converts pointer coordinates into the preview canvas coordinate space.
+- `getWarpCanvasPoints(warp, placement, aspectRatio)` maps normalised warp points through size, aspect ratio, skew and rotation into canvas coordinates.
+- `getWarpPointFromCanvasPosition(position, placement, aspectRatio)` performs the inverse transform and retains the existing -0.25 to 1.25 normalised coordinate clamp.
+- App.jsx retains DOM access, event handling, drag refs, animation-frame scheduling, history grouping and state updates; it calls the pure geometry helpers.
+- Math/order/defaults/clamping were moved without intended changes. The new module has no browser/DOM dependencies.
+- Module commit: `90b8bba09756849c83c43bdca39e461bed6442d2`.
+- App.jsx integration commit: `db3c7983c912140f79b791fe9b37e3bcb65f343c`.
+
+Source-level verification confirms all three exports are imported and called, the original inline geometry calculations are removed, and the new module has no `window` or `document` dependencies. App.jsx is now 5,544 lines (39 fewer than before this batch).
+
+No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before the next extraction.
