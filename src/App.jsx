@@ -70,7 +70,6 @@ import {
   createRestoredPlacementHistory,
   createWorkspaceBackupPayload,
   decodeBackupValue,
-  encodeBackupValue,
   getRestoredUnrecognisedColourQueue,
   normalizeRestoredBackupStores,
   validateBackupPayload,
