@@ -598,3 +598,15 @@ Recommended remaining work:
 4. Complete Phase 6: inspect import direction/circular dependencies, prepare the final architecture map and state-ownership notes, and perform repeatable manual checks for club setup/selection, garment/variant/colour management, editor interactions/history, workspace save/restore, library verification and shop export. No test framework currently exists; do not add one without approval.
 
 Keep Issue #9's exclusions intact: no UI redesign/CSS/mobile changes, no schema or persisted record-shape changes, no Electron/preload boundary changes, no garment library/Admin Catalogue feature implementation, and no webapp work. The user's latest clean lint/build results are the verified baseline for the current code.
+
+
+### Issue #10 — club deletion reliability and shared operation progress — signed off (2026-12-18)
+
+- **Status:** Completed and closed after the user's explicit sign-off.
+- **Implementation:** Shared blocking operation-progress modal for the tracked upload/delete workflows, with indeterminate progress where the underlying API cannot report a real percentage and file-count progress for supported multi-file uploads. The underlying app is made inert while a blocking operation is active; routine autosaves/background checks remain outside the modal.
+- **Interaction feedback:** Club delete pressed feedback is colour-only; movement/scale feedback was removed.
+- **User verification:** The user reports the progress modal works as intended and that the previously intermittent club delete-button issue appears fixed. This is user-reported manual verification. No independent automated lint/build run is claimed in this sign-off.
+- **Main commit:** `52fcad954d8fc74f84aad8d6ca8c08fc400e48c2`.
+- **Safety backup:** `backup/pre-issue-10-progress-2026-12-18`, created before implementation and verified against the pre-change main commit `36b4c8acace7d2e21c2a558e2aa05b1189ef9b40`.
+- **Issue:** https://github.com/ConnorStuds/KitTool/issues/10 — closed as completed following user approval.
+- **Verification limitation:** The assistant did not run local `npm run lint` or `npm run build`; the GitHub-connected workflow does not execute the user's local desktop app environment.
