@@ -17,6 +17,17 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 - These are user-supplied local results. The duplicate declaration was corrected, and the five unused-variable warnings were separately cleaned up and verified.
 - The checks made no application source changes.
 
+## Active task
+
+**Status:** In progress — internal screen ID migration, approved by the user on 2026-12-18.
+**Owner:** Current ChatGPT session.
+**Objective:** Reserve workflow IDs 1–3 exclusively for the customer-facing workflow and move existing internal destinations into the 10+ range, preparing a separate technical ID for the planned customer shop preview.
+**Approved scope:** Club Setup 4 → 10; Styling Workshop 7 → 11; reserve 12 for the future customer shop preview (display label Page 4); centralise page identifiers; make Back navigation explicit; update page-specific rendering, preview effects and CSS; update architecture/Issue #13 planning notes.
+**Explicit exclusions:** Do not implement the customer shop preview, redesign existing screens, or alter the visible 1–2–3 workflow.
+**Starting main commit:** `df501045a2dd5c9b0ccec121e7a200be5255b8b4`.
+**Expected source files:** `src/App.jsx`, `src/components/layout/WorkflowNavigation.jsx`, `src/components/layout/StudioHeader.jsx`, `src/features/admin/StyleGuideScreen.jsx`, `src/features/editor/EditorWorkspaceScreen.jsx`, `src/features/clubs/useClubSetupWorkflow.js`, `src/features/clubs/useShopWorkflow.js`, `src/hooks/useStudioLifecycle.js`, `src/hooks/useWorkspaceWorkflows.js`, `src/App.css`, plus a shared page-ID constants module. Documentation and Issue #13 notes will also be updated.
+**Verification:** Source-level reference audit in this environment; user-run lint/build and desktop navigation checks remain required.
+
 ## Last implementation batch
 
 ### Issue #12 — replace native confirmation and alert dialogs — signed off (2026-12-18)
