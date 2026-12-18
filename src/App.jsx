@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import StudioHeader from './components/layout/StudioHeader.jsx';
 import WorkflowNavigation from './components/layout/WorkflowNavigation.jsx';
 import LibraryLogDialog from './components/shared/LibraryLogDialog.jsx';
+import OperationProgressModal from './components/shared/OperationProgressModal.jsx';
 import ClubSetupScreen from './features/clubs/ClubSetupScreen.jsx';
 import ClubSelectionScreen from './features/clubs/ClubSelectionScreen.jsx';
 import StyleGuideScreen from './features/admin/StyleGuideScreen.jsx';
@@ -56,6 +57,7 @@ import {
 } from './features/garments/selectors.js';
 import { MAX_HISTORY_STEPS } from './utils/history.js';
 import { useEditorInteractions } from './features/editor/useEditorInteractions.js';
+import { useOperationProgress } from './hooks/useOperationProgress.js';
 import { useClubSetupWorkflow } from './features/clubs/useClubSetupWorkflow.js';
 import { useGarmentManagement } from './features/garments/useGarmentManagement.js';
 import { useShopWorkflow } from './features/clubs/useShopWorkflow.js';
@@ -109,6 +111,9 @@ function App() {
   });
 
   useAnimationFrameCleanup(dragFrameRef, warpFrameRef);
+
+  const { operations, beginOperation } = useOperationProgress();
+  const blockingOperations = operations.filter((operation) => operation.blocking !== false);
 
   const [clubs, setClubs] = useState([]);
   const [garments, setGarments] = useState([]);
@@ -462,6 +467,7 @@ function App() {
     actions: {
       beginProjectAction,
       endProjectAction,
+      beginOperation,
       setDesktopLibraryInfo,
       updateClub,
       updateGarment,
@@ -567,6 +573,7 @@ function App() {
       setStatus,
       beginProjectAction,
       endProjectAction,
+      beginOperation,
     },
   });
 
@@ -621,6 +628,7 @@ function App() {
       verifyDesktopLibrary,
       beginProjectAction,
       endProjectAction,
+      beginOperation,
       cancelRenameVariant,
     },
     refs: {
@@ -639,8 +647,10 @@ function App() {
       `Delete "${club.name}" and its background, badge and sponsor logos?`
     )) return;
 
+    const operation = beginOperation(`Deleting ${club.name}…`);
     try {
       await deleteRecord('clubs', clubId);
+      operation.update('Updating club list…');
       const remaining = clubs.filter((item) => item.id !== clubId);
       setClubs(remaining);
 
@@ -650,11 +660,14 @@ function App() {
         setWarpEditMode(false);
       }
 
+      operation.update('Checking image library…');
       await verifyDesktopLibrary({ quiet: true });
       setStatus(`${club.name} deleted`);
     } catch (error) {
       console.error(error);
       setStatus('Could not delete club');
+    } finally {
+      operation.finish();
     }
   }
 
@@ -952,6 +965,7 @@ function App() {
 
   return (
     <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : ''}`}>
+      <div className="studio-app-content" inert={blockingOperations.length > 0}>
       <StudioHeader
         desktopLibraryInfo={desktopLibraryInfo}
         libraryHealth={libraryHealth}
@@ -1015,6 +1029,8 @@ function App() {
         refs={{ fileInputRef, canvasStageRef, previewRef }}
       />
       )}
+      </div>
+      <OperationProgressModal operations={blockingOperations} />
     </div>
   );
 }
