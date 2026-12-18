@@ -10077,3 +10077,89 @@ small,
   font-weight: 800;
   line-height: 1;
 }
+
+
+/* Background exploration — Page 1 / Page 2 alternatives (2026-12-18). */
+/* These treatments affect only the two requested workflow page canvases.
+   Existing palette tokens, panel surfaces, media wells and layout rules remain unchanged. */
+.club-stage,
+.garment-stage {
+  position: relative;
+  isolation: isolate;
+  background-color: #050805;
+  background-image: linear-gradient(145deg, #050805 0%, #080e08 54%, #050805 100%);
+}
+
+/* PAGE 1 — Quiet canopy: a soft upper-left glow with a faint lower sweep. */
+.club-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  pointer-events: none;
+  opacity: .78;
+  background:
+    radial-gradient(ellipse 54% 38% at 19% 18%, rgba(89, 133, 52, .19) 0%, rgba(74, 112, 43, .085) 42%, transparent 76%),
+    radial-gradient(ellipse 66% 25% at 72% 78%, rgba(91, 137, 54, .075) 0%, transparent 72%),
+    radial-gradient(ellipse 45% 22% at 47% 48%, rgba(181, 204, 70, .035) 0%, transparent 78%);
+  background-size: 125% 125%;
+  background-position: 0% 0%;
+  filter: blur(22px);
+  animation: club-background-drift 32s ease-in-out infinite alternate;
+}
+
+/* PAGE 2 — Layered current: a broader curved green wave with a finer trailing arc. */
+.garment-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -22%;
+  pointer-events: none;
+  opacity: .82;
+  background:
+    radial-gradient(ellipse 78% 30% at 72% 78%, transparent 43%, rgba(74, 119, 43, .13) 47%, rgba(181, 204, 70, .055) 50%, transparent 57%),
+    radial-gradient(ellipse 72% 27% at 25% 27%, transparent 43%, rgba(65, 108, 42, .11) 48%, rgba(132, 164, 63, .045) 52%, transparent 59%),
+    radial-gradient(ellipse 46% 34% at 82% 12%, rgba(81, 128, 47, .12) 0%, transparent 74%),
+    linear-gradient(155deg, #050805 4%, #080e08 58%, #050805 100%);
+  background-size: 118% 118%;
+  background-position: 100% 100%;
+  filter: blur(16px);
+  animation: garment-background-drift 38s ease-in-out infinite alternate;
+}
+
+.garment-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  pointer-events: none;
+  opacity: .38;
+  background:
+    radial-gradient(ellipse 84% 25% at 62% 76%, transparent 48%, rgba(181, 204, 70, .045) 49.5%, transparent 52%),
+    radial-gradient(ellipse 72% 22% at 28% 30%, transparent 48%, rgba(106, 151, 61, .05) 50%, transparent 53%);
+  filter: blur(8px);
+  animation: garment-background-trail 46s ease-in-out infinite alternate;
+}
+
+@keyframes club-background-drift {
+  from { transform: translate3d(-1.2%, -0.6%, 0) scale(1); }
+  to { transform: translate3d(1.5%, 1.1%, 0) scale(1.045); }
+}
+
+@keyframes garment-background-drift {
+  from { transform: translate3d(1.2%, -1%, 0) scale(1); }
+  to { transform: translate3d(-1.5%, 1.2%, 0) scale(1.05); }
+}
+
+@keyframes garment-background-trail {
+  from { transform: translate3d(-.8%, .5%, 0) scale(1); }
+  to { transform: translate3d(1%, -.7%, 0) scale(1.035); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-stage::before,
+  .garment-stage::before,
+  .garment-stage::after {
+    animation: none;
+  }
+}
