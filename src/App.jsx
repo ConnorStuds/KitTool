@@ -1871,7 +1871,7 @@ function App() {
       // current draft image unchanged rather than showing an unregistered badge.
       const image = await fileToDataUrl(file);
       const libraryAsset = field === 'badge'
-        ? await addImageFile(file, 'Badges')
+        ? await addImageFile(file, 'Badges', desktopLibraryInfo)
         : null;
 
       setClubDraft((current) => current ? {
@@ -1919,7 +1919,7 @@ function App() {
 
     const results = await Promise.allSettled(selectedFiles.map(async (file) => {
       const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageFile(file, 'Sponsors');
+      const libraryAsset = await addImageFile(file, 'Sponsors', desktopLibraryInfo);
       return {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
@@ -2064,7 +2064,7 @@ function App() {
             generatedBackgroundCanvas,
             `${cleanName(name)}-background.webp`
           );
-          backgroundLibraryAsset = await addImageFile(backgroundFile, 'Backgrounds');
+          backgroundLibraryAsset = await addImageFile(backgroundFile, 'Backgrounds', desktopLibraryInfo);
           if (!backgroundLibraryAsset) {
             throw new Error('The generated club background could not be saved to the selected image library.');
           }
@@ -2402,7 +2402,7 @@ function App() {
     beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageFile(file, 'Sponsors');
+      const libraryAsset = await addImageFile(file, 'Sponsors', desktopLibraryInfo);
 
       const sponsor = {
         id: makeId(),
@@ -2565,7 +2565,7 @@ function App() {
         }
       }
 
-      const libraryAsset = await addImageFile(file, 'Garments');
+      const libraryAsset = await addImageFile(file, 'Garments', desktopLibraryInfo);
       if (libraryAsset) libraryAssetsWritten += 1;
 
       return {
