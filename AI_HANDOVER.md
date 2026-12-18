@@ -353,3 +353,5 @@ Commits:
 Source-level verification confirms all six exports are imported and used, old inline calculations are removed, obsolete placement-helper imports are gone, and stateful persistence/UI/history operations remain in App.jsx. `placementOperations.js` is 121 lines; App.jsx is now 5,367 lines, down 177 lines from the prior 5,544-line state.
 
 No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before proceeding.
+
+**User verification — editor placement/layout preset batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and the Vite production build passed (44 modules transformed, 403 ms). User asked for an estimate of remaining batches. Current planning estimate communicated: approximately 6–10 substantial batches, subject to dependency coupling discovered during the remaining stateful-workflow and screen extractions. This is an estimate, not a fixed commitment.
