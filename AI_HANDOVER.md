@@ -50,3 +50,12 @@ Only one chat should implement at a time. The active task above is the sole curr
 - Follow-up: Applied that treatment consistently to both workflow page canvases and increased the sense of movement with slow, continuous wave and trailing-arc animations (24s / 31s cycles). Motion remains low-key and is disabled for reduced-motion preferences.
 - Awaiting user visual feedback on the animated version before final sign-off resumes.
 - Animation update commit: 999713f0b25cf5680a50f0be3ba8a7ee8d9ccb02
+
+
+### Background motion visibility follow-up (2026-12-18)
+- User reported that the shared animated Page 2 layered-current background showed no perceptible movement.
+- Increased the shared wave drift from a very small 1–2% translation to a clearly visible 7% translation with a 16-second continuous cycle; increased scale travel to 1.09.
+- Increased the trailing arc drift to 5% with a 23-second cycle and a slightly stronger opacity range.
+- Both workflow pages still share the selected Page 2 treatment. Existing colours and reduced-motion support remain in place.
+- Commit: `a1b3a6f37023d8271574e914199e6c9351cee107`.
+- CSS-only change; no app runtime/visual test has been run. Note: operating-system/browser reduced-motion preferences intentionally disable these animations.
