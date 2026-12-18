@@ -59,3 +59,12 @@ Only one chat should implement at a time. The active task above is the sole curr
 - Both workflow pages still share the selected Page 2 treatment. Existing colours and reduced-motion support remain in place.
 - Commit: `a1b3a6f37023d8271574e914199e6c9351cee107`.
 - CSS-only change; no app runtime/visual test has been run. Note: operating-system/browser reduced-motion preferences intentionally disable these animations.
+
+
+### Background containment and seamless-loop correction (2026-12-18)
+- User approved the visible moving layered-current treatment, but reported that the page appeared to expand horizontally and requested a perfectly looping animation.
+- Removed the negative pseudo-element insets and transform-based movement. Both animated layers now use `inset: 0` and `clip-path: inset(0)`, so their boxes remain within the workflow page and cannot enlarge its scrollable dimensions.
+- Motion now comes from animating background position within oversized background layers. Both animations use matching start/end positions and ease-in-out timing for a seamless return, with no transform travel.
+- Reduced-motion support remains in place. Existing palette and panel styling are unchanged.
+- CSS commit: `9e79a732e138e42ede63edf26454b3735794fb4d`.
+- CSS-only update; runtime visual verification and horizontal-overflow testing have not been run.
