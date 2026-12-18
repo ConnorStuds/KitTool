@@ -4,471 +4,397 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173c30">
-  <title>ClubKit Studio — Club Shop Preview Mock</title>
+  <title>ClubKit Studio — Shop Page Design Comparisons</title>
   <style>
     :root {
-      --club-deep: #173c30;
-      --club-mid: #2e604b;
-      --club-light: #dce8d8;
-      --club-accent: #b5cc46;
       --ink: #202820;
-      --muted: #718071;
-      --line: #e4e9e1;
-      --paper: #ffffff;
-      --page: #f6f8f4;
+      --muted: #7c8878;
+      --paper: #fff;
+      --canvas: #f5f7f3;
+      --line: #e6ebe3;
       --font: "Poppins", "Avenir Next", Avenir, Inter, system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; color: var(--ink); background: var(--page); font-family: var(--font); }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: var(--font); }
     button, select { font: inherit; }
     button { cursor: pointer; }
     [hidden] { display: none !important; }
-
-    /* Page 3 entry mock — the only route into the shop preview. */
-    .studio-topbar {
-      min-height: 66px; display: flex; align-items: center; justify-content: space-between;
-      gap: 24px; padding: 0 clamp(20px, 4vw, 56px); color: #eef2ea;
-      background: #080d09; border-bottom: 1px solid #263426;
+    .comparison-bar {
+      position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 12px clamp(16px, 4vw, 50px); color: #edf2eb; background: #101812;
+      border-bottom: 1px solid #29382b; box-shadow: 0 5px 18px #111a1120;
     }
-    .studio-wordmark { color: var(--club-accent); font-size: 13px; letter-spacing: 2px; font-weight: 600; }
-    .studio-context { color: #aab6a3; font-size: 11px; letter-spacing: .7px; }
-    .workflow-bar {
-      height: 58px; display: flex; align-items: center; justify-content: center; gap: 30px;
-      background: #050805; border-bottom: 1px solid #263222;
+    .comparison-brand { display: flex; align-items: center; gap: 11px; }
+    .comparison-mark { color: #c1d66c; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; }
+    .comparison-note { color: #9da99a; font-size: 10px; }
+    .version-tabs { display: flex; gap: 5px; padding: 3px; border: 1px solid #3c493b; border-radius: 6px; background: #1a241b; }
+    .version-tabs button {
+      min-height: 31px; padding: 0 13px; border: 0; border-radius: 4px; color: #aab5a5;
+      background: transparent; font-size: 10px; font-weight: 600;
     }
-    .workflow-step { display: flex; align-items: center; gap: 9px; color: #84917d; font-size: 10px; letter-spacing: .7px; }
-    .workflow-step .number {
-      width: 24px; height: 24px; border: 1px solid #526148; border-radius: 50%;
-      display: grid; place-items: center; font-size: 10px;
-    }
-    .workflow-step.active { color: #f3f6ed; }
-    .workflow-step.active .number { color: #0b1008; background: var(--club-accent); border-color: var(--club-accent); }
-    .page-three { min-height: 100vh; background: #edf0ea; }
-    .review-wrap { max-width: 1260px; margin: 0 auto; padding: 42px 28px 58px; }
-    .eyebrow { color: #72816e; font-size: 10px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; }
-    .review-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
-    .review-heading h1 { margin: 8px 0 5px; color: #1b261d; font-size: clamp(25px, 3vw, 34px); font-weight: 500; letter-spacing: -.8px; }
-    .review-heading p { margin: 0; color: #758071; font-size: 13px; }
-    .saved-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #d4ddce; border-radius: 30px; color: #58704e; background: #f8faf6; font-size: 10px; white-space: nowrap; }
-    .saved-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8eaa4a; }
-    .review-workspace { min-height: 365px; display: grid; grid-template-columns: 210px minmax(0,1fr) 220px; gap: 1px; overflow: hidden; border: 1px solid #dce2d8; border-radius: 12px; background: #dce2d8; box-shadow: 0 12px 34px #1724150a; }
-    .workspace-rail { padding: 20px 16px; background: #fbfcfa; }
-    .rail-title { margin: 0 0 16px; color: #65735f; font-size: 9px; font-weight: 600; letter-spacing: 1.4px; }
-    .rail-item { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 9px 8px; border-radius: 6px; color: #566253; font-size: 10px; }
-    .rail-item.selected { color: #263a28; background: #edf3e6; }
-    .rail-thumb { width: 25px; height: 30px; flex: 0 0 25px; border-radius: 4px; background: linear-gradient(145deg,#244d3c 0 55%,#b5cc46 56%); }
-    .canvas-area { display: grid; place-items: center; min-height: 365px; padding: 26px; background: #e8ece5; }
-    .canvas-art { width: min(100%,370px); min-height: 276px; display: grid; place-items: center; border: 1px solid #dbe0d7; border-radius: 8px; background: #f9faf7; }
-    .design-note { margin-top: 12px; color: #7c8778; font-size: 10px; text-align: center; }
-    .design-controls { display: grid; gap: 13px; }
-    .control-line { height: 6px; border-radius: 4px; background: #e9ede6; }
-    .control-line.short { width: 58%; }
-    .control-label { color: #687565; font-size: 9px; }
-    .control-group { display: grid; gap: 8px; }
-    .bottom-action {
-      display: flex; align-items: center; justify-content: space-between; gap: 22px;
-      margin-top: 22px; padding: 20px 22px; border: 1px solid #dce3d6;
-      border-radius: 10px; background: #fbfcfa;
-    }
-    .bottom-action h2 { margin: 0 0 5px; color: #293629; font-size: 14px; font-weight: 500; }
-    .bottom-action p { margin: 0; color: #778274; font-size: 11px; line-height: 1.6; }
-    .primary-action {
-      display: inline-flex; align-items: center; gap: 15px; min-height: 45px; padding: 0 19px;
-      border: 0; border-radius: 6px; color: #11190d; background: var(--club-accent);
-      font-size: 11px; font-weight: 700; letter-spacing: .2px; white-space: nowrap;
-      box-shadow: 0 5px 13px #8ca52a26; transition: transform .18s ease, filter .18s ease;
-    }
-    .primary-action:hover { filter: brightness(1.04); transform: translateY(-1px); }
-    .primary-action .arrow { font-size: 17px; line-height: 1; }
-
-    /* Page 4 storefront. It deliberately has no 1–2–3 workflow bar. */
-    .shop-page { min-height: 100vh; background: var(--paper); }
+    .version-tabs button[aria-pressed="true"] { color: #1a2418; background: #c3d76b; }
+    .version-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .version { min-height: 100vh; }
+    .shop-shell { --club-deep:#173c30; --club-mid:#2d5a45; --club-accent:#b8d34b; --club-pale:#e7eedf; --club-paper:#fff; --club-ink:#25342a; }
+    .shop-shell.northshore { --club-deep:#152f4b; --club-mid:#254d6c; --club-accent:#e97861; --club-pale:#f1eadd; --club-paper:#fff; --club-ink:#253342; }
     .shop-header {
-      height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 22px;
-      padding: 0 clamp(22px, 5vw, 76px); background: #fff; border-bottom: 1px solid #edf0eb;
+      min-height: 91px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 12px clamp(20px, 5vw, 72px); background: #fff; border-bottom: 1px solid var(--line);
     }
-    .club-identity { display: flex; align-items: center; gap: 13px; min-width: 0; }
-    .club-mark {
-      width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 40px;
-      border: 1px solid #d8e2d4; border-radius: 50%; color: var(--club-accent);
-      background: var(--club-deep); font-size: 11px; font-weight: 700; letter-spacing: -.5px;
+    .identity { display: flex; align-items: center; gap: 15px; min-width: 0; }
+    .crest {
+      display: block; width: 58px; height: 58px; object-fit: contain; flex: 0 0 auto;
+      filter: drop-shadow(0 2px 2px #16231714);
     }
-    .club-name { color: #1b2d22; font-size: 13px; font-weight: 700; letter-spacing: 1.1px; white-space: nowrap; }
-    .club-subname { margin-top: 3px; color: #899486; font-size: 8px; letter-spacing: 1.65px; }
-    .shop-nav { display: flex; align-items: center; gap: 27px; color: #788375; font-size: 10px; letter-spacing: .6px; }
-    .shop-nav span:first-child { color: var(--club-deep); font-weight: 700; }
-    .preview-label { color: #879181; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+    .club-name { margin: 0; color: var(--club-deep); font-size: clamp(17px,2vw,23px); font-weight: 700; letter-spacing: .7px; line-height: 1.15; }
+    .club-descriptor { margin-top: 5px; color: #879284; font-size: 9px; letter-spacing: 1.7px; text-transform: uppercase; }
+    .header-side { display: flex; align-items: center; gap: 25px; color: #829080; font-size: 9px; letter-spacing: .7px; }
+    .header-link { color: var(--club-deep); font-weight: 700; }
+    .preview-tag { padding: 7px 10px; border: 1px solid #e4e9e2; border-radius: 20px; color: #8b9688; font-size: 8px; letter-spacing: 1px; white-space: nowrap; text-transform: uppercase; }
 
-    .club-banner {
-      position: relative; isolation: isolate; min-height: 236px; display: flex; align-items: center;
-      overflow: hidden; padding: 40px clamp(26px, 8vw, 116px); color: #fff;
-      background: linear-gradient(112deg, var(--club-deep) 0%, #244d3c 58%, var(--club-mid) 100%);
+    /* Version A: compact horizontal club banner. */
+    .shop-shell.riverside .club-banner {
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      min-height: 118px; padding: 20px clamp(22px,6vw,82px); overflow: hidden;
+      color: #fff; background: linear-gradient(105deg,var(--club-deep),var(--club-mid));
     }
-    .club-banner::after {
-      content: ""; position: absolute; z-index: -1; inset: 0;
-      background: linear-gradient(90deg, #0c241bbd 0%, #0c241b62 56%, transparent 100%);
+    .shop-shell.riverside .club-banner::before {
+      content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 37%;
+      background: linear-gradient(110deg,transparent,#0d241a60);
     }
-    .banner-copy { position: relative; z-index: 2; max-width: 590px; }
-    .banner-kicker { color: #d9e5d2; font-size: 9px; font-weight: 600; letter-spacing: 2.3px; }
-    .banner-copy h1 { max-width: 560px; margin: 13px 0 9px; font-size: clamp(30px, 4vw, 46px); font-weight: 400; letter-spacing: -1.4px; line-height: 1.08; }
-    .banner-copy p { max-width: 440px; margin: 0; color: #dce5da; font-size: 12px; font-weight: 300; line-height: 1.7; }
-    .banner-accent { width: 38px; height: 3px; margin-top: 21px; background: var(--club-accent); }
-    .shape-art {
-      position: absolute; z-index: 1; right: clamp(14px, 6vw, 82px); top: 50%; transform: translateY(-50%);
-      display: flex; align-items: center; gap: 2px; height: 100%; max-height: 170px; opacity: .17; pointer-events: none;
-    }
-    .shape-art img { display: block; width: auto; height: auto; max-height: 154px; max-width: 118px; object-fit: contain; }
-    .shape-art img:nth-child(2) { max-height: 130px; max-width: 105px; }
-    .shape-art img:nth-child(3) { max-height: 112px; max-width: 92px; }
+    .banner-message { position: relative; z-index: 1; max-width: 650px; }
+    .banner-kicker { margin-bottom: 6px; color: var(--club-accent); font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .banner-title { margin: 0; color: #fff; font-size: clamp(17px,2vw,23px); font-weight: 500; letter-spacing: -.35px; line-height: 1.25; }
+    .banner-copy { margin: 5px 0 0; color: #dce6db; font-size: 10px; line-height: 1.5; }
+    .shape-decoration { position: absolute; top: 50%; right: 7%; display: flex; align-items: center; gap: 2px; transform: translateY(-50%); opacity: .14; pointer-events: none; }
+    .shape-decoration img { display: block; width: auto; height: auto; max-width: 47px; max-height: 70px; object-fit: contain; }
+    .shape-decoration img:nth-child(2) { max-width: 39px; max-height: 58px; }
+    .shape-decoration img:nth-child(3) { max-width: 34px; max-height: 49px; }
 
-    .shop-content { max-width: 1440px; margin: 0 auto; padding: 40px clamp(22px, 5vw, 76px) 0; }
-    .shop-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 23px; }
-    .shop-heading h2 { margin: 7px 0 5px; color: #253127; font-size: 25px; font-weight: 500; letter-spacing: -.6px; }
-    .shop-heading p { margin: 0; color: #808a7c; font-size: 11px; }
-    .tier-switch-wrap { display: flex; align-items: center; gap: 11px; }
-    .tier-caption { color: #899386; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; }
-    .tier-switch { display: inline-flex; padding: 3px; border: 1px solid #e1e7dd; border-radius: 7px; background: #f7f9f5; }
+    /* Version B: quieter editorial identity strip for a different club palette. */
+    .shop-shell.northshore .shop-header { min-height: 100px; background: #faf8f3; }
+    .shop-shell.northshore .crest { width: 64px; height: 64px; }
+    .shop-shell.northshore .club-name { font-size: clamp(19px,2.2vw,26px); letter-spacing: 1.25px; }
+    .shop-shell.northshore .club-descriptor { color: #8d8b83; }
+    .shop-shell.northshore .header-side { color: #777f85; }
+    .shop-shell.northshore .preview-tag { border-color: #e6dfd3; background: #fffdf9; }
+    .shop-shell.northshore .club-banner {
+      position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+      gap: 22px; min-height: 130px; padding: 18px clamp(22px,6vw,82px);
+      color: var(--club-ink); background: var(--club-pale); border-bottom: 1px solid #e6dfd4;
+    }
+    .shop-shell.northshore .banner-mini-crest { width: 56px; height: 56px; object-fit: contain; }
+    .shop-shell.northshore .banner-title { color: var(--club-deep); font-size: clamp(18px,2.2vw,25px); font-weight: 600; }
+    .shop-shell.northshore .banner-kicker { color: var(--club-mid); }
+    .shop-shell.northshore .banner-copy { color: #68737a; }
+    .shop-shell.northshore .banner-accent-block { width: 6px; height: 58px; border-radius: 3px; background: var(--club-accent); }
+    .shop-shell.northshore .shape-decoration { right: 13%; opacity: .1; }
+    .shop-shell.northshore .shape-decoration img { max-width: 40px; max-height: 60px; }
+
+    .shop-content { max-width: 1460px; margin: 0 auto; padding: 34px clamp(20px,5vw,72px) 0; background: #fff; }
+    .shop-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+    .eyebrow { color: #8b9688; font-size: 8px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+    .shop-heading h2 { margin: 6px 0 4px; color: var(--club-ink); font-size: 24px; font-weight: 500; letter-spacing: -.55px; }
+    .shop-heading p { margin: 0; color: #899387; font-size: 10px; }
+    .tier-switch-wrap { display: flex; align-items: center; gap: 10px; }
+    .tier-caption { color: #929c8f; font-size: 8px; letter-spacing: .8px; text-transform: uppercase; }
+    .tier-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid #e5eae2; border-radius: 6px; background: #f8faf6; }
     .tier-switch button {
-      min-width: 76px; height: 31px; padding: 0 13px; border: 0; border-radius: 5px;
-      color: #71806e; background: transparent; font-size: 10px; font-weight: 600;
+      min-width: 72px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 4px;
+      color: #71806e; background: transparent; font-size: 9px; font-weight: 600;
     }
-    .tier-switch button[aria-pressed="true"] { color: #fff; background: var(--club-deep); box-shadow: 0 2px 7px #13291e20; }
-    .collection-meta { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 15px; color: #9aa294; font-size: 9px; letter-spacing: .5px; text-transform: uppercase; }
-    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); column-gap: clamp(18px,2.4vw,34px); row-gap: 36px; }
+    .tier-switch button[aria-pressed="true"] { color: #fff; background: var(--club-deep); }
+    .collection-meta { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; color: #9aa395; font-size: 8px; letter-spacing: .7px; text-transform: uppercase; }
+    .product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px clamp(16px,2.5vw,34px); }
     .product-card { min-width: 0; }
     .product-open {
-      display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent;
-      text-align: left; border-radius: 4px;
+      display: block; width: 100%; padding: 0; border: 0; border-radius: 3px; color: inherit;
+      background: transparent; text-align: left;
     }
-    .product-open:focus-visible { outline: 2px solid var(--club-mid); outline-offset: 5px; }
+    .product-open:focus-visible { outline: 2px solid var(--club-mid); outline-offset: 4px; }
     .product-visual {
-      position: relative; display: grid; place-items: center; min-height: 258px; overflow: hidden;
-      background: #f3f5f1; transition: background .2s ease;
+      position: relative; display: grid; place-items: center; min-height: 245px; overflow: hidden;
+      background: #f4f6f2; transition: background .18s ease;
     }
-    .product-open:hover .product-visual { background: #edf2eb; }
-    .product-visual::after {
-      content: "VIEW DETAILS"; position: absolute; left: 50%; bottom: 13px; transform: translate(-50%,5px);
-      color: #6a7865; font-size: 8px; letter-spacing: 1.2px; opacity: 0; transition: opacity .18s, transform .18s;
-    }
-    .product-open:hover .product-visual::after { opacity: 1; transform: translate(-50%,0); }
+    .shop-shell.northshore .product-visual { background: #f5f3ee; }
+    .product-open:hover .product-visual { background: var(--club-pale); }
     .garment-art {
       --garment-colour: #244b3a; --garment-trim: #b5cc46;
-      position: relative; width: 150px; height: 176px; display: grid; place-items: center;
-      filter: drop-shadow(0 12px 12px #14231820);
-      transition: transform .2s ease;
+      position: relative; width: 140px; height: 172px; filter: drop-shadow(0 10px 12px #14231820);
+      transition: transform .18s ease;
     }
-    .product-open:hover .garment-art { transform: translateY(-4px); }
+    .product-open:hover .garment-art { transform: translateY(-3px); }
     .jersey {
-      position: relative; width: 100%; height: 100%;
-      background-color: var(--garment-colour);
-      background-image: linear-gradient(90deg, transparent 0 43%, var(--garment-trim) 43% 46%, transparent 46% 100%);
-      clip-path: polygon(24% 4%, 38% 0, 62% 0, 76% 4%, 100% 22%, 85% 43%, 75% 36%, 74% 100%, 26% 100%, 25% 36%, 15% 43%, 0 22%);
+      position: relative; width: 100%; height: 100%; background: var(--garment-colour);
+      background-image: linear-gradient(90deg,transparent 0 44%,var(--garment-trim) 44% 47%,transparent 47% 100%);
+      clip-path: polygon(24% 4%,38% 0,62% 0,76% 4%,100% 22%,85% 43%,75% 36%,74% 100%,26% 100%,25% 36%,15% 43%,0 22%);
     }
-    .jersey::before {
-      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-      width: 37px; height: 18px; border-radius: 0 0 20px 20px; background: #f3f5f1;
+    .jersey::before { content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:34px; height:16px; border-radius:0 0 18px 18px; background:#f4f6f2; }
+    .jersey::after { content:""; position:absolute; left:0; right:0; top:56%; height:3px; background:var(--garment-trim); }
+    .crest-mark {
+      position:absolute; z-index:1; top:34px; right:26px; width:18px; height:20px;
+      display:grid; place-items:center; border:1px solid #ffffffa8; border-radius:5px 5px 7px 7px;
+      color:var(--garment-colour); background:var(--garment-trim); font-size:6px; font-weight:800;
     }
-    .jersey::after {
-      content: ""; position: absolute; left: 0; right: 0; top: 56%; height: 3px;
-      background: var(--garment-trim); opacity: .9;
-    }
-    .crest {
-      position: absolute; z-index: 1; top: 34px; right: 28px; width: 19px; height: 21px;
-      display: grid; place-items: center; border: 1px solid #ffffffa8; border-radius: 5px 5px 8px 8px;
-      color: var(--garment-colour); background: var(--garment-trim); font-size: 6px; font-weight: 800;
-    }
-    .sponsor-word {
-      position: absolute; z-index: 1; top: 79px; left: 0; right: 0; color: #ffffffdf;
-      font-size: 8px; font-weight: 700; letter-spacing: 1px; text-align: center;
-    }
-    .number-mark { position: absolute; z-index: 1; bottom: 30px; left: 0; right: 0; color: #ffffffcf; font-size: 18px; font-weight: 700; text-align: center; }
-    .garment-art.light .jersey::before { background: #f3f5f1; }
-    .garment-art.light .sponsor-word { color: #334538; }
-    .garment-art.light .number-mark { color: #334538; }
-    .garment-art.light .crest { border-color: #59715c; }
-    .garment-art .jersey .stripe { display: none; }
-    .garment-art.hoodie { height: 186px; width: 148px; }
-    .garment-art.hoodie .jersey { clip-path: polygon(27% 8%, 38% 1%, 62% 1%, 73% 8%, 100% 24%, 85% 46%, 76% 39%, 76% 100%, 24% 100%, 24% 39%, 15% 46%, 0 24%); }
-    .garment-art.hoodie .jersey::before { width: 45px; height: 36px; top: -2px; border: 5px solid var(--garment-trim); background: transparent; }
-    .product-info { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 13px 0 0; }
-    .product-name { margin: 0; color: #29352a; font-size: 12px; font-weight: 500; line-height: 1.45; }
-    .product-kind { margin-top: 4px; color: #929b8e; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; }
-    .product-price { color: #283a2d; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .colour-dots { display: flex; gap: 5px; margin-top: 9px; }
-    .colour-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #00000020; }
-    .shop-footer {
-      margin-top: 54px; padding: 20px clamp(22px,5vw,76px) 28px;
-      border-top: 1px solid #edf0eb; color: #9aa295; text-align: center;
-    }
-    .shop-footer-note { margin: 0 0 12px; color: #a1a99c; font-size: 9px; }
-    .quiet-export-trigger {
-      padding: 5px 9px; border: 0; border-radius: 4px; color: #879284; background: transparent;
-      font-size: 9px; letter-spacing: .4px; transition: color .18s, background .18s;
-    }
-    .quiet-export-trigger:hover, .quiet-export-trigger[aria-expanded="true"] { color: #50644c; background: #f4f7f1; }
-    .quiet-export-trigger span { margin-left: 5px; font-size: 12px; }
-    .export-panel {
-      max-width: 620px; margin: 15px auto 0; padding: 16px 18px;
-      border: 1px solid #e4e9e1; border-radius: 8px; background: #fbfcfa; text-align: left;
-    }
-    .export-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
-    .export-panel-head strong { color: #435341; font-size: 10px; font-weight: 600; }
-    .export-panel-head small { color: #9aa395; font-size: 9px; }
-    .export-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
-    .export-field { display: grid; gap: 5px; min-width: 135px; }
-    .export-field label { color: #7e8979; font-size: 8px; font-weight: 600; letter-spacing: 1px; }
-    .export-field select {
-      min-height: 34px; padding: 0 10px; border: 1px solid #dfe5da; border-radius: 5px;
-      color: #4c5948; background: #fff; font-size: 10px;
-    }
-    .export-run {
-      min-height: 34px; padding: 0 14px; border: 1px solid #d8e1d2; border-radius: 5px;
-      color: #536a4d; background: #f0f5ea; font-size: 10px; font-weight: 600;
-    }
-    .export-hint { margin: 11px 0 0; color: #a0a99b; font-size: 9px; line-height: 1.5; }
+    .sponsor-mark { position:absolute; z-index:1; top:78px; left:0; right:0; color:#ffffffdf; font-size:8px; font-weight:700; letter-spacing:.8px; text-align:center; }
+    .number-mark { position:absolute; z-index:1; bottom:28px; left:0; right:0; color:#ffffffd8; font-size:18px; font-weight:700; text-align:center; }
+    .garment-art.light .sponsor-mark,.garment-art.light .number-mark { color:#344438; }
+    .garment-art.light .crest-mark { border-color:#71846d; }
+    .garment-art.hoodie .jersey { clip-path:polygon(27% 8%,38% 1%,62% 1%,73% 8%,100% 24%,85% 46%,76% 39%,76% 100%,24% 100%,24% 39%,15% 46%,0 24%); }
+    .garment-art.hoodie .jersey::before { top:-2px; width:43px; height:32px; border:5px solid var(--garment-trim); background:transparent; }
+    .product-info { display:flex; align-items:start; justify-content:space-between; gap:10px; padding:11px 0 0; }
+    .product-name { margin:0; color:var(--club-ink); font-size:11px; font-weight:500; line-height:1.45; }
+    .product-kind { margin-top:3px; color:#98a194; font-size:8px; letter-spacing:.7px; text-transform:uppercase; }
+    .product-price { color:var(--club-deep); font-size:11px; font-weight:700; white-space:nowrap; }
+    .colour-dots { display:flex; gap:5px; margin-top:8px; }
+    .colour-dot { width:9px; height:9px; border:1px solid #0002; border-radius:50%; }
 
-    /* Product overview modal. */
-    body.modal-open { overflow: hidden; }
+    .shop-footer { margin-top:48px; padding:18px 22px 25px; border-top:1px solid #edf0eb; color:#9ca698; text-align:center; background:#fff; }
+    .shop-footer-note { margin:0 0 11px; color:#a3ab9e; font-size:8px; }
+    .quiet-export-trigger { padding:5px 9px; border:0; border-radius:4px; color:#879284; background:transparent; font-size:8px; letter-spacing:.4px; }
+    .quiet-export-trigger:hover,.quiet-export-trigger[aria-expanded="true"] { color:#52664d; background:#f4f7f1; }
+    .quiet-export-trigger span { margin-left:5px; font-size:11px; }
+    .export-panel { max-width:610px; margin:13px auto 0; padding:14px 16px; border:1px solid #e5eae2; border-radius:7px; background:#fbfcfa; text-align:left; }
+    .export-panel-head { display:flex; justify-content:space-between; gap:14px; margin-bottom:10px; }
+    .export-panel-head strong { color:#50604d; font-size:9px; }
+    .export-panel-head small { color:#a0a99b; font-size:8px; }
+    .export-controls { display:flex; align-items:end; flex-wrap:wrap; gap:10px; }
+    .export-field { display:grid; gap:5px; min-width:130px; }
+    .export-field label { color:#82907e; font-size:8px; font-weight:600; letter-spacing:1px; }
+    .export-field select { min-height:32px; padding:0 9px; border:1px solid #e0e6dc; border-radius:4px; color:#4e5d49; background:#fff; font-size:9px; }
+    .export-run { min-height:32px; padding:0 13px; border:1px solid #dbe3d4; border-radius:4px; color:#50694c; background:#f1f6ea; font-size:9px; font-weight:600; }
+    .export-hint { margin:9px 0 0; color:#a2ab9e; font-size:8px; line-height:1.5; }
+    .comparison-caption { padding:12px 20px 17px; color:#9aa398; background:#fff; font-size:8px; text-align:center; }
+    .comparison-caption strong { color:#7f8d7c; font-weight:600; }
+
+    /* Product overview overlay shared by both shop concepts. */
+    body.modal-open { overflow:hidden; }
     .modal-scrim {
-      position: fixed; z-index: 20; inset: 0; display: grid; place-items: center;
-      padding: 24px; background: #101a12a8; backdrop-filter: blur(3px);
+      position:fixed; z-index:20; inset:0; display:grid; place-items:center;
+      padding:20px; background:#101a12a8; backdrop-filter:blur(3px);
     }
     .modal-panel {
-      position: relative; width: min(850px, 100%); max-height: min(700px, calc(100vh - 48px));
-      overflow: auto; border-radius: 10px; background: #fff;
-      box-shadow: 0 24px 80px #07110955; animation: modal-in .18s ease-out;
+      position:relative; width:min(820px,100%); max-height:calc(100vh - 40px); overflow:auto;
+      border-radius:9px; background:#fff; box-shadow:0 24px 80px #07110955;
     }
-    @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
     .modal-close {
-      position: absolute; z-index: 2; top: 13px; right: 13px; width: 34px; height: 34px;
-      display: grid; place-items: center; border: 1px solid #e8ece6; border-radius: 50%;
-      color: #667360; background: #ffffffeb; font-size: 19px; line-height: 1;
+      position:absolute; z-index:2; top:12px; right:12px; width:33px; height:33px;
+      display:grid; place-items:center; border:1px solid #e7ece4; border-radius:50%;
+      color:#63715e; background:#ffffffed; font-size:18px; line-height:1;
     }
-    .modal-content { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0,1.08fr); min-height: 510px; }
-    .modal-art-area { display: grid; place-items: center; min-height: 420px; padding: 36px; background: #f2f5ef; }
-    .modal-art-area .garment-art { width: 220px; height: 270px; }
-    .modal-art-area .garment-art.hoodie { height: 282px; width: 220px; }
-    .modal-copy { padding: 48px 42px 38px; }
-    .modal-kicker { color: #8b9885; font-size: 9px; font-weight: 600; letter-spacing: 1.7px; text-transform: uppercase; }
-    .modal-copy h2 { margin: 9px 0 4px; color: #233429; font-size: 25px; font-weight: 500; letter-spacing: -.6px; }
-    .modal-subtitle { margin: 0; color: #919b8c; font-size: 10px; }
-    .modal-price-row { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 18px; }
-    .modal-price { color: var(--club-deep); font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
-    .modal-price-caption { color: #8b9687; font-size: 9px; }
-    .modal-rule { height: 1px; margin: 17px 0; background: #e9eee7; }
-    .modal-section-title { margin: 0 0 11px; color: #61715d; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
-    .variant-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 17px; }
-    .variant-button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #e4e9e1; border-radius: 5px; color: #657260; background: #fff; font-size: 9px; }
-    .variant-button[aria-pressed="true"] { border-color: #9db36d; color: #344b34; background: #f5f8ef; }
-    .variant-swatch { width: 10px; height: 10px; border: 1px solid #00000020; border-radius: 50%; }
-    .price-lines { display: grid; gap: 9px; }
-    .price-line { display: flex; justify-content: space-between; gap: 16px; color: #71806d; font-size: 10px; }
-    .price-line strong { color: #485747; font-size: 10px; font-weight: 500; }
-    .price-total { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 13px; padding-top: 13px; border-top: 1px solid #e7ece4; color: #324332; font-size: 11px; font-weight: 700; }
-    .modal-disclaimer { margin: 16px 0 0; color: #a0a99d; font-size: 8px; line-height: 1.55; }
+    .modal-content { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); min-height:480px; }
+    .modal-art-area { display:grid; place-items:center; min-height:400px; padding:30px; background:#f2f5ef; }
+    .modal-art-area .garment-art { width:205px; height:255px; }
+    .modal-art-area .garment-art.hoodie { height:265px; }
+    .modal-copy { padding:43px 38px 30px; }
+    .modal-kicker { color:#8b9885; font-size:8px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; }
+    .modal-copy h2 { margin:8px 0 4px; color:var(--club-deep); font-size:23px; font-weight:500; }
+    .modal-subtitle { margin:0; color:#929c8d; font-size:9px; }
+    .modal-price-row { display:flex; align-items:baseline; gap:9px; margin:20px 0 16px; }
+    .modal-price { color:var(--club-deep); font-size:25px; font-weight:700; }
+    .modal-price-caption { color:#8b9687; font-size:8px; }
+    .modal-rule { height:1px; margin:15px 0; background:#e9eee7; }
+    .modal-section-title { margin:0 0 10px; color:#62725e; font-size:8px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
+    .variant-options { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .variant-button { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #e4e9e1; border-radius:4px; color:#657260; background:#fff; font-size:8px; }
+    .variant-button[aria-pressed="true"] { border-color:var(--club-accent); color:var(--club-deep); background:var(--club-pale); }
+    .variant-swatch { width:9px; height:9px; border:1px solid #0002; border-radius:50%; }
+    .price-lines { display:grid; gap:8px; }
+    .price-line { display:flex; justify-content:space-between; gap:14px; color:#71806d; font-size:9px; }
+    .price-line strong { color:#485747; font-size:9px; font-weight:500; }
+    .price-total { display:flex; justify-content:space-between; gap:14px; margin-top:12px; padding-top:12px; border-top:1px solid #e7ece4; color:var(--club-deep); font-size:10px; font-weight:700; }
+    .modal-disclaimer { margin:14px 0 0; color:#a0a99d; font-size:8px; line-height:1.5; }
     .toast {
-      position: fixed; z-index: 30; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
-      max-width: calc(100vw - 32px); padding: 11px 15px; border-radius: 6px; color: #f3f6ee;
-      background: #1d3428; box-shadow: 0 8px 26px #0003; font-size: 10px;
-      opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+      position:fixed; z-index:30; left:50%; bottom:20px; transform:translate(-50%,10px);
+      max-width:calc(100vw - 32px); padding:10px 14px; border-radius:5px; color:#f3f6ee;
+      background:#1d3428; box-shadow:0 8px 26px #0003; font-size:9px;
+      opacity:0; pointer-events:none; transition:opacity .18s,transform .18s;
     }
-    .toast.visible { opacity: 1; transform: translate(-50%,0); }
+    .toast.visible { opacity:1; transform:translate(-50%,0); }
 
-    @media (max-width: 1050px) {
-      .product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-      .review-workspace { grid-template-columns: 180px minmax(0,1fr) 190px; }
+    @media (max-width:1000px) { .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:700px) {
+      .comparison-note { display:none; }
+      .shop-header { min-height:80px; padding:10px 17px; }
+      .header-side { gap:8px; }
+      .header-side .header-link { display:none; }
+      .crest { width:50px; height:50px; }
+      .shop-shell.northshore .crest { width:54px; height:54px; }
+      .shop-shell.northshore .club-banner { grid-template-columns:auto minmax(0,1fr); }
+      .shop-shell.northshore .banner-accent-block { display:none; }
+      .shape-decoration { right:3%; opacity:.08; }
+      .shop-heading { align-items:start; flex-direction:column; }
+      .tier-switch-wrap { width:100%; justify-content:space-between; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 14px; }
+      .product-visual { min-height:205px; }
+      .modal-content { grid-template-columns:1fr; }
+      .modal-art-area { min-height:230px; padding:18px; }
+      .modal-art-area .garment-art { width:150px; height:185px; }
+      .modal-art-area .garment-art.hoodie { height:195px; }
+      .modal-copy { padding:25px 22px; }
     }
-    @media (max-width: 760px) {
-      .shop-nav { display: none; }
-      .preview-label { font-size: 8px; }
-      .club-banner { min-height: 220px; }
-      .shape-art { right: 6px; opacity: .1; }
-      .shop-heading { align-items: start; flex-direction: column; }
-      .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 16px; }
-      .product-visual { min-height: 220px; }
-      .review-workspace { grid-template-columns: 1fr; }
-      .workspace-rail.right-rail { display: none; }
-      .canvas-area { min-height: 280px; }
-      .review-heading { align-items: start; flex-direction: column; }
-      .bottom-action { align-items: start; flex-direction: column; }
-      .modal-content { grid-template-columns: 1fr; }
-      .modal-art-area { min-height: 250px; padding: 24px; }
-      .modal-art-area .garment-art { width: 160px; height: 195px; }
-      .modal-art-area .garment-art.hoodie { width: 160px; height: 205px; }
-      .modal-copy { padding: 28px 25px 26px; }
+    @media (max-width:420px) {
+      .comparison-bar { align-items:flex-start; flex-direction:column; gap:9px; }
+      .comparison-brand { width:100%; justify-content:space-between; }
+      .version-tabs { width:100%; }
+      .version-tabs button { flex:1; }
+      .shop-header { gap:10px; }
+      .club-name { font-size:15px; }
+      .club-descriptor { font-size:7px; letter-spacing:1px; }
+      .preview-tag { font-size:7px; padding:6px 7px; }
+      .club-banner { padding:16px 18px !important; }
+      .shop-shell.northshore .banner-mini-crest { width:43px; height:43px; }
+      .banner-copy { font-size:9px; }
+      .shop-content { padding:26px 15px 0; }
+      .product-visual { min-height:174px; }
+      .garment-art { width:114px; height:140px; }
+      .modal-scrim { padding:9px; }
+      .modal-panel { max-height:calc(100vh - 18px); }
     }
-    @media (max-width: 430px) {
-      .shop-header { height: 68px; padding: 0 16px; }
-      .club-name { font-size: 11px; }
-      .preview-label { display: none; }
-      .shop-content { padding: 30px 16px 0; }
-      .product-visual { min-height: 185px; }
-      .garment-art { width: 118px; height: 142px; }
-      .garment-art.hoodie { width: 118px; height: 150px; }
-      .product-name { font-size: 10px; }
-      .product-price { font-size: 10px; }
-      .tier-switch-wrap { width: 100%; justify-content: space-between; }
-      .workflow-bar { gap: 13px; }
-      .workflow-step { gap: 5px; font-size: 8px; }
-      .review-wrap { padding: 28px 15px; }
-      .modal-scrim { padding: 10px; }
-      .modal-panel { max-height: calc(100vh - 20px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
   </style>
 </head>
 <body>
-  <section class="page-three" id="pageThree">
-    <header class="studio-topbar">
-      <div class="studio-wordmark">CLUB KIT STUDIO</div>
-      <div class="studio-context">REVIEW &amp; EXPORT</div>
-    </header>
-    <nav class="workflow-bar" aria-label="Customer workflow">
-      <div class="workflow-step"><span class="number">1</span><span>CLUB</span></div>
-      <div class="workflow-step"><span class="number">2</span><span>GARMENTS</span></div>
-      <div class="workflow-step active"><span class="number">3</span><span>REVIEW</span></div>
-    </nav>
-    <main class="review-wrap">
-      <div class="review-heading">
-        <div>
-          <div class="eyebrow">FINAL DESIGN REVIEW</div>
-          <h1>Your club collection is ready</h1>
-          <p>Review the finished garment designs before opening the customer-facing shop preview.</p>
-        </div>
-        <span class="saved-pill">All changes saved</span>
-      </div>
-      <section class="review-workspace" aria-label="Page 3 design workspace preview">
-        <aside class="workspace-rail">
-          <h2 class="rail-title">SHOP ITEMS</h2>
-          <div class="rail-item selected"><span class="rail-thumb"></span>Home match shirt</div>
-          <div class="rail-item"><span class="rail-thumb" style="background:linear-gradient(145deg,#f3f4ed 0 55%,#244b3a 56%)"></span>Away match shirt</div>
-          <div class="rail-item"><span class="rail-thumb" style="background:linear-gradient(145deg,#b5cc46 0 55%,#244b3a 56%)"></span>Training top</div>
-          <div class="rail-item"><span class="rail-thumb" style="background:linear-gradient(145deg,#243d55 0 55%,#f1eee2 56%)"></span>Travel top</div>
-        </aside>
-        <div class="canvas-area">
-          <div>
-            <div class="canvas-art">
-              <div class="garment-art">
-                <div class="jersey"><span class="crest">RF</span><span class="sponsor-word">RIVERSIDE</span><span class="number-mark">08</span></div>
+  <header class="comparison-bar">
+    <div class="comparison-brand">
+      <span class="comparison-mark">CLUBKIT STUDIO</span>
+      <span class="comparison-note">Two shop-page design directions · switch to compare club branding</span>
+    </div>
+    <div class="version-tabs" role="group" aria-label="Shop design version">
+      <button type="button" data-version="riverside" aria-pressed="true">Version A · Riverside</button>
+      <button type="button" data-version="northshore" aria-pressed="false">Version B · Northshore</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="version" id="versionRiverside">
+      <div class="shop-shell riverside" id="riversideShop">
+        <header class="shop-header">
+          <div class="identity">
+            <img class="crest" src="./assets/riverside-athletic-crest.png" alt="Riverside Athletic sample club crest">
+            <div>
+              <h1 class="club-name">RIVERSIDE ATHLETIC</h1>
+              <div class="club-descriptor">Official club collection · Est. 1924</div>
+            </div>
+          </div>
+          <div class="header-side">
+            <span class="header-link">THE COLLECTION</span>
+            <span class="preview-tag">Shop preview</span>
+          </div>
+        </header>
+        <section class="club-banner">
+          <div class="banner-message">
+            <div class="banner-kicker">Made for Riverside Athletic</div>
+            <h2 class="banner-title">The kit you asked for, ready to explore.</h2>
+            <p class="banner-copy">A clear look at the garments designed for your club.</p>
+          </div>
+          <div class="shape-decoration" aria-hidden="true">
+            <img src="../src/assets/Background-Element-Top.png" alt="">
+            <img src="../src/assets/Background-Element-Mid.png" alt="">
+            <img src="../src/assets/Background-Element-Bot.png" alt="">
+          </div>
+        </section>
+        <main class="shop-content">
+          <div class="shop-heading">
+            <div>
+              <div class="eyebrow">SELECTED FOR YOUR CLUB</div>
+              <h2>Explore the collection</h2>
+              <p>Choose a garment to see its details and price breakdown.</p>
+            </div>
+            <div class="tier-switch-wrap">
+              <span class="tier-caption">Shop range</span>
+              <div class="tier-switch" role="group" aria-label="Riverside shop age category">
+                <button type="button" data-tier="senior" aria-pressed="true">Senior</button>
+                <button type="button" data-tier="junior" aria-pressed="false">Junior</button>
               </div>
             </div>
-            <div class="design-note">Final garment artwork · Home match shirt · Forest / Lime</div>
           </div>
-        </div>
-        <aside class="workspace-rail right-rail">
-          <h2 class="rail-title">DESIGN CONTROLS</h2>
-          <div class="design-controls">
-            <div class="control-group"><div class="control-label">GARMENT</div><div class="control-line"></div><div class="control-line short"></div></div>
-            <div class="control-group"><div class="control-label">BADGE &amp; SPONSOR</div><div class="control-line"></div><div class="control-line short"></div></div>
-            <div class="control-group"><div class="control-label">PLACEMENT</div><div class="control-line"></div><div class="control-line"></div><div class="control-line short"></div></div>
+          <div class="collection-meta"><span>Club garments</span><span data-product-count>4 garments</span></div>
+          <div class="product-grid" data-product-grid></div>
+        </main>
+        <footer class="shop-footer">
+          <p class="shop-footer-note">Riverside Athletic · ClubKit Studio shop preview</p>
+          <button class="quiet-export-trigger" type="button" data-export-toggle aria-expanded="false">Export shop artwork <span aria-hidden="true">⌄</span></button>
+          <div class="export-panel" data-export-panel hidden>
+            <div class="export-panel-head"><strong>SHOP IMAGE EXPORT</strong><small>Existing Page 3 options</small></div>
+            <div class="export-controls">
+              <div class="export-field"><label>FORMAT</label><select data-format><option value="webp">WebP</option><option value="png">PNG</option></select></div>
+              <div class="export-field"><label>SIZE</label><select data-size><option>1200</option><option>1000</option><option>800</option><option>700</option><option>600</option><option>500</option></select></div>
+              <button class="export-run" type="button" data-export-run>Export ZIP</button>
+            </div>
+            <p class="export-hint">The finished app will reuse Page 3's current ZIP export. This mock does not create files.</p>
           </div>
-        </aside>
-      </section>
-      <section class="bottom-action">
-        <div>
-          <h2>Ready to preview the club shop?</h2>
-          <p>This replaces the export controls at the bottom of Page 3. Your selected garments and designs remain available when you return to editing.</p>
-        </div>
-        <button type="button" class="primary-action" id="previewShopButton">
-          Preview &amp; Submit <span class="arrow" aria-hidden="true">→</span>
-        </button>
-      </section>
-    </main>
-  </section>
-
-  <section class="shop-page" id="shopPage" hidden>
-    <header class="shop-header">
-      <div class="club-identity">
-        <div class="club-mark" aria-hidden="true">RF</div>
-        <div>
-          <div class="club-name">RIVERSIDE ATHLETIC</div>
-          <div class="club-subname">EST. 1924 · THE CLUB SHOP</div>
-        </div>
+        </footer>
       </div>
-      <nav class="shop-nav" aria-label="Shop">
-        <span>THE COLLECTION</span>
-        <span>OUR CLUB</span>
-      </nav>
-      <div class="preview-label">Customer shop preview</div>
-    </header>
-
-    <section class="club-banner" aria-label="Club banner">
-      <div class="banner-copy">
-        <div class="banner-kicker">RIVERSIDE ATHLETIC · OFFICIAL CLUB KIT</div>
-        <h1>Our colours.<br>Our club. Our season.</h1>
-        <p>A collection designed around the people who wear the badge. Explore the garments selected for Riverside Athletic.</p>
-        <div class="banner-accent"></div>
-      </div>
-      <div class="shape-art" aria-hidden="true">
-        <img src="https://raw.githubusercontent.com/ConnorStuds/KitTool/main/src/assets/Background-Element-Top.png" alt="">
-        <img src="https://raw.githubusercontent.com/ConnorStuds/KitTool/main/src/assets/Background-Element-Mid.png" alt="">
-        <img src="https://raw.githubusercontent.com/ConnorStuds/KitTool/main/src/assets/Background-Element-Bot.png" alt="">
-      </div>
+      <div class="comparison-caption"><strong>Version A:</strong> compact dark club banner, strong horizontal badge/name lockup and forest-green / lime palette.</div>
     </section>
 
-    <main class="shop-content">
-      <div class="shop-heading">
-        <div>
-          <div class="eyebrow">THE CLUB COLLECTION</div>
-          <h2>Shop the kit</h2>
-          <p>Finished garments selected by your club.</p>
-        </div>
-        <div class="tier-switch-wrap">
-          <span class="tier-caption">Viewing</span>
-          <div class="tier-switch" role="group" aria-label="Shop age category">
-            <button type="button" data-tier="senior" aria-pressed="true">Senior</button>
-            <button type="button" data-tier="junior" aria-pressed="false">Junior</button>
+    <section class="version" id="versionNorthshore" hidden>
+      <div class="shop-shell northshore" id="northshoreShop">
+        <header class="shop-header">
+          <div class="identity">
+            <img class="crest" src="./assets/northshore-rovers-crest.png" alt="Northshore Rovers sample club crest">
+            <div>
+              <h1 class="club-name">NORTHSHORE ROVERS</h1>
+              <div class="club-descriptor">Official teamwear · Est. 1911</div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div class="collection-meta">
-        <span>Selected garments</span>
-        <span id="productCount">4 garments</span>
-      </div>
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
-    </main>
-
-    <footer class="shop-footer">
-      <p class="shop-footer-note">Riverside Athletic · Club shop presentation preview</p>
-      <button class="quiet-export-trigger" id="exportToggle" type="button" aria-expanded="false" aria-controls="exportPanel">
-        Export shop artwork <span aria-hidden="true">⌄</span>
-      </button>
-      <div class="export-panel" id="exportPanel" hidden>
-        <div class="export-panel-head">
-          <strong>SHOP IMAGE EXPORT</strong>
-          <small>Existing Page 3 export options</small>
-        </div>
-        <div class="export-controls">
-          <div class="export-field">
-            <label for="exportFormat">FORMAT</label>
-            <select id="exportFormat">
-              <option value="webp">WebP</option>
-              <option value="png">PNG</option>
-            </select>
+          <div class="header-side">
+            <span class="header-link">CLUB COLLECTION</span>
+            <span class="preview-tag">Shop preview</span>
           </div>
-          <div class="export-field">
-            <label for="exportSize">SIZE</label>
-            <select id="exportSize">
-              <option value="1200">1200 × 1200</option>
-              <option value="1000">1000 × 1000</option>
-              <option value="800">800 × 800</option>
-              <option value="700">700 × 700</option>
-              <option value="600">600 × 600</option>
-              <option value="500">500 × 500</option>
-            </select>
+        </header>
+        <section class="club-banner">
+          <img class="banner-mini-crest" src="./assets/northshore-rovers-crest.png" alt="" aria-hidden="true">
+          <div class="banner-message">
+            <div class="banner-kicker">Your Northshore Rovers collection</div>
+            <h2 class="banner-title">Your new season starts here.</h2>
+            <p class="banner-copy">Explore the garments brought together for your club.</p>
           </div>
-          <button type="button" class="export-run" id="exportRun">Export ZIP</button>
-        </div>
-        <p class="export-hint">The live app will reuse the existing Page 3 ZIP export operation. This standalone HTML is a visual/interaction mock, so no files are exported here.</p>
+          <div class="banner-accent-block" aria-hidden="true"></div>
+          <div class="shape-decoration" aria-hidden="true">
+            <img src="../src/assets/Background-Element-Top.png" alt="">
+            <img src="../src/assets/Background-Element-Mid.png" alt="">
+            <img src="../src/assets/Background-Element-Bot.png" alt="">
+          </div>
+        </section>
+        <main class="shop-content">
+          <div class="shop-heading">
+            <div>
+              <div class="eyebrow">NORTHSHORE ROVERS · TEAMWEAR</div>
+              <h2>Find your new kit</h2>
+              <p>Browse the garments designed for your club.</p>
+            </div>
+            <div class="tier-switch-wrap">
+              <span class="tier-caption">Shop range</span>
+              <div class="tier-switch" role="group" aria-label="Northshore shop age category">
+                <button type="button" data-tier="senior" aria-pressed="true">Senior</button>
+                <button type="button" data-tier="junior" aria-pressed="false">Junior</button>
+              </div>
+            </div>
+          </div>
+          <div class="collection-meta"><span>Selected garments</span><span data-product-count>4 garments</span></div>
+          <div class="product-grid" data-product-grid></div>
+        </main>
+        <footer class="shop-footer">
+          <p class="shop-footer-note">Northshore Rovers · ClubKit Studio shop preview</p>
+          <button class="quiet-export-trigger" type="button" data-export-toggle aria-expanded="false">Export shop artwork <span aria-hidden="true">⌄</span></button>
+          <div class="export-panel" data-export-panel hidden>
+            <div class="export-panel-head"><strong>SHOP IMAGE EXPORT</strong><small>Existing Page 3 options</small></div>
+            <div class="export-controls">
+              <div class="export-field"><label>FORMAT</label><select data-format><option value="webp">WebP</option><option value="png">PNG</option></select></div>
+              <div class="export-field"><label>SIZE</label><select data-size><option>1200</option><option>1000</option><option>800</option><option>700</option><option>600</option><option>500</option></select></div>
+              <button class="export-run" type="button" data-export-run>Export ZIP</button>
+            </div>
+            <p class="export-hint">The finished app will reuse Page 3's current ZIP export. This mock does not create files.</p>
+          </div>
+        </footer>
       </div>
-      <div style="margin-top:18px">
-        <button type="button" class="quiet-export-trigger" id="backToEditing">← Back to editing</button>
-      </div>
-    </footer>
-  </section>
+      <div class="comparison-caption"><strong>Version B:</strong> light editorial identity band, repeated but restrained transparent crest, and navy / coral / sand palette.</div>
+    </section>
+  </main>
 
   <div class="modal-scrim" id="productModal" hidden>
     <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalSubtitle">
@@ -476,13 +402,10 @@
       <div class="modal-content">
         <div class="modal-art-area" id="modalArt"></div>
         <div class="modal-copy">
-          <div class="modal-kicker">RIVERSIDE ATHLETIC · GARMENT DETAILS</div>
+          <div class="modal-kicker" id="modalClub">CLUB GARMENT DETAILS</div>
           <h2 id="modalTitle">Home match shirt</h2>
           <p class="modal-subtitle" id="modalSubtitle">Official club garment</p>
-          <div class="modal-price-row">
-            <span class="modal-price" id="modalPrice">£22.50</span>
-            <span class="modal-price-caption" id="modalTierCaption">Senior price</span>
-          </div>
+          <div class="modal-price-row"><span class="modal-price" id="modalPrice">£22.50</span><span class="modal-price-caption" id="modalTierCaption">Senior price</span></div>
           <div class="modal-rule"></div>
           <h3 class="modal-section-title">Available colourways</h3>
           <div class="variant-options" id="variantOptions"></div>
@@ -490,7 +413,7 @@
           <h3 class="modal-section-title">Price breakdown</h3>
           <div class="price-lines" id="priceLines"></div>
           <div class="price-total"><span>Total</span><span id="modalTotal">£22.50</span></div>
-          <p class="modal-disclaimer">Illustrative preview pricing. In the finished app, these values will be supplied by the central pricing data and will not be calculated or edited in this shop view.</p>
+          <p class="modal-disclaimer">Illustrative prices for this mock. The finished shop view will display the supplied pricing summary from the central pricing logic.</p>
         </div>
       </div>
     </section>
@@ -498,257 +421,222 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const PRODUCTS = [
-      {
-        id: "home-shirt", name: "Home match shirt", kind: "Match collection", art: "shirt",
-        variants: [
-          { name: "Forest / Lime", colour: "#244b3a", trim: "#b5cc46", light: false },
-          { name: "Lime / Forest", colour: "#b5cc46", trim: "#244b3a", light: false }
-        ],
-                pricing: {
-          senior: { totalPence: 2250, lines: [
-            { key: "garment", label: "Garment", amountPence: 1400 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "sponsor", label: "Sponsor", amountPence: 250 },
-            { key: "initials", label: "Initials", amountPence: 200 },
-            { key: "number", label: "Number", amountPence: 200 }
-          ] },
-          junior: { totalPence: 1750, lines: [
-            { key: "garment", label: "Garment", amountPence: 900 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "sponsor", label: "Sponsor", amountPence: 250 },
-            { key: "initials", label: "Initials", amountPence: 200 },
-            { key: "number", label: "Number", amountPence: 200 }
-          ] }
-        }
+    const CLUBS = {
+      riverside: {
+        name: "Riverside Athletic",
+        palette: ["#194332", "#b8d34b", "#f4f0d5"],
+        products: [
+          { id:"home-shirt", name:"Home match shirt", kind:"Match collection", art:"shirt", variants:[
+            {name:"Forest / Lime",colour:"#244b3a",trim:"#b5cc46",light:false},
+            {name:"Lime / Forest",colour:"#b5cc46",trim:"#244b3a",light:false}
+          ], pricing:{
+            senior:{totalPence:2250,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250},{label:"Initials",amountPence:200},{label:"Number",amountPence:200}]},
+            junior:{totalPence:1750,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250},{label:"Initials",amountPence:200},{label:"Number",amountPence:200}]}
+          }},
+          { id:"away-shirt", name:"Away match shirt", kind:"Match collection", art:"shirt", variants:[
+            {name:"Ivory / Forest",colour:"#e6e9df",trim:"#244b3a",light:true},
+            {name:"Forest / Ivory",colour:"#244b3a",trim:"#e6e9df",light:false}
+          ], pricing:{
+            senior:{totalPence:1850,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250}]},
+            junior:{totalPence:1350,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250}]}
+          }},
+          { id:"training-top", name:"Training top", kind:"Training collection", art:"shirt", variants:[
+            {name:"Lime / Forest",colour:"#b5cc46",trim:"#244b3a",light:false},
+            {name:"Charcoal / Lime",colour:"#323a35",trim:"#b5cc46",light:false}
+          ], pricing:{
+            senior:{totalPence:1800,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Initials",amountPence:200}]},
+            junior:{totalPence:1300,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Initials",amountPence:200}]}
+          }},
+          { id:"travel-hoodie", name:"Travel hoodie", kind:"Training collection", art:"hoodie", variants:[
+            {name:"Forest / Ivory",colour:"#244b3a",trim:"#e6e9df",light:false},
+            {name:"Charcoal / Lime",colour:"#323a35",trim:"#b5cc46",light:false}
+          ], pricing:{
+            senior:{totalPence:1800,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Number",amountPence:200}]},
+            junior:{totalPence:1300,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Number",amountPence:200}]}
+          }}
+        ]
       },
-      {
-        id: "away-shirt", name: "Away match shirt", kind: "Match collection", art: "shirt",
-        variants: [
-          { name: "Ivory / Forest", colour: "#e6e9df", trim: "#244b3a", light: true },
-          { name: "Forest / Ivory", colour: "#244b3a", trim: "#e6e9df", light: false }
-        ],
-                pricing: {
-          senior: { totalPence: 1850, lines: [
-            { key: "garment", label: "Garment", amountPence: 1400 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "sponsor", label: "Sponsor", amountPence: 250 }
-          ] },
-          junior: { totalPence: 1350, lines: [
-            { key: "garment", label: "Garment", amountPence: 900 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "sponsor", label: "Sponsor", amountPence: 250 }
-          ] }
-        }
-      },
-      {
-        id: "training-top", name: "Training top", kind: "Training collection", art: "shirt",
-        variants: [
-          { name: "Lime / Forest", colour: "#b5cc46", trim: "#244b3a", light: false },
-          { name: "Charcoal / Lime", colour: "#323a35", trim: "#b5cc46", light: false }
-        ],
-                pricing: {
-          senior: { totalPence: 1800, lines: [
-            { key: "garment", label: "Garment", amountPence: 1400 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "initials", label: "Initials", amountPence: 200 }
-          ] },
-          junior: { totalPence: 1300, lines: [
-            { key: "garment", label: "Garment", amountPence: 900 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "initials", label: "Initials", amountPence: 200 }
-          ] }
-        }
-      },
-      {
-        id: "travel-top", name: "Travel hoodie", kind: "Training collection", art: "hoodie",
-        variants: [
-          { name: "Forest / Ivory", colour: "#244b3a", trim: "#e6e9df", light: false },
-          { name: "Navy / Lime", colour: "#243b50", trim: "#b5cc46", light: false }
-        ],
-                pricing: {
-          senior: { totalPence: 1800, lines: [
-            { key: "garment", label: "Garment", amountPence: 1400 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "number", label: "Number", amountPence: 200 }
-          ] },
-          junior: { totalPence: 1300, lines: [
-            { key: "garment", label: "Garment", amountPence: 900 },
-            { key: "badge", label: "Club badge", amountPence: 200 },
-            { key: "number", label: "Number", amountPence: 200 }
-          ] }
-        }
+      northshore: {
+        name: "Northshore Rovers",
+        palette: ["#152d48", "#e97861", "#f1eadd"],
+        products: [
+          { id:"home-shirt", name:"Home match shirt", kind:"Match collection", art:"shirt", variants:[
+            {name:"Navy / Coral",colour:"#183550",trim:"#e97861",light:false},
+            {name:"Coral / Navy",colour:"#e97861",trim:"#183550",light:false}
+          ], pricing:{
+            senior:{totalPence:2250,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250},{label:"Initials",amountPence:200},{label:"Number",amountPence:200}]},
+            junior:{totalPence:1750,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250},{label:"Initials",amountPence:200},{label:"Number",amountPence:200}]}
+          }},
+          { id:"away-shirt", name:"Away match shirt", kind:"Match collection", art:"shirt", variants:[
+            {name:"Sand / Navy",colour:"#ece4d4",trim:"#152d48",light:true},
+            {name:"Navy / Sand",colour:"#152d48",trim:"#ece4d4",light:false}
+          ], pricing:{
+            senior:{totalPence:1850,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250}]},
+            junior:{totalPence:1350,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Sponsor",amountPence:250}]}
+          }},
+          { id:"training-top", name:"Training top", kind:"Training collection", art:"shirt", variants:[
+            {name:"Coral / Navy",colour:"#e97861",trim:"#152d48",light:false},
+            {name:"Slate / Coral",colour:"#657b8c",trim:"#e97861",light:false}
+          ], pricing:{
+            senior:{totalPence:1800,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Initials",amountPence:200}]},
+            junior:{totalPence:1300,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Initials",amountPence:200}]}
+          }},
+          { id:"travel-hoodie", name:"Travel hoodie", kind:"Training collection", art:"hoodie", variants:[
+            {name:"Navy / Sand",colour:"#152d48",trim:"#ece4d4",light:false},
+            {name:"Slate / Coral",colour:"#657b8c",trim:"#e97861",light:false}
+          ], pricing:{
+            senior:{totalPence:1800,lines:[{label:"Garment",amountPence:1400},{label:"Club badge",amountPence:200},{label:"Number",amountPence:200}]},
+            junior:{totalPence:1300,lines:[{label:"Garment",amountPence:900},{label:"Club badge",amountPence:200},{label:"Number",amountPence:200}]}
+          }}
+        ]
       }
-    ];
+    };
 
+    let currentVersion = "riverside";
     let currentTier = "senior";
     let selectedProduct = null;
     let selectedVariant = 0;
     let lastFocusedElement = null;
-    let previousBodyOverflow = "";
     let toastTimer = null;
 
-    const pageThree = document.getElementById("pageThree");
-    const shopPage = document.getElementById("shopPage");
-    const productGrid = document.getElementById("productGrid");
-    const productModal = document.getElementById("productModal");
-    const modalArt = document.getElementById("modalArt");
+    const modal = document.getElementById("productModal");
     const modalClose = document.getElementById("modalClose");
     const toast = document.getElementById("toast");
+    const formatMoney = function(pence) {
+      return new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(pence/100);
+    };
+    const clubData = function() { return CLUBS[currentVersion]; };
 
-    function money(pence) {
-      return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(pence / 100);
-    }
-
-    function garmentArt(product, variantIndex, isLarge) {
+    function garmentMarkup(product, variantIndex) {
       const variant = product.variants[variantIndex];
-      const lightClass = variant.light ? " light" : "";
-      const hoodieClass = product.art === "hoodie" ? " hoodie" : "";
-      const largeClass = isLarge ? " large" : "";
-      return '<div class="garment-art' + lightClass + hoodieClass + largeClass + '" style="--garment-colour:' + variant.colour + ';--garment-trim:' + variant.trim + '">' +
-        '<div class="jersey"><span class="crest">RF</span><span class="sponsor-word">RIVERSIDE</span><span class="number-mark">08</span></div></div>';
+      const classes = (variant.light ? " light" : "") + (product.art === "hoodie" ? " hoodie" : "");
+      return '<div class="garment-art' + classes + '" style="--garment-colour:' + variant.colour + ';--garment-trim:' + variant.trim + '">' +
+        '<div class="jersey"><span class="crest-mark">CK</span><span class="sponsor-mark">CLUBKIT</span><span class="number-mark">08</span></div></div>';
     }
-
-    function colourDots(product) {
-      return '<div class="colour-dots" aria-label="' + product.variants.length + ' colourways">' +
-        product.variants.map(function(v) { return '<span class="colour-dot" style="background:' + v.colour + '" title="' + v.name + '"></span>'; }).join("") +
-        '</div>';
-    }
-
-    function renderProducts() {
-      productGrid.innerHTML = PRODUCTS.map(function(product) {
-        const price = product.pricing[currentTier].totalPence;
-        return '<article class="product-card">' +
-          '<button type="button" class="product-open" data-product="' + product.id + '" aria-label="View ' + product.name + ' details">' +
-            '<div class="product-visual">' + garmentArt(product, 0, false) + '</div>' +
-            '<div class="product-info"><div><h3 class="product-name">' + product.name + '</h3><div class="product-kind">' + product.kind + '</div>' + colourDots(product) + '</div>' +
-            '<div class="product-price">' + money(price) + '</div></div>' +
-          '</button></article>';
+    function renderProductGrid() {
+      const shell = document.getElementById(currentVersion + "Shop");
+      const grid = shell.querySelector("[data-product-grid]");
+      const products = clubData().products;
+      grid.innerHTML = products.map(function(product) {
+        return '<article class="product-card"><button type="button" class="product-open" data-product="' + product.id + '" aria-label="View ' + product.name + ' details">' +
+          '<div class="product-visual">' + garmentMarkup(product,0) + '</div>' +
+          '<div class="product-info"><div><h3 class="product-name">' + product.name + '</h3><div class="product-kind">' + product.kind + '</div>' +
+          '<div class="colour-dots" aria-hidden="true">' + product.variants.map(function(v) { return '<span class="colour-dot" style="background:' + v.colour + '"></span>'; }).join("") + '</div></div>' +
+          '<div class="product-price">' + formatMoney(product.pricing[currentTier].totalPence) + '</div></div></button></article>';
       }).join("");
-      document.getElementById("productCount").textContent = PRODUCTS.length + " garments";
-      productGrid.querySelectorAll("[data-product]").forEach(function(button) {
-        button.addEventListener("click", function() { openProduct(button.dataset.product, button); });
+      grid.querySelectorAll("[data-product]").forEach(function(button) {
+        button.addEventListener("click",function() { openProduct(button.dataset.product,button); });
       });
-      document.querySelectorAll("[data-tier]").forEach(function(button) {
-        button.setAttribute("aria-pressed", String(button.dataset.tier === currentTier));
+      shell.querySelector("[data-product-count]").textContent = products.length + " garments";
+      shell.querySelectorAll("[data-tier]").forEach(function(button) {
+        button.setAttribute("aria-pressed",String(button.dataset.tier === currentTier));
       });
     }
-
-    function renderBreakdown(product) {
-      const price = product.pricing[currentTier];
-      document.getElementById("priceLines").innerHTML = price.lines.map(function(line) {
-        return '<div class="price-line"><span>' + line.label + '</span><strong>' + money(line.amountPence) + '</strong></div>';
+    function renderPriceSummary() {
+      const summary = selectedProduct.pricing[currentTier];
+      document.getElementById("priceLines").innerHTML = summary.lines.map(function(line) {
+        return '<div class="price-line"><span>' + line.label + '</span><strong>' + formatMoney(line.amountPence) + '</strong></div>';
       }).join("");
-      document.getElementById("modalPrice").textContent = money(price.totalPence);
-      document.getElementById("modalTotal").textContent = money(price.totalPence);
+      document.getElementById("modalPrice").textContent = formatMoney(summary.totalPence);
+      document.getElementById("modalTotal").textContent = formatMoney(summary.totalPence);
       document.getElementById("modalTierCaption").textContent = currentTier === "senior" ? "Senior price" : "Junior price";
     }
-
     function renderModal() {
       if (!selectedProduct) return;
+      const club = clubData();
+      document.getElementById("modalClub").textContent = club.name.toUpperCase() + " · GARMENT DETAILS";
       document.getElementById("modalTitle").textContent = selectedProduct.name;
       document.getElementById("modalSubtitle").textContent = selectedProduct.kind + " · " + selectedProduct.variants[selectedVariant].name;
-      modalArt.innerHTML = garmentArt(selectedProduct, selectedVariant, true);
-      document.getElementById("variantOptions").innerHTML = selectedProduct.variants.map(function(variant, index) {
+      modalArt.innerHTML = garmentMarkup(selectedProduct,selectedVariant);
+      document.getElementById("variantOptions").innerHTML = selectedProduct.variants.map(function(variant,index) {
         return '<button class="variant-button" type="button" data-variant="' + index + '" aria-pressed="' + String(index === selectedVariant) + '">' +
           '<span class="variant-swatch" style="background:' + variant.colour + '"></span>' + variant.name + '</button>';
       }).join("");
       document.getElementById("variantOptions").querySelectorAll("[data-variant]").forEach(function(button) {
-        button.addEventListener("click", function() {
-          selectedVariant = Number(button.dataset.variant);
-          renderModal();
-        });
+        button.addEventListener("click",function() { selectedVariant = Number(button.dataset.variant); renderModal(); });
       });
-      renderBreakdown(selectedProduct);
+      renderPriceSummary();
     }
-
-    function openProduct(productId, trigger) {
-      selectedProduct = PRODUCTS.find(function(product) { return product.id === productId; });
+    function openProduct(productId,trigger) {
+      selectedProduct = clubData().products.find(function(product) { return product.id === productId; });
       if (!selectedProduct) return;
       selectedVariant = 0;
       lastFocusedElement = trigger || document.activeElement;
       renderModal();
-      previousBodyOverflow = document.body.style.overflow;
       document.body.classList.add("modal-open");
-      productModal.hidden = false;
+      modal.hidden = false;
       modalClose.focus();
     }
-
     function closeProduct() {
-      if (productModal.hidden) return;
-      productModal.hidden = true;
+      if (modal.hidden) return;
+      modal.hidden = true;
       document.body.classList.remove("modal-open");
-      document.body.style.overflow = previousBodyOverflow;
       selectedProduct = null;
       if (lastFocusedElement && document.contains(lastFocusedElement)) lastFocusedElement.focus();
     }
-
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add("visible");
       window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(function() { toast.classList.remove("visible"); }, 3200);
+      toastTimer = window.setTimeout(function() { toast.classList.remove("visible"); },3000);
+    }
+    function setVersion(version) {
+      closeProduct();
+      currentVersion = version;
+      document.getElementById("versionRiverside").hidden = version !== "riverside";
+      document.getElementById("versionNorthshore").hidden = version !== "northshore";
+      document.querySelectorAll("[data-version]").forEach(function(button) {
+        button.setAttribute("aria-pressed",String(button.dataset.version === version));
+      });
+      renderProductGrid();
+      window.scrollTo(0,0);
     }
 
-    document.getElementById("previewShopButton").addEventListener("click", function() {
-      pageThree.hidden = true;
-      shopPage.hidden = false;
-      window.scrollTo(0, 0);
+    document.querySelectorAll("[data-version]").forEach(function(button) {
+      button.addEventListener("click",function() { setVersion(button.dataset.version); });
     });
-
-    document.getElementById("backToEditing").addEventListener("click", function() {
-      closeProduct();
-      shopPage.hidden = true;
-      pageThree.hidden = false;
-      window.scrollTo(0, 0);
-    });
-
     document.querySelectorAll("[data-tier]").forEach(function(button) {
-      button.addEventListener("click", function() {
+      button.addEventListener("click",function() {
         currentTier = button.dataset.tier;
-        renderProducts();
-        if (selectedProduct) renderBreakdown(selectedProduct);
+        renderProductGrid();
+        if (selectedProduct) renderPriceSummary();
       });
     });
-
-    productModal.addEventListener("click", function(event) {
-      if (event.target === productModal) closeProduct();
+    document.querySelectorAll("[data-export-toggle]").forEach(function(button) {
+      button.addEventListener("click",function() {
+        const panel = button.parentElement.querySelector("[data-export-panel]");
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        button.setAttribute("aria-expanded",String(opening));
+        button.querySelector("span").textContent = opening ? "⌃" : "⌄";
+      });
     });
-    modalClose.addEventListener("click", closeProduct);
-    document.addEventListener("keydown", function(event) {
-      if (productModal.hidden) return;
+    document.querySelectorAll("[data-export-run]").forEach(function(button) {
+      button.addEventListener("click",function() {
+        showToast("Mock only — the finished app will reuse the existing Page 3 ZIP export.");
+      });
+    });
+    modal.addEventListener("click",function(event) {
+      if (event.target === modal) closeProduct();
+    });
+    modalClose.addEventListener("click",closeProduct);
+    document.addEventListener("keydown",function(event) {
+      if (modal.hidden) return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeProduct();
         return;
       }
       if (event.key === "Tab") {
-        const focusable = Array.from(productModal.querySelectorAll("button:not([disabled]), [href], select:not([disabled]), [tabindex]:not([tabindex='-1'])"));
+        const focusable = Array.from(modal.querySelectorAll("button:not([disabled]),[href],select:not([disabled]),[tabindex]:not([tabindex='-1'])"));
         if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
+        const first = focusable[0], last = focusable[focusable.length-1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     });
 
-    document.getElementById("exportToggle").addEventListener("click", function() {
-      const panel = document.getElementById("exportPanel");
-      const opening = panel.hidden;
-      panel.hidden = !opening;
-      this.setAttribute("aria-expanded", String(opening));
-      this.querySelector("span").textContent = opening ? "⌃" : "⌄";
-    });
-    document.getElementById("exportRun").addEventListener("click", function() {
-      showToast("Mock only — the finished app will reuse the existing Page 3 ZIP export.");
-    });
-
-    renderProducts();
+    renderProductGrid();
   </script>
 </body>
 </html>
