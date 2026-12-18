@@ -73,3 +73,13 @@ Only one chat should implement at a time. The active task above is the sole curr
 - CSS commit: `fc01699ee1e415d9cd37f578d482330ae0571720`.
 - Style-note commit: `f4d898f9fc82c8b182232331e00fe3c3dd3963bd`.
 - Verification: source block replacement was guarded against unexpected content; the resulting file was committed. No running-app visual check or browser test was performed by ChatGPT.
+
+### Warp pointer-up duplicate lint correction (2026-12-18)
+
+- Inspected both `handleWarpPointerUp` declarations in `src/App.jsx` before editing.
+- The later duplicate (formerly around line 3828) had no independent callers or separate binding; the only runtime references are the warp overlay's `onPointerUp` and `onPointerCancel` props. Both references resolve to the single function declaration remaining in the same App component scope.
+- Kept the first, complete implementation (formerly around line 3811), which cancels a pending animation frame, flushes the last pending warp-point update, closes the history group, and clears the drag ref. Removed only the later, shorter duplicate, which merely closed the history group and cleared the ref.
+- No other function, JSX handler, CSS, data shape, or interaction was changed.
+- Commit: `d6e992ea4fb82acf1e039f99d0a2cd46cf353934`.
+- Verification: source-level check confirmed exactly one declaration remains and both JSX event props still reference it. Lint/build have not yet been rerun; ask the user to rerun the local checks before treating the baseline lint blocker as resolved.
+- This is a narrowly scoped correction to the pre-existing lint blocker, not approval to begin Stage 2 of the App.jsx refactor. Stage 2 remains pending explicit user approval.
