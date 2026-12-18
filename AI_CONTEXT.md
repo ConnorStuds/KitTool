@@ -39,6 +39,7 @@ Feature boundaries:
 - `src/features/editor/EditorWorkspaceScreen.jsx` owns the Page 3 editor/review UI. `src/features/review-export/useClubShopExport.js` owns the existing club-shop image composition, filename de-duplication, ZIP creation, download and progress/status orchestration.
 - `src/features/admin/StyleGuideScreen.jsx` remains the isolated Styling Workshop screen.
 - `src/components/layout/` and `src/components/shared/` contain the extracted app header, workflow navigation and library log dialog.
+- `src/components/shared/AppDialog.jsx` and `src/hooks/useAppDialogs.js` provide queued, app-owned confirmation and acknowledgement dialogs in place of native `window.confirm()` / `window.alert()` calls. App.jsx owns the dialog queue and makes the underlying app inert while a dialog is active; the dialog manages keyboard handling and focus.
 - `src/hooks/useStudioLifecycle.js` and `useWorkspaceWorkflows.js` own the extracted lifecycle and workspace effects.
 - `src/services/` owns IndexedDB, backup, desktop image-library bridge wrappers, canvas image processing, composition, ZIP and download boundaries. `src/utils/` contains pure colour, geometry, placement, filename, checksum and ID helpers.
 

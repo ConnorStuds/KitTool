@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Issue #9 completed and signed off by the user on 2026-12-18. All planned Stage 4 extractions are implemented on `main`; user-run lint and Vite production build passed, all eight workflows were manually confirmed working, and the initial page-navigation slowdown was reported as no longer noticeable after the first page visits. A post-completion GitHub backup branch was created from the final `main` commit and verified before Issue #9 was closed. Follow-up club-delete reliability and click-feedback work is tracked separately in Issue #10.
+**Status:** Issue #12 completed and signed off by the user on 2026-12-18. Native Windows/Electron confirmation and alert dialogs were replaced with KitTool-owned dialogs after the user reproduced the input-focus failure by cancelling confirmations in two separate delete flows. The user reports `npm run lint` and `npm run build` pass and the desktop tests now work. The implementation is committed to `main`; the post-completion backup is `backup/issue-12-in-app-dialogs-2026-12-18` (see sign-off record below). Issues #9 and #10 are also completed and closed. Remaining open product discussions and future work are tracked in GitHub Issues.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -18,6 +18,19 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 - The checks made no application source changes.
 
 ## Last implementation batch
+
+### Issue #12 — replace native confirmation and alert dialogs — signed off (2026-12-18)
+
+- **Status:** Completed and closed after the user's explicit sign-off.
+- **Root-cause finding:** The user reproduced the same blocked-input behaviour after cancelling the native delete confirmation for both bulk garment deletion and individual colour-image deletion. Both code paths use `window.confirm()`; cancellation returns before deletion work begins and before the blocking progress modal opens. This isolated the trigger to the native confirmation-dialog interaction/return path, rather than deletion persistence or the progress modal.
+- **Implementation:** Replaced all six native `window.confirm()` calls with a reusable KitTool-owned confirmation dialog and replaced the native `window.alert()` bulk-deletion report with an in-app message dialog. Added `src/components/shared/AppDialog.jsx` and `src/hooks/useAppDialogs.js`; App.jsx owns and queues dialog requests, makes the underlying app inert while a dialog is active, and uses dialog-managed focus, Escape handling and keyboard focus containment. Existing confirmation wording/context and the underlying delete/restore operations are retained.
+- **Files changed:** `src/App.jsx`, `src/features/garments/useGarmentManagement.js`, `src/App.css`, new `src/components/shared/AppDialog.jsx`, and new `src/hooks/useAppDialogs.js`. No persistence schema, Electron/preload bridge or Windows-native dialog code was changed.
+- **Implementation commit:** `8850ca21a5ad916cdfb2188d910f1f4cc293cf46`.
+- **User-run verification:** The user reports `npm run lint` and `npm run build` both completed cleanly. The user then tested the desktop app and confirmed the input interaction issue is fixed. Earlier diagnostic tests showed the failure after cancelling both garment and colour-image confirmations; the user subsequently reports the replacement dialogs work. These are user-reported checks; the assistant did not execute the local Windows desktop build.
+- **Safety backup before implementation:** `backup/pre-issue-12-in-app-dialogs-2026-12-18` points to pre-change commit `679104c45dcb98f5186d0a1637d9ab04d83289ce`.
+- **Post-completion backup:** `backup/issue-12-in-app-dialogs-2026-12-18`, created from the final documentation commit on `main` and verified before closing Issue #12.
+- **Issue:** https://github.com/ConnorStuds/KitTool/issues/12 — closed as completed after user verification and backup confirmation.
+
 
 ### Issue #9 — Stage 4 batch 4: focused club setup workflow extraction (2026-12-18)
 
