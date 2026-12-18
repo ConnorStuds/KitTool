@@ -41,19 +41,15 @@
     .version-tabs button[aria-pressed="true"] { color: #1a2418; background: #c3d76b; }
     .version-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .version { min-height: 100vh; }
-    .shop-shell { --club-deep:#173c30; --club-mid:#2d5a45; --club-accent:#b8d34b; --club-pale:#e7eedf; --club-paper:#fff; --club-ink:#25342a; }
-    .shop-shell.northshore { --club-deep:#152f4b; --club-mid:#254d6c; --club-accent:#e97861; --club-pale:#f1eadd; --club-paper:#fff; --club-ink:#253342; }
+    .shop-shell { --club-deep:#194332; --club-mid:#194332; --club-accent:#b8d34b; --club-pale:#edf3e6; --club-paper:#fff; --club-ink:#25342a; }
+    .shop-shell.northshore { --club-deep:#152d48; --club-mid:#152d48; --club-accent:#e97861; --club-pale:#f9eeeb; --club-paper:#fff; --club-ink:#253342; }
     .shop-header {
       min-height: 91px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
       padding: 12px clamp(20px, 5vw, 72px); background: #fff; border-bottom: 1px solid var(--line);
     }
     .identity { display: flex; align-items: center; gap: 15px; min-width: 0; }
-    .crest {
-      display: block; width: 58px; height: 58px; object-fit: contain; flex: 0 0 auto;
-      filter: drop-shadow(0 2px 2px #16231714);
-    }
-    .club-name { margin: 0; color: var(--club-deep); font-size: clamp(17px,2vw,23px); font-weight: 700; letter-spacing: .7px; line-height: 1.15; }
-    .club-descriptor { margin-top: 5px; color: #879284; font-size: 9px; letter-spacing: 1.7px; text-transform: uppercase; }
+    .macron-wordmark { color:var(--club-deep); font-size:22px; font-weight:800; font-style:italic; letter-spacing:2px; line-height:1; }
+    .shop-shell.northshore .macron-wordmark { color:var(--club-deep); }
     .header-side { display: flex; align-items: center; gap: 25px; color: #829080; font-size: 9px; letter-spacing: .7px; }
     .header-link { color: var(--club-deep); font-weight: 700; }
     .preview-tag { padding: 7px 10px; border: 1px solid #e4e9e2; border-radius: 20px; color: #8b9688; font-size: 8px; letter-spacing: 1px; white-space: nowrap; text-transform: uppercase; }
@@ -62,7 +58,7 @@
     .shop-shell.riverside .club-banner {
       position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
       min-height: 118px; padding: 20px clamp(22px,6vw,82px); overflow: hidden;
-      color: #fff; background: linear-gradient(105deg,var(--club-deep),var(--club-mid));
+      color: #fff; background: var(--club-deep);
     }
     .shop-shell.riverside .club-banner::before {
       content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 37%;
@@ -79,20 +75,15 @@
 
     /* Version B: quieter editorial identity strip for a different club palette. */
     .shop-shell.northshore .shop-header { min-height: 100px; background: #faf8f3; }
-    .shop-shell.northshore .crest { width: 64px; height: 64px; }
-    .shop-shell.northshore .club-name { font-size: clamp(19px,2.2vw,26px); letter-spacing: 1.25px; }
-    .shop-shell.northshore .club-descriptor { color: #8d8b83; }
     .shop-shell.northshore .header-side { color: #777f85; }
     .shop-shell.northshore .preview-tag { border-color: #e6dfd3; background: #fffdf9; }
     .shop-shell.northshore .club-banner {
-      position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
-      gap: 22px; min-height: 130px; padding: 18px clamp(22px,6vw,82px);
-      color: var(--club-ink); background: var(--club-pale); border-bottom: 1px solid #e6dfd4;
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 22px;
+      min-height: 130px; padding: 18px clamp(22px,6vw,82px);
+      color: #fff; background: var(--club-deep); border-bottom: 0;
     }
-    .shop-shell.northshore .banner-mini-crest { width: 56px; height: 56px; object-fit: contain; }
-    .shop-shell.northshore .banner-title { color: var(--club-deep); font-size: clamp(18px,2.2vw,25px); font-weight: 600; }
-    .shop-shell.northshore .banner-kicker { color: var(--club-mid); }
-    .shop-shell.northshore .banner-copy { color: #68737a; }
+    .shop-shell.northshore .banner-title { color: #fff; font-size: clamp(18px,2.2vw,25px); font-weight: 600; }
+    .shop-shell.northshore .banner-copy { color: #e6ebf0; }
     .shop-shell.northshore .banner-accent-block { width: 6px; height: 58px; border-radius: 3px; background: var(--club-accent); }
     .shop-shell.northshore .shape-decoration { right: clamp(24px,9vw,115px); opacity: .2; }
     .shop-shell.northshore .shape-decoration img { max-width: 66px; max-height: 96px; }
@@ -281,9 +272,8 @@
       <div class="palette-readout" aria-live="polite" aria-label="Active example club colour palette">
         <span class="palette-label">TEAM COLOURS</span>
         <div class="palette-swatches" id="teamPalette">
-          <span class="palette-swatch" data-palette-swatch="0" title="Riverside forest green"></span>
-          <span class="palette-swatch" data-palette-swatch="1" title="Riverside lime"></span>
-          <span class="palette-swatch" data-palette-swatch="2" title="Riverside cream"></span>
+          <span class="palette-swatch" data-palette-swatch="0" title="Riverside primary team colour"></span>
+          <span class="palette-swatch" data-palette-swatch="1" title="Riverside secondary team colour"></span>
         </div>
         <span class="palette-name" id="paletteName">Riverside</span>
       </div>
@@ -299,11 +289,7 @@
       <div class="shop-shell riverside" id="riversideShop">
         <header class="shop-header">
           <div class="identity">
-            <img class="crest" src="./assets/riverside-athletic-crest.png" alt="Riverside Athletic sample club crest">
-            <div>
-              <h1 class="club-name">RIVERSIDE ATHLETIC</h1>
-              <div class="club-descriptor">Official club collection · Est. 1924</div>
-            </div>
+            <div class="macron-wordmark" aria-label="Macron">MACRON</div>
           </div>
           <div class="header-side">
             <span class="header-link">THE COLLECTION</span>
@@ -360,11 +346,7 @@
       <div class="shop-shell northshore" id="northshoreShop">
         <header class="shop-header">
           <div class="identity">
-            <img class="crest" src="./assets/northshore-rovers-crest.png" alt="Northshore Rovers sample club crest">
-            <div>
-              <h1 class="club-name">NORTHSHORE ROVERS</h1>
-              <div class="club-descriptor">Official teamwear · Est. 1911</div>
-            </div>
+            <div class="macron-wordmark" aria-label="Macron">MACRON</div>
           </div>
           <div class="header-side">
             <span class="header-link">CLUB COLLECTION</span>
@@ -372,7 +354,6 @@
           </div>
         </header>
         <section class="club-banner">
-          <img class="banner-mini-crest" src="./assets/northshore-rovers-crest.png" alt="" aria-hidden="true">
           <div class="banner-message">
             <h2 class="banner-title">Made for Northshore Rovers</h2>
             <p class="banner-copy">Your club collection, ready to explore.</p>
@@ -448,7 +429,7 @@
     const CLUBS = {
       riverside: {
         name: "Riverside Athletic",
-        palette: ["#194332", "#b8d34b", "#f4f0d5"],
+        palette: ["#194332", "#b8d34b"],
         products: [
           { id:"home-shirt", name:"Home match shirt", kind:"Match collection", art:"shirt", variants:[
             {name:"Forest / Lime",colour:"#244b3a",trim:"#b5cc46",light:false},
@@ -482,7 +463,7 @@
       },
       northshore: {
         name: "Northshore Rovers",
-        palette: ["#152d48", "#e97861", "#f1eadd"],
+        palette: ["#152d48", "#e97861"],
         products: [
           { id:"home-shirt", name:"Home match shirt", kind:"Match collection", art:"shirt", variants:[
             {name:"Navy / Coral",colour:"#183550",trim:"#e97861",light:false},
@@ -570,7 +551,7 @@
       const club = clubData();
       modal.style.setProperty("--club-deep", club.palette[0]);
       modal.style.setProperty("--club-accent", club.palette[1]);
-      modal.style.setProperty("--club-pale", club.palette[2]);
+      modal.style.setProperty("--club-pale", "#f4f6f1");
       document.getElementById("modalClub").textContent = club.name.toUpperCase() + " · GARMENT DETAILS";
       document.getElementById("modalTitle").textContent = selectedProduct.name;
       document.getElementById("modalSubtitle").textContent = selectedProduct.kind + " · " + selectedProduct.variants[selectedVariant].name;
