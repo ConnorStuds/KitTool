@@ -62,6 +62,7 @@ export function useGarmentManagement({ data, actions, refs }) {
     verifyDesktopLibrary,
     beginProjectAction,
     endProjectAction,
+    beginOperation,
     cancelRenameVariant,
   } = actions;
   const {
@@ -107,8 +108,10 @@ export function useGarmentManagement({ data, actions, refs }) {
     if (!garment) return;
     if (!window.confirm(`Delete "${garment.name}" and all its colour images?`)) return;
 
+    const operation = beginOperation('Deleting ' + garment.name + '…');
     try {
       await deleteRecord('garments', garmentId);
+      operation.update('Updating club references…');
       const remaining = garments.filter((item) => item.id !== garmentId);
       setGarments(remaining);
 
@@ -126,6 +129,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       });
       setClubs(updatedClubs);
       await Promise.all(updatedClubs.map((club) => saveRecord('clubs', club)));
+      operation.update('Checking image library…');
 
       if (activeGarmentId === garmentId) {
         const nextGarment = remaining[0];
@@ -140,6 +144,8 @@ export function useGarmentManagement({ data, actions, refs }) {
     } catch (error) {
       console.error(error);
       setStatus('Could not delete garment');
+    } finally {
+      operation.finish();
     }
   }
 
@@ -158,6 +164,7 @@ export function useGarmentManagement({ data, actions, refs }) {
 
     if (!window.confirm(`Delete ${confirmationLabel} and all associated colour images? This cannot be undone.`)) return;
 
+    const operation = beginOperation('Deleting ' + selectedIds.length + ' garment' + (selectedIds.length === 1 ? '' : 's') + '…');
     const originalGarments = garments;
     const originalClubs = clubs;
     const originalActiveGarmentId = activeGarmentId;
@@ -221,6 +228,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       // One IndexedDB transaction keeps garment deletion and club-reference
       // cleanup atomic, instead of opening a transaction for every record.
       await deleteGarmentsAndSaveClubs(selectedIds, affectedClubs);
+      operation.update('Checking image library…');
       await verifyDesktopLibrary({ quiet: true });
       setStatus(`${selectedIds.length} garment${selectedIds.length === 1 ? '' : 's'} deleted`);
     } catch (error) {
@@ -231,6 +239,8 @@ export function useGarmentManagement({ data, actions, refs }) {
       setActiveGarmentId(originalActiveGarmentId);
       setActiveVariantId(originalActiveVariantId);
       setStatus('Could not delete the selected garments');
+    } finally {
+      operation.finish();
     }
   }
 
@@ -240,6 +250,7 @@ export function useGarmentManagement({ data, actions, refs }) {
     if (!variant) return false;
     if (!skipConfirmation && !window.confirm(`Delete the colour image "${variant.name}"?`)) return false;
 
+    const operation = beginOperation('Deleting ' + variant.name + '…');
     const originalGarment = activeGarment;
     const originalActiveVariantId = activeVariantId;
     const remainingVariants = activeGarment.variants.filter((item) => item.id !== variantId);
@@ -285,6 +296,7 @@ export function useGarmentManagement({ data, actions, refs }) {
         placement: activeGarmentLibrary?.placement || defaultPlacement(),
       });
       if (updatedClub) await saveRecord('clubs', updatedClub);
+      operation.update('Checking image library…');
       await verifyDesktopLibrary({ quiet: true });
       setStatus(`${variant.name} deleted`);
       return true;
@@ -300,6 +312,8 @@ export function useGarmentManagement({ data, actions, refs }) {
       setActiveVariantId(originalActiveVariantId);
       setStatus('Could not delete colour image');
       return false;
+    } finally {
+      operation.finish();
     }
   }
 
@@ -312,9 +326,13 @@ export function useGarmentManagement({ data, actions, refs }) {
     if (!selectedFiles.length) return;
 
     beginProjectAction();
+    const operation = beginOperation('Uploading ' + selectedFiles.length + ' garment image' + (selectedFiles.length === 1 ? '' : 's') + '…');
+    let completedUploads = 0;
+    operation.update('Preparing garment images…', 0);
     let libraryAssetsWritten = 0;
 
     const variantResults = await Promise.allSettled(selectedFiles.map(async (file) => {
+      try {
       const baseName = file.name.replace(/\.[^.]+$/, '').trim();
       const finalNamePart = baseName.split('-').pop()?.trim();
       const name = finalNamePart
@@ -383,6 +401,10 @@ export function useGarmentManagement({ data, actions, refs }) {
         swatchColors: getGarmentColourSwatch(name, knownGarmentColours),
         createdAt: new Date().toISOString(),
       };
+      } finally {
+        completedUploads += 1;
+        operation.update('Uploading garment images (' + completedUploads + '/' + selectedFiles.length + ')…', completedUploads / selectedFiles.length * 100);
+      }
     }));
 
     const failedUploads = variantResults.filter((result) => result.status === 'rejected');
@@ -415,6 +437,7 @@ export function useGarmentManagement({ data, actions, refs }) {
           : failedUploads[0].reason?.message || 'Could not add garment colour images'
       );
       endProjectAction();
+      operation.finish();
       return;
     }
 
@@ -423,6 +446,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       variants: [...(activeGarment.variants || []), ...variants],
     };
 
+    operation.update('Saving garment colours…');
     try {
       await saveRecord('garments', {
         ...updatedGarment,
@@ -447,6 +471,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       );
     } finally {
       endProjectAction();
+      operation.finish();
     }
   }
 
@@ -476,6 +501,7 @@ export function useGarmentManagement({ data, actions, refs }) {
     bulkDeleteInProgressRef.current = true;
     setBulkDeleteInProgress(true);
     beginProjectAction();
+    const operation = beginOperation('Deleting queued colour images…');
     const workingGarments = [...garments];
     const workingClubs = [...clubs];
     const report = [];
@@ -503,6 +529,7 @@ export function useGarmentManagement({ data, actions, refs }) {
 
       let libraryResult = { results: [], assetCount: desktopLibraryInfo?.assetCount };
       if (candidates.length) {
+        operation.update('Removing image-library files…');
         const removingVariantIds = new Set(candidates.map((item) => item.variant.id));
         const remainingVariants = workingGarments.flatMap((garment) =>
           (garment.variants || []).filter((variant) => !removingVariantIds.has(variant.id))
@@ -595,6 +622,7 @@ export function useGarmentManagement({ data, actions, refs }) {
 
           let projectSaved = false;
           try {
+            operation.update('Saving project changes…');
             await writeGarmentColourBatch(updatedGarments, deletedGarmentIds, updatedClubs);
             projectSaved = true;
           } catch (error) {
@@ -641,6 +669,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       bulkDeleteInProgressRef.current = false;
       setBulkDeleteInProgress(false);
       endProjectAction();
+      operation.finish();
     }
 
     const successCount = report.filter((item) => item.line.startsWith('DELETED') || item.line.startsWith('REMOVED')).length;
