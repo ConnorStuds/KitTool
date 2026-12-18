@@ -6,19 +6,11 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Active
+**Status:** Complete
 
 ## Active task
 
-- **Issue:** [#4 — Final layout review and sign-off — Pages 1 and 2](https://github.com/ConnorStuds/KitTool/issues/4)
-- **Task owner / chat:** ChatGPT — this conversation
-- **Authorisation:** The user previously authorised this review and asked ChatGPT to take ownership. The background design work described below was separately authorised and is now complete.
-- **Objective:** Complete the remaining desktop layout review and obtain the user's visual sign-off for Pages 1 and 2.
-- **Approved scope:** Review current desktop layout against the issue checklist, preserve confirmed decisions, obtain user confirmation where required, and record any requested corrections as separate scoped work.
-- **Explicit exclusions:** No layout, CSS, JSX, behaviour, copy, spelling or design changes as part of Issue #4's review. Do not alter mobile CSS, create/update/replace backup branches, or undertake unrelated work.
-- **Branch:** `main`
-- **Progress preserved:** Source-only review completed. User confirmed Page 1 Continue stays alongside the heading in the same header row. The animated layered-current background is now approved and locked for both Page 1 and Page 2; see [docs/STYLE_GUIDE_NOTES.md](docs/STYLE_GUIDE_NOTES.md). Remaining Issue #4 items are confirmation of the visible LAYOUT DEBUG toolbar/markers and final visual sign-off for the rest of Pages 1 and 2.
-- **Next step:** Resume Issue #4's concise Page 1 / Page 2 sign-off checklist. Ask the user to confirm the debug toolbar/instrumentation status and remaining visual sign-off. Do not infer approval for those outstanding items from the background approval.
+- **None.** Issue #4 is complete and closed. No active implementation task is currently assigned to this chat.
 
 ## Recently completed / handed back
 
@@ -40,6 +32,16 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Files changed:** `src/App.jsx`, `src/App.css`, `electron/main.cjs`, `electron/preload.cjs`, and handover documentation.
 - **Commits:** `b521db9109566f51f35c4013f4ed358a70e02ecb` (initial implementation); `82399707042b6711c4856891cc3375889ee3e131` (batch optimisation and empty-garment cleanup); `ab7edb0eeb637edbeb47d4ee9469d7a0d5b16bd0` (duplicate failure-report correction); `6d3057a9700528622646e97887ff914d24a328e8` (handover verification notes).
 - **Verification:** JavaScript syntax parsing passed for `electron/main.cjs` and `electron/preload.cjs`. No full build/lint/runtime test was run; the user manually confirmed the feature works.
+
+### Issue #4 — Final layout review and sign-off — Pages 1 and 2
+
+- **Status:** Complete; user explicitly signed off Pages 1 and 2 on 2026-12-18.
+- **Page 1:** User-confirmed final layout, including Continue remaining alongside the heading in the same header row. Approved Luminous panel treatment and animated layered-current background retained.
+- **Page 2:** User-confirmed final layout. The approved animated layered-current background is retained. The garment-colour detail panel gradient was corrected within the exact confirmed panel selector only; adjacent garment/library panel was not changed by that final targeted correction.
+- **Debug cleanup:** Removed the visible LAYOUT DEBUG toolbar, its React state and shell classes, all `data-layout-debug` markers, and the associated overlay CSS. No layout rules or mobile CSS were intentionally changed as part of this cleanup.
+- **Commits:** [`99cfa16a018da14fa306bc8d6329dcfc97a477d6`](https://github.com/ConnorStuds/KitTool/commit/99cfa16a018da14fa306bc8d6329dcfc97a477d6) (remove toolbar/instrumentation); [`c861fefaf8cfcbb83a02823e0bdf28d016677182`](https://github.com/ConnorStuds/KitTool/commit/c861fefaf8cfcbb83a02823e0bdf28d016677182) (remove overlay CSS).
+- **Verification:** Re-fetched the committed JSX and confirmed the toolbar, debug state and markers are absent; confirmed debug overlay CSS selectors are absent. No local build, automated test, or runtime/browser test was run. The user provided the final visual sign-off.
+- **Outcome:** Issue #4 closed. The approved Page 1/2 layout and background should be treated as locked; do not make further visual changes without a new, specific user request.
 
 ## Coordination
 
