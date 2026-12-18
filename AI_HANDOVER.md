@@ -43,13 +43,13 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Verification:** Re-fetched the committed JSX and confirmed the toolbar, debug state and markers are absent; confirmed debug overlay CSS selectors are absent. No local build, automated test, or runtime/browser test was run. The user provided the final visual sign-off.
 - **Outcome:** Issue #4 closed. The approved Page 1/2 layout and background should be treated as locked; do not make further visual changes without a new, specific user request.
 
-### Continue-to-garments visibility rule — 2026-12-18
+### Deferred Continue-to-garments eligibility rule — 2026-12-18
 
-- Updated the existing Page 1 Continue to garments button condition: it now renders only when a club is selected **and** `activeShopGarments.length > 0`.
-- `activeShopGarments` already represents club-assigned garments with at least one selected colour variant that has an image, matching the existing Page 2 shop-garment selection logic.
-- No CSS, styling, positioning, or layout files were changed.
-- Commit: [`22f856a39d5eb375e7937d72bbea18af6a994e6c`](https://github.com/ConnorStuds/KitTool/commit/22f856a39d5eb375e7937d72bbea18af6a994e6c).
-- Source re-fetched after commit; the expected condition is present. No build or runtime test was run.
+- **Requirement to revisit elsewhere:** The Continue-to-garments action should eventually require both a selected club and at least one garment/colour assigned to that club.
+- The attempted implementation on the Page 1 button was explicitly rejected and reverted at the user's request. Do not re-add the rule to that button.
+- The correct destination/interaction point has not yet been specified. Ask the user where the eligibility check should live before implementing it.
+- The attempted code change was reverted; current button visibility is back to the original selected-club-only condition.
+- Revert commit: pending.
 
 ## Coordination
 
