@@ -284,3 +284,33 @@ Removed only those eight now-unused App.jsx imports; retained `canvasToFile`, `f
 Cleanup commit: `84040ff0f47465955721be4941a7c04a75476cf4`.
 
 Source inspection confirms the removed identifiers no longer occur in App.jsx, while the three retained canvas utilities remain imported and used. No behaviour changes intended. Build does not need rerunning for this import-only cleanup; ask the user to rerun `npm run lint` to confirm zero warnings. Do not continue to another extraction until lint is clean.
+### Stage 3 grouped batch: ID, club kit-colour and garment selector utilities (2026-12-18)
+
+The user confirmed ESLint was clean after the composition-service import cleanup and authorised continuing with the next batch. This batch groups small shared utilities with the larger derived garment-selection logic, keeping App.jsx focused on orchestration.
+
+**1. Shared ID generation — `src/utils/ids.js`**
+- Moved the existing `makeId` generator unchanged; all existing App.jsx call sites now import it.
+- Commit: `1bc26a35913d84677720ae427c82fb8d81b8c095`.
+
+**2. Default club kit-colour factory — `src/features/clubs/kitColours.js`**
+- Moved `createDefaultKitColour(name = 'Home')` unchanged. It imports the shared `makeId`; default primary/secondary colours and object shape are unchanged.
+- Commit: `843d8de2eeeb3d10de25ae4f931897cf97474d49`.
+
+**3. Placement history limit — `src/utils/history.js`**
+- Moved `MAX_HISTORY_STEPS = 80` unchanged. Both history limit checks remain in App.jsx and use the imported constant.
+- Commit: `48293fa15adcbd2d3efcbbc951a6fb74fe43423d`.
+
+**4. Garment selection selectors — `src/features/garments/selectors.js`**
+- Moved pure derivation logic into `getActiveShopGarments`, `getSelectedVariantsForGarment`, `getShopVariantSwatches`, and `getActiveGarmentWithPlacement`.
+- App.jsx retains the same `useMemo` boundaries/dependencies and calls the extracted selectors. The selectors preserve the same filters for selected/image-backed variants, swatch mapping and club-specific placement fallback.
+- The module imports the existing swatch and placement utilities; no persisted data or UI state shape changes.
+- Module commit: `157be4fb0da032cae8140b2fa316f91fd497e71c`.
+- App.jsx integration commit: `e218b79eee0eb3b09f2b8181701cb3d5f2f70cdf`.
+
+**Source-level verification:**
+- App.jsx reduced from 5,600 to 5,583 lines in this batch (17 net lines; selector derivation is now in its feature module).
+- Confirmed all four selector imports and exports, the original call sites/useMemo wrappers, ID and kit-colour factory imports/calls, and both history limit usages.
+- Confirmed old inline ID generator, kit-colour factory and history constant declarations are absent.
+- Previous composition module exports remain intact.
+- No JSX/CSS/mobile styling, IndexedDB schema, persisted record shape, Electron bridge, asset metadata, backup/ZIP format, or intended visible behaviour changes.
+- No lint/build/runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before proceeding.
