@@ -6,41 +6,39 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** No active implementation task.
-
-When a task is authorised and work begins, replace this line with `Active` and complete the fields below. When the task is finished or handed back, record the outcome and return the status to `No active implementation task`.
+**Status:** Active
 
 ## Active task
 
-- **Issue:** Not assigned
-- **Task owner / chat:** Not assigned
-- **Authorisation from user:** Not recorded
-- **Objective:**
-- **Approved scope:**
-- **Explicit exclusions:**
-- **Branch:** `main` unless the user explicitly approves a different workflow
-- **Starting commit:**
-- **Files expected to change:**
-- **Files owned by this task (do not edit from another chat):**
-- **Acceptance checks:**
-- **Dependencies / risks:**
+- **Issue:** [#4 — Final layout review and sign-off — Pages 1 and 2](https://github.com/ConnorStuds/KitTool/issues/4)
+- **Task owner / chat:** ChatGPT — this conversation
+- **Authorisation from user:** User explicitly requested creation of this task and asked ChatGPT to take ownership. Authorisation is for review, coordination and sign-off only; no implementation changes are authorised by this task.
+- **Objective:** Review the current desktop layout on Pages 1 and 2 and obtain the user's sign-off, including items that may already be correct.
+- **Approved scope:** Page 1 heading/action row, Club Library/New Club proportions and panels, club cards, Continue action, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; verify whether the temporary Page 1 debug-outline note is stale.
+- **Explicit exclusions:** No CSS/JSX/layout/behaviour/copy/spelling/design changes; no unrelated work or workshop redesign; do not touch mobile CSS; do not create or alter backup branches. Any corrections must be separately scoped and authorised by the user.
+- **Branch:** `main`
+- **Starting commit:** `4cca63e712174812ab27af19ab8c4a0ca68b89af`
+- **Files expected to change:** `AI_HANDOVER.md` only for task coordination. App source files are review-only unless the user separately authorises a specific correction.
+- **Files owned by this task (do not edit from another chat):** `AI_HANDOVER.md` task record. No app source files are reserved for editing.
+- **Acceptance checks:** Inspect current source/context; provide a concise Page 1 and Page 2 sign-off checklist; distinguish recorded approvals from items needing fresh user confirmation; log requested corrections as separate scoped work; update this handover when completed or handed back.
+- **Dependencies / risks:** User is final visual approver. Historical context may be superseded. Do not claim browser/runtime tests unless run. GitHub issue is not implementation permission.
 
 ## Latest progress
 
-- **Last updated:**
-- **Current status / next step:**
-- **Files actually changed:**
-- **Latest commit SHA:**
-- **Checks performed and results:**
-- **Outstanding work:**
+- **Last updated:** 2026-12-18
+- **Current status / next step:** Task #4 created. Begin the read-only layout review and prepare the sign-off checklist for the user.
+- **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
+- **Latest commit SHA:** To be recorded after this handover update.
+- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.css` and `src/App.jsx` for the marked Page 1 debug block (not present).
+- **Outstanding work:** Complete the Page 1 / Page 2 review and obtain the user's sign-off.
 
 ## Handover / completion
 
-- **Handover to:**
-- **Handover approved by user:**
-- **Summary for the next chat:**
-- **Related issue or pull request:**
-- **Final status:** Not started
+- **Handover to:** Not applicable — ChatGPT retains ownership.
+- **Handover approved by user:** Not applicable.
+- **Summary for the next chat:** Do not take over or edit while this task is active. Coordinate with the user first. This is a review/sign-off task, not permission to implement layout changes.
+- **Related issue or pull request:** https://github.com/ConnorStuds/KitTool/issues/4
+- **Final status:** In progress
 
 ## Rules
 
