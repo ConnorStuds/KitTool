@@ -4,9 +4,10 @@ export default function OperationProgressModal({ operations }) {
   const modalRef = useRef(null);
   const activeOperations = operations.filter(Boolean);
   const currentOperation = activeOperations[0];
+  const isActive = Boolean(currentOperation);
 
   useEffect(() => {
-    if (!currentOperation) return undefined;
+    if (!isActive) return undefined;
 
     const previousFocus = document.activeElement;
     modalRef.current?.focus();
@@ -21,7 +22,7 @@ export default function OperationProgressModal({ operations }) {
       window.removeEventListener('keydown', blockKeyboard, true);
       if (previousFocus?.isConnected) previousFocus.focus();
     };
-  }, [Boolean(currentOperation)]);
+  }, [isActive]);
 
   if (!currentOperation) return null;
 
