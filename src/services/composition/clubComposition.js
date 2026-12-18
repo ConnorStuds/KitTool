@@ -14,7 +14,7 @@ import {
 
 export const CANVAS_SIZE = 1200;
 
-async export async function drawClubBackgroundTemplate(context, club) {
+export async function drawClubBackgroundTemplate(context, club) {
   const kits = Array.isArray(club?.kitColours) ? club.kitColours : [];
   const firstKit = kits[0] || null;
 
@@ -40,7 +40,7 @@ async export async function drawClubBackgroundTemplate(context, club) {
   }
 }
 
-async export async function drawClubSetupBrandPreview(canvas, club) {
+export async function drawClubSetupBrandPreview(canvas, club) {
   const context = canvas?.getContext('2d');
   if (!context) return;
 
@@ -71,7 +71,7 @@ async export async function drawClubSetupBrandPreview(canvas, club) {
   }
 }
 
-async export async function makeComposition(club, garment, variant) {
+export async function makeComposition(club, garment, variant) {
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_SIZE;
   canvas.height = CANVAS_SIZE;
@@ -219,7 +219,7 @@ async export async function makeComposition(club, garment, variant) {
   return canvas;
 }
 
-async export async function createProductExportBlob(club, garment, variant, size, format) {
+export async function createProductExportBlob(club, garment, variant, size, format) {
   const canvas = await makeComposition(club, garment, variant);
   const outputCanvas = document.createElement('canvas');
   outputCanvas.width = size;
