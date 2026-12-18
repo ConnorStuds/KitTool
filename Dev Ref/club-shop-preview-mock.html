@@ -57,21 +57,31 @@
     /* Version A: compact horizontal club banner. */
     .shop-shell.riverside .club-banner {
       position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
-      min-height: 118px; padding: 20px clamp(22px,6vw,82px); overflow: hidden;
+      min-height: 168px; padding: 24px clamp(22px,6vw,82px); overflow: hidden;
       color: #fff; background: var(--club-deep);
     }
     .shop-shell.riverside .club-banner::before {
-      content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 37%;
-      background: linear-gradient(110deg,transparent,#0d241a60);
+      content: ""; position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 48%;
+      background: linear-gradient(110deg,transparent,#0d241a55);
     }
-    .banner-message { position: relative; z-index: 1; max-width: 650px; }
+    .banner-message { position: relative; z-index: 2; max-width: min(58%,650px); }
     .banner-kicker { margin-bottom: 6px; color: var(--club-accent); font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
     .banner-title { margin: 0; color: #fff; font-size: clamp(17px,2vw,23px); font-weight: 500; letter-spacing: -.35px; line-height: 1.25; }
     .banner-copy { margin: 5px 0 0; color: #dce6db; font-size: 10px; line-height: 1.5; }
-    .shape-decoration { position: absolute; z-index: 0; top: 50%; right: clamp(24px,8vw,105px); display: flex; align-items: center; gap: 3px; transform: translateY(-50%); opacity: .25; pointer-events: none; }
-    .shape-decoration img { display: block; width: auto; height: auto; max-width: 72px; max-height: 104px; object-fit: contain; }
-    .shape-decoration img:nth-child(2) { max-width: 59px; max-height: 86px; }
-    .shape-decoration img:nth-child(3) { max-width: 51px; max-height: 74px; }
+    /* The three transparent PNGs form one recognisable club-brand motif. Keep the
+       original proportions, but give the composition enough scale and contrast to read. */
+    .shape-decoration {
+      position: absolute; z-index: 1; top: 50%; right: clamp(18px,4vw,64px);
+      display: flex; align-items: center; justify-content: flex-end; gap: 7px;
+      width: clamp(190px,38vw,460px); transform: translateY(-50%);
+      opacity: .68; pointer-events: none;
+    }
+    .shape-decoration img {
+      display: block; flex: 1 1 0; min-width: 0; width: calc((100% - 14px)/3);
+      height: auto; max-width: none; max-height: 148px; object-fit: contain;
+    }
+    .shape-decoration img:nth-child(2) { max-height: 138px; }
+    .shape-decoration img:nth-child(3) { max-height: 128px; }
 
     /* Version B: quieter editorial identity strip for a different club palette. */
     .shop-shell.northshore .shop-header { min-height: 100px; background: #faf8f3; }
@@ -79,16 +89,13 @@
     .shop-shell.northshore .preview-tag { border-color: #e6dfd3; background: #fffdf9; }
     .shop-shell.northshore .club-banner {
       position: relative; display: flex; align-items: center; justify-content: space-between; gap: 22px;
-      min-height: 130px; padding: 18px clamp(22px,6vw,82px);
+      min-height: 168px; padding: 24px clamp(22px,6vw,82px);
       color: #fff; background: var(--club-deep); border-bottom: 0;
     }
     .shop-shell.northshore .banner-title { color: #fff; font-size: clamp(18px,2.2vw,25px); font-weight: 600; }
     .shop-shell.northshore .banner-copy { color: #e6ebf0; }
-    .shop-shell.northshore .banner-accent-block { width: 6px; height: 58px; border-radius: 3px; background: var(--club-accent); }
-    .shop-shell.northshore .shape-decoration { right: clamp(24px,9vw,115px); opacity: .2; }
-    .shop-shell.northshore .shape-decoration img { max-width: 66px; max-height: 96px; }
-    .shop-shell.northshore .shape-decoration img:nth-child(2) { max-width: 54px; max-height: 78px; }
-    .shop-shell.northshore .shape-decoration img:nth-child(3) { max-width: 46px; max-height: 67px; }
+    .shop-shell.northshore .banner-accent-block { position:relative; z-index:2; width: 6px; height: 58px; border-radius: 3px; background: var(--club-accent); }
+    .shop-shell.northshore .shape-decoration { right: clamp(18px,4vw,64px); opacity: .66; }
 
     .shop-content { max-width: 1460px; margin: 0 auto; padding: 34px clamp(20px,5vw,72px) 0; background: #fff; }
     .shop-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
@@ -224,9 +231,11 @@
       .header-side .header-link { display:none; }
       .crest { width:50px; height:50px; }
       .shop-shell.northshore .crest { width:54px; height:54px; }
-      .shop-shell.northshore .club-banner { grid-template-columns:auto minmax(0,1fr); }
+      .shop-shell.riverside .club-banner,.shop-shell.northshore .club-banner { min-height:142px; padding-top:18px; padding-bottom:18px; }
       .shop-shell.northshore .banner-accent-block { display:none; }
-      .shape-decoration { right:3%; opacity:.08; }
+      .banner-message { max-width:62%; }
+      .shape-decoration { right:12px; width:clamp(150px,40vw,270px); gap:4px; opacity:.46; }
+      .shape-decoration img { max-height:112px; }
       .shop-heading { align-items:start; flex-direction:column; }
       .tier-switch-wrap { width:100%; justify-content:space-between; }
       .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 14px; }
@@ -248,9 +257,11 @@
       .club-name { font-size:15px; }
       .club-descriptor { font-size:7px; letter-spacing:1px; }
       .preview-tag { font-size:7px; padding:6px 7px; }
-      .club-banner { padding:16px 18px !important; }
-      .shop-shell.northshore .banner-mini-crest { width:43px; height:43px; }
+      .club-banner { min-height:132px !important; padding:16px 18px !important; }
+      .banner-title { font-size:15px; }
       .banner-copy { font-size:9px; }
+      .shape-decoration { right:7px; width:42vw; max-width:190px; gap:2px; opacity:.32; }
+      .shape-decoration img { max-height:90px; }
       .shop-content { padding:26px 15px 0; }
       .product-visual { min-height:174px; }
       .garment-art { width:114px; height:140px; }
