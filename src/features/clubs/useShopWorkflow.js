@@ -1,5 +1,6 @@
 import { saveRecord } from '../../services/persistence/indexedDb.js';
 import { defaultPlacement, ensureSponsorPlacements } from '../../utils/placement.js';
+import { APP_PAGE } from '../../utils/appPages.js';
 
 export function useShopWorkflow({ data, actions, refs }) {
   const { activeClub, garments, activeGarmentId } = data;
@@ -103,7 +104,7 @@ export function useShopWorkflow({ data, actions, refs }) {
 
   function continueToGarments() {
     if (!activeClub) return;
-    setWorkflowPage(2);
+    setWorkflowPage(APP_PAGE.GARMENT_SELECTION);
     const currentGarmentExists = garments.some((item) => item.id === activeGarmentId);
     if (!currentGarmentExists && garments.length) {
       openGarmentForShop(garments[0]);
@@ -121,7 +122,7 @@ export function useShopWorkflow({ data, actions, refs }) {
       setActiveGarmentId('');
       setActiveVariantId('');
       setPreviewReady(false);
-      setWorkflowPage(3);
+      setWorkflowPage(APP_PAGE.REVIEW_EXPORT);
       setStatus('Select a garment colour on Page 2 to populate the preview');
       return;
     }
@@ -137,7 +138,7 @@ export function useShopWorkflow({ data, actions, refs }) {
       canRestoreSelection ? returningSelection.variantId : ''
     );
     returningReviewSelectionRef.current = null;
-    setWorkflowPage(3);
+    setWorkflowPage(APP_PAGE.REVIEW_EXPORT);
   }
 
   return {

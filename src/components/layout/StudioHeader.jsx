@@ -1,4 +1,5 @@
 import { isDesktopApp } from '../../services/imageLibrary/desktopBridge.js';
+import { APP_PAGE } from '../../utils/appPages.js';
 
 export default function StudioHeader({ desktopLibraryInfo, libraryHealth, verifyDesktopLibrary, projectActionBusy, setLibraryLogOpen, libraryLog, saveWorkspace, isRestoring, chooseDesktopLibraryFolder, backupWorkspace, backupFileInputRef, setWorkflowPage, importWorkspaceBackup }) {
   return (
@@ -120,7 +121,7 @@ export default function StudioHeader({ desktopLibraryInfo, libraryHealth, verify
                     <span>Restore</span>
                   </button>
                   <div className="project-actions-version">STUDIO 1.4</div>
-                  <button type="button" className="project-actions-version project-actions-admin" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setWorkflowPage(7); }} title="Open the Admin Area">Admin Area</button>
+                  <button type="button" className="project-actions-version project-actions-admin" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setWorkflowPage(APP_PAGE.STYLE_GUIDE); }} title="Open the Admin Area">Admin Area</button>
                 </div>
               </details>
               <input

@@ -5,6 +5,7 @@ import { drawClubSetupBrandPreview } from '../services/composition/clubCompositi
 import { loadImage } from '../services/images/canvas.js';
 import { getColourInputHex } from '../utils/garmentColours.js';
 import { clonePlacementSnapshot, defaultPlacement } from '../utils/placement.js';
+import { APP_PAGE } from '../utils/appPages.js';
 
 export function useAnimationFrameCleanup(dragFrameRef, warpFrameRef) {
   useEffect(() => () => {
@@ -34,7 +35,7 @@ export function usePendingColourSelectionEffect(
   setActiveVariantId
 ) {
   useEffect(() => {
-    if (workflowPage !== 2 || !pending) return;
+    if (workflowPage !== APP_PAGE.GARMENT_SELECTION || !pending) return;
     if (activeGarmentId !== pending.garmentId) {
       setActiveGarmentId(pending.garmentId);
     }
@@ -92,7 +93,7 @@ export function usePreviewWheelEffect(canvasStageRef, setPreviewZoom) {
 
 export function useClubBrandPreviewEffect(workflowPage, clubDraft, clubBrandPreviewRef) {
   useEffect(() => {
-    if (workflowPage !== 4 || !clubDraft || !clubBrandPreviewRef.current) {
+    if (workflowPage !== APP_PAGE.CLUB_SETUP || !clubDraft || !clubBrandPreviewRef.current) {
       return undefined;
     }
 

@@ -6,6 +6,7 @@ import { createDefaultKitColour } from './kitColours.js';
 import { defaultPlacement, ensureSponsorPlacements } from '../../utils/placement.js';
 import { cleanName } from '../../utils/filenames.js';
 import { makeId } from '../../utils/ids.js';
+import { APP_PAGE } from '../../utils/appPages.js';
 
 export function useClubSetupWorkflow({ data, actions }) {
   const {
@@ -51,7 +52,7 @@ export function useClubSetupWorkflow({ data, actions }) {
           createdAt: null,
         }
     );
-    setWorkflowPage(4);
+    setWorkflowPage(APP_PAGE.CLUB_SETUP);
   }
 
   function updateClubDraft(field, value) {
@@ -221,7 +222,7 @@ export function useClubSetupWorkflow({ data, actions }) {
 
   function cancelClubSetup() {
     setClubDraft(null);
-    setWorkflowPage(1);
+    setWorkflowPage(APP_PAGE.CLUB_SELECTION);
   }
 
   async function saveClubSetup() {
@@ -337,7 +338,7 @@ export function useClubSetupWorkflow({ data, actions }) {
       );
       setActiveClubId(nextClub.id);
       setClubDraft(null);
-      setWorkflowPage(1);
+      setWorkflowPage(APP_PAGE.CLUB_SELECTION);
       setStatus(existingClub ? `${name} updated` : `${name} created`);
     } catch (error) {
       console.error(error);

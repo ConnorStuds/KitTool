@@ -1,3 +1,5 @@
+import { APP_PAGE } from '../../utils/appPages.js';
+
 export default function StyleGuideScreen({ workflowPage, setWorkflowPage }) {
   return (
     <main className={`workflow-stage style-guide-stage style-guide-stage-${workflowPage}`}>
@@ -9,7 +11,7 @@ export default function StyleGuideScreen({ workflowPage, setWorkflowPage }) {
                 </div>
                 <div className="style-guide-heading-actions">
                   
-                  <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(1)}>
+                  <button type="button" className="workflow-secondary-button" onClick={() => setWorkflowPage(APP_PAGE.CLUB_SELECTION)}>
                     ← Back to Page 1
                   </button>
                 </div>
