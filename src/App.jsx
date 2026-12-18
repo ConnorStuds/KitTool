@@ -54,6 +54,11 @@ import {
   getShopVariantSwatches,
 } from './features/garments/selectors.js';
 import { MAX_HISTORY_STEPS } from './utils/history.js';
+import {
+  getCanvasPointerPosition,
+  getWarpCanvasPoints as getWarpCanvasPointsForLayer,
+  getWarpPointFromCanvasPosition,
+} from './features/editor/geometry.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
   canvasToFile,
@@ -2449,11 +2454,7 @@ function App() {
     if (!canvas) return null;
 
     const rect = canvas.getBoundingClientRect();
-
-    return {
-      x: ((event.clientX - rect.left) / rect.width) * CANVAS_SIZE,
-      y: ((event.clientY - rect.top) / rect.height) * CANVAS_SIZE,
-    };
+    return getCanvasPointerPosition(event.clientX, event.clientY, rect, CANVAS_SIZE);
   }
 
   function handlePointerDown(event) {
@@ -2524,34 +2525,7 @@ function App() {
   }
 
   function getWarpCanvasPoints() {
-    if (!activeLayerWarp || !activeLayerPlacement) return [];
-
-    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
-    const cosine = Math.cos(rotation);
-    const sine = Math.sin(rotation);
-    const size = activeLayerPlacement.size || 110;
-    const width = size * Math.min(1, activeLayerAspectRatio);
-    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
-    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
-    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
-
-    return activeLayerWarp.points.map((point) => {
-      const localX = (point.x - 0.5) * width;
-      const localY = (point.y - 0.5) * height;
-      const skewedX = localX + horizontalSkew * localY;
-      const skewedY = verticalSkew * localX + localY;
-
-      return {
-        x:
-          activeLayerPlacement.x +
-          skewedX * cosine -
-          skewedY * sine,
-        y:
-          activeLayerPlacement.y +
-          skewedX * sine +
-          skewedY * cosine,
-      };
-    });
+    return getWarpCanvasPointsForLayer(activeLayerWarp, activeLayerPlacement, activeLayerAspectRatio);
   }
 
   function handleWarpPointerDown(event, pointIndex) {
@@ -2578,26 +2552,13 @@ function App() {
     if (!position) return;
 
     const { pointIndex } = warpDragRef.current;
-    const rotation = (activeLayerPlacement.rotation || 0) * Math.PI / 180;
-    const cosine = Math.cos(rotation);
-    const sine = Math.sin(rotation);
-    const size = activeLayerPlacement.size || 110;
-    const width = size * Math.min(1, activeLayerAspectRatio);
-    const height = size * Math.min(1, 1 / activeLayerAspectRatio);
-    const horizontalSkew = Math.tan((activeLayerPlacement.skewX || 0) * Math.PI / 180);
-    const verticalSkew = Math.tan((activeLayerPlacement.skewY || 0) * Math.PI / 180);
+    const normalizedPoint = getWarpPointFromCanvasPosition(
+      position,
+      activeLayerPlacement,
+      activeLayerAspectRatio
+    );
 
-    const worldX = position.x - activeLayerPlacement.x;
-    const worldY = position.y - activeLayerPlacement.y;
-    const rotatedX = worldX * cosine + worldY * sine;
-    const rotatedY = -worldX * sine + worldY * cosine;
-    const determinant = 1 - horizontalSkew * verticalSkew;
-    const localX = (rotatedX - horizontalSkew * rotatedY) / determinant;
-    const localY = (-verticalSkew * rotatedX + rotatedY) / determinant;
-    const normalizedX = Math.max(-0.25, Math.min(1.25, localX / width + 0.5));
-    const normalizedY = Math.max(-0.25, Math.min(1.25, localY / height + 0.5));
-
-    pendingWarpPointRef.current = { pointIndex, x: normalizedX, y: normalizedY };
+    pendingWarpPointRef.current = { pointIndex, ...normalizedPoint };
     if (warpFrameRef.current !== null) return;
 
     warpFrameRef.current = window.requestAnimationFrame(() => {
