@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module and desktop image-library bridge wrapper have both passed user-run lint/build checks. The next small image-library extraction is committed and awaits local verification.
+**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module, desktop image-library bridge wrapper, and image-file preparation extraction have passed user-run lint/build checks. Three further service extractions are now grouped for the next local verification run.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have been moved behind src/services/imageLibrary/desktopBridge.js and passed user-run lint/build. File-to-byte preparation for library asset imports has now also moved into that service; this third Stage 3 chunk awaits user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have been moved behind src/services/imageLibrary/desktopBridge.js and passed user-run lint/build. File-to-byte preparation for library asset imports has also moved into that service and passed user-run lint/build verification. Subsequent grouped work moved shared canvas/image utilities, ZIP archive creation, and backup-value serialization out of App.jsx; these three chunks await one combined user-run lint/build check. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -191,3 +191,35 @@ Commits:
 - `1471f9e71b0ac8346b3c4b58f5d194f7e69d9049` — pass `desktopLibraryInfo` to preserve the original guard.
 
 Source-level verification after the correction: App.jsx imports the service export; all five call sites pass `desktopLibraryInfo`; the old helper, `file.arrayBuffer()` and `addImageAsset` references are absent from App.jsx. The service retains the exact guard and payload fields. App.jsx is 6,347 lines. No lint/build/runtime/visual test has yet been run for this third Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
+### Stage 3 grouped extraction batch (2026-12-18)
+
+**User verification of image-file preparation extraction:**
+- `npm run lint`: passed with no diagnostics.
+- `npm run build`: passed with Vite 8.4.1; 32 modules transformed; completed in 347 ms.
+- User requested that subsequent work be grouped into several coherent chunks before asking for the next test run. Accordingly, three further extractions were completed without an intermediate user test; the combined batch below is awaiting local verification.
+
+**1. Canvas/image utilities — `src/services/images/canvas.js`**
+- Moved `fileToDataUrl`, `canvasToFile`, `loadImage`, `coverImage`, `getContainedImageDimensions`, `containImage`, `drawImageTriangle`, `drawWarpedImage`, and `tintTemplateLayer` unchanged from App.jsx.
+- Moved the image promise caches and tinted-template cache into the module, preserving module-level cache lifetime.
+- `drawWarpedImage` imports the existing `getValidWarp` helper from `src/utils/warp.js`.
+- App.jsx imports the helpers it uses. Club composition and UI orchestration remain in App.jsx.
+- Commit: `c60c3c0fd549b1172f6a89ec73d68324bf81b9e9` (module); `dc30b05c7f280628cec3ac031104b7ac0d2db7d5` (App.jsx imports/removal).
+
+**2. ZIP archive creation — `src/services/exports/zip.js`**
+- Moved `createZipBlob(files)` unchanged into a focused export service; it imports the existing `calculateCrc32` utility.
+- ZIP structure, data handling, filenames, timestamps and validation remain the same. App.jsx still decides what to export and initiates the download.
+- Commit: `92c93144605711858573c4e37239ea42ba51c44a` (module); `a37217b62f49643bb4378aeaa23bbcd64d1928c2` (App.jsx import/removal).
+
+**3. Backup value serialization — `src/services/persistence/backup.js`**
+- Moved `encodeBackupValue(value)` and `decodeBackupValue(value)` unchanged into the persistence backup module.
+- The module imports `fileToDataUrl` from the canvas image service for Blob/File serialization. The existing backup marker, data-URL/base64 format, MIME type, filename and last-modified handling remain unchanged.
+- App.jsx retains orchestration of the backup/restore workflow.
+- Commit: `0ee09773f245af8d2f3f35c916e2dc863e194039` (module); `a23b80447ccc600b42039d4781b07b6c4cc66b60` (App.jsx import/removal).
+
+**Source-level checks after the grouped batch:**
+- App.jsx is 5,869 lines (was 6,347 before this grouped batch; net reduction 478 lines).
+- App.jsx imports and uses the extracted functions; all expected call sites remain.
+- Old inline definitions and image cache declarations are absent from App.jsx.
+- New modules expose the expected functions and imports; ZIP service uses the existing CRC helper; backup service uses `fileToDataUrl`.
+- No intended changes to JSX, CSS, mobile styling, IndexedDB schema/record shapes, Electron main/preload/IPC, image-library asset metadata, ZIP format, or backup serialization format.
+- These three grouped extractions have NOT yet had lint, build, Electron runtime, or visual testing. Ask the user to run `npm run lint` and `npm run build` now; do not add more extraction work until results are reviewed.
