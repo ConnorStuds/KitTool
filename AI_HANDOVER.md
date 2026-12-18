@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp and placement-helper chunks have passed user-run lint/build checks. The filename-helper extraction is now committed and awaiting user-run lint/build verification.
+**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp, placement-helper, and filename-helper chunks have all passed user-run lint/build checks. Await explicit approval before starting the next extraction.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -14,12 +14,12 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 - `npm run lint`: **1 error, 5 warnings**. Blocking error: `no-redeclare` — `handleWarpPointerUp` is already defined in `src/App.jsx` (reported at line 3828). Warnings: unused `manifest` in `electron/main.cjs:564`; unused `batchExportCount` in `src/App.jsx:1538`; unused caught `error` in `src/App.jsx:2976`; unused `exportImage` at `src/App.jsx:4370`; unused `exportSelectedZip` at `src/App.jsx:4490`.
 - `npm run build`: **passed** with Vite 8.4.1; production build completed in 524 ms.
-- These are user-supplied local results. Treat the duplicate declaration as a pre-existing lint blocker; do not silently include unrelated cleanup in an extraction.
-- The checks made no application source changes. No refactor implementation is authorised yet.
+- These are user-supplied local results. The duplicate declaration was corrected, and the five unused-variable warnings were separately cleaned up and verified.
+- The checks made no application source changes.
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress: pure garment-colour/warp helpers and placement helpers have been extracted. The first two chunks have passed user-run local lint and Vite production build checks. A third small filename-helper extraction is committed and awaiting user-run checks. Issue #9 remains open and unassigned; do not begin another extraction until the current chunk is verified and the user approves.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress. Three pure-helper chunks have been extracted and each has passed user-run local lint and Vite production build checks. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -59,7 +59,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 - The attempted implementation on the Page 1 button was explicitly rejected and reverted at the user's request. Do not re-add the rule to that button.
 - The correct destination/interaction point has not yet been specified. Ask the user where the eligibility check should live before implementing it.
 - The attempted code change was reverted; current button visibility is back to the original selected-club-only condition.
-- Revert commit: pending.
+- Revert commit: `ebf0c316d3b9f15ed27bc1c8d6c9c531ecffbbc3`.
 
 ## Coordination
 
@@ -77,162 +77,50 @@ Only one chat should implement at a time. The active task above is the sole curr
 ### Warp pointer-up duplicate lint correction (2026-12-18)
 
 - Inspected both `handleWarpPointerUp` declarations in `src/App.jsx` before editing.
-- The later duplicate (formerly around line 3828) had no independent callers or separate binding; the only runtime references are the warp overlay's `onPointerUp` and `onPointerCancel` props. Both references resolve to the single function declaration remaining in the same App component scope.
-- Kept the first, complete implementation (formerly around line 3811), which cancels a pending animation frame, flushes the last pending warp-point update, closes the history group, and clears the drag ref. Removed only the later, shorter duplicate, which merely closed the history group and cleared the ref.
+- The later duplicate had no independent callers or separate binding; the only runtime references are the warp overlay's `onPointerUp` and `onPointerCancel` props. Both references resolve to the single function declaration remaining in the same App component scope.
+- Kept the first, complete implementation, which cancels a pending animation frame, flushes the last pending warp-point update, closes the history group, and clears the drag ref. Removed only the later, shorter duplicate.
 - No other function, JSX handler, CSS, data shape, or interaction was changed.
 - Commit: `d6e992ea4fb82acf1e039f99d0a2cd46cf353934`.
-- Verification: source-level check confirmed exactly one declaration remains and both JSX event props still reference it. Lint/build have not yet been rerun; ask the user to rerun the local checks before treating the baseline lint blocker as resolved.
-- This is a narrowly scoped correction to the pre-existing lint blocker, not approval to begin Stage 2 of the App.jsx refactor. Stage 2 remains pending explicit user approval.
-
-### Post-correction local lint/build verification (2026-12-18)
-
-User reran the local checks after commit `d6e992ea4fb82acf1e039f99d0a2cd46cf353934`:
-
-- `npm run lint`: completed with **0 errors and 5 warnings**. The remaining warnings are the same pre-existing unused-variable warnings from the baseline: `electron/main.cjs:564 manifest`, `src/App.jsx:1538 batchExportCount`, `src/App.jsx:2976 caught error`, `src/App.jsx:4364 exportImage`, and `src/App.jsx:4484 exportSelectedZip` (line numbers shifted after duplicate removal).
-- `npm run build`: passed with Vite 8.4.1; production build completed in 456 ms.
-- This confirms the duplicate declaration was the sole lint error in the supplied baseline. The five warnings are not addressed as part of this narrow correction.
-- These are user-run local results, not checks executed in this session.
-- App.jsx refactor Stage 2 remains unauthorised pending explicit user approval.
+- The user's subsequent local lint/build run confirmed the duplicate declaration was the sole lint error in the baseline.
 
 ### Unused-variable and dead-code cleanup (2026-12-18)
 
-User explicitly approved cleanup of the five remaining lint warnings after inspection. Changes made on `main`:
+- User explicitly approved cleanup of the five remaining lint warnings after inspection.
+- Removed the unused Electron manifest binding while retaining manifest validation, removed obsolete batch-selection state and unused export handlers, and removed an unused caught-error binding while preserving the fallback.
+- Preserved the active `exportClubShopZip` flow, current club-wide Export button, format/size controls, and Electron image-add handler.
+- An initial edit accidentally emptied the `library:add-image` IPC handler; this was identified by the user's lint run, acknowledged, and corrected in commit `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`. The restored handler validates the asset, obtains the selected library path, validates the manifest, and calls `addImageAssetToLibrary`.
+- The user reran checks after the correction: lint passed with zero warnings/errors; Vite build passed (25 modules, 340 ms). No Electron runtime or visual test was reported.
 
-- In `electron/main.cjs`, removed the unused `manifest` binding while retaining `await readExistingLibraryManifest(rootPath)`; manifest validation remains in the add-image flow.
-- In `src/App.jsx`, removed unused `batchExportCount` and the now-dead per-garment batch-colour selection state (`batchVariantIds`), its derived values, reset/effect logic, and cleanup calls. Repository-wide source search found no active UI for that selection and the only remaining consumer was the obsolete export handler.
-- Removed unreferenced `exportImage` and `exportSelectedZip` handlers. Their only use was their own definitions / old batch-selection flow; no JSX or other function called them.
-- Preserved `exportClubShopZip`, the current club-wide Export button, format/size controls, and manifest validation.
-- Removed the unused caught-error binding from the image colour-sampling fallback while retaining the fallback logic.
-- App.jsx reduced from 6,895 to 6,765 lines (130 lines removed).
+### App.jsx refactor — Stage 1 investigation (2026-12-18)
 
-Commits:
-- `7f45f6f20955432a4ec98d54af64428fdee8b454` — App.jsx dead batch/export code removal.
-- `b612f016c75bef9f8f36a03df04bd739cd82e3c8` — Electron manifest binding cleanup.
-- `c0db22d506bbee3e4de776c9ee18bf623082d435` — unused catch binding cleanup.
+- Issue #9 was reused (rather than creating a duplicate) and remains open/unassigned.
+- Inspected `src/App.jsx` (6,901 lines at investigation start), `src/App.css`, `src/main.jsx`, Electron main/preload, package scripts, IndexedDB setup and repository tree.
+- `App.jsx` contains 51 `useState`, 20 `useEffect`, 3 `useMemo`, 4 `useCallback`, 21 `useRef` calls and roughly 44 top-level functions. It owns multiple workflows, editor/canvas state, persistence and desktop bridge calls.
+- No test directory/test files or test script were found. Package scripts include `npm run lint` and `npm run build`.
+- IndexedDB: `ClubKitStudio`, version 4, stores `clubs`, `garments`, `layoutPresets`, and `garmentColours`, each keyed by `id`. No index or record-shape migration was present in the inspected upgrade routine.
+- The preload exposes a frozen `window.clubKitDesktop` bridge; Electron main owns filesystem operations and manifest/catalogue integrity. Preserve that boundary.
+- Initial baseline supplied by the user: lint had one duplicate-declaration error and five unused-variable warnings; Vite build passed. The duplicate and warnings were separately corrected with explicit approval; subsequent local checks passed cleanly.
+- Proposed dependency-led module map and extraction order are recorded in Issue #9. No test framework, new dependencies, schema changes, Admin implementation, garment-library feature work, webapp work, or visual changes are included in this refactor.
 
-Verification is pending user-run `npm run lint` and `npm run build`. No runtime/visual test has been run. This is the separately approved cleanup before the App.jsx refactor; Stage 2 remains pending explicit user approval.
+### Stage 2 first pure-helper extraction — garment colours and warp (2026-12-18)
 
-### Follow-up correction to unused-variable cleanup (2026-12-18)
+- Extracted colour/swatch and warp normalisation helpers into `src/utils/garmentColours.js` and `src/utils/warp.js`; App.jsx imports them and existing call sites remain.
+- Commits: `c6bf641a0ad2edcef7a175d5b50bf03e7260d128`, `eda8cc605aa8adefa662ce66192e44c7290a495c`, `f4f61b777d1df5623a2245c4f839580e8c986d12`.
+- The user's first lint run found one unused import; only that import was removed in `cb229717fba079de97cb9f9fd1a58059a571c534`. The user then confirmed lint clean and build passed (27 modules, 712 ms).
+- No runtime/visual test reported.
 
-The user's first post-cleanup local lint run reported one warning: `addImageAssetToLibrary` was now unused. Inspection found that the preceding edit had accidentally emptied the `library:add-image` IPC handler. This was an implementation error; the Vite build did not catch it because Electron's main process is outside that build. The handler has been restored on `main`, including asset validation, selected-library path lookup, the manifest validation call, and `return addImageAssetToLibrary(rootPath, asset)`.
+### Stage 2 placement-helper extraction (2026-12-18)
 
-Correction commit: `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`.
-
-The user's earlier lint/build results are not verification of this correction. Ask the user to rerun `npm run lint` and `npm run build`; no Electron runtime test has been run. Do not mark the cleanup verified until the new lint output is confirmed.
-
-### Cleanup verification confirmed by user (2026-12-18)
-
-After restoration of the `library:add-image` Electron handler (commit `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`), the user reran both checks locally:
-
-- `npm run lint`: passed with no warnings or errors.
-- `npm run build`: passed; Vite 8.4.1, 25 modules transformed, completed in 340 ms.
-
-These are user-run local results. No Electron runtime or visual test has been reported. The cleanup is now verified for lint and Vite build. Stage 2 App.jsx extraction remains pending explicit user approval.
-
-### App.jsx refactor — Stage 2, first pure-helper extraction (2026-12-18)
-
-User explicitly authorised moving to Stage 2. Re-checked Issue #9 (open, unassigned), current `main`, `AI_HANDOVER.md`, package scripts and the current `App.jsx` before editing.
-
-Extracted two cohesive groups of pure functions without changing their implementations or call sites:
-
-- `src/utils/garmentColours.js`: standard/neon colour maps, colour-map and swatch helpers, unrecognised-colour detection, input hex normalisation, and colour-word replacement.
-- `src/utils/warp.js`: default warp creation, warp validation and legacy warp normalisation.
-
-Updated `src/App.jsx` to import these functions. The old inline definitions are removed; all existing call sites remain. The modules are pure and do not import React, browser APIs, persistence, or app state.
-
-Commits:
-- `c6bf641a0ad2edcef7a175d5b50bf03e7260d128` — create garment-colour utility module.
-- `eda8cc605aa8adefa662ce66192e44c7290a495c` — create warp utility module.
-- `f4f61b777d1df5623a2245c4f839580e8c986d12` — import extracted helpers in App.jsx.
-
-App.jsx reduced from 6,765 to 6,623 lines (142 lines net reduction including the new imports). Re-fetched all three files from `main` and verified the expected exports/imports are present and the old inline definitions are absent. This was a source-level verification only; no lint, build, runtime or visual test has been run in this environment. Ask the user to run `npm run lint` and `npm run build` before proceeding with the next extraction group. No CSS, JSX markup, UI, persistence, data shape, Electron or mobile changes were made.
-
-Stage 2 is in progress; do not treat the whole refactor issue as complete. The next pure-helper group should be selected only after this chunk passes local lint/build.
-
-
-### Stage 2 first extraction — user lint/build results and import tidy-up (2026-12-18)
-
-The user ran the requested local checks after the garment-colour and warp helper extraction:
-
-- `npm run lint`: **0 errors, 1 warning** — `src/App.jsx:7 getGarmentColourMap` was imported but unused.
-- `npm run build`: passed with Vite 8.4.1; 27 modules transformed; completed in 459 ms.
-
-Inspected `src/App.jsx` and `src/utils/garmentColours.js` on `main`. `getGarmentColourMap` is used internally by the extracted colour helper module, but has no direct call site in `App.jsx`; only its unused import remained. Removed that import only. The exported helper remains because the other pure helpers in the same module use it. No runtime logic, JSX, styling, persistence, or data contracts changed.
-
-- Import cleanup commit: cb229717fba079de97cb9f9fd1a58059a571c534.
-- The user should pull the new `main` commit and rerun `npm run lint` and `npm run build`. Do not claim the warning is cleared until the new lint result is confirmed.
-- No runtime/visual test has been run.
-
-Stage 2 remains in progress. Wait for the user's updated local checks before choosing the next extraction group.
-
-
-## Standing backup workflow update — 2026-12-18
-
-The user requested a project backup whenever an issue is signed off and marked complete. Added a standing rule to `AI_CONTEXT.md` Section 2:
-
-- After explicit user sign-off, create a new, uniquely named GitHub backup branch from the exact final `origin/main` commit, after all issue changes are pushed and before closing the issue.
-- This is standing authorisation for that post-completion backup; no need to ask again for each issue.
-- Never overwrite or move an existing backup branch. Verify the branch points to the intended final commit, then report it and close the issue.
-- The backup branch protects committed repository files only. It does not include uncommitted/untracked/ignored local files, IndexedDB/local app data, or the separate `D:\\KitStudioLib` image library.
-- Any pre-task or other backup outside this post-sign-off process still requires specific user approval.
-
-Policy commit: `67a1ffe63e6c3efa2ebcab7fb8649da072054f33`.
-
-No backup branch was created now: Issue #9 is still in progress and has not been signed off. The new rule applies to future issue completions and to Issue #9 when it is eventually approved for closure.
-
-
-### Stage 2 first pure-helper extraction — clean local verification (2026-12-18)
-
-The user pulled the unused-import cleanup and reran the local checks:
-
-- `npm run lint`: passed with no warnings or errors (ESLint produced no diagnostics).
-- `npm run build`: passed with Vite 8.4.1; 27 modules transformed; completed in 712 ms.
-
-This verifies the first Stage 2 extraction and the follow-up unused-import cleanup against the user's local lint and production build. These checks were run by the user; no runtime/visual test is reported. The next extraction group can now be selected, but keep it small and dependency-led, and request another local lint/build check before proceeding further.
-
-
-### App.jsx refactor — Stage 2, placement-helper extraction (2026-12-18)
-
-Following the user's clean local lint/build results for the first Stage 2 chunk, extracted the next cohesive group of pure placement helpers from `src/App.jsx` into `src/utils/placement.js`:
-
-- `defaultPlacement`
-- `clonePlacementSnapshot`
-- `ensureSponsorPlacements`
-- `readSkewValue`
-- `getTemplateBadgePlacement`
-
-The function bodies and existing call sites were preserved; App.jsx now imports the helpers from the new utility module. The extracted module has no React, browser API, persistence, or application-state dependencies. This is a source-structure-only change: no JSX, CSS, UI, persisted data shape, IndexedDB, Electron, or mobile changes.
-
-Commits:
-- `18d9408feb01c384a532662832c658585d64a8c0` — add placement utility module.
-- `a96efd028068ccdbbe61113bc2d953a4d1eda5b5` — import placement helpers in App.jsx and remove the old inline definitions.
-
-App.jsx reduced from 6,622 to 6,570 lines (52 lines net). Re-fetched both files from `main` and verified all five helpers are exported, imported, and no longer defined inline; existing call sites remain. This is source-level verification only. No lint, build, runtime, or visual test has yet been run for this chunk. Ask the user to pull and run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
-
-
-### Stage 2 placement-helper extraction — clean local verification (2026-12-18)
-
-After the placement helpers were moved into `src/utils/placement.js` and imported by `src/App.jsx`, the user ran the local checks in their Windows checkout:
-
-- `npm run lint`: passed with no diagnostics (zero warnings and zero errors).
-- `npm run build`: passed with Vite 8.4.1; 28 modules transformed; completed in 386 ms.
-
-These are user-run local results. They verify lint and the Vite production build for the placement-helper extraction. No Electron runtime, application runtime, or visual test has been reported. Stage 2 remains in progress; do not begin another extraction until the user approves the next chunk.
-
+- Extracted `defaultPlacement`, `clonePlacementSnapshot`, `ensureSponsorPlacements`, `readSkewValue`, and `getTemplateBadgePlacement` into `src/utils/placement.js`; imports and existing call sites preserved.
+- Commits: `18d9408feb01c384a532662832c658585d64a8c0`, `a96efd028068ccdbbe61113bc2d953a4d1eda5b5`.
+- User confirmed lint passed with no diagnostics and build passed (28 modules, 386 ms).
+- No runtime/visual test reported.
 
 ### Stage 2 filename-helper extraction (2026-12-18)
 
-Following the user's approval to continue Stage 2, extracted the two pure filename helpers from `src/App.jsx` into `src/utils/filenames.js`:
-
-- `cleanName`
-- `buildProductFilename`
-
-The function bodies are unchanged. `App.jsx` imports both helpers from the new module; existing call sites remain in place, including club-background naming and club-shop product export naming. This is a dependency-free utility module with no React, browser, persistence, or app-state dependencies.
-
-Commits:
-- `d65b157743487c311dc3642a6bf609904eed867e` — add `src/utils/filenames.js`.
-- `eaab4dcd5ffecd172a978ee1c9c62c3f962ee370` — import helpers in `src/App.jsx` and remove the inline definitions.
-
-App.jsx reduced from 6,570 to 6,549 lines (21 lines net). Re-fetched both files from `main` and verified the import and exports, confirmed the old inline definitions are absent, and confirmed existing call sites remain (three `cleanName` occurrences including its import, and two `buildProductFilename` occurrences including its import). `main` points to `eaab4dcd5ffecd172a978ee1c9c62c3f962ee370`; Issue #9 remains open and unassigned.
-
-This is source-level verification only. No lint, build, Electron runtime, application runtime, or visual test has been run for this chunk. Ask the user to pull and run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
+- Extracted `cleanName` and `buildProductFilename` into `src/utils/filenames.js`; App.jsx imports them and existing naming/export call sites remain unchanged.
+- Commits: `d65b157743487c311dc3642a6bf609904eed867e`, `eaab4dcd5ffecd172a978ee1c9c62c3f962ee370`; handover update follows this verification.
+- App.jsx reduced from 6,570 to 6,549 lines (21 lines net).
+- **User-run verification:** `npm run lint` passed with no warnings or errors. `npm run build` passed with Vite 8.4.1; 29 modules transformed; completed in 530 ms.
+- These results verify lint and the Vite production build only. No Electron runtime, application runtime, or visual test has been reported.
+- Stage 2 remains in progress. Wait for explicit user approval before beginning another extraction group.
