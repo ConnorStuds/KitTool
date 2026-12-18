@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 4 (club setup workflow) is verified by the user's clean lint and successful Vite production build. Stage 4 batch 5 (garment/variant/colour management extraction) is implemented on `main`; user-run lint/build verification is pending. No runtime/Electron/visual regression pass has been reported.
+**Status:** Stage 4 batch 4 (club setup workflow) is verified by the user's clean lint and successful Vite production build. Stage 4 batch 5 (garment/variant/colour management extraction) is implemented on `main`; the user's first lint run found four missing hook dependencies, now wired in a follow-up repair. User rerun of lint/build is pending. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -53,6 +53,14 @@ App.jsx retains React state and passes explicit `data`, `actions`, and `refs`; e
 - `ce00e379ccad2f68983e71df7d071a2859c935c0` — remove moved imports.
 - `849765159216aac273db72793c160a1fb1c90efb` — import cleanup.
 - `6cf72338370580e4c841a7ae88217b45583b9a75` — add missing IndexedDB deletion import.
+
+
+
+**Stage 4 batch 5 — lint dependency repair (2026-12-18):** The user's first post-extraction run reported four ESLint `no-undef` errors in `useGarmentManagement.js`: `activeClubId` (two references), `setHistoryStatus`, and `addImageFile`. The Vite production build passed (58 modules transformed, 550 ms), but this does not supersede the lint failure. Added `activeClubId` to the hook's data inputs, `setHistoryStatus` to its actions, and imported `addImageFile` from the existing desktop image-library bridge. App.jsx now supplies the two missing state dependencies. The existing App-level `addImageFile` import remains because sponsor uploads still use it. No workflow logic or UI was changed.
+
+Commits: `4a64e29b19e547d70163d21906f6aa3bea1b0283` (hook dependency/import repair); `5057c387c5d335034e93f54e06d3e9c287eb8b1c` (App wiring).
+
+**Verification pending:** please rerun `npm run lint` and `npm run build`. Do not mark batch 5 verified or begin another extraction until both are clean.
 
 **Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been performed.
 
