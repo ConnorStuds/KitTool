@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Issue #12 completed and signed off by the user on 2026-12-18. Native Windows/Electron confirmation and alert dialogs were replaced with KitTool-owned dialogs after the user reproduced the input-focus failure by cancelling confirmations in two separate delete flows. The user reports `npm run lint` and `npm run build` pass and the desktop tests now work. The implementation is committed to `main`; the post-completion backup is `backup/issue-12-in-app-dialogs-2026-12-18` (see sign-off record below). Issues #9 and #10 are also completed and closed. Remaining open product discussions and future work are tracked in GitHub Issues.
+**Status:** Issue #12 is completed and signed off. The internal page-ID migration requested during Issue #13 planning is implemented on `main`; customer workflow IDs 1–3 remain unchanged, Club Setup is 10, the Styling Workshop is 11, and ID 12 is reserved for the planned customer shop preview (display label Page 4). The visible workflow navigation remains limited to 1–2–3. User-run lint/build and desktop navigation verification are outstanding for the page-ID migration.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -17,16 +17,17 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 - These are user-supplied local results. The duplicate declaration was corrected, and the five unused-variable warnings were separately cleaned up and verified.
 - The checks made no application source changes.
 
-## Active task
+## Last implementation batch
 
-**Status:** In progress — internal screen ID migration, approved by the user on 2026-12-18.
-**Owner:** Current ChatGPT session.
-**Objective:** Reserve workflow IDs 1–3 exclusively for the customer-facing workflow and move existing internal destinations into the 10+ range, preparing a separate technical ID for the planned customer shop preview.
-**Approved scope:** Club Setup 4 → 10; Styling Workshop 7 → 11; reserve 12 for the future customer shop preview (display label Page 4); centralise page identifiers; make Back navigation explicit; update page-specific rendering, preview effects and CSS; update architecture/Issue #13 planning notes.
-**Explicit exclusions:** Do not implement the customer shop preview, redesign existing screens, or alter the visible 1–2–3 workflow.
-**Starting main commit:** `df501045a2dd5c9b0ccec121e7a200be5255b8b4`.
-**Expected source files:** `src/App.jsx`, `src/components/layout/WorkflowNavigation.jsx`, `src/components/layout/StudioHeader.jsx`, `src/features/admin/StyleGuideScreen.jsx`, `src/features/editor/EditorWorkspaceScreen.jsx`, `src/features/clubs/useClubSetupWorkflow.js`, `src/features/clubs/useShopWorkflow.js`, `src/hooks/useStudioLifecycle.js`, `src/hooks/useWorkspaceWorkflows.js`, `src/App.css`, plus a shared page-ID constants module. Documentation and Issue #13 notes will also be updated.
-**Verification:** Source-level reference audit in this environment; user-run lint/build and desktop navigation checks remain required.
+### Internal page-ID migration — preparation for Issue #13 (2026-12-18)
+
+- **Status:** Implemented on `main`; awaiting user-run lint/build and desktop navigation verification.
+- **Purpose:** Reserve page identifiers 1–3 exclusively for the visible customer workflow and move internal destinations into the 10+ range.
+- **Page map:** Page 1 Club Selection = 1; Page 2 Garment Selection = 2; Page 3 Review & Export = 3; Club Setup = 10; Styling Workshop = 11; planned Customer Shop Preview (display label Page 4) = reserved ID 12.
+- **Implementation:** Added `src/utils/appPages.js` as the central page-ID registry. Updated page transitions, conditional screen rendering, page-scoped effects, editor preview conditions, and the Style Guide CSS scope. Removed the stale page-10 canvas-preview condition so the new Club Setup ID does not accidentally trigger editor composition. Workflow navigation is explicitly limited to IDs 1–3; Back routes to the previous workflow destination rather than subtracting from an arbitrary internal ID.
+- **Files changed:** `src/utils/appPages.js`, `src/App.jsx`, `src/components/layout/WorkflowNavigation.jsx`, `src/components/layout/StudioHeader.jsx`, `src/features/admin/StyleGuideScreen.jsx`, `src/features/editor/EditorWorkspaceScreen.jsx`, `src/features/clubs/useClubSetupWorkflow.js`, `src/features/clubs/useShopWorkflow.js`, `src/hooks/useStudioLifecycle.js`, `src/hooks/useWorkspaceWorkflows.js`, `src/App.css`, `AI_CONTEXT.md`, and this handover.
+- **Issue link:** https://github.com/ConnorStuds/KitTool/issues/13. The customer shop preview itself has not been implemented.
+- **Verification limitation:** Source references were audited and updated. The assistant cannot execute the user's local Windows desktop app or npm scripts in this environment; user-run checks remain outstanding.
 
 ## Last implementation batch
 

@@ -40,6 +40,7 @@ Feature boundaries:
 - `src/features/admin/StyleGuideScreen.jsx` remains the isolated Styling Workshop screen.
 - `src/components/layout/` and `src/components/shared/` contain the extracted app header, workflow navigation and library log dialog.
 - `src/components/shared/AppDialog.jsx` and `src/hooks/useAppDialogs.js` provide queued, app-owned confirmation and acknowledgement dialogs in place of native `window.confirm()` / `window.alert()` calls. App.jsx owns the dialog queue and makes the underlying app inert while a dialog is active; the dialog manages keyboard handling and focus.
+- `src/utils/appPages.js` is the single source of truth for screen identifiers. Customer workflow steps remain IDs 1–3; internal destinations use IDs 10 and above. Club Setup is 10, the Styling Workshop is 11, and ID 12 is reserved for the planned customer shop preview (display label: Page 4). Internal destinations remain outside the 1–2–3 workflow navigation.
 - `src/hooks/useStudioLifecycle.js` and `useWorkspaceWorkflows.js` own the extracted lifecycle and workspace effects.
 - `src/services/` owns IndexedDB, backup, desktop image-library bridge wrappers, canvas image processing, composition, ZIP and download boundaries. `src/utils/` contains pure colour, geometry, placement, filename, checksum and ID helpers.
 
@@ -120,7 +121,7 @@ Current workshop navigation and page map:
 
 Pages 8–10 reuse the production JSX layout and current club/garment data, with inert/read-only interaction and workshop-only styling. Page 10 uses the composition renderer for the artwork preview without enabling canvas interaction. Page 11 is a separate visual copy and does not invoke production save or edit actions. The workshop navigation is a static preview of the three-stage workflow, with the relevant stage highlighted.
 
-Keep the design-system page scoped to `.page-style-guide-7`. The workflow and setup mock-ups use the shared workshop wrapper and mock-specific selectors (including `.page-style-guide-8 .monolith-live-copy`). Never let workshop styling leak into production Pages 1–4.
+Keep the design-system page scoped to `.page-style-guide-11`. The workflow and setup mock-ups use the shared workshop wrapper and mock-specific selectors (including `.page-style-guide-8 .monolith-live-copy`). Never let workshop styling leak into production Pages 1–4.
 
 Locked Monolith direction:
 - Use the brand accent exactly `#b5cc46` for keylines, hierarchy, selected states and important actions. Keep the overall palette near-black and forest/olive; do not introduce a competing bright accent.
@@ -331,7 +332,7 @@ Page 11 remains a separate read-only Monolith visual copy of Page 4 / Club Prese
 
 ## 10. Live Monolith style rollout — reference map (2026-12-17)
 
-The live production workflow now uses the approved Styling Workshop references below. These are explicit source-of-truth mappings for future UI decisions; keep the reference labels and update this map when a reusable treatment is transferred or changed. All production selectors exclude `.page-style-guide-7` and `.page-style-guide-8`, so the guide and read-only mock-ups remain unchanged.
+The live production workflow now uses the approved Styling Workshop references below. These are explicit source-of-truth mappings for future UI decisions; keep the reference labels and update this map when a reusable treatment is transferred or changed. All production selectors exclude `.page-style-guide-11` and `.page-style-guide-8`, so the guide and read-only mock-ups remain unchanged.
 
 - **Page 1 / Choose Your Club Shop**
   - Club library panel → **PANEL-01 / Club Library Panel** (Luminous bevel, upper-left highlight).
