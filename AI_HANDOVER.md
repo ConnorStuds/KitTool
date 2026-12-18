@@ -119,3 +119,12 @@ The user's first post-cleanup local lint run reported one warning: `addImageAsse
 Correction commit: `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`.
 
 The user's earlier lint/build results are not verification of this correction. Ask the user to rerun `npm run lint` and `npm run build`; no Electron runtime test has been run. Do not mark the cleanup verified until the new lint output is confirmed.
+
+### Cleanup verification confirmed by user (2026-12-18)
+
+After restoration of the `library:add-image` Electron handler (commit `954ad5e490a6b99bd25052eb633d0e488a2bb1bd`), the user reran both checks locally:
+
+- `npm run lint`: passed with no warnings or errors.
+- `npm run build`: passed; Vite 8.4.1, 25 modules transformed, completed in 340 ms.
+
+These are user-run local results. No Electron runtime or visual test has been reported. The cleanup is now verified for lint and Vite build. Stage 2 App.jsx extraction remains pending explicit user approval.
