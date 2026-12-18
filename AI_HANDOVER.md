@@ -355,3 +355,32 @@ Source-level verification confirms all six exports are imported and used, old in
 No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before proceeding.
 
 **User verification — editor placement/layout preset batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and the Vite production build passed (44 modules transformed, 403 ms). User asked for an estimate of remaining batches. Current planning estimate communicated: approximately 6–10 substantial batches, subject to dependency coupling discovered during the remaining stateful-workflow and screen extractions. This is an estimate, not a fixed commitment.
+### Stage 3 final service/helper boundary batch: backup restore and library verification (2026-12-18)
+
+Following the user's request to finish the remaining Stage 3 service/helper boundaries in one larger batch, extracted the remaining clear persistence and image-library report transformations.
+
+**Backup service (`src/services/persistence/backup.js`):**
+- Added `createWorkspaceBackupPayload` to own the existing backup envelope (`format`, `version`, `createdAt`, encoded `stores`).
+- Added `validateBackupPayload` for the existing format/version/store-array/record-ID validation and retained the exact user-facing validation errors.
+- Added `normalizeRestoredBackupStores` for the existing restored club defaults, garment placement merge, badge warp normalisation, variants default and optional garment-colour store.
+- Added `getRestoredUnrecognisedColourQueue` for rebuilding the existing unknown-colour queue after restore.
+- Added `createRestoredPlacementHistory` for the same initial undo-history state.
+- App.jsx still owns file selection, confirmation, decode/encode sequencing, IndexedDB writes, React state updates, autosave invalidation, selection resets, status and busy/restore flags.
+- Existing backup format/version and stored record shapes are unchanged.
+
+**Image-library verification (`src/services/imageLibrary/verification.js`):**
+- Added `summarizeLibraryVerification(report, catalogueHasIssues)` to derive valid/duplicate counts, issue summaries, file issue log entries and health state.
+- App.jsx retains the actual desktop bridge call, busy state, React state/log updates, status messages and error handling.
+
+Commits in this batch:
+- `ae4638da5581bba76070c6b4d61d4ae08fdc6b12` — backup validation/restore helpers.
+- `47e27e764beb6bce4af0f7c27c10d0aef2fc4b60` — App.jsx restore integration.
+- `8db47963312953633b5ecded64c56f4ffcdd57bc` — backup payload helper.
+- `54fb0fd3e49e82470dbed5cb8fbea8de60c49028` — App.jsx backup integration.
+- `cf0165b60a2ee1e9ca35d5bd663f9bd83acef7bb` — library verification summary module.
+- `c4b912ac378322ec44bb20bcdb185d3d994611aa` — App.jsx verification integration.
+- `8801082f0979c20062974838c28d3325f935c90a` — remove obsolete encoder import.
+
+Source-level checks: App.jsx reduced from 5,367 to 5,279 lines (88 net lines). The old inline backup validation, store normalisation, unknown-colour queue construction and restored history construction are absent. Backup helpers are imported and called; the verification helper is imported and called. The compare from the prior batch base reports only `src/App.jsx`, `src/services/persistence/backup.js`, and the new `src/services/imageLibrary/verification.js` changed (7 commits). No database schema, backup envelope/version, stored record shape, Electron main/preload/IPC, JSX, CSS or mobile styling changes were made.
+
+No lint/build/runtime/visual tests have been run for this batch. Ask the user to run `npm run lint` and `npm run build` together before beginning Stage 4 stateful workflow extractions.
