@@ -44,3 +44,9 @@ Only one chat should implement at a time. The active task above is the sole curr
 - Implementation: CSS-only overrides on .club-stage and .garment-stage in src/App.css; reduced-motion preferences disable the drift. No JSX, layout or component changes.
 - Review method: Open Page 1 and Page 2 in the app and compare the distinct background treatments. The user will provide feedback before either is accepted as the final direction.
 - Latest commit: c3afcdb40673100e800746199e896692b4c7ea64
+
+
+- User preference: Page 2's "Layered current" direction selected as the preferred treatment.
+- Follow-up: Applied that treatment consistently to both workflow page canvases and increased the sense of movement with slow, continuous wave and trailing-arc animations (24s / 31s cycles). Motion remains low-key and is disabled for reduced-motion preferences.
+- Awaiting user visual feedback on the animated version before final sign-off resumes.
+- Animation update commit: 999713f0b25cf5680a50f0be3ba8a7ee8d9ccb02
