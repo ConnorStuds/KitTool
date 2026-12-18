@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module, desktop image-library bridge wrapper, and image-file preparation extraction have passed user-run lint/build checks. Three further service extractions are now grouped for the next local verification run.
+**Status:** Stage 4 batch 2 (screen/shared UI extraction) is now user-verified: the user reports `npm run lint` passed cleanly and `npm run build` passed with Vite 8.4.1 (55 modules transformed, 601 ms). No runtime/Electron/visual test was reported. Stage 4 batch 3 is being prepared: extract the editor interaction and layout-preset controller from `src/App.jsx` into a focused editor feature hook, preserving behaviour and keeping App.jsx as composition/orchestration. Current branch: `main`; starting commit: `c4d5e9300b6f3d17aaca67646f3f45d909bb5030`.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,8 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have been moved behind src/services/imageLibrary/desktopBridge.js and passed user-run lint/build. File-to-byte preparation for library asset imports has also moved into that service and passed user-run lint/build verification. Subsequent grouped work moved shared canvas/image utilities, ZIP archive creation, and backup-value serialization out of App.jsx; these three chunks await one combined user-run lint/build check. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — Stage 4 batch 3: editor interaction controller extraction.** Owner: this ChatGPT session, authorised by the user's request to pick up Issue #9 after the clean Stage 4 batch 2 lint/build run. Objective: move the cohesive editor placement, pointer/warp interaction, undo/redo, zoom and layout-preset handlers from `src/App.jsx` into a focused feature hook (proposed `src/features/editor/useEditorInteractions.js`). Expected application source changes: `src/App.jsx` and the new hook file; no CSS, UI markup, mobile styling, persistence schema, stored record shapes, Electron interfaces or unrelated workflows. Preserve existing handler semantics, call order, history grouping, refs and callback dependencies. Current branch: `main`; starting commit: `c4d5e9300b6f3d17aaca67646f3f45d909bb5030`. Stop for user lint/build verification after this batch; do not begin another extraction until the user approves it. Issue #9 remains open and unassigned in GitHub.
+
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
