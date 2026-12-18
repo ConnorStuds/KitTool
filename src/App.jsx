@@ -617,65 +617,6 @@ function App() {
     setStatus,
   });
 
-  useEffect(() => {
-    if (
-      !workspaceLoaded ||
-      !isDesktopApp() ||
-      !desktopLibraryInfo ||
-      isRestoring ||
-      restoreInProgressRef.current
-    ) return undefined;
-
-    setLibraryHealth('working');
-    const timer = window.setTimeout(async () => {
-      try {
-        const indexGarments = garments.map((garment) => ({
-          id: garment.id,
-          name: garment.name,
-          createdAt: garment.createdAt,
-          variants: (garment.variants || []).map((variant) => ({
-            id: variant.id,
-            name: variant.name,
-            libraryAssetId: variant.libraryAssetId || null,
-            libraryOriginalFilename: variant.libraryOriginalFilename || null,
-            previewColor: variant.previewColor,
-            swatchColors: variant.swatchColors,
-            createdAt: variant.createdAt,
-          })),
-        }));
-        const result = await writeCatalogue(indexGarments);
-        const hasUnresolvedReferences = result.unresolvedCount > 0;
-        setCatalogueHasIssues(hasUnresolvedReferences);
-        const unresolvedEntries = (result.unresolvedReferences || []).map((item) => ({
-          source: 'Catalogue reference',
-          status: item.reason,
-          name: item.originalFilename || item.imageAssetId || 'Image reference',
-          details: `Garment ${item.garmentId}; variant ${item.variantId}`,
-        }));
-        setLibraryLog((current) => [
-          ...current.filter((item) => item.source === 'Library file'),
-          ...unresolvedEntries,
-        ]);
-        if (hasUnresolvedReferences) {
-          console.warn(`Catalogue index saved with ${result.unresolvedCount} unresolved image reference(s).`);
-          setLibraryHealth('error');
-        } else {
-          setLibraryHealth('ok');
-        }
-      } catch (error) {
-        console.error('Could not refresh the portable garment catalogue:', error);
-        setLibraryLog((current) => [
-          ...current.filter((item) => item.source !== 'Catalogue index'),
-          { source: 'Catalogue index', status: 'refresh-failed', name: 'catalogue.json', details: error.message || 'Could not refresh the catalogue index.' },
-        ]);
-        setLibraryHealth('error');
-        setStatus('Garments are saved, but the library catalogue index could not be refreshed');
-      }
-    }, 500);
-
-    return () => window.clearTimeout(timer);
-  }, [garments, desktopLibraryInfo, workspaceLoaded, isRestoring]);
-
   useActiveProjectAutosave({
     activeGarment,
     activeGarmentLibrary,
