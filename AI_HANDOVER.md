@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 1 investigation and local baseline checks complete; awaiting user review and explicit approval before any implementation.
+**Status:** Stage 2 pure-helper extraction is in progress. The garment-colour/warp and placement-helper chunks have passed the user's local lint and production build checks; awaiting approval before the next extraction.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 source/dependency investigation completed on 2026-12-18. Findings and proposed module map are recorded in the Issue #9 discussion. No application code or styling was changed. Awaiting the user's review and explicit approval before beginning any refactor implementation. Issue #9 remains open and unassigned.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation is complete. Stage 2 is in progress: pure garment-colour/warp helpers and placement helpers have been extracted. Both chunks have passed user-run local lint and Vite production build checks. Issue #9 remains open and unassigned; wait for explicit approval before the next extraction.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -208,3 +208,13 @@ Commits:
 - `a96efd028068ccdbbe61113bc2d953a4d1eda5b5` — import placement helpers in App.jsx and remove the old inline definitions.
 
 App.jsx reduced from 6,622 to 6,570 lines (52 lines net). Re-fetched both files from `main` and verified all five helpers are exported, imported, and no longer defined inline; existing call sites remain. This is source-level verification only. No lint, build, runtime, or visual test has yet been run for this chunk. Ask the user to pull and run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
+
+
+### Stage 2 placement-helper extraction — clean local verification (2026-12-18)
+
+After the placement helpers were moved into `src/utils/placement.js` and imported by `src/App.jsx`, the user ran the local checks in their Windows checkout:
+
+- `npm run lint`: passed with no diagnostics (zero warnings and zero errors).
+- `npm run build`: passed with Vite 8.4.1; 28 modules transformed; completed in 386 ms.
+
+These are user-run local results. They verify lint and the Vite production build for the placement-helper extraction. No Electron runtime, application runtime, or visual test has been reported. Stage 2 remains in progress; do not begin another extraction until the user approves the next chunk.
