@@ -19,7 +19,6 @@ import {
   canDeleteImageAssets,
   chooseLibraryFolder,
   deleteImageAssets,
-  getCurrentLibrary,
   isDesktopApp,
   verifyLibrary,
   writeCatalogue,
@@ -37,7 +36,6 @@ import {
 import {
   GARMENT_COLOUR_HEX,
   NEON_GARMENT_COLOUR_HEX,
-  getColourInputHex,
   getGarmentColourSwatch,
   getUnrecognisedGarmentColourWords,
   getVariantColourSwatch,
