@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 4 (club setup workflow extraction) is implemented and verified by the user's clean lint and successful Vite production build (57 modules, 331 ms). Stage 4 batch 5 (garment/variant/colour management extraction) is authorised and active on `main`. No runtime/Electron/visual regression pass has been reported.
+**Status:** Stage 4 batch 4 (club setup workflow) is verified by the user's clean lint and successful Vite production build. Stage 4 batch 5 (garment/variant/colour management extraction) is implemented on `main`; user-run lint/build verification is pending. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -29,19 +29,40 @@ Commits: `471deb556dfa76e5fc8eca4f77fad3d72561d3a5` (hook), `996911fbd603f5f151a
 
 **User-run verification (2026-12-18):** `npm run lint` passed with no diagnostics. `npm run build` passed with Vite 8.4.1; 57 modules transformed; completed in 331 ms. These verify lint and the Vite production build only. No runtime/Electron/visual regression test has been reported.
 
-### Active task — Issue #9, Stage 4 batch 5: garment/variant/colour management extraction
+### Issue #9 — Stage 4 batch 5: garment/variant/colour management extraction (2026-12-18)
 
-The user explicitly authorised moving to the next batch after verifying batch 4. Implementation owner: this ChatGPT session. Starting `main` state: App.jsx blob `67c7dcaf311a62b294773a281d0378f2cd01a2f9`, 1,945 lines; handover blob `9abaff668428830b9072d4c36efb615b8cb4edc2`. Issue #9 remains open/unassigned.
+Moved the garment library and colour-image management handlers from `src/App.jsx` into `src/features/garments/useGarmentManagement.js`.
 
-**Proposed boundary:** move the cohesive garment library and colour-image management handlers into `src/features/garments/useGarmentManagement.js`: create/delete garment, bulk garment deletion, remove garment variant, upload garment colour images, delete one/all queued unrecognised colours, add a manually recognised colour, rename a variant, and begin/cancel variant rename. Keep shop selection/navigation, sponsor operations, garment list/search presentation state and screen markup in App.jsx. Preserve all existing child action props and handler names.
+The hook now owns:
+- Garment creation and individual deletion, including shop-reference cleanup and active garment/variant fallback.
+- Bulk garment deletion, including autosave invalidation, atomic IndexedDB garment/club-reference deletion and rollback of visible state on failure.
+- Individual colour-image removal and shop variant reference cleanup.
+- Multi-image garment colour upload, preview-colour sampling, library asset registration, unknown-colour queue creation and IndexedDB save.
+- Single and bulk unrecognised-colour deletion, retaining exact asset-ID/reference safety, retryable failures, shared-file protection and transactional project updates.
+- Manual known-colour creation/correction and variant rename.
 
-**Ownership plan:** App.jsx retains React state and passes explicit `data`, `actions`, and `refs`. Data dependencies include clubs/garments/known colours/unknown-colour queue, active club/garment/library/variant IDs, garment name and selection state, colour modal values, library information, and workflow page. Actions include state setters, `updateGarment`, library verification, and project-action busy callbacks. Refs include autosave version/pending flags, placement history, and bulk-delete in-progress guard. Hook imports should own the existing persistence, image-library and colour utility calls required by the extracted operations.
+App.jsx retains React state and passes explicit `data`, `actions`, and `refs`; existing `GarmentSelectionScreen` and `EditorWorkspaceScreen` action props/call sites are unchanged. Variant rename begin/cancel state handlers remain in App.jsx. Sponsor operations, shop selection/navigation, club deletion, editor interactions, workspace and export orchestration remain separate.
 
-**Important behaviour to preserve:** atomic IndexedDB bulk colour deletion; image-library exact asset-ID/reference protection and retryable failure queue; active garment/variant fallback; autosave invalidation; library asset counts; colour name/swatch correction; existing confirmation/status/alert messages; project-action busy-state sequencing. Do not change any record shapes or persistence transaction semantics.
+**Files changed:** `src/App.jsx` and new `src/features/garments/useGarmentManagement.js` only for the implementation. No JSX screen markup, CSS, mobile styling, IndexedDB schema/record shapes, Electron/preload interface, image-library contracts or dependencies were changed.
 
-No CSS, mobile styling, screen JSX, Electron/preload API, persistence schema, data shape, feature or dependency changes. This batch must remain separate from club setup, sponsor management, shop selection/navigation, editor interactions, and workspace/export orchestration. Stop if inspection reveals a tighter boundary is needed; do not force a catch-all hook.
+**Source checks:** App.jsx reduced from 1,945 to 1,299 lines (646 lines net). The new hook is 775 lines. Confirmed all nine extracted handlers are returned and destructured, old inline declarations are absent, existing screen action props remain wired, all passed state/action/ref names are present, and all imported service/helper exports exist. App.jsx no longer imports the moved image deletion, bulk persistence, colour parsing/correction or image loading helpers. GitHub compare from the batch base shows only App.jsx and the new hook changed.
 
-**Verification:** batch 4 is now verified by the user's clean lint/build results above. This session cannot run local npm scripts; after this batch, request `npm run lint` and `npm run build`. No runtime/Electron/visual test has been reported.
+**Commits:**
+- `a5bb3e0a2c207173d38280beb5a229ccf386d458` — add garment management hook.
+- `fb04c7360116fa7f1ebcd89e871d2efe9e7d5a9b` — wire App.jsx.
+- `ce00e379ccad2f68983e71df7d071a2859c935c0` — remove moved imports.
+- `849765159216aac273db72793c160a1fb1c90efb` — import cleanup.
+- `6cf72338370580e4c841a7ae88217b45583b9a75` — add missing IndexedDB deletion import.
+
+**Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been performed.
+
+### Remaining Issue #9 work
+
+1. Review remaining club selection/shop navigation and review/export orchestration; extract only genuinely self-contained responsibilities.
+2. Reassess App.jsx and complete final architecture/dependency review, including import direction and circular-dependency checks.
+3. Prepare the final architecture map and state-ownership notes; complete manual regression checks for club setup/selection, garment/variant/colour management, editor interactions/history, workspace save/restore, library verification and shop export.
+
+Issue #9 remains open and unassigned. No new test framework, features, styling, schema, Electron boundary or webapp work is authorised by this refactor.
 
 - Issue #4 is complete and closed.
 
