@@ -42,6 +42,7 @@ export function useEditorInteractions({ data, actions, refs }) {
     setLayoutPresets,
     setLayoutPresetName,
     setHistoryStatus,
+    beginOperation,
   } = actions;
   const {
     placementHistoryRef,
@@ -423,6 +424,7 @@ export function useEditorInteractions({ data, actions, refs }) {
   }
 
   async function deleteLayoutPreset(presetId) {
+    const operation = beginOperation('Deleting layout preset…');
     try {
       await deleteRecord('layoutPresets', presetId);
       setLayoutPresets((currentPresets) =>
@@ -432,6 +434,8 @@ export function useEditorInteractions({ data, actions, refs }) {
     } catch (error) {
       console.error(error);
       setStatus('Could not delete layout preset');
+    } finally {
+      operation.finish();
     }
   }
 
