@@ -9724,19 +9724,6 @@ small,
 }
 
 
-/* Reusable layout-debug overlay. Outlines are visual-only and never affect layout. */
-.layout-debug-toolbar { position: fixed; right: 18px; bottom: 18px; z-index: 2000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-family: Poppins, sans-serif; }
-.layout-debug-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid rgba(255, 74, 184, .72); border-radius: 3px; background: rgba(20, 8, 17, .94); color: #ffd9ef; font: 600 9px/1 Poppins, sans-serif; letter-spacing: .1em; cursor: pointer; box-shadow: 0 4px 18px rgba(0, 0, 0, .32); }
-.layout-debug-indicator { width: 7px; height: 7px; border-radius: 50%; background: #ff4ab8; box-shadow: 0 0 8px #ff4ab8; }
-.layout-debug-toggle[aria-pressed="false"] .layout-debug-indicator { background: #777; box-shadow: none; }
-.layout-debug-options { display: flex; gap: 12px; padding: 10px 12px; border: 1px solid rgba(255, 74, 184, .48); background: rgba(20, 8, 17, .96); color: #ffd9ef; font-size: 10px; }
-.layout-debug-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.layout-debug-options input { accent-color: #ff4ab8; }
-.layout-debug-on.layout-debug-rows [data-layout-debug~="row"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
-.layout-debug-on.layout-debug-columns [data-layout-debug~="column"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
-.layout-debug-on.layout-debug-panels [data-layout-debug~="panel"] { outline: 2px solid #ff35b5 !important; outline-offset: -2px; }
-@media (max-width: 600px) { .layout-debug-toolbar { right: 10px; bottom: 10px; } .layout-debug-options { gap: 8px; } }
-
 /* Page 1: stretch the Club List panel to the bottom of row 2 and scroll its contents. */
 @media (min-width: 761px) {
   .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-content {
