@@ -1,4 +1,7 @@
 import { fileToDataUrl } from '../images/canvas.js';
+import { getUnrecognisedGarmentColourWords } from '../../utils/garmentColours.js';
+import { clonePlacementSnapshot, defaultPlacement } from '../../utils/placement.js';
+import { normalizeWarp } from '../../utils/warp.js';
 
 export async function encodeBackupValue(value) {
   if (typeof Blob !== 'undefined' && value instanceof Blob) {
@@ -77,4 +80,111 @@ export async function decodeBackupValue(value) {
   }
 
   return value;
+}
+
+export function validateBackupPayload(parsed) {
+  if (
+    parsed?.format !== 'club-kit-studio-backup' ||
+    parsed?.version !== 1 ||
+    !parsed.stores ||
+    !Array.isArray(parsed.stores.clubs) ||
+    !Array.isArray(parsed.stores.garments) ||
+    !Array.isArray(parsed.stores.layoutPresets) ||
+    (parsed.stores.garmentColours !== undefined && !Array.isArray(parsed.stores.garmentColours))
+  ) {
+    throw new Error('This file is not a supported Club Kit Studio backup');
+  }
+
+  const hasValidIds = (records) =>
+    records.every((record) =>
+      record &&
+      typeof record.id === 'string' &&
+      record.id.trim().length > 0
+    );
+
+  if (
+    !hasValidIds(parsed.stores.clubs) ||
+    !hasValidIds(parsed.stores.garments) ||
+    !hasValidIds(parsed.stores.layoutPresets) ||
+    !hasValidIds(parsed.stores.garmentColours || [])
+  ) {
+    throw new Error('The backup contains an invalid project record');
+  }
+
+  return parsed.stores;
+}
+
+export function normalizeRestoredBackupStores(decoded) {
+  const restoredClubs = decoded.clubs.map((club) => ({
+    ...club,
+    sponsors: Array.isArray(club.sponsors) ? club.sponsors : [],
+    shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
+    shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
+      ? club.shopPlacements
+      : {},
+    shopVariantIds: club.shopVariantIds && typeof club.shopVariantIds === 'object'
+      ? club.shopVariantIds
+      : {},
+  }));
+  const restoredGarments = decoded.garments.map((garment) => {
+    const base = defaultPlacement();
+    const source = garment.placement || {};
+    const mergedPlacement = {
+      ...base,
+      ...source,
+      garment: { ...base.garment, ...(source.garment || {}) },
+      badge: { ...base.badge, ...(source.badge || {}) },
+      sponsors: Array.isArray(source.sponsors) ? source.sponsors : [],
+    };
+    mergedPlacement.badge.warp = normalizeWarp(mergedPlacement.badge.warp);
+
+    return {
+      ...garment,
+      variants: Array.isArray(garment.variants) ? garment.variants : [],
+      placement: mergedPlacement,
+    };
+  });
+  const restoredPresets = decoded.layoutPresets;
+  const restoredGarmentColours = Array.isArray(decoded.garmentColours)
+    ? decoded.garmentColours
+    : [];
+
+  return {
+    restoredClubs,
+    restoredGarments,
+    restoredPresets,
+    restoredGarmentColours,
+  };
+}
+
+export function getRestoredUnrecognisedColourQueue(restoredGarments, restoredGarmentColours) {
+  return restoredGarments.flatMap((garment) =>
+    (garment.variants || []).flatMap((variant) =>
+      getUnrecognisedGarmentColourWords(variant.name, restoredGarmentColours).map(({ word, index }) => ({
+        garmentId: garment.id,
+        variantId: variant.id,
+        variantName: variant.name,
+        unknownWord: word,
+        wordIndex: index,
+        previewColor: variant.previewColor,
+      }))
+    )
+  );
+}
+
+export function createRestoredPlacementHistory(restoredClubs, restoredGarments) {
+  const firstGarment = restoredGarments[0];
+  return {
+    garmentId: `${restoredClubs[0]?.id || ''}:${firstGarment?.id || ''}`,
+    past: [],
+    future: [],
+    snapshot: firstGarment
+      ? clonePlacementSnapshot(
+          restoredClubs[0]?.shopPlacements?.[firstGarment.id] || firstGarment.placement
+        )
+      : null,
+    activeGroupKey: null,
+    lastGroupKey: null,
+    lastChangedAt: 0,
+  };
 }
