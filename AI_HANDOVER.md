@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 2 (screen/shared UI extraction) passed user-run lint and Vite production build checks. Stage 4 batch 3 (editor interaction controller extraction) is implemented on `main` and awaits the user's combined `npm run lint` and `npm run build` verification. No runtime/Electron/visual test has been reported.
+**Status:** Stage 4 batch 3 (editor interaction controller extraction) and its lint repair are verified by the user's clean `npm run lint` and successful Vite production build (2026-12-18; 56 modules, 356 ms). Issue #9 remains open. No runtime/Electron/visual regression pass has been reported. Await the user's approval before beginning another extraction batch.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -30,7 +30,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
   Source-level checks: App.jsx is 1,934 lines (638 fewer than the 2,572-line pre-batch file); the new hook is 476 lines. Confirmed the former inline editor handler block is absent, the hook is imported and called, all returned handlers are wired to their existing screen call sites, and the old editor-only helper imports were removed from App.jsx. Compare from the batch starting commit `c4d5e9300b6f3d17aaca67646f3f45d909bb5030` to current `main` shows only `src/App.jsx`, `src/features/editor/useEditorInteractions.js`, and this handover changed. No JSX markup, CSS, mobile styling, persisted data shape, IndexedDB schema, Electron interface, or unrelated feature workflow was intentionally changed.
 
-  **Verification outstanding:** no lint/build/runtime/visual tests have been run for this batch. The user must run `npm run lint` and `npm run build` together before any further extraction. Issue #9 remains open and unassigned in GitHub.
+  **Verification:** user-run `npm run lint` and `npm run build` both passed cleanly after the subsequent handler-wiring repair (Vite 8.4.1, 56 modules, 356 ms). No runtime/Electron/visual tests have been reported. Issue #9 remains open and unassigned in GitHub.
 
 - Issue #4 is complete and closed.
 
@@ -495,3 +495,29 @@ No UI markup, CSS, persistence format, record schema or Electron bridge was chan
 Repair commit: `9f0aac8325567eda573ef8986d65be76cb9e318a`.
 
 **Verification required:** user must rerun `npm run lint` and `npm run build` and share the complete output. Do not continue Stage 4 extraction until both checks are clean. If warnings remain, fix them before proceeding.
+
+
+### Stage 4 batch 3 — user verification and sign-off (2026-12-18)
+
+The user reran `npm run lint` and `npm run build` after repair commit `9f0aac8325567eda573ef8986d65be76cb9e318a`:
+- ESLint: passed with no warnings or errors.
+- Vite production build: passed, Vite 8.4.1, 56 modules transformed, 356 ms.
+
+This verifies lint and the production build. It does not constitute an Electron/runtime or visual regression test. Stage 4 batch 3 is cleared; wait for explicit approval before starting another extraction batch.
+
+### Remaining Issue #9 work — review before next batch
+
+The original plan's Phase 4/5/6 is not fully complete. App.jsx is currently 2,221 lines. It still owns substantial club setup/selection and garment/variant/colour-queue event workflows (including club draft uploads/sponsors/kits, club save/remove, garment create/remove/bulk delete, sponsor and variant management, colour queue actions and manual colour addition/rename), project/workspace orchestration and backup/restore user flows, plus shop/review navigation and ZIP export orchestration. These are candidates for further cohesive extraction only after dependency mapping; do not move them as a single catch-all hook.
+
+Already extracted in Stage 4:
+- Lifecycle/workspace hooks in `src/hooks/useStudioLifecycle.js` and `src/hooks/useWorkspaceWorkflows.js`.
+- Screen/shared UI components for club setup, club selection, garment selection, editor workspace, style guide, top bar, workflow navigation and library log dialog.
+- Editor interaction controller in `src/features/editor/useEditorInteractions.js`.
+
+Recommended remaining work:
+1. Map the remaining App.jsx club and garment workflow handlers and identify clear state/side-effect ownership boundaries. Extract a focused club workflow controller and/or garment workflow controller only where the interfaces remain small and cohesive.
+2. Review Page 3 review/export composition and its remaining orchestration. Extract only genuinely self-contained review/export UI or workflow logic; preserve existing screen markup and export behaviour.
+3. Reassess App.jsx after those extractions to confirm it is primarily app composition and shared state orchestration rather than merely smaller.
+4. Complete Phase 6: inspect import direction/circular dependencies, prepare the final architecture map and state-ownership notes, and perform repeatable manual checks for club setup/selection, garment/variant/colour management, editor interactions/history, workspace save/restore, library verification and shop export. No test framework currently exists; do not add one without approval.
+
+Keep Issue #9's exclusions intact: no UI redesign/CSS/mobile changes, no schema or persisted record-shape changes, no Electron/preload boundary changes, no garment library/Admin Catalogue feature implementation, and no webapp work. The user's latest clean lint/build results are the verified baseline for the current code.
