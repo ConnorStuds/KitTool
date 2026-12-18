@@ -54,11 +54,7 @@ import {
   getUnrecognisedGarmentColourWords,
   replaceGarmentColourWord,
 } from './utils/garmentColours.js';
-import {
-  createAutoWarp,
-  getValidWarp,
-  normalizeWarp,
-} from './utils/warp.js';
+import { getValidWarp, normalizeWarp } from './utils/warp.js';
 import {
   clonePlacementSnapshot,
   defaultPlacement,
@@ -77,19 +73,7 @@ import {
   getShopVariantSwatches,
 } from './features/garments/selectors.js';
 import { MAX_HISTORY_STEPS } from './utils/history.js';
-import {
-  getCanvasPointerPosition,
-  getWarpCanvasPoints as getWarpCanvasPointsForLayer,
-  getWarpPointFromCanvasPosition,
-} from './features/editor/geometry.js';
-import {
-  applyLayoutPresetPlacement,
-  createLayoutPresetPlacement,
-  getTargetPlacement,
-  updatePlacementField,
-  updatePlacementPosition,
-  updatePlacementWarp,
-} from './features/editor/placementOperations.js';
+import { useEditorInteractions } from './features/editor/useEditorInteractions.js';
 import {
   createRestoredPlacementHistory,
   createWorkspaceBackupPayload,
@@ -1786,688 +1770,67 @@ function App() {
     }
   }
 
-  function currentTargetPlacement() {
-    if (!activeGarment) return null;
-    return getTargetPlacement(activeGarment.placement || defaultPlacement(), placementTarget);
-  }
-
-  function updateTargetPlacement(field, value) {
-    if (!activeGarment) return;
-    if (value === '' || value === null || !Number.isFinite(Number(value))) return;
-    const current = activeGarment.placement || defaultPlacement();
-    const updatedPlacement = updatePlacementField(current, placementTarget, field, Number(value));
-    if (!updatedPlacement) return;
-    updateGarment(
-      { ...activeGarment, placement: updatedPlacement },
-      { historyGroupKey: 'field:' + activeGarment.id + ':' + placementTarget + ':' + field }
-    );
-  }
-
-  function updateTargetPosition(x, y) {
-    if (!activeGarment) return;
-    const current = activeGarment.placement || defaultPlacement();
-    const updatedPlacement = updatePlacementPosition(current, placementTarget, x, y);
-    if (!updatedPlacement) return;
-    updateGarment(
-      { ...activeGarment, placement: updatedPlacement },
-      {
-        historyGroupKey:
-          placementHistoryRef.current.activeGroupKey ||
-          'canvas:' + activeGarment.id + ':' + placementTarget,
-      }
-    );
-  }
-
-  function updateTargetWarp(updatedWarp) {
-    if (!activeGarment) return;
-    const current = activeGarment.placement || defaultPlacement();
-    const updatedPlacement = updatePlacementWarp(current, placementTarget, updatedWarp);
-    if (!updatedPlacement) return;
-    updateGarment({ ...activeGarment, placement: updatedPlacement }, {
-      historyGroupKey:
-        placementHistoryRef.current.activeGroupKey ||
-        'warp:' + activeGarment.id + ':' + placementTarget,
-    });
-  }
-
-  function enableLayerWarp() {
-    if (!activeLayerImageSource) return;
-    updateTargetWarp(createAutoWarp());
-    setWarpEditMode(true);
-    setStatus('Badge Warp enabled for selected artwork');
-  }
-
-  function disableLayerWarp() {
-    if (!activeLayerPlacement?.warp) return;
-
-    updateTargetWarp({
-      ...normalizeWarp(activeLayerPlacement.warp),
-      enabled: false,
-    });
-
-    setWarpEditMode(false);
-    setStatus('Badge Warp switched off');
-  }
-
-  function resetLayerWarp() {
-    updateTargetWarp(createAutoWarp());
-    setWarpEditMode(true);
-    setStatus('Artwork corners reset');
-  }
-
-  function updateWarpPoint(index, x, y) {
-    if (!activeGarment || !activeLayerWarp) return;
-
-    const updatedPoints = activeLayerWarp.points.map((point, pointIndex) =>
-      pointIndex === index ? { x, y } : point
-    );
-
-    updateTargetWarp({
-      ...activeLayerWarp,
-      points: updatedPoints,
-    });
-  }
-
-  function selectTarget(target) {
-    setPlacementTarget(target);
-    setWarpEditMode(false);
-  }
-
-  function beginHistoryGroup(groupKey) {
-    placementHistoryRef.current.activeGroupKey = groupKey;
-  }
-
-  function endHistoryGroup(groupKey) {
-    const history = placementHistoryRef.current;
-    if (!groupKey || history.activeGroupKey === groupKey) {
-      history.activeGroupKey = null;
-      history.lastGroupKey = null;
-      history.lastChangedAt = 0;
-    }
-  }
-
-  const undoPlacement = useCallback(() => {
-    const history = placementHistoryRef.current;
-    if (
-      !activeGarment ||
-      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
-      history.past.length === 0
-    ) {
-      return;
-    }
-
-    const previous = history.past.pop();
-    history.future.push(clonePlacementSnapshot(history.snapshot));
-    history.snapshot = clonePlacementSnapshot(previous);
-    history.activeGroupKey = null;
-    history.lastGroupKey = null;
-    history.lastChangedAt = 0;
-    dragRef.current = null;
-    warpDragRef.current = null;
-
-    updateGarment(
-      { ...activeGarment, placement: clonePlacementSnapshot(previous) },
-      { skipHistory: true, preserveHistory: true }
-    );
-    setHistoryStatus({
-      canUndo: history.past.length > 0,
-      canRedo: history.future.length > 0,
-    });
-    setStatus('Undo applied');
-  }, [activeClub, activeGarment, updateGarment]);
-
-  const redoPlacement = useCallback(() => {
-    const history = placementHistoryRef.current;
-    if (
-      !activeGarment ||
-      history.garmentId !== `${activeClub?.id || ''}:${activeGarment.id}` ||
-      history.future.length === 0
-    ) {
-      return;
-    }
-
-    const next = history.future.pop();
-    history.past.push(clonePlacementSnapshot(history.snapshot));
-    if (history.past.length > MAX_HISTORY_STEPS) history.past.shift();
-    history.snapshot = clonePlacementSnapshot(next);
-    history.activeGroupKey = null;
-    history.lastGroupKey = null;
-    history.lastChangedAt = 0;
-    dragRef.current = null;
-    warpDragRef.current = null;
-
-    updateGarment(
-      { ...activeGarment, placement: clonePlacementSnapshot(next) },
-      { skipHistory: true, preserveHistory: true }
-    );
-    setHistoryStatus({
-      canUndo: history.past.length > 0,
-      canRedo: history.future.length > 0,
-    });
-    setStatus('Redo applied');
-  }, [activeGarment, updateGarment]);
-
-  function getPointerPosition(event) {
-    const canvas = previewRef.current;
-    if (!canvas) return null;
-
-    const rect = canvas.getBoundingClientRect();
-    return getCanvasPointerPosition(event.clientX, event.clientY, rect, CANVAS_SIZE);
-  }
-
-  function handlePointerDown(event) {
-    if (!activeGarment || !activeVariant || warpEditMode || placementTarget === 'garment') return;
-
-    const position = getPointerPosition(event);
-    const target = currentTargetPlacement();
-
-    if (!position || !target) return;
-
-    const historyGroupKey = `canvas:${activeGarment.id}:${placementTarget}`;
-    beginHistoryGroup(historyGroupKey);
-
-    dragRef.current = {
-      startX: position.x,
-      startY: position.y,
-      originalX: target.x,
-      originalY: target.y,
-      historyGroupKey,
-    };
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function handlePointerMove(event) {
-    if (!dragRef.current) return;
-
-    const position = getPointerPosition(event);
-    if (!position) return;
-
-    pendingDragPositionRef.current = position;
-    if (dragFrameRef.current !== null) return;
-
-    dragFrameRef.current = window.requestAnimationFrame(() => {
-      dragFrameRef.current = null;
-      const latestPosition = pendingDragPositionRef.current;
-      pendingDragPositionRef.current = null;
-      const drag = dragRef.current;
-      if (!drag || !latestPosition) return;
-
-      updateTargetPosition(
-        drag.originalX + latestPosition.x - drag.startX,
-        drag.originalY + latestPosition.y - drag.startY
-      );
-    });
-  }
-
-  function handlePointerUp() {
-    if (dragFrameRef.current !== null) {
-      window.cancelAnimationFrame(dragFrameRef.current);
-      dragFrameRef.current = null;
-    }
-
-    const latestPosition = pendingDragPositionRef.current;
-    const drag = dragRef.current;
-    pendingDragPositionRef.current = null;
-    if (drag && latestPosition) {
-      updateTargetPosition(
-        drag.originalX + latestPosition.x - drag.startX,
-        drag.originalY + latestPosition.y - drag.startY
-      );
-    }
-
-    if (drag?.historyGroupKey) {
-      endHistoryGroup(drag.historyGroupKey);
-    }
-    dragRef.current = null;
-  }
-
-  function getWarpCanvasPoints() {
-    return getWarpCanvasPointsForLayer(activeLayerWarp, activeLayerPlacement, activeLayerAspectRatio);
-  }
-
-  function handleWarpPointerDown(event, pointIndex) {
-    event.stopPropagation();
-
-    if (!activeLayerWarp) return;
-
-    const historyGroupKey = `warp:${activeGarmentId}`;
-    beginHistoryGroup(historyGroupKey);
-
-    warpDragRef.current = {
-      pointIndex,
-      pointerId: event.pointerId,
-      historyGroupKey,
-    };
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function handleWarpPointerMove(event) {
-    if (!warpDragRef.current || !activeLayerWarp || !activeLayerPlacement) return;
-
-    const position = getPointerPosition(event);
-    if (!position) return;
-
-    const { pointIndex } = warpDragRef.current;
-    const normalizedPoint = getWarpPointFromCanvasPosition(
-      position,
+  const {
+    currentTargetPlacement,
+    updateTargetPlacement,
+    updateTargetPosition,
+    updateTargetWarp,
+    enableLayerWarp,
+    disableLayerWarp,
+    resetLayerWarp,
+    selectTarget,
+    undoPlacement,
+    redoPlacement,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    handleWarpPointerDown,
+    handleWarpPointerMove,
+    handleWarpPointerUp,
+    getWarpCanvasPoints,
+    changePreviewZoom,
+    resetPreviewZoom,
+    saveLayoutPreset,
+    applySavedLayoutPreset,
+    deleteLayoutPreset,
+    resetPlacement,
+  } = useEditorInteractions({
+    data: {
+      activeGarment,
+      activeVariant,
+      activeClub,
+      activeGarmentId,
+      placementTarget,
+      activeLayerImageSource,
       activeLayerPlacement,
-      activeLayerAspectRatio
-    );
-
-    pendingWarpPointRef.current = { pointIndex, ...normalizedPoint };
-    if (warpFrameRef.current !== null) return;
-
-    warpFrameRef.current = window.requestAnimationFrame(() => {
-      warpFrameRef.current = null;
-      const pendingPoint = pendingWarpPointRef.current;
-      pendingWarpPointRef.current = null;
-      if (pendingPoint) {
-        updateWarpPoint(pendingPoint.pointIndex, pendingPoint.x, pendingPoint.y);
-      }
-    });
-  }
-
-  function handleWarpPointerUp() {
-    if (warpFrameRef.current !== null) {
-      window.cancelAnimationFrame(warpFrameRef.current);
-      warpFrameRef.current = null;
-    }
-
-    const pendingPoint = pendingWarpPointRef.current;
-    pendingWarpPointRef.current = null;
-    if (pendingPoint) {
-      updateWarpPoint(pendingPoint.pointIndex, pendingPoint.x, pendingPoint.y);
-    }
-
-    if (warpDragRef.current?.historyGroupKey) {
-      endHistoryGroup(warpDragRef.current.historyGroupKey);
-    }
-    warpDragRef.current = null;
-  }
-
-  function changePreviewZoom(amount) {
-    setPreviewZoom((current) =>
-      Math.min(
-        2.5,
-        Math.max(0.5, Math.round((current + amount) * 100) / 100)
-      )
-    );
-  }
-
-  function resetPreviewZoom() {
-    setPreviewZoom(1);
-  }
-
-  async function saveLayoutPreset() {
-    if (!activeGarment) {
-      setStatus('Choose a garment before saving a layout');
-      return;
-    }
-
-    const name = layoutPresetName.trim();
-    if (!name) {
-      setStatus('Enter a name for this layout preset');
-      return;
-    }
-
-    const placement = createLayoutPresetPlacement(
-      activeGarment.placement || defaultPlacement(),
-      activeClub?.sponsors
-    );
-    const preset = {
-      id: makeId(),
-      name: name.slice(0, 60),
-      createdAt: new Date().toISOString(),
-      placement,
-    };
-
-    try {
-      await saveRecord('layoutPresets', preset);
-      setLayoutPresets((currentPresets) => [...currentPresets, preset]);
-      setLayoutPresetName('');
-      setStatus(`Layout preset "${preset.name}" saved`);
-    } catch (error) {
-      console.error(error);
-      setStatus('Could not save layout preset');
-    }
-  }
-
-  function applySavedLayoutPreset(preset) {
-    if (!activeGarment) return;
-
-    const current = activeGarment.placement || defaultPlacement();
-    const nextPlacement = applyLayoutPresetPlacement(
-      current,
-      preset.placement || {},
-      activeClub?.sponsors
-    );
-
-    updateGarment({
-      ...activeGarment,
-      placement: nextPlacement,
-    });
-
-    setPlacementTarget('badge');
-    setWarpEditMode(false);
-    setStatus(`Layout preset "${preset.name}" applied`);
-  }
-
-  async function deleteLayoutPreset(presetId) {
-    try {
-      await deleteRecord('layoutPresets', presetId);
-      setLayoutPresets((currentPresets) =>
-        currentPresets.filter((preset) => preset.id !== presetId)
-      );
-      setStatus('Layout preset deleted');
-    } catch (error) {
-      console.error(error);
-      setStatus('Could not delete layout preset');
-    }
-  }
-
-  usePlacementHistoryShortcuts(undoPlacement, redoPlacement);
-
-  function resetPlacement() {
-    if (!activeGarment) return;
-
-    const updatedGarment = {
-      ...activeGarment,
-      placement: defaultPlacement(),
-    };
-
-    updateGarment(updatedGarment);
-    setPlacementTarget('badge');
-    setWarpEditMode(false);
-    setStatus('Positioning reset');
-  }
-
-  async function saveWorkspace(showStatus = true, manageBusy = true) {
-    if (manageBusy) beginProjectAction();
-    const saveVersion = autosaveVersionRef.current;
-
-    try {
-      await writeRecordCollections({
-        clubs,
-        garments,
-        layoutPresets,
-        garmentColours: knownGarmentColours,
-      });
-      if (saveVersion === autosaveVersionRef.current) {
-        autosaveVersionRef.current += 1;
-        autosavePendingRef.current = false;
-      }
-
-      if (showStatus) setStatus('All studio data saved locally');
-      return true;
-    } catch (error) {
-      console.error(error);
-      setStatus('Save failed — your workspace is still open');
-      return false;
-    } finally {
-      if (manageBusy) endProjectAction();
-    }
-  }
-
-  async function chooseDesktopLibraryFolder() {
-    if (!isDesktopApp()) {
-      setStatus('Image library folders are available in the desktop app');
-      return;
-    }
-
-    try {
-      const result = await chooseLibraryFolder();
-      if (result?.cancelled) return;
-      setDesktopLibraryInfo(result);
-      setStatus(`Image library ready — ${result.assetCount} assets`);
-    } catch (error) {
-      console.error('Could not open the image library folder:', error);
-      setStatus(error.message || 'Could not open the image library folder');
-    }
-  }
-
-  async function verifyDesktopLibrary({ quiet = false } = {}) {
-    if (!isDesktopApp() || !desktopLibraryInfo) {
-      if (!quiet) setStatus('Choose an image library folder before checking it');
-      return;
-    }
-
-    beginProjectAction();
-    libraryAutoVerifyAttemptedRef.current = true;
-    setLibraryHealth('working');
-    if (!quiet) setStatus('Checking image library files...');
-    try {
-      const report = await verifyLibrary();
-      const summary = summarizeLibraryVerification(report, catalogueHasIssues);
-      setLibraryLog((current) => [
-        ...summary.fileIssueEntries,
-        ...current.filter((item) => item.source !== 'Library file'),
-      ]);
-      setLibraryHealth(summary.health);
-      if (!quiet) {
-        setStatus(
-          summary.issueCount
-            ? `Library check: ${summary.valid}/${report.assetCount} valid; ${summary.issueSummary}${summary.duplicateNote}`
-            : `Library check passed: ${summary.valid}/${report.assetCount} files verified${summary.duplicateNote}`
-        );
-      }
-    } catch (error) {
-      console.error('Image library verification failed:', error);
-      setLibraryLog((current) => [
-        ...current.filter((item) => item.source !== 'Verification'),
-        { source: 'Verification', status: 'verification-failed', name: 'Library check', details: error.message || 'Could not verify the image library.' },
-      ]);
-      setLibraryHealth('error');
-      if (!quiet) setStatus(error.message || 'Could not verify the image library');
-    } finally {
-      endProjectAction();
-    }
-  }
-
-  // When the health indicator first turns red, run one quiet integrity check.
-  // If the check still finds a problem, leave it red without retrying continuously;
-  // clicking the red indicator lets the user run another check.
-  useAutomaticLibraryVerification({
-    libraryHealth,
-    desktopLibraryInfo,
-    libraryAutoVerifyAttemptedRef,
-    verifyDesktopLibrary,
+      activeLayerWarp,
+      activeLayerAspectRatio,
+      layoutPresetName,
+      warpEditMode,
+    },
+    actions: {
+      updateGarment,
+      setWarpEditMode,
+      setStatus,
+      setPlacementTarget,
+      setPreviewZoom,
+      setLayoutPresets,
+      setLayoutPresetName,
+      setHistoryStatus,
+    },
+    refs: {
+      placementHistoryRef,
+      dragRef,
+      warpDragRef,
+      previewRef,
+      dragFrameRef,
+      pendingDragPositionRef,
+      warpFrameRef,
+      pendingWarpPointRef,
+    },
   });
 
-  async function backupWorkspace() {
-    beginProjectAction();
-    setStatus('Preparing project backup...');
-    const backupVersion = autosaveVersionRef.current;
-
-    try {
-      await writeRecordCollections({
-        clubs,
-        garments,
-        layoutPresets,
-        garmentColours: knownGarmentColours,
-      });
-      if (backupVersion === autosaveVersionRef.current) {
-        autosaveVersionRef.current += 1;
-        autosavePendingRef.current = false;
-      }
-
-      const payload = await createWorkspaceBackupPayload({
-        clubs,
-        garments,
-        layoutPresets,
-        garmentColours: knownGarmentColours,
-      });
-
-      const backupBlob = new Blob(
-        [JSON.stringify(payload)],
-        { type: 'application/json' }
-      );
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      downloadBlob(backupBlob, `club-kit-studio-backup-${timestamp}.json`);
-      setStatus('Project backup downloaded');
-    } catch (error) {
-      console.error(error);
-      setStatus('Backup failed — your local project is unchanged');
-    } finally {
-      endProjectAction();
-    }
-  }
-
-  async function importWorkspaceBackup(file) {
-    if (!file) return;
-
-    beginProjectAction();
-    setStatus('Reading project backup...');
-
-    try {
-      const parsed = JSON.parse(await file.text());
-      validateBackupPayload(parsed);
-
-      const shouldReplace = window.confirm(
-        'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
-      );
-      if (!shouldReplace) {
-        setStatus('Restore cancelled — current project kept');
-        return;
-      }
-
-      setIsRestoring(true);
-      restoreInProgressRef.current = true;
-      const decoded = await decodeBackupValue(parsed.stores);
-      const {
-        restoredClubs,
-        restoredGarments,
-        restoredPresets,
-        restoredGarmentColours,
-      } = normalizeRestoredBackupStores(decoded);
-
-      await writeRecordCollections({
-        clubs: restoredClubs,
-        garments: restoredGarments,
-        layoutPresets: restoredPresets,
-        garmentColours: restoredGarmentColours,
-      }, true);
-      autosaveVersionRef.current += 1;
-      autosavePendingRef.current = false;
-
-      setClubs(restoredClubs);
-      setGarments(restoredGarments);
-      setLayoutPresets(restoredPresets);
-      setKnownGarmentColours(restoredGarmentColours);
-      const restoredUnrecognisedColours = getRestoredUnrecognisedColourQueue(
-        restoredGarments,
-        restoredGarmentColours
-      );
-      setUnrecognisedColourQueue(restoredUnrecognisedColours);
-      setWorkflowPage(1);
-
-      const firstClub = restoredClubs[0];
-      const firstGarment = restoredGarments[0];
-      setActiveClubId(firstClub?.id || '');
-      setActiveGarmentId(restoredUnrecognisedColours[0]?.garmentId || firstGarment?.id || '');
-      setActiveVariantId(restoredUnrecognisedColours[0]?.variantId || firstGarment?.variants?.[0]?.id || '');
-      setPlacementTarget('badge');
-      setWarpEditMode(false);
-
-      placementHistoryRef.current = createRestoredPlacementHistory(restoredClubs, restoredGarments);
-      setHistoryStatus({ canUndo: false, canRedo: false });
-      setStatus('Backup restored successfully');
-    } catch (error) {
-      console.error(error);
-      setStatus(error.message || 'Could not restore project backup');
-    } finally {
-      restoreInProgressRef.current = false;
-      setIsRestoring(false);
-      endProjectAction();
-      if (backupFileInputRef.current) backupFileInputRef.current.value = '';
-    }
-  }
-
-  async function exportClubShopZip() {
-    if (!activeClub) {
-      setStatus('Choose a club before exporting its shop');
-      return;
-    }
-
-    const exportGarments = (activeClub.shopGarmentIds || [])
-      .map((id) => garments.find((garment) => garment.id === id))
-      .filter(Boolean);
-    const exportJobs = exportGarments.flatMap((garment) => {
-      const selectedIds = activeClub.shopVariantIds?.[garment.id] || [];
-      return (garment.variants || [])
-        .filter((variant) => selectedIds.includes(variant.id) && !!variant.image)
-        .map((variant) => ({ garment, variant }));
-    });
-
-    if (!exportJobs.length) {
-      setStatus('This club shop has no garment colour images to export');
-      return;
-    }
-
-    beginProjectAction();
-    setWorking(true);
-    setStatus(`Preparing ${exportJobs.length} shop images...`);
-
-    try {
-      const files = [];
-      const usedFilenames = new Set();
-
-      for (let index = 0; index < exportJobs.length; index += 1) {
-        const { garment, variant } = exportJobs[index];
-        setStatus(
-          `Preparing ${garment.name} · ${variant.name} (${index + 1}/${exportJobs.length})...`
-        );
-
-        const garmentForClub = {
-          ...garment,
-          placement:
-            activeClub.shopPlacements?.[garment.id] ||
-            garment.placement ||
-            defaultPlacement(),
-        };
-        const blob = await createProductExportBlob(
-          activeClub,
-          garmentForClub,
-          variant,
-          exportSize,
-          batchFormat
-        );
-
-        const baseFilename = buildProductFilename(
-          activeClub,
-          garmentForClub,
-          variant,
-          exportSize,
-          batchFormat
-        );
-        let filename = baseFilename;
-        let suffix = 2;
-
-        while (usedFilenames.has(filename)) {
-          const extensionIndex = baseFilename.lastIndexOf('.');
-          filename =
-            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
-          suffix += 1;
-        }
-
-        usedFilenames.add(filename);
-        files.push({ name: filename, blob });
-      }
-
-      setStatus('Building full club shop ZIP...');
-      const zipBlob = await createZipBlob(files);
-      const zipFilename = `${cleanName(activeClub.name)}-shop-images.zip`;
-      downloadBlob(zipBlob, zipFilename);
-      setStatus(`Exported ${files.length} images for ${activeClub.name}`);
-    } catch (error) {
-      console.error(error);
-      setStatus('Club shop export failed — no library items were changed');
-    } finally {
-      setWorking(false);
-      endProjectAction();
-    }
-  }
+  usePlacementHistoryShortcuts(undoPlacement, redoPlacement);
 
   const target = currentTargetPlacement();
 
