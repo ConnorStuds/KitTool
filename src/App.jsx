@@ -57,6 +57,7 @@ import {
   getShopVariantSwatches,
 } from './features/garments/selectors.js';
 import { MAX_HISTORY_STEPS } from './utils/history.js';
+import { APP_PAGE } from './utils/appPages.js';
 import { useEditorInteractions } from './features/editor/useEditorInteractions.js';
 import { useOperationProgress } from './hooks/useOperationProgress.js';
 import { useAppDialogs } from './hooks/useAppDialogs.js';
@@ -127,7 +128,7 @@ function App() {
   const bulkDeleteInProgressRef = useRef(false);
   const [manualColourName, setManualColourName] = useState('');
   const [manualColourHex, setManualColourHex] = useState('#808080');
-  const [workflowPage, setWorkflowPage] = useState(1);
+  const [workflowPage, setWorkflowPage] = useState(APP_PAGE.CLUB_SELECTION);
   const [garmentListEditOpen, setGarmentListEditOpen] = useState(false);
   const [selectedGarmentIdsForDeletion, setSelectedGarmentIdsForDeletion] = useState([]);
 
@@ -260,7 +261,7 @@ function App() {
     (variant) =>
       variant.id === activeVariantId &&
       (
-        (workflowPage !== 3 && workflowPage !== 10) ||
+        workflowPage !== APP_PAGE.REVIEW_EXPORT ||
         selectedVariantIdsForActiveGarment.includes(variant.id)
       )
   );
@@ -925,7 +926,7 @@ function App() {
         restoredGarmentColours
       );
       setUnrecognisedColourQueue(restoredUnrecognisedColours);
-      setWorkflowPage(1);
+      setWorkflowPage(APP_PAGE.CLUB_SELECTION);
 
       const firstClub = restoredClubs[0];
       const firstGarment = restoredGarments[0];
@@ -982,7 +983,7 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : ''}`}>
+    <div className={`studio-shell ${workflowPage === APP_PAGE.REVIEW_EXPORT ? 'page-review' : ''} ${workflowPage === APP_PAGE.STYLE_GUIDE ? 'page-style-guide page-style-guide-11' : ''}`}>
       <div className="studio-app-content" inert={blockingOperations.length > 0 || Boolean(activeDialog)}>
       <StudioHeader
         desktopLibraryInfo={desktopLibraryInfo}
@@ -1021,20 +1022,20 @@ function App() {
         continueToReview={continueToReview}
       />
 
-      {workflowPage === 4 ? (
+      {workflowPage === APP_PAGE.CLUB_SETUP ? (
         <ClubSetupScreen
         data={{ clubDraft, clubDraftSaving }}
         actions={{ cancelClubSetup, saveClubSetup, updateClubDraft, uploadClubDraftImage, removeClubDraftImage, addClubDraftSponsors, updateClubDraftSponsor, removeClubDraftSponsor, updateClubDraftKit, removeClubDraftKit, addClubDraftKit }}
         refs={{ clubBrandPreviewRef }}
       />
-      ) : workflowPage === 7 ? (
+      ) : workflowPage === APP_PAGE.STYLE_GUIDE ? (
         <StyleGuideScreen workflowPage={workflowPage} setWorkflowPage={setWorkflowPage} />
-      ) : workflowPage === 1 ? (
+      ) : workflowPage === APP_PAGE.CLUB_SELECTION ? (
         <ClubSelectionScreen
         data={{ activeClub, activeClubId, clubSearch, clubEditListOpen, filteredClubs, clubs }}
         actions={{ continueToGarments, setClubSearch, setClubEditListOpen, setActiveClubId, removeClub, openClubSetup }}
       />
-      ) : workflowPage === 2 ? (
+      ) : workflowPage === APP_PAGE.GARMENT_SELECTION ? (
         <GarmentSelectionScreen
         data={{ garments, shopExportCount, garmentName, garmentSearch, filteredGarments, activeShopVariantIds, activeGarmentId, garmentPreviewUrls, garmentListEditOpen, selectedGarmentIdsForDeletion, activeGarment, selectedVariantIdsForActiveGarment, knownGarmentColours, variantPreviewUrls, variantListEditOpen, editingVariantId, editingVariantName, pendingUnrecognisedColour, manualColourName, manualColourHex, bulkDeleteInProgress, unrecognisedColourQueue }}
         actions={{ continueToReview, setGarmentName, createGarment, setGarmentSearch, openGarmentForShop, setGarmentListEditOpen, setSelectedGarmentIdsForDeletion, deleteSelectedGarments, addGarmentVariants, toggleShopVariant, setVariantListEditOpen, setEditingVariantId, setEditingVariantName, renameGarmentVariant, cancelRenameVariant, beginRenameVariant, removeGarmentVariant, setManualColourName, setManualColourHex, deleteUnrecognisedGarmentColour, addManualGarmentColour, deleteAllUnrecognisedGarmentColours }}

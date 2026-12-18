@@ -1,15 +1,17 @@
+import { APP_PAGE } from '../../utils/appPages.js';
+
 export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, returningReviewSelectionRef, activeClubId, activeGarmentId, activeVariantId, setWorkflowPage, activeClub, continueToGarments, continueToReview }) {
   return (
     <nav
-            className={`workflow-steps ${workflowPage >= 4 ? 'club-setup-nav-hidden' : ''}`}
+            className={`workflow-steps ${workflowPage >= APP_PAGE.INTERNAL_PAGE_START ? 'internal-page-nav-hidden' : ''}`}
             aria-label="Club shop workflow"
           >
-            {workflowPage > 1 && (
+            {workflowPage > APP_PAGE.CLUB_SELECTION && workflowPage <= APP_PAGE.REVIEW_EXPORT && (
               <button
                 type="button"
                 className="workflow-back-button"
                 onClick={() => {
-                  if (workflowPage === 3) {
+                  if (workflowPage === APP_PAGE.REVIEW_EXPORT) {
                     returningReviewSelectionRef.current = {
                       clubId: activeClubId,
                       garmentId: activeGarmentId,
@@ -18,7 +20,11 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
                   } else {
                     returningReviewSelectionRef.current = null;
                   }
-                  setWorkflowPage((current) => Math.max(1, current - 1));
+                  setWorkflowPage(
+                    workflowPage === APP_PAGE.REVIEW_EXPORT
+                      ? APP_PAGE.GARMENT_SELECTION
+                      : APP_PAGE.CLUB_SELECTION
+                  );
                 }}
                 aria-label="Go back one step"
               >
@@ -28,23 +34,23 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
             )}
             <button
               type="button"
-              className={`workflow-step ${workflowPreviewStep === 1 ? 'active' : workflowPreviewStep > 1 ? 'complete' : ''}`}
+              className={`workflow-step ${workflowPreviewStep === APP_PAGE.CLUB_SELECTION ? 'active' : workflowPreviewStep > APP_PAGE.CLUB_SELECTION ? 'complete' : ''}`}
               aria-current={workflowPreviewStep === 1 ? 'step' : undefined}
               onClick={() => {
                 returningReviewSelectionRef.current = null;
-                setWorkflowPage(1);
+                setWorkflowPage(APP_PAGE.CLUB_SELECTION);
               }}
             >
               <span>1</span><strong>Choose club</strong>
             </button>
-            <div className={`workflow-step-line ${workflowPreviewStep > 1 ? 'complete' : ''}`} />
+            <div className={`workflow-step-line ${workflowPreviewStep > APP_PAGE.CLUB_SELECTION ? 'complete' : ''}`} />
             <button
               type="button"
-              className={`workflow-step ${workflowPreviewStep === 2 ? 'active' : workflowPreviewStep > 2 ? 'complete' : ''}`}
+              className={`workflow-step ${workflowPreviewStep === APP_PAGE.GARMENT_SELECTION ? 'active' : workflowPreviewStep > APP_PAGE.GARMENT_SELECTION ? 'complete' : ''}`}
               disabled={!activeClub}
               aria-current={workflowPreviewStep === 2 ? 'step' : undefined}
               onClick={() => {
-                if (workflowPage === 3) {
+                if (workflowPage === APP_PAGE.REVIEW_EXPORT) {
                   returningReviewSelectionRef.current = {
                     clubId: activeClubId,
                     garmentId: activeGarmentId,
@@ -56,11 +62,11 @@ export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, 
             >
               <span>2</span><strong>Choose garments</strong>
             </button>
-            <div className={`workflow-step-line ${workflowPreviewStep > 2 ? 'complete' : ''}`} />
+            <div className={`workflow-step-line ${workflowPreviewStep > APP_PAGE.GARMENT_SELECTION ? 'complete' : ''}`} />
             <button
               type="button"
-              className={`workflow-step ${workflowPreviewStep === 3 ? 'active' : ''}`}
-              disabled={!activeClub || workflowPage === 3}
+              className={`workflow-step ${workflowPreviewStep === APP_PAGE.REVIEW_EXPORT ? 'active' : ''}`}
+              disabled={!activeClub || workflowPage === APP_PAGE.REVIEW_EXPORT}
               aria-current={workflowPreviewStep === 3 ? 'step' : undefined}
               onClick={() => {
                 continueToReview();

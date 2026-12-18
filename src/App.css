@@ -4811,7 +4811,7 @@ textarea:focus {
 }
 
 /* Dedicated club preset setup page. */
-.club-setup-nav-hidden {
+.internal-page-nav-hidden {
   display: none;
 }
 .club-setup-stage {
@@ -6820,7 +6820,7 @@ small,
 
 
 /* Styling Workshop — retain these scoped specimens as the in-app design-system reference. */
-.studio-shell.page-style-guide-7 .workflow-steps { display: none; }
+.studio-shell.page-style-guide-11 .workflow-steps { display: none; }
 .style-guide-stage {
   overflow-y: auto;
   padding-top: 30px;
@@ -7227,7 +7227,7 @@ small,
 .style-guide-variant-button:focus-visible { color: #fff; border-color: #b5cc46; outline: none; }
 .style-guide-variant-button.active { color: #b5cc46; border-color: #b5cc46; background: #1a2012; }
 .studio-shell.page-style-guide-6 .style-guide-stage,
-.studio-shell.page-style-guide-7 .style-guide-stage {
+.studio-shell.page-style-guide-11 .style-guide-stage {
   background: #090b09;
   background-image: linear-gradient(180deg, #0c0f0b 0%, #090b09 220px, #090b09 100%);
 }
@@ -7313,86 +7313,86 @@ small,
   border-radius: 3px; background: #11150f; box-shadow: none;
 }
 /* Concept 03 — MONOLITH: minimal planes, larger negative space, quiet typography, focused green keylines. */
-.studio-shell.page-style-guide-7 .style-guide-heading {
+.studio-shell.page-style-guide-11 .style-guide-heading {
   align-items: flex-end; padding: 10px 0 26px; border-bottom: 1px solid #3a4036;
 }
-.studio-shell.page-style-guide-7 .style-guide-heading h1 {
+.studio-shell.page-style-guide-11 .style-guide-heading h1 {
   color: #f5f6f1; background: none; -webkit-text-fill-color: currentColor;
   font-size: clamp(36px, 3.5vw, 50px); font-weight: 650; letter-spacing: -.055em;
 }
-.studio-shell.page-style-guide-7 .style-guide-heading h1::first-letter { color: #b5cc46; }
-.studio-shell.page-style-guide-7 .style-guide-heading .eyebrow { color: #b5cc46; }
-.studio-shell.page-style-guide-7 .style-guide-section { padding-top: 30px; border-top: 0; }
-.studio-shell.page-style-guide-7 .style-guide-section-heading {
+.studio-shell.page-style-guide-11 .style-guide-heading h1::first-letter { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-heading .eyebrow { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-section { padding-top: 30px; border-top: 0; }
+.studio-shell.page-style-guide-11 .style-guide-section-heading {
   margin-bottom: 22px; padding-bottom: 13px; border-bottom: 1px solid #2e342b;
 }
-.studio-shell.page-style-guide-7 .style-guide-section-heading h2 {
+.studio-shell.page-style-guide-11 .style-guide-section-heading h2 {
   color: #f2f3ed; font-size: 24px; font-weight: 650; letter-spacing: -.035em;
 }
-.studio-shell.page-style-guide-7 .style-guide-section-heading .eyebrow { color: #b5cc46; }
-.studio-shell.page-style-guide-7 .style-guide-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; }
-.studio-shell.page-style-guide-7 .style-guide-type-sample {
+.studio-shell.page-style-guide-11 .style-guide-section-heading .eyebrow { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; }
+.studio-shell.page-style-guide-11 .style-guide-type-sample {
   padding: 18px 0; border: 0; border-bottom: 1px solid #2c322a;
   border-radius: 0; background: transparent; box-shadow: none;
 }
-.studio-shell.page-style-guide-7 .style-guide-panel-grid { gap: 15px; }
-.studio-shell.page-style-guide-7 .style-guide-sample {
+.studio-shell.page-style-guide-11 .style-guide-panel-grid { gap: 15px; }
+.studio-shell.page-style-guide-11 .style-guide-sample {
   padding: 18px; border: 1px solid #2b3128; border-radius: 2px;
   background: #0e110d; box-shadow: none; position: relative; transition: border-color 140ms ease;
 }
-.studio-shell.page-style-guide-7 .style-guide-sample:hover { border-color: #b5cc46; transform: none; box-shadow: none; }
-.studio-shell.page-style-guide-7 .style-guide-sample-meta h3 { color: #f1f2ec; font-size: 16px; font-weight: 700; }
-.studio-shell.page-style-guide-7 .style-guide-sample-meta .style-guide-token { color: #b5cc46; }
-.studio-shell.page-style-guide-7 .style-guide-sample-meta code { color: #808a78; }
-.studio-shell.page-style-guide-7 .style-guide-token,
-.studio-shell.page-style-guide-7 .style-guide-note strong,
-.studio-shell.page-style-guide-7 .style-guide-field-label { color: #b5cc46; }
-.studio-shell.page-style-guide-7 .style-guide-note,
-.studio-shell.page-style-guide-7 .style-guide-type-sample > p { color: #aeb5a5; }
-.studio-shell.page-style-guide-7 .style-guide-wordmark,
-.studio-shell.page-style-guide-7 .style-guide-eyebrow { color: #b5cc46; text-shadow: none; }
-.studio-shell.page-style-guide-7 .style-guide-page-title,
-.studio-shell.page-style-guide-7 .style-guide-panel-title,
-.studio-shell.page-style-guide-7 .style-guide-section-title { color: #f2f3ed; }
-.studio-shell.page-style-guide-7 .style-guide-live-panel,
-.studio-shell.page-style-guide-7 .workflow-club-list-panel,
-.studio-shell.page-style-guide-7 .workflow-create-panel,
-.studio-shell.page-style-guide-7 .workflow-card,
-.studio-shell.page-style-guide-7 .workflow-garment-card,
-.studio-shell.page-style-guide-7 .workflow-garment-edit-panel,
-.studio-shell.page-style-guide-7 .club-setup-card,
-.studio-shell.page-style-guide-7 .club-brand-preview-panel,
-.studio-shell.page-style-guide-7 .library-log-panel {
+.studio-shell.page-style-guide-11 .style-guide-sample:hover { border-color: #b5cc46; transform: none; box-shadow: none; }
+.studio-shell.page-style-guide-11 .style-guide-sample-meta h3 { color: #f1f2ec; font-size: 16px; font-weight: 700; }
+.studio-shell.page-style-guide-11 .style-guide-sample-meta .style-guide-token { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-sample-meta code { color: #808a78; }
+.studio-shell.page-style-guide-11 .style-guide-token,
+.studio-shell.page-style-guide-11 .style-guide-note strong,
+.studio-shell.page-style-guide-11 .style-guide-field-label { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-note,
+.studio-shell.page-style-guide-11 .style-guide-type-sample > p { color: #aeb5a5; }
+.studio-shell.page-style-guide-11 .style-guide-wordmark,
+.studio-shell.page-style-guide-11 .style-guide-eyebrow { color: #b5cc46; text-shadow: none; }
+.studio-shell.page-style-guide-11 .style-guide-page-title,
+.studio-shell.page-style-guide-11 .style-guide-panel-title,
+.studio-shell.page-style-guide-11 .style-guide-section-title { color: #f2f3ed; }
+.studio-shell.page-style-guide-11 .style-guide-live-panel,
+.studio-shell.page-style-guide-11 .workflow-club-list-panel,
+.studio-shell.page-style-guide-11 .workflow-create-panel,
+.studio-shell.page-style-guide-11 .workflow-card,
+.studio-shell.page-style-guide-11 .workflow-garment-card,
+.studio-shell.page-style-guide-11 .workflow-garment-edit-panel,
+.studio-shell.page-style-guide-11 .club-setup-card,
+.studio-shell.page-style-guide-11 .club-brand-preview-panel,
+.studio-shell.page-style-guide-11 .library-log-panel {
   border: 1px solid #353b31; border-radius: 2px; background: #141812;
   box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.studio-shell.page-style-guide-7 .workflow-club-card.selected,
-.studio-shell.page-style-guide-7 .workflow-garment-card.focused {
+.studio-shell.page-style-guide-11 .workflow-club-card.selected,
+.studio-shell.page-style-guide-11 .workflow-garment-card.focused {
   border-color: #b5cc46; outline: 1px solid #b5cc46; outline-offset: -1px;
 }
-.studio-shell.page-style-guide-7 .workflow-count,
-.studio-shell.page-style-guide-7 .workflow-garment-count.selected {
+.studio-shell.page-style-guide-11 .workflow-count,
+.studio-shell.page-style-guide-11 .workflow-garment-count.selected {
   border-color: #b5cc46; color: #b5cc46; background: #171d10;
 }
-.studio-shell.page-style-guide-7 .workflow-primary-button {
+.studio-shell.page-style-guide-11 .workflow-primary-button {
   border: 1px solid #b5cc46; border-radius: 2px; background: transparent;
   color: #b5cc46; box-shadow: none;
 }
-.studio-shell.page-style-guide-7 .workflow-primary-button:hover:not(:disabled) {
+.studio-shell.page-style-guide-11 .workflow-primary-button:hover:not(:disabled) {
   background: #b5cc46; color: #10130c;
 }
-.studio-shell.page-style-guide-7 .style-guide-footer {
+.studio-shell.page-style-guide-11 .style-guide-footer {
   padding: 18px 20px; border: 1px solid #343a30; border-radius: 2px;
   background: #0e110d; box-shadow: none;
 }
-.studio-shell.page-style-guide-7 .style-guide-footer strong { color: #b5cc46; }
+.studio-shell.page-style-guide-11 .style-guide-footer strong { color: #b5cc46; }
 @media (max-width: 1050px) {
   .studio-shell.page-style-guide .style-guide-heading-actions { align-items: flex-start; flex-direction: column; }
   .style-guide-variant-switcher { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-shell.page-style-guide .style-guide-variant-button,
-  .studio-shell.page-style-guide-7 .style-guide-sample { transition: none; }
+  .studio-shell.page-style-guide-11 .style-guide-sample { transition: none; }
 }
 
 
@@ -7616,7 +7616,7 @@ small,
 
 
 /* MOTION-02 — reusable, restrained 4s shimmer in a 10s cycle. */
-.studio-shell.page-style-guide-7 .style-guide-shimmer-reference {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-reference {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7625,16 +7625,16 @@ small,
   border: 1px solid #30362c;
   background: #0b0e0b;
 }
-.studio-shell.page-style-guide-7 .style-guide-shimmer-reference > div {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-reference > div {
   display: grid;
   gap: 8px;
 }
-.studio-shell.page-style-guide-7 .style-guide-shimmer-reference p {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-reference p {
   margin: 0;
   color: #a5aa9d;
   font: 12px/1.6 Poppins, sans-serif;
 }
-.studio-shell.page-style-guide-7 .style-guide-shimmer-demo {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-demo {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
@@ -7652,7 +7652,7 @@ small,
   font: 600 12px/1 Poppins, sans-serif;
   letter-spacing: .1em;
 }
-.studio-shell.page-style-guide-7 .style-guide-shimmer-demo::after {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-demo::after {
   position: absolute;
   inset: -35% auto -35% -65%;
   width: 42%;
@@ -7662,18 +7662,18 @@ small,
   transform: skewX(-18deg);
   animation: monolith-start-shimmer 10s ease-in-out infinite;
 }
-.studio-shell.page-style-guide-7 .style-guide-shimmer-demo span {
+.studio-shell.page-style-guide-11 .style-guide-shimmer-demo span {
   position: relative;
   z-index: 1;
 }
 @media (max-width: 600px) {
-  .studio-shell.page-style-guide-7 .style-guide-shimmer-reference {
+  .studio-shell.page-style-guide-11 .style-guide-shimmer-reference {
     align-items: flex-start;
     flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-shell.page-style-guide-7 .style-guide-shimmer-demo::after {
+  .studio-shell.page-style-guide-11 .style-guide-shimmer-demo::after {
     animation: none;
   }
 }
@@ -7853,9 +7853,9 @@ small,
 
 
 /* Monolith guide: use the approved Page 1 panel background on every panel specimen. */
-.studio-shell.page-style-guide-7 .style-guide-live-panel,
-.studio-shell.page-style-guide-7 .style-guide-dialog-sample,
-.studio-shell.page-style-guide-7 .style-guide-empty-sample {
+.studio-shell.page-style-guide-11 .style-guide-live-panel,
+.studio-shell.page-style-guide-11 .style-guide-dialog-sample,
+.studio-shell.page-style-guide-11 .style-guide-empty-sample {
   background:
     linear-gradient(
       145deg,
@@ -7906,8 +7906,8 @@ small,
 
 
 /* Monolith panel orientation rule: right-side panels mirror the approved left-side gradient. */
-.studio-shell.page-style-guide-7 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-live-panel,
-.studio-shell.page-style-guide-7 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-dialog-sample,
+.studio-shell.page-style-guide-11 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-live-panel,
+.studio-shell.page-style-guide-11 .style-guide-panel-grid > .style-guide-sample:nth-child(even) .style-guide-dialog-sample,
 .studio-shell.page-style-guide-8 .monolith-live-copy .workflow-create-panel-compact,
 .studio-shell.page-style-guide-8 .monolith-live-copy .workflow-garment-detail,
 .studio-shell.page-style-guide-8 .monolith-live-copy .sidebar-right,
@@ -8202,23 +8202,23 @@ small,
 }
 
 /* Monolith Style Guide — specimen styles for the shared control library. */
-.studio-shell.page-style-guide-7 .style-guide-control-grid .style-guide-sample {
+.studio-shell.page-style-guide-11 .style-guide-control-grid .style-guide-sample {
   display: flex;
   flex-direction: column;
   gap: 12px;
   border-radius: 2px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-fields {
+.studio-shell.page-style-guide-11 .style-guide-control-fields {
   display: grid;
   gap: 12px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-field {
+.studio-shell.page-style-guide-11 .style-guide-control-field {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-input,
-.studio-shell.page-style-guide-7 .style-guide-control-select {
+.studio-shell.page-style-guide-11 .style-guide-control-input,
+.studio-shell.page-style-guide-11 .style-guide-control-select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -8231,19 +8231,19 @@ small,
   color: #f0f1ec;
   font: 400 11px/normal Poppins, sans-serif;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-input::placeholder {
+.studio-shell.page-style-guide-11 .style-guide-control-input::placeholder {
   color: #777f70;
   opacity: 1;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-input.is-focused {
+.studio-shell.page-style-guide-11 .style-guide-control-input.is-focused {
   border-color: #454c3e;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-number {
+.studio-shell.page-style-guide-11 .style-guide-control-number {
   max-width: 112px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-check {
+.studio-shell.page-style-guide-11 .style-guide-control-check {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -8251,20 +8251,20 @@ small,
   color: #dfe3d7;
   font-size: 11px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-check input {
+.studio-shell.page-style-guide-11 .style-guide-control-check input {
   width: 15px;
   height: 15px;
   margin: 0;
   accent-color: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-range {
+.studio-shell.page-style-guide-11 .style-guide-control-range {
   width: 100%;
   height: 4px;
   margin: 11px 0;
   accent-color: #b5cc46;
   cursor: default;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-colour {
+.studio-shell.page-style-guide-11 .style-guide-control-colour {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -8272,7 +8272,7 @@ small,
   font-size: 9px;
   letter-spacing: .08em;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-colour input[type="color"] {
+.studio-shell.page-style-guide-11 .style-guide-control-colour input[type="color"] {
   width: 46px;
   height: 30px;
   padding: 2px;
@@ -8280,11 +8280,11 @@ small,
   border-radius: 2px;
   background: #090b09;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-colour code {
+.studio-shell.page-style-guide-11 .style-guide-control-colour code {
   color: #dce3cf;
   font-size: 10px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-upload {
+.studio-shell.page-style-guide-11 .style-guide-control-upload {
   min-height: 112px;
   border: 1px dashed #4a5440;
   border-radius: 2px;
@@ -8292,35 +8292,35 @@ small,
   box-shadow: none;
   cursor: default;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-upload:hover {
+.studio-shell.page-style-guide-11 .style-guide-control-upload:hover {
   border-color: #77864a;
   background: #090b09;
   transform: none;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-upload input {
+.studio-shell.page-style-guide-11 .style-guide-control-upload input {
   cursor: default;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-buttons {
+.studio-shell.page-style-guide-11 .style-guide-control-buttons {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-buttons button {
+.studio-shell.page-style-guide-11 .style-guide-control-buttons button {
   min-height: 34px;
   border-radius: 2px;
   font-size: 10px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-buttons .workflow-primary-button {
+.studio-shell.page-style-guide-11 .style-guide-control-buttons .workflow-primary-button {
   background: #b5cc46;
   color: #10130c;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-buttons .workflow-secondary-button {
+.studio-shell.page-style-guide-11 .style-guide-control-buttons .workflow-secondary-button {
   border-color: #454c3e;
   background: #151813;
   color: #c5cbb9;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-hero {
+.studio-shell.page-style-guide-11 .style-guide-control-hero {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -8337,7 +8337,7 @@ small,
   font: 600 10px/1 Poppins, sans-serif;
   letter-spacing: .1em;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-hero::after {
+.studio-shell.page-style-guide-11 .style-guide-control-hero::after {
   position: absolute;
   inset: -35% auto -35% -65%;
   width: 42%;
@@ -8347,11 +8347,11 @@ small,
   transform: skewX(-18deg);
   animation: monolith-start-shimmer 10s ease-in-out infinite;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-hero span {
+.studio-shell.page-style-guide-11 .style-guide-control-hero span {
   position: relative;
   z-index: 1;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-danger {
+.studio-shell.page-style-guide-11 .style-guide-control-danger {
   width: 34px;
   min-width: 34px;
   padding: 0;
@@ -8361,13 +8361,13 @@ small,
   color: #e58b86;
   font-size: 19px !important;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-steps {
+.studio-shell.page-style-guide-11 .style-guide-control-steps {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 5px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-steps .workflow-step {
+.studio-shell.page-style-guide-11 .style-guide-control-steps .workflow-step {
   min-width: 0;
   gap: 6px;
   padding: 6px 7px;
@@ -8375,42 +8375,42 @@ small,
   font-size: 9px;
   white-space: nowrap;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-steps .workflow-step > span {
+.studio-shell.page-style-guide-11 .style-guide-control-steps .workflow-step > span {
   width: 19px;
   height: 19px;
   border-radius: 50%;
   flex: 0 0 19px;
   font-size: 9px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-steps .workflow-step-line {
+.studio-shell.page-style-guide-11 .style-guide-control-steps .workflow-step-line {
   flex: 1 1 12px;
   min-width: 8px;
   width: auto;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-status {
+.studio-shell.page-style-guide-11 .style-guide-control-status {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-status .workflow-count,
-.studio-shell.page-style-guide-7 .style-guide-control-status .workflow-garment-count {
+.studio-shell.page-style-guide-11 .style-guide-control-status .workflow-count,
+.studio-shell.page-style-guide-11 .style-guide-control-status .workflow-garment-count {
   border-radius: 20px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-status .library-health-indicator {
+.studio-shell.page-style-guide-11 .style-guide-control-status .library-health-indicator {
   display: inline-flex;
   gap: 6px;
   color: #a6b896;
   font-size: 9px;
   letter-spacing: .08em;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion {
   overflow: hidden;
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #090b09;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion > summary {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8422,37 +8422,37 @@ small,
   font-size: 10px;
   letter-spacing: .08em;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion > summary::-webkit-details-marker {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion > summary::-webkit-details-marker {
   display: none;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion > summary span {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion > summary span {
   color: #b5cc46;
   font-size: 15px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion > div {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion > div {
   padding: 0 12px 12px;
   border-top: 1px solid #252c22;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion p {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion p {
   margin: 10px 0 0;
   color: #9a9f93;
   font-size: 10px;
   line-height: 1.6;
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-shell.page-style-guide-7 .style-guide-control-hero::after {
+  .studio-shell.page-style-guide-11 .style-guide-control-hero::after {
     animation: none;
   }
 }
 @media (max-width: 700px) {
-  .studio-shell.page-style-guide-7 .style-guide-control-steps {
+  .studio-shell.page-style-guide-11 .style-guide-control-steps {
     flex-wrap: wrap;
   }
-  .studio-shell.page-style-guide-7 .style-guide-control-steps .workflow-step {
+  .studio-shell.page-style-guide-11 .style-guide-control-steps .workflow-step {
     white-space: normal;
   }
 }
-.studio-shell.page-style-guide-7 .style-guide-control-number {
+.studio-shell.page-style-guide-11 .style-guide-control-number {
   width: 112px;
   max-width: 112px;
   height: 27px;
@@ -8462,54 +8462,54 @@ small,
 }
 
 /* Keep keyboard focus in the control specimens on the Monolith lime accent. */
-.studio-shell.page-style-guide-7 .style-guide-control-section button:focus-visible {
+.studio-shell.page-style-guide-11 .style-guide-control-section button:focus-visible {
   outline: 2px solid #b5cc46;
   outline-offset: 2px;
 }
 
 /* Monolith Style Guide — toggle, top-bar menu and media surface specimens. */
-.studio-shell.page-style-guide-7 .style-guide-control-toggle-row {
+.studio-shell.page-style-guide-11 .style-guide-control-toggle-row {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle {
+.studio-shell.page-style-guide-11 .style-guide-control-toggle-row .badge-warp-toggle {
   border-radius: 2px;
   border-color: #454c3e;
   background: #090b09;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle.enabled {
+.studio-shell.page-style-guide-11 .style-guide-control-toggle-row .badge-warp-toggle.enabled {
   border-color: #b5cc46;
   background: #11160d;
   color: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle strong {
+.studio-shell.page-style-guide-11 .style-guide-control-toggle-row .badge-warp-toggle strong {
   color: #8e9d80;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-toggle-row .badge-warp-toggle.enabled strong {
+.studio-shell.page-style-guide-11 .style-guide-control-toggle-row .badge-warp-toggle.enabled strong {
   color: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-menu-wrap {
+.studio-shell.page-style-guide-11 .style-guide-control-menu-wrap {
   position: relative;
   min-height: 146px;
   padding: 2px 0;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu {
   position: relative;
   width: max-content;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu > .project-actions-trigger {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu > .project-actions-trigger {
   border-radius: 2px;
   border-color: #30362c;
   background: #090b09;
   color: #e7e9e2;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu[open] > .project-actions-trigger {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu[open] > .project-actions-trigger {
   border-color: #b5cc46;
   background: #11160d;
   color: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu > .project-actions-menu {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu > .project-actions-menu {
   top: calc(100% + 5px);
   right: auto;
   left: 0;
@@ -8519,7 +8519,7 @@ small,
   background: #10120f;
   box-shadow: 0 10px 22px rgba(0, 0, 0, .38);
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu .project-action-button {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu .project-action-button {
   justify-content: flex-start;
   border-radius: 2px;
   border-color: #30362c;
@@ -8527,19 +8527,19 @@ small,
   color: #dfe3d7;
   font-size: 10px;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-project-menu .project-action-button:hover {
+.studio-shell.page-style-guide-11 .style-guide-control-project-menu .project-action-button:hover {
   border-color: #b5cc46;
   background: #151a0e;
   color: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-surfaces {
+.studio-shell.page-style-guide-11 .style-guide-media-surfaces {
   display: grid;
   grid-template-columns: minmax(84px, .72fr) minmax(0, 1.28fr);
   align-items: center;
   gap: 12px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-thumbnail,
-.studio-shell.page-style-guide-7 .style-guide-media-canvas {
+.studio-shell.page-style-guide-11 .style-guide-media-thumbnail,
+.studio-shell.page-style-guide-11 .style-guide-media-canvas {
   display: grid;
   place-items: center;
   align-content: center;
@@ -8552,31 +8552,31 @@ small,
   background-image: none;
   color: #59634d;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-thumbnail {
+.studio-shell.page-style-guide-11 .style-guide-media-thumbnail {
   width: 100%;
   max-width: 112px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-canvas {
+.studio-shell.page-style-guide-11 .style-guide-media-canvas {
   width: 100%;
   max-width: 205px;
   justify-self: center;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-thumbnail > span,
-.studio-shell.page-style-guide-7 .style-guide-media-canvas > span {
+.studio-shell.page-style-guide-11 .style-guide-media-thumbnail > span,
+.studio-shell.page-style-guide-11 .style-guide-media-canvas > span {
   font-size: 34px;
   line-height: 1;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-canvas > span {
+.studio-shell.page-style-guide-11 .style-guide-media-canvas > span {
   font-size: 58px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-thumbnail small,
-.studio-shell.page-style-guide-7 .style-guide-media-canvas small {
+.studio-shell.page-style-guide-11 .style-guide-media-thumbnail small,
+.studio-shell.page-style-guide-11 .style-guide-media-canvas small {
   color: #77816d;
   font-size: 8px;
   letter-spacing: .08em;
   text-align: center;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-brand {
+.studio-shell.page-style-guide-11 .style-guide-media-brand {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -8587,45 +8587,45 @@ small,
   border-radius: 2px;
   background: #090b09;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-brand .workflow-club-avatar {
+.studio-shell.page-style-guide-11 .style-guide-media-brand .workflow-club-avatar {
   flex: 0 0 42px;
   width: 42px;
   height: 42px;
   border-radius: 50%;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-brand-copy {
+.studio-shell.page-style-guide-11 .style-guide-media-brand-copy {
   display: grid;
   gap: 4px;
   min-width: 0;
   margin-right: auto;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-brand-copy strong {
+.studio-shell.page-style-guide-11 .style-guide-media-brand-copy strong {
   color: #e7e9e2;
   font-size: 11px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-brand-copy small {
+.studio-shell.page-style-guide-11 .style-guide-media-brand-copy small {
   color: #92998a;
   font-size: 9px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-swatches {
+.studio-shell.page-style-guide-11 .style-guide-media-swatches {
   display: flex;
   gap: 5px;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-swatches i {
+.studio-shell.page-style-guide-11 .style-guide-media-swatches i {
   width: 18px;
   height: 18px;
   border: 1px solid rgba(255,255,255,.18);
   border-radius: 2px;
   background: #263b30;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-swatches i:nth-child(2) {
+.studio-shell.page-style-guide-11 .style-guide-media-swatches i:nth-child(2) {
   background: #b5cc46;
 }
-.studio-shell.page-style-guide-7 .style-guide-media-swatches i:nth-child(3) {
+.studio-shell.page-style-guide-11 .style-guide-media-swatches i:nth-child(3) {
   background: #ffffff;
 }
 @media (max-width: 700px) {
-  .studio-shell.page-style-guide-7 .style-guide-media-surfaces {
+  .studio-shell.page-style-guide-11 .style-guide-media-surfaces {
     grid-template-columns: minmax(76px, .72fr) minmax(0, 1.28fr);
   }
 }
@@ -8715,12 +8715,12 @@ small,
 }
 
 /* Style Guide CONTROL-08 — accordion panel with its separate external trigger. */
-.studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion-wrap {
   display: flex;
   flex-direction: column;
   gap: 0;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion-panel {
   gap: 10px;
   margin: 0;
   padding: 14px 14px 0;
@@ -8741,16 +8741,16 @@ small,
     linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
   box-shadow: 0 0 4px rgba(181, 204, 70, .10);
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel .inspector-accordion-title {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion-panel .inspector-accordion-title {
   margin: 0;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion-panel .inspector-accordion-content p {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion-panel .inspector-accordion-content p {
   margin: 0;
   color: #aeb5a5;
   font-size: 10px;
   line-height: 1.6;
 }
-.studio-shell.page-style-guide-7 .style-guide-control-accordion-wrap > .accordion-panel-toggle {
+.studio-shell.page-style-guide-11 .style-guide-control-accordion-wrap > .accordion-panel-toggle {
   margin: 0 auto;
 }
 
@@ -8760,22 +8760,22 @@ small,
 
 /* Page 1: retain the already-approved forest club-card treatment; use the
    Monolith 2px structural corner geometry. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-card {
   border-radius: 2px;
 }
 
 /* Page 2: keep garment/colour image wells and their immediate rows flat,
    near-black, and visually separate from their surrounding panels. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-item,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-card,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-item,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
   border-radius: 2px;
   background: #090b09;
   background-image: none;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
   border-color: #30362c;
 }
 
@@ -8816,7 +8816,7 @@ small,
 /* PAGE 1
    PANEL-01 — Club Library Panel: Luminous bevel, upper-left highlight.
    PANEL-02 — Action / Create Panel: same family, mirrored upper-right. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
   border: 1px solid rgba(181, 204, 70, .42);
   border-radius: 2px;
   background:
@@ -8826,7 +8826,7 @@ small,
   box-shadow: none;
   filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-create-panel {
   border: 1px solid rgba(181, 204, 70, .42);
   border-radius: 2px;
   background:
@@ -8839,15 +8839,15 @@ small,
 
 /* CONTROL-05 / fourth specimen (Undo utility button):
    apply the same restrained utility-button finish to every live edit/rename action. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-edit,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-rename-button {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-card-edit,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .variant-rename-button {
   border: 1px solid #3a4033;
   border-radius: 2px;
   background: #151813;
   color: #c5cbb9;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-edit:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-rename-button:hover:not(:disabled) {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-card-edit:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .variant-rename-button:hover:not(:disabled) {
   border-color: #d1e66a;
   background: linear-gradient(145deg, rgba(35, 48, 20, .76), rgba(5, 8, 5, .96));
   color: #d1e66a;
@@ -8855,29 +8855,29 @@ small,
 
 /* CONTROL-05 / fifth specimen (destructive):
    preserve each control's existing dimensions and placement; standardise its visual treatment. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-delete,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-delete-button,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-delete-selected,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .library-delete-button,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .layout-preset-delete,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-image,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-kit,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-sponsor-row button,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .remove-button {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-card-delete,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .variant-delete-button,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-garment-delete-selected,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .library-delete-button,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .layout-preset-delete,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-remove-image,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-remove-kit,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-sponsor-row button,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .remove-button {
   border-color: #5a3938;
   border-radius: 2px;
   background: #211311;
   color: #e58b86;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-card-delete:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .variant-delete-button:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-delete-selected:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .library-delete-button:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .layout-preset-delete:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-image:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-remove-kit:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-sponsor-row button:hover:not(:disabled),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .remove-button:hover:not(:disabled) {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-card-delete:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .variant-delete-button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-garment-delete-selected:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .library-delete-button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .layout-preset-delete:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-remove-image:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-remove-kit:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-sponsor-row button:hover:not(:disabled),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .remove-button:hover:not(:disabled) {
   border-color: #b96c67;
   background: #321a18;
   color: #ffaaa4;
@@ -8888,13 +8888,13 @@ small,
    PANEL-04: repeated garment row is a flat image-bearing selection surface.
    PANEL-05: nested management surface.
    The right-hand garment detail panel mirrors the Luminous highlight to upper-right. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-library,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-card:not(.workflow-garment-library),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-panel,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .upload-dropzone,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-upload-dropzone,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .upload-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-empty {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-library,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-card:not(.workflow-garment-library),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-panel,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .upload-dropzone,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-upload-dropzone,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .upload-card,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-empty {
   border: 1px solid rgba(181, 204, 70, .42);
   border-radius: 2px;
   background:
@@ -8904,7 +8904,7 @@ small,
   box-shadow: none;
   filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail {
   border: 1px solid rgba(181, 204, 70, .42);
   border-radius: 2px;
   background:
@@ -8916,44 +8916,44 @@ small,
 }
 
 /* PANEL-04 / MEDIA-01: keep thumbnail rows and image wells flat, not bevelled. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-row,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-item,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-variant-edit-item,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-icon,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-card,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-variant-row,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-item,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-variant-edit-item,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-icon,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
   border-radius: 2px;
   background: #090b09;
   background-image: none;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-colour-image {
   border-color: #30362c;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-icon img,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-colour-image img,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb img {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-icon img,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-colour-image img,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-edit-thumb img {
   background: transparent;
   background-image: none;
 }
 
 /* Page 9 mock-up field/control finish transferred without changing control behaviour. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input:not([type="file"]):not([type="checkbox"]):not([type="color"]),
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage select,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage textarea {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage input:not([type="file"]):not([type="checkbox"]):not([type="color"]),
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage select,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage textarea {
   color: #e7e9e2;
   background: #090b09;
   border-color: #343a30;
   border-radius: 2px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input::placeholder,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage textarea::placeholder {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage input::placeholder,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage textarea::placeholder {
   color: #777e70;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="range"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="checkbox"],
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage input[type="color"] {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage input[type="range"],
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage input[type="checkbox"],
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage input[type="color"] {
   accent-color: #b5cc46;
 }
 
@@ -9009,82 +9009,82 @@ small,
    PANEL-06: all numbered setup form cards.
    PANEL-07: live preview panel; preserve its white preview canvas.
    Upload-box surface is copied from the saved Page 11 .club-setup-upload-card mock rule. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-card {
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #10120f;
   box-shadow: none;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card h2,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading h2,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-heading h2 {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-card h2,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading h2,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-heading h2 {
   color: #f0f1ec;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading > span {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-card-heading > span {
   border-radius: 2px;
   background: #b5cc46;
   color: #080a07;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-field input {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-field input {
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #090b09;
   color: #f0f1ec;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-upload-card,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-card {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-upload-card,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-card {
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #0c0f0c;
   box-shadow: none;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-sponsor-row {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-sponsor-row {
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #0c0f0c;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-panel {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-panel {
   border: 1px solid #30362c;
   border-radius: 2px;
   background: #10120f;
   box-shadow: none;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-hero {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-hero {
   border-radius: 2px;
   background: #fff;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading h3,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading > span {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading h3,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-brand-preview-section-heading > span {
   color: #cbd0c3;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours strong {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours strong {
   color: #cbd0c3;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours i {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-setup-stage .club-setup-kit-colours i {
   border: 1px solid #59634d;
 }
 
 
 /* PAGE 1 LIVE TWEAK — denser club cards sized around the badge image container.
    Keep the badge as the height reference; all copy/actions fit inside its row. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 11px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-card {
   min-height: 0;
   height: 69px;
   overflow: hidden;
   border-radius: 2px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-select {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-select {
   box-sizing: border-box;
   min-height: 0;
   height: 100%;
   gap: 10px;
   padding: 9px 36px 9px 10px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-avatar {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-avatar {
   box-sizing: border-box;
   width: 47px;
   height: 47px;
@@ -9092,19 +9092,19 @@ small,
   flex: 0 0 47px;
   border-radius: 2px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy {
   min-width: 0;
   gap: 3px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy strong {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy strong {
   font-size: 12px;
   line-height: 1.15;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
   font-size: 9px;
   line-height: 1.15;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-selected-mark {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-selected-mark {
   top: 5px;
   right: 5px;
   width: 15px;
@@ -9113,7 +9113,7 @@ small,
 }
 
 /* Delete stays on each card, but uses a smaller CSS-drawn, centred cross. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-card-delete {
   right: 5px;
   bottom: 5px;
   width: 17px;
@@ -9130,14 +9130,14 @@ small,
   font-size: 0;
   line-height: 0;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x {
   position: relative;
   display: block;
   width: 8px;
   height: 8px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::before,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::before,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
   content: "";
   position: absolute;
   top: 3px;
@@ -9147,27 +9147,27 @@ small,
   border-radius: 1px;
   background: #e58b86;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::before {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::before {
   transform: rotate(45deg);
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
   transform: rotate(-45deg);
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover:not(:disabled) {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover:not(:disabled) {
   border-color: #b96c67;
   background: #321a18;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover .workflow-delete-x::before,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover .workflow-delete-x::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover .workflow-delete-x::before,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-card-delete:hover .workflow-delete-x::after {
   background: #ffaaa4;
 }
 
 /* The edit entry point lives in the main Club Library panel toolbar, not on cards. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-toolbar {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-list-toolbar {
   position: relative;
   padding-right: 0;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-library-edit {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-library-edit {
   min-height: 30px;
   margin-left: auto;
   padding: 0 11px;
@@ -9180,7 +9180,7 @@ small,
   letter-spacing: .08em;
   cursor: pointer;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-library-edit:hover {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-library-edit:hover {
   border-color: #d1e66a;
   color: #d1e66a;
   background: linear-gradient(145deg, rgba(35, 48, 20, .76), rgba(5, 8, 5, .96));
@@ -9301,30 +9301,30 @@ small,
   outline-offset: 2px;
 }
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-card {
     height: 69px;
   }
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   }
 }
 
 
 /* Page 1 final club-card sizing and control alignment. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-avatar {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-avatar {
   width: 56px;
   height: 56px;
   flex: 0 0 56px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy strong {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy strong {
   font-size: 19px;
   line-height: 1.05;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
   font-size: 14px;
   line-height: 1.1;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-card-delete {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-card-delete {
   top: 50%;
   right: 8px;
   bottom: auto;
@@ -9335,56 +9335,56 @@ small,
   margin: 0;
   transform: translateY(-50%);
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x {
   width: 10px;
   height: 10px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::before,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::before,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-delete-x::after {
   top: 4px;
   width: 10px;
 }
 
 
 /* Page 1 follow-up: slightly narrower, taller cards with quieter secondary copy. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 243px), 1fr));
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-card {
   height: 73px;
 }
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-copy small {
   font-size: 11.2px;
 }
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-grid {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
   }
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-card {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-card {
     height: 73px;
   }
 }
 
 
 /* Live workflow refinements: white Page 2 heading, underline navigation, and restored Page 1 action. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-page-heading h1 {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-page-heading h1 {
   color: #f2f3ef;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-steps .workflow-step {
   position: relative;
   border-color: transparent;
   border-radius: 0;
   background: transparent;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-steps .workflow-step.active {
   border-color: transparent;
   background: transparent;
   color: #b5cc46;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-steps .workflow-step.active::after {
   position: absolute;
   right: 9px;
   bottom: 1px;
@@ -9394,17 +9394,17 @@ small,
   content: "";
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-steps .workflow-step.active > span {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-steps .workflow-step.active > span {
   border-color: #b5cc46;
   background: transparent;
   color: #b5cc46;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-page-heading {
   padding-bottom: 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions {
   width: 100%;
   max-width: 1420px;
   display: grid;
@@ -9414,7 +9414,7 @@ small,
   margin: 0 auto clamp(22px, 4vw, 52px);
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
   grid-column: 2;
   justify-self: start;
   position: relative;
@@ -9438,7 +9438,7 @@ small,
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue::after {
   position: absolute;
   inset: -35% auto -35% -65%;
   z-index: 0;
@@ -9450,13 +9450,13 @@ small,
   animation: monolith-start-shimmer 10s ease-in-out -4s infinite;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-label,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-arrow {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-label,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-arrow {
   position: relative;
   z-index: 1;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-label {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-label {
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -9464,35 +9464,35 @@ small,
   white-space: nowrap;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-first {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-first {
   font-size: 14px;
   line-height: 1;
   letter-spacing: .075em;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-second {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-second {
   font-size: 10px;
   line-height: 1;
   letter-spacing: .1em;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue-arrow {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue-arrow {
   font-size: 20px;
   line-height: 1;
   color: #b5cc46;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue:hover {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue:hover {
   background: linear-gradient(145deg, rgba(38, 51, 25, .7), rgba(8, 12, 7, .98));
   color: #ffffff;
 }
 
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
     grid-column: 1;
     width: 100%;
     min-width: 0;
@@ -9500,19 +9500,19 @@ small,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue::after {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue::after {
     animation: none;
   }
 }
 
 
 /* Page 1 action refinements: compact Continue width and shared Hero styling for New Club START. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
   width: 70%;
   min-width: 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -9533,7 +9533,7 @@ small,
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch::after {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch::after {
   position: absolute;
   inset: -35% auto -35% -65%;
   z-index: 0;
@@ -9545,44 +9545,44 @@ small,
   animation: monolith-start-shimmer 10s ease-in-out -4s infinite;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch:hover {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch:hover {
   border-color: #d1e66a;
   background: linear-gradient(145deg, rgba(38, 51, 25, .7), rgba(8, 12, 7, .98));
   color: #ffffff;
 }
 
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
     width: 70%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch::after {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-create-panel-compact .workflow-create-launch::after {
     animation: none;
   }
 }
 
 
 /* Page 1 layout correction: reserve the action row so the title-to-library spacing never shifts. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions {
   grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
   min-height: 58px;
   margin-bottom: clamp(22px, 4vw, 52px);
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
   justify-self: center;
   width: 70%;
   min-width: 0;
 }
 
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions {
     min-height: 58px;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-continue {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-continue {
     justify-self: center;
     width: 70%;
   }
@@ -9590,7 +9590,7 @@ small,
 
 
 /* Page 2: mirror the Page 1 Hero treatment, while keeping the action in the heading row. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-garment-heading-actions .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-garment-heading-actions .workflow-page-one-continue {
   width: 190px;
   min-width: 190px;
   justify-self: auto;
@@ -9598,19 +9598,19 @@ small,
 
 
 /* Page 2 heading stability: keep the title on the library panel's left edge and reserve the Hero slot. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-heading {
   width: 100%;
   max-width: 1420px;
   margin-right: auto;
   margin-left: auto;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading > div:first-child {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-heading > div:first-child {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions {
   flex: 0 0 190px;
   width: 190px;
   min-width: 190px;
@@ -9618,37 +9618,37 @@ small,
   margin-right: -10px;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions.is-hidden {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions.is-hidden {
   visibility: hidden;
   pointer-events: none;
 }
 
 
 /* Page 2 Hero action: small optical adjustment without changing its reserved slot. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-heading-actions .workflow-page-one-continue {
   transform: translateX(-10px);
 }
 
 
 /* Page 1 title group: balance the space above and below the heading + supporting copy as one unit. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage {
   padding-top: 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-page-heading {
   padding-top: var(--club-title-space);
   padding-bottom: var(--club-title-space);
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading h1,
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-page-heading p {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-page-heading h1,
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-page-heading p {
   position: static;
   top: auto;
 }
 
 
 /* Page 1: make the Continue action a fixed-size overlay within its reserved slot. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions {
   position: relative;
   height: 58px;
   min-height: 58px;
@@ -9656,7 +9656,7 @@ small,
   box-sizing: border-box;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-page-one-actions .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-page-one-actions .workflow-page-one-continue {
   align-self: start;
   margin: 0;
 }
@@ -9666,7 +9666,7 @@ small,
 
 
 /* Page 1: keep the title and Continue action together in the same 3:1 header row. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row {
   width: 100%;
   max-width: 1420px;
   display: grid;
@@ -9676,7 +9676,7 @@ small,
   margin: 0 auto 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
   width: 100%;
   max-width: none;
   min-width: 0;
@@ -9685,7 +9685,7 @@ small,
   padding-bottom: var(--club-title-space);
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
   width: 100%;
   min-width: 0;
   display: flex;
@@ -9697,24 +9697,24 @@ small,
   margin: 0;
 }
 
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-continue {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-continue {
   width: 70%;
   min-width: 0;
   margin: 0;
 }
 
 @media (max-width: 760px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     margin-bottom: 25px;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row .workflow-club-page-heading {
     padding: 0;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .workflow-club-header-row .workflow-page-one-actions {
     justify-content: flex-start;
   }
 }
@@ -9722,26 +9722,26 @@ small,
 
 /* Page 1: stretch the Club List panel to the bottom of row 2 and scroll its contents. */
 @media (min-width: 761px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage > .workflow-club-content {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage > .workflow-club-content {
     align-items: stretch;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-create-panel-compact {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-create-panel-compact {
     align-self: start;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-list-area {
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-list-panel {
     flex: 1 1 auto;
     min-height: 0;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .club-stage .workflow-club-list-scroll {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .club-stage .workflow-club-list-scroll {
     flex: 1 1 0;
     min-height: 0;
     max-height: none;
@@ -9753,19 +9753,19 @@ small,
 /* Page 2 desktop layout: fine-tune the two heading-row groups independently,
    without changing their sizing or the spacing within the title and supporting copy. */
 @media (min-width: 761px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading {
     min-height: 90px;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > div:first-child {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > div:first-child {
     transform: translateY(-5px);
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > .workflow-garment-heading-actions {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-heading > .workflow-garment-heading-actions {
     transform: translateY(15px);
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout {
     width: 100%;
     max-width: 1420px;
     min-width: 0;
@@ -9775,7 +9775,7 @@ small,
     margin-left: auto;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-card {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-card {
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -9785,7 +9785,7 @@ small,
 
 /* Page 2 desktop colour grid: four columns with enough tile height and image-to-label spacing. */
 @media (min-width: 761px) {
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail > .workflow-variant-list {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail > .workflow-variant-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: minmax(88px, auto);
     column-gap: 8px;
@@ -9793,17 +9793,17 @@ small,
     align-content: start;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-variant-row {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-variant-row {
     min-height: 88px;
     box-sizing: border-box;
     padding: 6px 4px 8px;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice {
     gap: 10px;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch {
     position: relative;
     isolation: isolate;
     display: block;
@@ -9818,7 +9818,7 @@ small,
     background-clip: padding-box;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch::after {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > .workflow-colour-swatch::after {
     position: absolute;
     z-index: 2;
     inset: 0;
@@ -9829,7 +9829,7 @@ small,
     pointer-events: none;
   }
 
-  .studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > strong {
+  .studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage .workflow-garment-detail .workflow-colour-choice > strong {
     display: none;
   }
 }
@@ -10205,7 +10205,7 @@ small,
 }
 
 /* Page 2 — mirror the gradient ONLY on the garment-colour detail panel. */
-.studio-shell:not(.page-style-guide-7):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-garment-detail {
+.studio-shell:not(.page-style-guide-11):not(.page-style-guide-8) .garment-stage > .workflow-garment-layout > .workflow-garment-detail {
   background:
     linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
     radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
