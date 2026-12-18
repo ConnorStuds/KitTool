@@ -26,11 +26,11 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** Task #4 created. Begin the read-only layout review and prepare the sign-off checklist for the user.
+- **Current status / next step:** Initial read-only source review completed and findings logged on Issue #4. Present the Page 1 / Page 2 sign-off points and obtain the user's decisions.
 - **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
-- **Latest commit SHA:** `ccfc484abddfb79416c42b990bdb6eb934ad1edc` (latest handover/task-scope update before this bookkeeping commit).
-- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx` and `src/App.css`; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified a Page 1 header-arrangement mismatch between older AI_CONTEXT notes and current JSX/CSS.
-- **Outstanding work:** Complete the Page 1 / Page 2 review and obtain the user's sign-off.
+- **Latest commit SHA:** `9a6f558ad33aba5ed5a0fd995f4170495545479e` (latest handover revision before this progress update).
+- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx`, `src/App.css` and relevant `AI_CONTEXT.md` sections; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified a Page 1 header-arrangement mismatch between older AI_CONTEXT notes and current JSX/CSS; verified Page 2's reserved 190×58px action slot, -10px action shift, four-column colour grid and 70% × 13px swatches. Findings logged in Issue #4. Source-only inspection; no build/browser/runtime test.
+- **Outstanding work:** Confirm the intended Page 1 heading/Continue arrangement; confirm whether the visible LAYOUT DEBUG toolbar and markers should remain after review; obtain final visual sign-off for Pages 1 and 2.
 
 ## Handover / completion
 
