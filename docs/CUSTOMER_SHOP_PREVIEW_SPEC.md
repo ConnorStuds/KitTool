@@ -63,14 +63,14 @@ Two visual directions are included in the current HTML mock. They are alternativ
 - MACRON wordmark placeholder in the light editorial-style shop header.
 
 Both versions follow these rules:
-- Keep the banner short and subordinate to the storefront content.
-- Restore the existing three club background shapes as a visible but restrained decorative layer within the banner, behind the banner text. Preserve proportions and avoid excessive enlargement.
+- Keep the banner compact and subordinate to the storefront content, but allow enough height for the three-part club artwork to read clearly.
+- Use all three existing club-background PNGs as a clearly visible three-part brand motif on the right side of the primary-colour banner. It should read as club identity artwork rather than a barely visible texture, sit behind/alongside the banner copy without reducing legibility, and remain present at a quieter strength on mobile.
 - Keep the main shop background white and the product layout modern and unboxed: no borders/cards around individual garments.
 - Product catalogue contains garments only.
 - Target four products across on desktop. Adapt to three/two columns at narrower widths; mobile is secondary but should remain usable.
 - Use the club's background artwork as decoration, separate from the site-branding wordmark.
 - Use existing PNGs and CSS only; do not generate new imagery.
-- Preserve PNG proportions. Use restrained opacity and positioning rather than stretching.
+- Preserve PNG proportions and crispness. Scale the three shapes together as a balanced composition; use enough opacity/contrast to make them visible without overpowering the banner copy.
 - Use the full garment image/colourway without distortion.
 
 The two existing club-background PNG references are:
@@ -185,12 +185,12 @@ Current production references:
 Standalone HTML mock: `Dev Ref/club-shop-preview-mock.html`.
 
 The file now contains two shop-only design concepts that can be switched at the top:
-- Version A: Riverside Athletic, forest / lime / cream palette, compact dark banner, simple “Made for Riverside Athletic” heading and horizontal transparent badge + club-name lockup.
-- Version B: Northshore Rovers, navy / coral / sand palette, light identity strip, simple “Made for Northshore Rovers” heading and smaller supporting badge in the banner.
-- The top comparison bar includes three colour swatches that update when switching versions, showing the palette used by each club concept.
-- Both banners restore the existing club background shapes at a modest size and restrained opacity, behind the text.
+- Version A: Riverside Athletic, forest primary / lime secondary palette, MACRON site-brand wordmark in the header, and a clear three-shape motif on the right side of the forest banner.
+- Version B: Northshore Rovers, navy primary / coral secondary palette, MACRON site-brand wordmark in the header, and the same three-shape motif on the right side of the navy banner.
+- The top comparison bar includes exactly two team-colour swatches (primary and secondary), which update when switching versions.
+- Both banners display all three existing club-background PNGs as a larger, high-visibility decorative composition on the right. The images retain their proportions; desktop uses a stronger treatment, with a quieter but still visible treatment on mobile.
 
 The Page 3 approval/entry screen is deliberately not shown in the mock. The customer is walked through designs and approves them in the designer; Page 4 is just the finished shop presentation. Production navigation remains: Page 3 is the only route into Page 4 via **Preview & Submit**, and Page 4 returns to Page 3 via **Back to editing**.
 
-Both mock variants demonstrate the Senior/Junior switch, product overview modal, footer export settings and responsive garment grid. The badges are original sample PNG files with transparent backgrounds; the sample products and CSS garment shapes are illustrative. The mock export button does not create files.
+Both mock variants demonstrate the Senior/Junior switch, product overview modal, footer export settings and responsive garment grid. The mock uses the real existing club-background PNGs; it contains no sample club badge/crest images. The sample products and CSS garment shapes are illustrative, and the mock export button does not create files.
 
