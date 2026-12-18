@@ -271,7 +271,7 @@ async function writeGarmentCatalogue(rootPath, garments) {
 }
 
 
-async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds) {
+async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds, referencedAssetPaths) {
   return queueLibraryWrite(async () => {
     if (typeof assetId !== 'string' || !assetId.trim()) {
       throw new Error('A valid image-library asset ID is required.');
@@ -279,6 +279,8 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
     if (
       !Array.isArray(referencedAssetIds)
       || referencedAssetIds.some((id) => typeof id !== 'string')
+      || !Array.isArray(referencedAssetPaths)
+      || referencedAssetPaths.some((assetPath) => typeof assetPath !== 'string')
     ) {
       throw new Error('The remaining project image references are invalid.');
     }
@@ -303,9 +305,12 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
       throw new Error('The image-library asset has an unsafe relative path; the file was retained.');
     }
 
-    if (manifest.assets.some((item) =>
-      item?.id !== assetId && item?.relativePath === relativePath
-    )) {
+    if (
+      referencedAssetPaths.includes(relativePath)
+      || manifest.assets.some((item) =>
+        item?.id !== assetId && item?.relativePath === relativePath
+      )
+    ) {
       const nextManifest = {
         ...manifest,
         updatedAt: new Date().toISOString(),
@@ -500,7 +505,7 @@ ipcMain.handle('library:delete-image', async (event, request) => {
   }
   const rootPath = await getSelectedLibraryPath();
   if (!rootPath) throw new Error('Choose an image library folder before deleting images.');
-  return deleteImageAssetFromLibrary(rootPath, request.assetId, request.referencedAssetIds);
+  return deleteImageAssetFromLibrary(rootPath, request.assetId, request.referencedAssetIds, request.referencedAssetPaths);
 });
 ipcMain.handle('library:get-current', async (event) => {
   assertTrustedRenderer(event);
