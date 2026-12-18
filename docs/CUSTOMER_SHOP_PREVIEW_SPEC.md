@@ -43,44 +43,42 @@ Keep stable garment and variant IDs as references. Do not copy image bytes into 
 
 Two visual directions are included in the current HTML mock. They are alternatives for discussion, not two separate production pages.
 
+### Shared identity and colour rules
+- The customer-facing header uses a simple **MACRON** wordmark placeholder. Do not display the club name or a club badge beside it; this space is reserved for the site's own brand identity.
+- The club name belongs in the banner as **“Made for [Club Name]”**, followed by one small subtitle such as **“Your club collection, ready to explore.”**
+- Each club has exactly **two team colours** in this design: primary and secondary. Do not add a third team-colour swatch. Neutral white/off-white page surfaces are layout backgrounds, not team colours.
+- The banner background must use the club's **first / primary team colour**. The second team colour is used for restrained accents and supporting details.
+- The mock's top comparison bar contains exactly two live-updating team-colour swatches beside the Version A/B controls. Switching example club updates both swatches. This is for design review only and is not part of the customer-facing shop.
+
 ### Version A — Riverside Athletic
-- Compact, dark forest-green banner with a small lime accent.
-- Strong horizontal club identity: transparent PNG crest beside a prominent club name in a restrained white header.
-- Short, customer-benefit-focused copy: “The kit you asked for, ready to explore.”
-- Forest / lime / cream palette.
+- Compact, solid forest-green banner using the first / primary team colour.
+- Lime is the second / accent team colour.
+- A simple “Made for Riverside Athletic” heading with the shared small subtitle.
+- MACRON wordmark placeholder in the shop header.
 
 ### Version B — Northshore Rovers
-- Light sand identity strip with a compact navy/coral banner.
-- Transparent PNG crest appears in the primary header and as a small supporting mark in the banner.
-- Club name remains the strongest identity element; banner copy stays about the collection made available to the customer.
-- Navy / coral / sand palette.
+- Compact, solid navy banner using the first / primary team colour.
+- Coral is the second / accent team colour.
+- A simple “Made for Northshore Rovers” heading with the shared small subtitle.
+- MACRON wordmark placeholder in the light editorial-style shop header.
 
 Both versions follow these rules:
-- Keep the club banner short and visually subordinate to the club name and badge.
-- The club identity (transparent badge + prominent club name in the top shop header) is the main branding focus.
-- Banner heading is deliberately simple: **“Made for [Club Name]”**. Use one small supporting subtitle, for example **“Your club collection, ready to explore.”** Do not add a second marketing headline or paragraph.
-- The shop's message should communicate that ClubKit Studio has prepared the collection the customer asked for and made it easy to explore. Avoid “our colours / our club” messaging.
-- Restore the existing three club background shapes as a visible but restrained decorative layer within the banner. Keep them behind the copy, preserve proportions and avoid excessive enlargement.
-- The HTML mock's top comparison bar should show three live-updating colour swatches for the active example club beside the Version A/B controls. This is a design-review aid to show which club palette each concept is based on; it is not part of the customer-facing shop page.
-- Use a flat white main storefront background.
-- Use the club's background artwork as a restrained decorative layer, without placing the club badge inside that background treatment.
-- Use the club badge separately as a transparent PNG, ideally at native or smaller display dimensions. Do not enlarge it excessively or distort it.
-- Existing PNG artwork only; do not generate new imagery for the production screen.
-- Use CSS for layout, colour, decorative treatments and interaction.
-- Preserve PNG proportions. Use restrained opacity, positioning and small-scale decoration rather than stretching.
+- Keep the banner short and subordinate to the storefront content.
+- Restore the existing three club background shapes as a visible but restrained decorative layer within the banner, behind the banner text. Preserve proportions and avoid excessive enlargement.
+- Keep the main shop background white and the product layout modern and unboxed: no borders/cards around individual garments.
 - Product catalogue contains garments only.
-- No visible borders or boxed cards around individual products. Use whitespace and image staging to define the grid.
 - Target four products across on desktop. Adapt to three/two columns at narrower widths; mobile is secondary but should remain usable.
-- Use the full garment image/colourway without stretching it.
+- Use the club's background artwork as decoration, separate from the site-branding wordmark.
+- Use existing PNGs and CSS only; do not generate new imagery.
+- Preserve PNG proportions. Use restrained opacity and positioning rather than stretching.
+- Use the full garment image/colourway without distortion.
 
-Existing club-background PNG references:
+The two existing club-background PNG references are:
 - `src/assets/Background-Element-Top.png`
 - `src/assets/Background-Element-Mid.png`
 - `src/assets/Background-Element-Bot.png`
 
-The mock includes two original sample transparent PNG crests (not real club logos):
-- `Dev Ref/assets/riverside-athletic-crest.png`
-- `Dev Ref/assets/northshore-rovers-crest.png`
+The previous temporary sample club crest PNGs have been removed; the mock now uses the text placeholder **MACRON** instead.
 
 The mock uses CSS-drawn garment silhouettes only as placeholders for the real composed artwork. These are not intended to replace the existing garment images in production.
 
