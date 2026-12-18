@@ -42,7 +42,7 @@ export default function OperationProgressModal({ operations }) {
       >
         <span className="operation-progress-eyebrow">PLEASE WAIT</span>
         <h2 id="operation-progress-title">Working on your project</h2>
-        <p id="operation-progress-description">{currentOperation.label}</p>
+        <p id="operation-progress-description" aria-live="polite">{currentOperation.label}</p>
         <div
           className={`operation-progress-track ${hasProgress ? 'is-determinate' : 'is-indeterminate'}`}
           role="progressbar"
