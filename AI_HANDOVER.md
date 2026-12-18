@@ -179,3 +179,13 @@ The user requested a project backup whenever an issue is signed off and marked c
 Policy commit: `67a1ffe63e6c3efa2ebcab7fb8649da072054f33`.
 
 No backup branch was created now: Issue #9 is still in progress and has not been signed off. The new rule applies to future issue completions and to Issue #9 when it is eventually approved for closure.
+
+
+### Stage 2 first pure-helper extraction — clean local verification (2026-12-18)
+
+The user pulled the unused-import cleanup and reran the local checks:
+
+- `npm run lint`: passed with no warnings or errors (ESLint produced no diagnostics).
+- `npm run build`: passed with Vite 8.4.1; 27 modules transformed; completed in 712 ms.
+
+This verifies the first Stage 2 extraction and the follow-up unused-import cleanup against the user's local lint and production build. These checks were run by the user; no runtime/visual test is reported. The next extraction group can now be selected, but keep it small and dependency-led, and request another local lint/build check before proceeding further.
