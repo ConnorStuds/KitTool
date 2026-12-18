@@ -4,7 +4,6 @@ import {
   GARMENT_COLOUR_HEX,
   NEON_GARMENT_COLOUR_HEX,
   getColourInputHex,
-  getGarmentColourMap,
   getGarmentColourSwatch,
   getUnrecognisedGarmentColourWords,
   getVariantColourSwatch,
