@@ -36,7 +36,7 @@ Feature boundaries:
 - `src/features/clubs/useSponsorManagement.js`: sponsor image ingestion and sponsor placement add/remove orchestration. It uses the existing desktop image-library bridge and App-owned `updateClub` / `updateGarment` callbacks.
 - `src/features/garments/...`: garment selection UI, selectors, and `useGarmentManagement.js` for garment/variant/colour-queue mutations. App.jsx owns the React state and passes explicit dependencies.
 - `src/features/editor/...`: editor workspace UI, pure placement operations and `useEditorInteractions.js` for placement, warp, pointer and history interactions. App.jsx owns editor state/refs and supplies update callbacks.
-- `src/features/review-export/EditorWorkspaceScreen.jsx` is not the path; the screen remains `src/features/editor/EditorWorkspaceScreen.jsx`. `src/features/review-export/useClubShopExport.js` owns the existing club-shop image composition, filename de-duplication, ZIP creation, download and progress/status orchestration.
+- `src/features/editor/EditorWorkspaceScreen.jsx` owns the Page 3 editor/review UI. `src/features/review-export/useClubShopExport.js` owns the existing club-shop image composition, filename de-duplication, ZIP creation, download and progress/status orchestration.
 - `src/features/admin/StyleGuideScreen.jsx` remains the isolated Styling Workshop screen.
 - `src/components/layout/` and `src/components/shared/` contain the extracted app header, workflow navigation and library log dialog.
 - `src/hooks/useStudioLifecycle.js` and `useWorkspaceWorkflows.js` own the extracted lifecycle and workspace effects.
