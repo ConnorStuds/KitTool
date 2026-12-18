@@ -305,12 +305,13 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
       throw new Error('The image-library asset has an unsafe relative path; the file was retained.');
     }
 
-    if (
-      referencedAssetPaths.includes(relativePath)
-      || manifest.assets.some((item) =>
-        item?.id !== assetId && item?.relativePath === relativePath
-      )
-    ) {
+    if (referencedAssetPaths.includes(relativePath)) {
+      return { status: 'retained', assetId, reason: 'referenced-path', assetCount: manifest.assets.length };
+    }
+
+    if (manifest.assets.some((item) =>
+      item?.id !== assetId && item?.relativePath === relativePath
+    )) {
       const nextManifest = {
         ...manifest,
         updatedAt: new Date().toISOString(),
