@@ -14,6 +14,13 @@ import {
   getValidWarp,
   normalizeWarp,
 } from './utils/warp.js';
+import {
+  clonePlacementSnapshot,
+  defaultPlacement,
+  ensureSponsorPlacements,
+  getTemplateBadgePlacement,
+  readSkewValue,
+} from './utils/placement.js';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
@@ -47,16 +54,6 @@ const tintedTemplateCache = new WeakMap();
 const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
-const defaultPlacement = () => ({
-  garment: { x: 600, y: 600, scale: 1.29, rotation: 0 },
-  badge: { x: 145, y: 145, size: 150, rotation: 0, skewX: 0, skewY: 0 },
-  sponsors: [],
-});
-
-function clonePlacementSnapshot(placement) {
-  return JSON.parse(JSON.stringify(placement || defaultPlacement()));
-}
-
 function createDefaultKitColour(name = 'Home') {
   return {
     id: makeId(),
@@ -64,38 +61,6 @@ function createDefaultKitColour(name = 'Home') {
     primary: '#263b30',
     secondary: '#ffffff',
   };
-}
-
-function ensureSponsorPlacements(placement, sponsors = []) {
-  const base = clonePlacementSnapshot(placement);
-  const sponsorIds = new Set(sponsors.map((sponsor) => sponsor.id));
-  const positions = (base.sponsors || []).filter((position) =>
-    sponsorIds.has(position.id)
-  );
-
-  sponsors.forEach((sponsor, index) => {
-    if (!positions.some((position) => position.id === sponsor.id)) {
-      positions.push({
-        id: sponsor.id,
-        x: 600,
-        y: 570 + index * 100,
-        size: 190,
-        rotation: 0,
-        skewX: 0,
-        skewY: 0,
-      });
-    }
-  });
-
-  return { ...base, sponsors: positions };
-}
-
-function readSkewValue(position, axis, fallback = 0) {
-  const value = Number(position?.[axis]);
-  if (Number.isFinite(value)) return value;
-
-  const fallbackValue = Number(fallback);
-  return Number.isFinite(fallbackValue) ? fallbackValue : 0;
 }
 
 const MAX_HISTORY_STEPS = 80;
@@ -548,23 +513,6 @@ function drawWarpedImage(context, image, width, height, warp) {
     destination[3],
     destination[2]
   );
-}
-
-function getTemplateBadgePlacement(position) {
-  const defaultBadge = defaultPlacement().badge;
-  if (!position) return defaultBadge;
-
-  const isLegacyDefault =
-    Number(position.x) === 600 &&
-    Number(position.y) === 350 &&
-    Number(position.size) === 110 &&
-    Number(position.rotation || 0) === 0 &&
-    Number(position.skewX || 0) === 0 &&
-    Number(position.skewY || 0) === 0;
-
-  return isLegacyDefault
-    ? { ...defaultBadge, ...(position.warp ? { warp: position.warp } : {}) }
-    : position;
 }
 
 function tintTemplateLayer(image, colour) {
