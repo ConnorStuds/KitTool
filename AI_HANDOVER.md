@@ -223,3 +223,12 @@ Source-level verification after the correction: App.jsx imports the service expo
 - New modules expose the expected functions and imports; ZIP service uses the existing CRC helper; backup service uses `fileToDataUrl`.
 - No intended changes to JSX, CSS, mobile styling, IndexedDB schema/record shapes, Electron main/preload/IPC, image-library asset metadata, ZIP format, or backup serialization format.
 - These three grouped extractions have NOT yet had lint, build, Electron runtime, or visual testing. Ask the user to run `npm run lint` and `npm run build` now; do not add more extraction work until results are reviewed.
+### Follow-up: remove obsolete CRC32 import (2026-12-18)
+
+User tested the grouped canvas/ZIP/backup extraction batch:
+- `npm run build`: passed with Vite 8.4.1; 35 modules transformed; 351 ms.
+- `npm run lint`: zero errors, but one warning at `src/App.jsx:44` for an unused `calculateCrc32` import. CRC32 is now used only inside the extracted ZIP service.
+
+Removed only that obsolete import from App.jsx. No functional code changed.
+- Commit: `ec04618e411694b4342170a56d16c0a190206669`.
+- The previous build result remains valid for the grouped extraction batch; lint has not yet been rerun after this one-line cleanup. Ask the user to rerun `npm run lint` to confirm zero diagnostics before the next extraction batch.
