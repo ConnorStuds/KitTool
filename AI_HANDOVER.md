@@ -329,3 +329,5 @@ After the user confirmed the previous batch passed lint/build, extracted pure ed
 Source-level verification confirms all three exports are imported and called, the original inline geometry calculations are removed, and the new module has no `window` or `document` dependencies. App.jsx is now 5,544 lines (39 fewer than before this batch).
 
 No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before the next extraction.
+
+**User verification for editor geometry batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and Vite production build passed (43 modules transformed, 397 ms). These are user-run checks; no Electron runtime or visual test was reported.
