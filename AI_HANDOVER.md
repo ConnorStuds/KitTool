@@ -148,3 +148,19 @@ Commits:
 App.jsx reduced from 6,765 to 6,623 lines (142 lines net reduction including the new imports). Re-fetched all three files from `main` and verified the expected exports/imports are present and the old inline definitions are absent. This was a source-level verification only; no lint, build, runtime or visual test has been run in this environment. Ask the user to run `npm run lint` and `npm run build` before proceeding with the next extraction group. No CSS, JSX markup, UI, persistence, data shape, Electron or mobile changes were made.
 
 Stage 2 is in progress; do not treat the whole refactor issue as complete. The next pure-helper group should be selected only after this chunk passes local lint/build.
+
+
+### Stage 2 first extraction — user lint/build results and import tidy-up (2026-12-18)
+
+The user ran the requested local checks after the garment-colour and warp helper extraction:
+
+- `npm run lint`: **0 errors, 1 warning** — `src/App.jsx:7 getGarmentColourMap` was imported but unused.
+- `npm run build`: passed with Vite 8.4.1; 27 modules transformed; completed in 459 ms.
+
+Inspected `src/App.jsx` and `src/utils/garmentColours.js` on `main`. `getGarmentColourMap` is used internally by the extracted colour helper module, but has no direct call site in `App.jsx`; only its unused import remained. Removed that import only. The exported helper remains because the other pure helpers in the same module use it. No runtime logic, JSX, styling, persistence, or data contracts changed.
+
+- Import cleanup commit: cb229717fba079de97cb9f9fd1a58059a571c534.
+- The user should pull the new `main` commit and rerun `npm run lint` and `npm run build`. Do not claim the warning is cleared until the new lint result is confirmed.
+- No runtime/visual test has been run.
+
+Stage 2 remains in progress. Wait for the user's updated local checks before choosing the next extraction group.
