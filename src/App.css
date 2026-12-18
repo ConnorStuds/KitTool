@@ -8902,9 +8902,9 @@ small,
   border: 1px solid rgba(181, 204, 70, .42);
   border-radius: 2px;
   background:
-    linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
-    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
-    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+    linear-gradient(145deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
   box-shadow: none;
   filter: drop-shadow(0 0 4px rgba(181, 204, 70, .10));
 }
