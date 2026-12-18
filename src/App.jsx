@@ -59,6 +59,14 @@ import {
   getWarpCanvasPoints as getWarpCanvasPointsForLayer,
   getWarpPointFromCanvasPosition,
 } from './features/editor/geometry.js';
+import {
+  applyLayoutPresetPlacement,
+  createLayoutPresetPlacement,
+  getTargetPlacement,
+  updatePlacementField,
+  updatePlacementPosition,
+  updatePlacementWarp,
+} from './features/editor/placementOperations.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
   canvasToFile,
@@ -2204,131 +2212,45 @@ function App() {
 
   function currentTargetPlacement() {
     if (!activeGarment) return null;
-
-    const current = activeGarment.placement || defaultPlacement();
-
-    if (placementTarget === 'garment') {
-      return current.garment;
-    }
-
-    if (placementTarget === 'badge') {
-      return getTemplateBadgePlacement(current.badge);
-    }
-
-    if (placementTarget.startsWith('sponsor:')) {
-      const sponsorId = placementTarget.split(':')[1];
-
-      return current.sponsors?.find(
-        (item) => item.id === sponsorId
-      ) || null;
-    }
-
-    return null;
+    return getTargetPlacement(activeGarment.placement || defaultPlacement(), placementTarget);
   }
 
   function updateTargetPlacement(field, value) {
     if (!activeGarment) return;
-
     if (value === '' || value === null || !Number.isFinite(Number(value))) return;
-
     const current = activeGarment.placement || defaultPlacement();
-    const numericValue = Number(value);
-    const updatedPlacement = { ...current };
-
-    if (placementTarget === 'garment') {
-      if (field === 'x' || field === 'y') return;
-      updatedPlacement.garment = {
-        ...current.garment,
-        [field]: numericValue,
-      };
-    } else if (placementTarget === 'badge') {
-      updatedPlacement.badge = {
-        ...getTemplateBadgePlacement(current.badge),
-        [field]: numericValue,
-      };
-    } else if (placementTarget.startsWith('sponsor:')) {
-      const sponsorId = placementTarget.split(':')[1];
-
-      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
-        item.id === sponsorId
-          ? { ...item, [field]: numericValue }
-          : item
-      );
-    }
-
+    const updatedPlacement = updatePlacementField(current, placementTarget, field, Number(value));
+    if (!updatedPlacement) return;
     updateGarment(
-      {
-        ...activeGarment,
-        placement: updatedPlacement,
-      },
-      { historyGroupKey: `field:${activeGarment.id}:${placementTarget}:${field}` }
+      { ...activeGarment, placement: updatedPlacement },
+      { historyGroupKey: 'field:' + activeGarment.id + ':' + placementTarget + ':' + field }
     );
   }
 
   function updateTargetPosition(x, y) {
     if (!activeGarment) return;
-
     const current = activeGarment.placement || defaultPlacement();
-    const updatedPlacement = { ...current };
-
-    if (placementTarget === 'garment') return;
-
-    if (placementTarget === 'badge') {
-      updatedPlacement.badge = {
-        ...getTemplateBadgePlacement(current.badge),
-        x,
-        y,
-      };
-    } else if (placementTarget.startsWith('sponsor:')) {
-      const sponsorId = placementTarget.split(':')[1];
-
-      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
-        item.id === sponsorId
-          ? { ...item, x, y }
-          : item
-      );
-    }
-
+    const updatedPlacement = updatePlacementPosition(current, placementTarget, x, y);
+    if (!updatedPlacement) return;
     updateGarment(
-      {
-        ...activeGarment,
-        placement: updatedPlacement,
-      },
+      { ...activeGarment, placement: updatedPlacement },
       {
         historyGroupKey:
           placementHistoryRef.current.activeGroupKey ||
-          `canvas:${activeGarment.id}:${placementTarget}`,
+          'canvas:' + activeGarment.id + ':' + placementTarget,
       }
     );
   }
 
   function updateTargetWarp(updatedWarp) {
     if (!activeGarment) return;
-
     const current = activeGarment.placement || defaultPlacement();
-    const updatedPlacement = { ...current };
-
-    if (placementTarget === 'badge') {
-      updatedPlacement.badge = {
-        ...getTemplateBadgePlacement(current.badge),
-        warp: updatedWarp,
-      };
-    } else if (placementTarget.startsWith('sponsor:')) {
-      const sponsorId = placementTarget.split(':')[1];
-      updatedPlacement.sponsors = (current.sponsors || []).map((item) =>
-        item.id === sponsorId ? { ...item, warp: updatedWarp } : item
-      );
-    } else {
-      return;
-    }
-
-    updateGarment({
-      ...activeGarment,
-      placement: updatedPlacement,
-    }, {
+    const updatedPlacement = updatePlacementWarp(current, placementTarget, updatedWarp);
+    if (!updatedPlacement) return;
+    updateGarment({ ...activeGarment, placement: updatedPlacement }, {
       historyGroupKey:
         placementHistoryRef.current.activeGroupKey ||
-        `warp:${activeGarment.id}:${placementTarget}`,
+        'warp:' + activeGarment.id + ':' + placementTarget,
     });
   }
 
@@ -2614,52 +2536,15 @@ function App() {
       return;
     }
 
-    const current = activeGarment.placement || defaultPlacement();
-    const sponsors = (activeClub?.sponsors || []).map((sponsor, index) => {
-      const position = current.sponsors?.find(
-        (item) => item.id === sponsor.id
-      );
-
-      if (!position) return null;
-
-      return {
-        index,
-        x: position.x,
-        y: position.y,
-        size: position.size,
-        rotation: position.rotation || 0,
-        skewX: readSkewValue(position, 'skewX'),
-        skewY: readSkewValue(position, 'skewY'),
-        warp: position.warp
-          ? {
-              ...position.warp,
-              points: position.warp.points?.map((point) => ({ ...point })),
-            }
-          : null,
-      };
-    }).filter(Boolean);
-
-    const badge = {
-      ...defaultPlacement().badge,
-      ...(current.badge || {}),
-      skewX: readSkewValue(current.badge, 'skewX'),
-      skewY: readSkewValue(current.badge, 'skewY'),
-      warp: current.badge?.warp
-        ? {
-            ...current.badge.warp,
-            points: current.badge.warp.points?.map((point) => ({ ...point })),
-          }
-        : null,
-    };
-
+    const placement = createLayoutPresetPlacement(
+      activeGarment.placement || defaultPlacement(),
+      activeClub?.sponsors
+    );
     const preset = {
       id: makeId(),
       name: name.slice(0, 60),
       createdAt: new Date().toISOString(),
-      placement: {
-        badge,
-        sponsors,
-      },
+      placement,
     };
 
     try {
@@ -2677,75 +2562,15 @@ function App() {
     if (!activeGarment) return;
 
     const current = activeGarment.placement || defaultPlacement();
-    const savedPlacement = preset.placement || {};
-    const savedSponsors = savedPlacement.sponsors || [];
-    const sponsors = activeClub?.sponsors || [];
-
-    const positionedSponsors = sponsors.map((sponsor, index) => {
-      const existing = current.sponsors?.find(
-        (item) => item.id === sponsor.id
-      );
-      const fallback = existing || {
-        x: 600,
-        y: 570 + index * 100,
-        size: 190,
-        rotation: 0,
-      };
-      const savedPosition = savedSponsors.find(
-        (item) => item.index === index
-      );
-
-      return {
-        ...fallback,
-        ...(savedPosition
-          ? {
-              x: savedPosition.x,
-              y: savedPosition.y,
-              size: savedPosition.size,
-              rotation: savedPosition.rotation || 0,
-              skewX: readSkewValue(
-                savedPosition,
-                'skewX',
-                readSkewValue(fallback, 'skewX')
-              ),
-              skewY: readSkewValue(
-                savedPosition,
-                'skewY',
-                readSkewValue(fallback, 'skewY')
-              ),
-              warp: savedPosition.warp
-                ? {
-                    ...savedPosition.warp,
-                    points: savedPosition.warp.points?.map((point) => ({ ...point })),
-                  }
-                : fallback.warp || null,
-            }
-          : {}),
-        id: sponsor.id,
-      };
-    });
+    const nextPlacement = applyLayoutPresetPlacement(
+      current,
+      preset.placement || {},
+      activeClub?.sponsors
+    );
 
     updateGarment({
       ...activeGarment,
-      placement: {
-        ...current,
-        badge: {
-          ...defaultPlacement().badge,
-          ...(current.badge || {}),
-          ...(savedPlacement.badge || {}),
-          skewX: readSkewValue(
-            savedPlacement.badge,
-            'skewX',
-            readSkewValue(current.badge, 'skewX')
-          ),
-          skewY: readSkewValue(
-            savedPlacement.badge,
-            'skewY',
-            readSkewValue(current.badge, 'skewY')
-          ),
-        },
-        sponsors: positionedSponsors,
-      },
+      placement: nextPlacement,
     });
 
     setPlacementTarget('badge');
