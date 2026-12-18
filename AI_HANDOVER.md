@@ -638,3 +638,25 @@ Keep Issue #9's exclusions intact: no UI redesign/CSS/mobile changes, no schema 
 - **Safety backup:** `backup/pre-issue-10-progress-2026-12-18`, created before implementation and verified against the pre-change main commit `36b4c8acace7d2e21c2a558e2aa05b1189ef9b40`.
 - **Issue:** https://github.com/ConnorStuds/KitTool/issues/10 — closed as completed following user approval.
 - **Verification limitation:** The assistant did not run local `npm run lint` or `npm run build`; the GitHub-connected workflow does not execute the user's local desktop app environment.
+
+
+### Page 4 shop preview — club background motif refinement (2026-12-18)
+
+The user asked for the three club-background PNGs to be visibly integrated into the shop design. The mock already referenced the assets, but rendered them too small and faint to read as part of the club identity. Updated the banner treatment so they form a clear three-part decorative composition on the right side of both club banners.
+
+- Reuses the existing files only: `src/assets/Background-Element-Top.png`, `Background-Element-Mid.png`, and `Background-Element-Bot.png`.
+- Enlarged the three-part composition, increased its opacity/contrast, and retained the original image proportions.
+- Both banners have enough height for the artwork to read clearly. Desktop treatment is stronger; tablet/mobile treatment is quieter but remains visible.
+- The artwork stays behind/alongside the banner copy and does not replace the site's MACRON header branding or the club name in the banner.
+- The two existing team colours, primary-colour banner backgrounds, two comparison swatches and product layout are unchanged.
+- Updated `docs/CUSTOMER_SHOP_PREVIEW_SPEC.md`, the Issue #13 description and the Page 4 note in `AI_CONTEXT.md` to match.
+
+Commits:
+- `f0b05b42a48f8c4a9b373bdb262069d4989c154e` — mock banner artwork refinement.
+- `190d835943d823bdcd7ec7fe732cb0a60a57d93f` — Page 4 specification clarification.
+- `452e59d324d2f776a751a904f52412112e5d377b` — AI context update.
+- Issue #13 updated in place: https://github.com/ConnorStuds/KitTool/issues/13
+
+Validation: the seven targeted CSS blocks were replaced exactly once; both mock variants retain all six references to the three existing PNGs; inline mock JavaScript passed a syntax parse. No assets were modified or generated. No production app components were changed. No browser screenshot/visual regression was run, and no app lint/build was run because this change is confined to the standalone HTML design mock and documentation.
+
+**Next step:** user reviews the revised mock. Do not begin production Page 4 implementation until the user explicitly approves the design direction.
