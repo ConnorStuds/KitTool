@@ -3170,12 +3170,9 @@ function App() {
           continue;
         }
 
-        if (
-          libraryResult.status !== 'retained'
-          || libraryResult.reason === 'shared-library-entry'
-        ) {
+        if (Number.isFinite(libraryResult.assetCount)) {
           setDesktopLibraryInfo((current) => current
-            ? { ...current, assetCount: Math.max(0, current.assetCount - 1) }
+            ? { ...current, assetCount: libraryResult.assetCount }
             : current
           );
         }
