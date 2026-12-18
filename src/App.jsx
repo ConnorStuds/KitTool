@@ -3164,10 +3164,14 @@ function App() {
           );
         } catch (error) {
           console.error('Could not process bulk image-library deletion:', error);
-          candidates.forEach((item) => {
-            failedGarmentIds.add(item.garment.id);
-            report.push({ variantId: item.variant.id, line: `FAILED — ${item.label}: local image deletion failed (${error.message || 'unknown library error'}); project colour unchanged and remains queued.` });
-          });
+          libraryResult = {
+            results: [...new Set(candidates.map((item) => item.assetId))].map((assetId) => ({
+              assetId,
+              status: 'failed',
+              error: error.message || 'Unknown image-library error',
+            })),
+            assetCount: desktopLibraryInfo?.assetCount,
+          };
         }
 
         const byAsset = new Map((libraryResult.results || []).map((item) => [item.assetId, item]));
