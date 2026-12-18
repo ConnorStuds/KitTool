@@ -21,6 +21,7 @@ import {
   getTemplateBadgePlacement,
   readSkewValue,
 } from './utils/placement.js';
+import { buildProductFilename, cleanName } from './utils/filenames.js';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
@@ -773,28 +774,6 @@ function getRangeProgress(value, min, max) {
     ((numericValue - numericMin) / (numericMax - numericMin)) * 100;
 
   return `${Math.min(100, Math.max(0, percentage))}%`;
-}
-
-function cleanName(value) {
-  const normalized = String(value || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '');
-
-  const cleaned = normalized
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-  return cleaned || 'product';
-}
-
-function buildProductFilename(club, garment, variant, size, format) {
-  return [
-    cleanName(club?.name),
-    cleanName(garment?.name),
-    cleanName(variant?.name),
-  ].join('-') + `-${size}x${size}.${format}`;
 }
 
 async function createProductExportBlob(club, garment, variant, size, format) {
