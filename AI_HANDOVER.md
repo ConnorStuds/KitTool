@@ -331,3 +331,25 @@ Source-level verification confirms all three exports are imported and called, th
 No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before the next extraction.
 
 **User verification for editor geometry batch:** On 2026-12-18 the user ran `npm run lint` and `npm run build`; lint completed with no diagnostics and Vite production build passed (43 modules transformed, 397 ms). These are user-run checks; no Electron runtime or visual test was reported.
+### Stage 3 larger batch: editor placement operations and layout presets (2026-12-18)
+
+After the user confirmed the editor geometry batch passed lint/build, extracted a larger cohesive set of pure editor placement operations into `src/features/editor/placementOperations.js`.
+
+Extracted functions:
+- `getTargetPlacement` — resolves the active garment, badge or sponsor placement.
+- `updatePlacementField` — derives a placement after numeric field edits, preserving the garment X/Y restriction.
+- `updatePlacementPosition` — derives badge/sponsor movement while leaving garment-target handling to App.jsx.
+- `updatePlacementWarp` — derives badge/sponsor warp updates.
+- `createLayoutPresetPlacement` — serialises badge/sponsor placement into the existing layout-preset payload, including skew and warp-point copies.
+- `applyLayoutPresetPlacement` — rebuilds badge/sponsor placement from a saved preset, retaining existing sponsor matching-by-index, fallback positions, skew defaults and warp handling.
+
+App.jsx retains all stateful orchestration: validation, `updateGarment`, history-group keys, IndexedDB `saveRecord`, preset state updates, status messages and selection/mode resets. The existing preset record fields and persistence contract are unchanged.
+
+Commits:
+- Module: `bc906aee51c36e3bd1ec20e0b252f95e2c4efa8e`.
+- App.jsx integration: `be8c25f71cc9298f8ab2babf00dbd3d52950cc8a`.
+- Removed imports now owned by the module: `aef263ccab371d915858fcfb56999e11573adba4`.
+
+Source-level verification confirms all six exports are imported and used, old inline calculations are removed, obsolete placement-helper imports are gone, and stateful persistence/UI/history operations remain in App.jsx. `placementOperations.js` is 121 lines; App.jsx is now 5,367 lines, down 177 lines from the prior 5,544-line state.
+
+No lint/build/runtime/visual tests have been run for this batch. Request a combined `npm run lint` and `npm run build` before proceeding.
