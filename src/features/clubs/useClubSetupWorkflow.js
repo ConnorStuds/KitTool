@@ -25,6 +25,7 @@ export function useClubSetupWorkflow({ data, actions }) {
     setStatus,
     beginProjectAction,
     endProjectAction,
+    beginOperation,
   } = actions;
 
   function openClubSetup(club = null) {
@@ -110,20 +111,33 @@ export function useClubSetupWorkflow({ data, actions }) {
     );
     if (!selectedFiles.length) return;
 
-    const results = await Promise.allSettled(selectedFiles.map(async (file) => {
-      const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageFile(file, 'Sponsors', desktopLibraryInfo);
-      return {
-        id: makeId(),
-        name: file.name.replace(/\.[^/.]+$/, ''),
-        image,
-        ...(libraryAsset ? {
-          libraryAssetId: libraryAsset.id,
-          libraryOriginalFilename: libraryAsset.originalFilename,
-          libraryRelativePath: libraryAsset.relativePath,
-        } : {}),
-      };
-    }));
+    const operation = beginOperation('Uploading ' + selectedFiles.length + ' sponsor logo' + (selectedFiles.length === 1 ? '' : 's') + '…');
+    let completedUploads = 0;
+    operation.update('Preparing sponsor logos…', 0);
+    let results;
+    try {
+      results = await Promise.allSettled(selectedFiles.map(async (file) => {
+        try {
+          const image = await fileToDataUrl(file);
+          const libraryAsset = await addImageFile(file, 'Sponsors', desktopLibraryInfo);
+          return {
+            id: makeId(),
+            name: file.name.replace(/\.[^/.]+$/, ''),
+            image,
+            ...(libraryAsset ? {
+              libraryAssetId: libraryAsset.id,
+              libraryOriginalFilename: libraryAsset.originalFilename,
+              libraryRelativePath: libraryAsset.relativePath,
+            } : {}),
+          };
+        } finally {
+          completedUploads += 1;
+          operation.update('Uploading sponsor logos (' + completedUploads + '/' + selectedFiles.length + ')…', completedUploads / selectedFiles.length * 100);
+        }
+      }));
+    } finally {
+      operation.finish();
+    }
     const sponsors = results
       .filter((result) => result.status === 'fulfilled')
       .map((result) => result.value);
@@ -220,6 +234,7 @@ export function useClubSetupWorkflow({ data, actions }) {
 
     setClubDraftSaving(true);
     beginProjectAction();
+    const operation = beginOperation('Preparing club setup…');
     try {
       const existingClub = clubDraft.id
         ? clubs.find((club) => club.id === clubDraft.id)
@@ -230,7 +245,8 @@ export function useClubSetupWorkflow({ data, actions }) {
         primary: kit.primary || '#263b30',
         secondary: kit.secondary || '#ffffff',
       }));
-        const generatedBackgroundCanvas = document.createElement('canvas');
+        operation.update('Generating club background…');
+      const generatedBackgroundCanvas = document.createElement('canvas');
       generatedBackgroundCanvas.width = CANVAS_SIZE;
       generatedBackgroundCanvas.height = CANVAS_SIZE;
       await drawClubSetupBrandPreview(generatedBackgroundCanvas, {
@@ -253,6 +269,7 @@ export function useClubSetupWorkflow({ data, actions }) {
             reused: true,
           };
         } else {
+          operation.update('Uploading club background…');
           const backgroundFile = await canvasToFile(
             generatedBackgroundCanvas,
             `${cleanName(name)}-background.webp`
@@ -306,6 +323,7 @@ export function useClubSetupWorkflow({ data, actions }) {
         );
       });
 
+      operation.update('Saving club setup…');
       await saveRecord('clubs', nextClub);
       if (backgroundLibraryAsset && !backgroundLibraryAsset.reused) {
         setDesktopLibraryInfo((current) => current
@@ -327,6 +345,7 @@ export function useClubSetupWorkflow({ data, actions }) {
     } finally {
       setClubDraftSaving(false);
       endProjectAction();
+      operation.finish();
     }
   }
 
