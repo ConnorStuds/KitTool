@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  addImageAsset,
+  addImageFile,
   canDeleteImageAssets,
   chooseLibraryFolder,
   deleteImageAssets,
@@ -1871,7 +1871,7 @@ function App() {
       // current draft image unchanged rather than showing an unregistered badge.
       const image = await fileToDataUrl(file);
       const libraryAsset = field === 'badge'
-        ? await addImageToDesktopLibrary(file, 'Badges')
+        ? await addImageFile(file, 'Badges')
         : null;
 
       setClubDraft((current) => current ? {
@@ -1919,7 +1919,7 @@ function App() {
 
     const results = await Promise.allSettled(selectedFiles.map(async (file) => {
       const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      const libraryAsset = await addImageFile(file, 'Sponsors');
       return {
         id: makeId(),
         name: file.name.replace(/\.[^/.]+$/, ''),
@@ -2064,7 +2064,7 @@ function App() {
             generatedBackgroundCanvas,
             `${cleanName(name)}-background.webp`
           );
-          backgroundLibraryAsset = await addImageToDesktopLibrary(backgroundFile, 'Backgrounds');
+          backgroundLibraryAsset = await addImageFile(backgroundFile, 'Backgrounds');
           if (!backgroundLibraryAsset) {
             throw new Error('The generated club background could not be saved to the selected image library.');
           }
@@ -2402,7 +2402,7 @@ function App() {
     beginProjectAction();
     try {
       const image = await fileToDataUrl(file);
-      const libraryAsset = await addImageToDesktopLibrary(file, 'Sponsors');
+      const libraryAsset = await addImageFile(file, 'Sponsors');
 
       const sponsor = {
         id: makeId(),
@@ -2565,7 +2565,7 @@ function App() {
         }
       }
 
-      const libraryAsset = await addImageToDesktopLibrary(file, 'Garments');
+      const libraryAsset = await addImageFile(file, 'Garments');
       if (libraryAsset) libraryAssetsWritten += 1;
 
       return {
@@ -3641,16 +3641,6 @@ function App() {
     }
   }
 
-  async function addImageToDesktopLibrary(file, category) {
-    if (!isDesktopApp() || !desktopLibraryInfo) return null;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    return addImageAsset({
-      filename: file.name,
-      mimeType: file.type || 'application/octet-stream',
-      category,
-      bytes,
-    });
-  }
   async function chooseDesktopLibraryFolder() {
     if (!isDesktopApp()) {
       setStatus('Image library folders are available in the desktop app');
