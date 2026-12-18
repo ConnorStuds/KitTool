@@ -544,6 +544,9 @@
     function renderModal() {
       if (!selectedProduct) return;
       const club = clubData();
+      modal.style.setProperty("--club-deep", club.palette[0]);
+      modal.style.setProperty("--club-accent", club.palette[1]);
+      modal.style.setProperty("--club-pale", club.palette[2]);
       document.getElementById("modalClub").textContent = club.name.toUpperCase() + " · GARMENT DETAILS";
       document.getElementById("modalTitle").textContent = selectedProduct.name;
       document.getElementById("modalSubtitle").textContent = selectedProduct.kind + " · " + selectedProduct.variants[selectedVariant].name;
