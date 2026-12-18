@@ -44,3 +44,12 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Coordination
 
 Only one chat should implement at a time. The active task above is the sole current ownership marker. When Issue #4 is complete or formally handed back, update this file and clear the active-task status.
+
+### Page 2 right-hand panel highlight direction (2026-12-18)
+
+- User noticed the Page 2 right-hand garment-detail panel's Luminous bevel highlight was incorrectly starting at the upper-left.
+- Corrected `.garment-stage .workflow-garment-detail` to mirror the left-side treatment: highlight wash 215deg, radial glow at 100% 0%, and base gradient 205deg. Colours, opacity, border and shadow remain matched to the approved left-side treatment.
+- Added the left/right directional rule and CSS examples to `docs/STYLE_GUIDE_NOTES.md` for future agents.
+- CSS commit: `fc01699ee1e415d9cd37f578d482330ae0571720`.
+- Style-note commit: `f4d898f9fc82c8b182232331e00fe3c3dd3963bd`.
+- Verification: source block replacement was guarded against unexpected content; the resulting file was committed. No running-app visual check or browser test was performed by ChatGPT.
