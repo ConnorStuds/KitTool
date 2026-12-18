@@ -6,7 +6,16 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 1 investigation complete; awaiting user review before any implementation.
+**Status:** Stage 1 investigation and local baseline checks complete; awaiting user review and explicit approval before any implementation.
+
+## Stage 1 local baseline checks (2026-12-18)
+
+The user ran these commands in their local Windows checkout with KitTool closed:
+
+- `npm run lint`: **1 error, 5 warnings**. Blocking error: `no-redeclare` — `handleWarpPointerUp` is already defined in `src/App.jsx` (reported at line 3828). Warnings: unused `manifest` in `electron/main.cjs:564`; unused `batchExportCount` in `src/App.jsx:1538`; unused caught `error` in `src/App.jsx:2976`; unused `exportImage` at `src/App.jsx:4370`; unused `exportSelectedZip` at `src/App.jsx:4490`.
+- `npm run build`: **passed** with Vite 8.4.1; production build completed in 524 ms.
+- These are user-supplied local results. Treat the duplicate declaration as a pre-existing lint blocker; do not silently include unrelated cleanup in an extraction.
+- The checks made no application source changes. No refactor implementation is authorised yet.
 
 ## Active task
 
