@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 3 (editor interaction controller extraction) and its lint repair are verified by the user's clean `npm run lint` and successful Vite production build (2026-12-18; 56 modules, 356 ms). Issue #9 remains open. No runtime/Electron/visual regression pass has been reported. Await the user's approval before beginning another extraction batch.
+**Status:** Stage 4 batch 3 is verified by the user's clean lint and successful Vite production build. Stage 4 batch 4 (focused club setup workflow extraction) is now authorised and active on `main`. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,18 +19,19 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — Stage 4 batch 3: editor interaction controller extraction.** Implemented by this ChatGPT session following the user's instruction to pick up Issue #9 after batch 2 verification. Added `src/features/editor/useEditorInteractions.js` and wired it into `src/App.jsx`. The hook now owns target placement updates, warp enable/disable/reset and point editing, pointer drag/warp interactions, undo/redo, preview zoom, layout preset save/apply/delete and placement reset. App.jsx retains state declarations and passes scoped data/actions/refs; the existing keyboard-shortcut hook remains in App.jsx and receives the same undo/redo callbacks.
+- **Issue #9 — Stage 4 batch 4: focused club setup workflow extraction.** The user explicitly authorised the next extraction on 2026-12-18. Implementation owner: this ChatGPT session. Objective: move the cohesive club setup draft lifecycle and save/upload operations from `src/App.jsx` into a focused feature hook at `src/features/clubs/useClubSetupWorkflow.js`, while keeping App-owned state and screen composition. Expected files: `src/App.jsx`, new `src/features/clubs/useClubSetupWorkflow.js`, and this handover. The existing `ClubSetupScreen` props/markup and all behaviour must remain unchanged. Preserve IndexedDB record shapes, club setup composition, generated background handling, image-library references and the existing Electron/preload boundary. No CSS, mobile styling, screen markup, features, schema, dependency or Electron changes.
 
-  Commits:
-  - `6d752eada6239343e5999740e350029fb828acab` — record batch ownership and prior user verification.
-  - `6ae5c78ccd93bd20bf7f7b044274c19507afb4f5` — add editor interaction hook.
-  - `8683aa6c97baf52abff292a729dd7758dc710304` — pass existing warp edit state into the hook.
-  - `48617db5d19bdfe17d9cbcb2c48732241db84cae` — wire App.jsx to the hook.
-  - `12b92e48856c2ee428266bf9aa3d160489ba0672` and `5bfcb1f773637b75a5566be39ded0aaf3e728628` — keep controller-internal helpers private.
+  Starting state: latest verified `main` commit `261081cd5a4b0c9f60037820a3b561930bb685a0`; current `src/App.jsx` blob `ea2551f9a9521e506ce6e6aebb820e685db13715`; current `AI_HANDOVER.md` blob `81e83125926bb9a373cf2bdf949b93ab53a554cb`. Issue #9 remains open and unassigned. The previous batch's user-run lint/build results are the baseline; this session cannot run the repository's local npm scripts, so verification must be requested from the user after the extraction.
 
-  Source-level checks: App.jsx is 1,934 lines (638 fewer than the 2,572-line pre-batch file); the new hook is 476 lines. Confirmed the former inline editor handler block is absent, the hook is imported and called, all returned handlers are wired to their existing screen call sites, and the old editor-only helper imports were removed from App.jsx. Compare from the batch starting commit `c4d5e9300b6f3d17aaca67646f3f45d909bb5030` to current `main` shows only `src/App.jsx`, `src/features/editor/useEditorInteractions.js`, and this handover changed. No JSX markup, CSS, mobile styling, persisted data shape, IndexedDB schema, Electron interface, or unrelated feature workflow was intentionally changed.
+  Planned boundary: extract `openClubSetup`, `updateClubDraft`, club draft image/sponsor/kit editing, `cancelClubSetup`, and `saveClubSetup`. Keep `removeClub` separate because it owns club deletion, selection fallback and post-delete library verification. Keep `updateClub` and shop/editor sponsor operations in App.jsx for now. Keep React state declarations in App.jsx and pass explicit data/actions/refs into the hook. Do not combine club setup with garment or editor workflows.
 
-  **Verification:** user-run `npm run lint` and `npm run build` both passed cleanly after the subsequent handler-wiring repair (Vite 8.4.1, 56 modules, 356 ms). No runtime/Electron/visual tests have been reported. Issue #9 remains open and unassigned in GitHub.
+  Dependency map confirmed before editing:
+  - State owned by App: `clubDraft`, `clubDraftSaving`, `clubs`, `garments`, `desktopLibraryInfo`, `workflowPage`, `activeClubId`, project-action busy counter/status.
+  - Hook side effects required: `saveRecord`, `fileToDataUrl`, `canvasToFile`, `addImageFile`, `isDesktopApp`, `drawClubSetupBrandPreview`, `CANVAS_SIZE`, `cleanName`, `makeId`, `defaultPlacement`, `ensureSponsorPlacements`, `createDefaultKitColour`.
+  - Hook callbacks/state setters are passed from App; project-action begin/end callbacks preserve existing busy-state sequencing. Club screen action names and props remain unchanged.
+  - `ClubSetupScreen` already receives the same callbacks through its existing `actions` object; no screen edit is expected.
+
+  Stop and re-check the handover if another implementation owner/task appears. Commit only after source-level wiring and diff checks; ask the user to run `npm run lint` and `npm run build`. Do not claim runtime/Electron/visual testing.
 
 - Issue #4 is complete and closed.
 
