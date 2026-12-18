@@ -189,3 +189,22 @@ The user pulled the unused-import cleanup and reran the local checks:
 - `npm run build`: passed with Vite 8.4.1; 27 modules transformed; completed in 712 ms.
 
 This verifies the first Stage 2 extraction and the follow-up unused-import cleanup against the user's local lint and production build. These checks were run by the user; no runtime/visual test is reported. The next extraction group can now be selected, but keep it small and dependency-led, and request another local lint/build check before proceeding further.
+
+
+### App.jsx refactor — Stage 2, placement-helper extraction (2026-12-18)
+
+Following the user's clean local lint/build results for the first Stage 2 chunk, extracted the next cohesive group of pure placement helpers from `src/App.jsx` into `src/utils/placement.js`:
+
+- `defaultPlacement`
+- `clonePlacementSnapshot`
+- `ensureSponsorPlacements`
+- `readSkewValue`
+- `getTemplateBadgePlacement`
+
+The function bodies and existing call sites were preserved; App.jsx now imports the helpers from the new utility module. The extracted module has no React, browser API, persistence, or application-state dependencies. This is a source-structure-only change: no JSX, CSS, UI, persisted data shape, IndexedDB, Electron, or mobile changes.
+
+Commits:
+- `18d9408feb01c384a532662832c658585d64a8c0` — add placement utility module.
+- `a96efd028068ccdbbe61113bc2d953a4d1eda5b5` — import placement helpers in App.jsx and remove the old inline definitions.
+
+App.jsx reduced from 6,622 to 6,570 lines (52 lines net). Re-fetched both files from `main` and verified all five helpers are exported, imported, and no longer defined inline; existing call sites remain. This is source-level verification only. No lint, build, runtime, or visual test has yet been run for this chunk. Ask the user to pull and run `npm run lint` and `npm run build` before any further extraction. Stage 2 remains in progress.
