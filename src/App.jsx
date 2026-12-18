@@ -4,6 +4,7 @@ import StudioHeader from './components/layout/StudioHeader.jsx';
 import WorkflowNavigation from './components/layout/WorkflowNavigation.jsx';
 import LibraryLogDialog from './components/shared/LibraryLogDialog.jsx';
 import OperationProgressModal from './components/shared/OperationProgressModal.jsx';
+import AppDialog from './components/shared/AppDialog.jsx';
 import ClubSetupScreen from './features/clubs/ClubSetupScreen.jsx';
 import ClubSelectionScreen from './features/clubs/ClubSelectionScreen.jsx';
 import StyleGuideScreen from './features/admin/StyleGuideScreen.jsx';
@@ -58,6 +59,7 @@ import {
 import { MAX_HISTORY_STEPS } from './utils/history.js';
 import { useEditorInteractions } from './features/editor/useEditorInteractions.js';
 import { useOperationProgress } from './hooks/useOperationProgress.js';
+import { useAppDialogs } from './hooks/useAppDialogs.js';
 import { useClubSetupWorkflow } from './features/clubs/useClubSetupWorkflow.js';
 import { useGarmentManagement } from './features/garments/useGarmentManagement.js';
 import { useShopWorkflow } from './features/clubs/useShopWorkflow.js';
@@ -113,6 +115,8 @@ function App() {
   useAnimationFrameCleanup(dragFrameRef, warpFrameRef);
 
   const { operations, beginOperation } = useOperationProgress();
+  const { dialogs, confirmAction, showMessage, resolveDialog } = useAppDialogs();
+  const activeDialog = dialogs[0] || null;
   const blockingOperations = operations.filter((operation) => operation.blocking !== false);
 
   const [clubs, setClubs] = useState([]);
@@ -629,6 +633,8 @@ function App() {
       beginProjectAction,
       endProjectAction,
       beginOperation,
+      confirmAction,
+      showMessage,
       cancelRenameVariant,
     },
     refs: {
@@ -643,9 +649,10 @@ function App() {
     const club = clubs.find((item) => item.id === clubId);
     if (!club) return;
 
-    if (!window.confirm(
-      `Delete "${club.name}" and its background, badge and sponsor logos?`
-    )) return;
+    if (!(await confirmAction(
+      `Delete "${club.name}" and its background, badge and sponsor logos?`,
+      { title: 'Delete club', confirmLabel: 'Delete club' }
+    ))) return;
 
     const operation = beginOperation(`Deleting ${club.name}…`);
     try {
@@ -877,8 +884,9 @@ function App() {
       operation.finish();
       operation = null;
 
-      const shouldReplace = window.confirm(
-        'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
+      const shouldReplace = await confirmAction(
+        'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.',
+        { title: 'Restore project backup', confirmLabel: 'Restore backup' }
       );
       if (!shouldReplace) {
         setStatus('Restore cancelled — current project kept');
@@ -975,7 +983,7 @@ function App() {
 
   return (
     <div className={`studio-shell ${workflowPage === 3 ? 'page-review' : ''} ${workflowPage === 7 ? 'page-style-guide page-style-guide-7' : ''}`}>
-      <div className="studio-app-content" inert={blockingOperations.length > 0}>
+      <div className="studio-app-content" inert={blockingOperations.length > 0 || Boolean(activeDialog)}>
       <StudioHeader
         desktopLibraryInfo={desktopLibraryInfo}
         libraryHealth={libraryHealth}
@@ -1041,6 +1049,7 @@ function App() {
       )}
       </div>
       <OperationProgressModal operations={blockingOperations} />
+      <AppDialog dialog={activeDialog} onResolve={resolveDialog} />
     </div>
   );
 }

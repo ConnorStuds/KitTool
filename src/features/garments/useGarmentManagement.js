@@ -63,6 +63,8 @@ export function useGarmentManagement({ data, actions, refs }) {
     beginProjectAction,
     endProjectAction,
     beginOperation,
+    confirmAction,
+    showMessage,
     cancelRenameVariant,
   } = actions;
   const {
@@ -106,7 +108,10 @@ export function useGarmentManagement({ data, actions, refs }) {
   async function removeGarment(garmentId) {
     const garment = garments.find((item) => item.id === garmentId);
     if (!garment) return;
-    if (!window.confirm(`Delete "${garment.name}" and all its colour images?`)) return;
+    if (!(await confirmAction(
+      `Delete "${garment.name}" and all its colour images?`,
+      { title: 'Delete garment', confirmLabel: 'Delete garment' }
+    ))) return;
 
     const operation = beginOperation('Deleting ' + garment.name + '…');
     try {
@@ -162,7 +167,10 @@ export function useGarmentManagement({ data, actions, refs }) {
       ? `"${selectedNames[0]}"`
       : `${selectedNames.length} garments`;
 
-    if (!window.confirm(`Delete ${confirmationLabel} and all associated colour images? This cannot be undone.`)) return;
+    if (!(await confirmAction(
+      `Delete ${confirmationLabel} and all associated colour images? This cannot be undone.`,
+      { title: 'Delete selected garments', confirmLabel: 'Delete garments' }
+    ))) return;
 
     const operation = beginOperation('Deleting ' + selectedIds.length + ' garment' + (selectedIds.length === 1 ? '' : 's') + '…');
     const originalGarments = garments;
@@ -248,7 +256,10 @@ export function useGarmentManagement({ data, actions, refs }) {
     if (!activeGarment) return false;
     const variant = activeGarment.variants?.find((item) => item.id === variantId);
     if (!variant) return false;
-    if (!skipConfirmation && !window.confirm(`Delete the colour image "${variant.name}"?`)) return false;
+    if (!skipConfirmation && !(await confirmAction(
+      `Delete the colour image "${variant.name}"?`,
+      { title: 'Delete colour image', confirmLabel: 'Delete image' }
+    ))) return false;
 
     const operation = beginOperation('Deleting ' + variant.name + '…');
     const originalGarment = activeGarment;
@@ -491,10 +502,11 @@ export function useGarmentManagement({ data, actions, refs }) {
     const queuedVariants = [...new Map(unrecognisedColourQueue.map((item) => [
       JSON.stringify([item.garmentId, item.variantId]), item,
     ])).values()];
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Delete all ${queuedVariants.length} queued unrecognised colour image${queuedVariants.length === 1 ? '' : 's'}?\n\n`
       + 'Each colour will be removed from its project. Its exact local image-library file will also be deleted unless another project record still references it. Shared files will be kept. Garment listings with no colours left will also be removed.\n\n'
-      + 'This action cannot be undone.'
+      + 'This action cannot be undone.',
+      { title: 'Delete queued colour images', confirmLabel: 'Delete all' }
     );
     if (!confirmed) return;
 
@@ -677,7 +689,12 @@ export function useGarmentManagement({ data, actions, refs }) {
     setStatus(failedCount
       ? `Bulk delete finished: ${successCount} removed, ${failedCount} failed and still queued`
       : `Bulk delete finished: ${successCount} unrecognised colour image${successCount === 1 ? '' : 's'} removed`);
-    if (report.length) window.alert(report.map((item) => item.line).join('\n\n'));
+    if (report.length) {
+      await showMessage(report.map((item) => item.line).join('\n\n'), {
+        title: 'Bulk deletion report',
+        confirmLabel: 'Close',
+      });
+    }
   }
 
   async function addManualGarmentColour() {
