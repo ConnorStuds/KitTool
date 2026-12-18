@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('clubKitDesktop', Object.freeze({
   verifyLibrary: () => ipcRenderer.invoke('library:verify'),
   addImageAsset: (asset) => ipcRenderer.invoke('library:add-image', asset),
   deleteImageAsset: (request) => ipcRenderer.invoke('library:delete-image', request),
+  deleteImageAssets: (requests) => ipcRenderer.invoke('library:delete-images', requests),
   writeCatalogue: (garments) => ipcRenderer.invoke('library:write-catalogue', garments),
 }));

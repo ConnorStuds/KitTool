@@ -32,16 +32,9 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** Bulk-delete implementation is committed to `main`. Complete static/runtime verification and report the exact results before treating Issue #8 as finished.
-- **Files actually changed:** `src/App.jsx`, `src/App.css`, `electron/main.cjs`, `electron/preload.cjs`, and `AI_HANDOVER.md`.
-- **Latest commit SHA:** `45e4f8e41ae473ede341676d31d904d566f0f823`.
-- **Checks performed and results:** Inspected both queue creation/restoration paths, variant asset metadata, all loaded garment/club references, IndexedDB collection persistence, catalogue refresh, and Electron/preload boundaries. Compared changes against the coordination-switch starting commit: only the four scoped implementation files changed. No GitHub Actions push workflow was configured for the latest commit. `npm run lint` and `npm run build` were not run: the local clone attempt failed because this environment could not resolve `github.com`; package.json has no test script. No runtime test performed.
-- **Outstanding work:** Run lint/build in a network-enabled/local checkout, then test single-item, multi-item, cross-garment, shared-asset and partial-failure scenarios with a disposable library.
+- **Current status / next step:** User approved a focused performance and empty-garment cleanup follow-up to Issue #8. The follow-up is implemented on `main`.
+- **Implemented follow-up:** Bulk image-library deletion uses one Electron IPC call and one manifest read/write; project asset references are calculated once; successful garment/club changes are persisted in one IndexedDB transaction; React state is updated once; per-item failures remain queued; garments with no remaining variants are deleted with related club shop selections; active garment/variant falls back safely.
+- **Safety:** Shared/referenced files remain protected; exact asset IDs/paths, path containment and symlink checks are retained; garments are not deleted if any queued colour for them failed. No schema changes or unrelated refactors.
+- **Previous implementation commit:** `b521db9109566f51f35c4013f4ed358a70e02ecb`.
+- **Verification:** Pending for this follow-up. Run available static/build checks and report exactly what ran; do not claim runtime testing unless performed.
 
-## Rules
-
-- Do not treat this file or a GitHub Issue as permission beyond the user's explicit task authorisation.
-- Only one chat/assistant owns implementation at a time by default; this task is now the active implementation owner.
-- Do not edit files listed as owned by another active task.
-- Keep this file concise and current. Do not turn it into a running project diary.
-- Preserve completed task outcomes in the relevant GitHub Issue; this file is for the current handover only.
