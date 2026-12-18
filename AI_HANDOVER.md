@@ -480,3 +480,18 @@ Commits:
 - `30225e98318f1e2f3c9ee6116140205c40f5dc58` — pass editor target placement.
 
 Source checks confirm both missing props are now supplied and consumed, editor `target` references are in scope, and unused `garments`/`placement` bindings were removed. The original lint output is not yet superseded: no lint/build has been run after these corrections. Ask the user to rerun both commands before proceeding.
+
+### Stage 4 batch 3 — lint repair after user verification (2026-12-18)
+
+The user ran `npm run lint` and `npm run build` after the editor interaction controller extraction. The production build passed (Vite 8.4.1, 56 modules transformed, 371 ms), but lint reported 11 undefined-name errors and 19 unused-variable warnings in `src/App.jsx`.
+
+Investigation found that the Stage 4 batch 3 App.jsx integration had inadvertently dropped the original workspace/project and export workflow handler block while leaving its UI references in place. Restored the original pre-extraction implementations from the Stage 4 batch 2 repair baseline:
+- `saveWorkspace`, `chooseDesktopLibraryFolder`, and `verifyDesktopLibrary` (including the one-shot automatic verification hook call).
+- `backupWorkspace` and `importWorkspaceBackup`, retaining the existing backup validation, encoding/decoding, IndexedDB writes, restore state transitions and selection/history reset behaviour.
+- `exportClubShopZip`, retaining existing garment/variant selection, image composition, filename de-duplication, ZIP creation and download behaviour.
+
+No UI markup, CSS, persistence format, record schema or Electron bridge was changed. App.jsx is now 2,221 lines; the editor interaction hook extraction remains in place. Source checks confirm each of the six missing handlers has exactly one definition and all original call sites remain present; the automatic verification hook call is restored. This is a source-level repair only — no local lint/build was run after the correction.
+
+Repair commit: `9f0aac8325567eda573ef8986d65be76cb9e318a`.
+
+**Verification required:** user must rerun `npm run lint` and `npm run build` and share the complete output. Do not continue Stage 4 extraction until both checks are clean. If warnings remain, fix them before proceeding.
