@@ -65,7 +65,14 @@ import {
   updatePlacementPosition,
   updatePlacementWarp,
 } from './features/editor/placementOperations.js';
-import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
+import {
+  createRestoredPlacementHistory,
+  decodeBackupValue,
+  encodeBackupValue,
+  getRestoredUnrecognisedColourQueue,
+  normalizeRestoredBackupStores,
+  validateBackupPayload,
+} from './services/persistence/backup.js';
 import {
   canvasToFile,
   fileToDataUrl,
@@ -2802,33 +2809,7 @@ function App() {
 
     try {
       const parsed = JSON.parse(await file.text());
-      if (
-        parsed?.format !== 'club-kit-studio-backup' ||
-        parsed?.version !== 1 ||
-        !parsed.stores ||
-        !Array.isArray(parsed.stores.clubs) ||
-        !Array.isArray(parsed.stores.garments) ||
-        !Array.isArray(parsed.stores.layoutPresets) ||
-        (parsed.stores.garmentColours !== undefined && !Array.isArray(parsed.stores.garmentColours))
-      ) {
-        throw new Error('This file is not a supported Club Kit Studio backup');
-      }
-
-      const hasValidIds = (records) =>
-        records.every((record) =>
-          record &&
-          typeof record.id === 'string' &&
-          record.id.trim().length > 0
-        );
-
-      if (
-        !hasValidIds(parsed.stores.clubs) ||
-        !hasValidIds(parsed.stores.garments) ||
-        !hasValidIds(parsed.stores.layoutPresets) ||
-        !hasValidIds(parsed.stores.garmentColours || [])
-      ) {
-        throw new Error('The backup contains an invalid project record');
-      }
+      validateBackupPayload(parsed);
 
       const shouldReplace = window.confirm(
         'Restore this backup? This will replace all clubs, garments, saved layout presets and known colour swatches currently stored in this browser. Export a backup of the current library first if you need to keep it.'
@@ -2841,39 +2822,12 @@ function App() {
       setIsRestoring(true);
       restoreInProgressRef.current = true;
       const decoded = await decodeBackupValue(parsed.stores);
-      const restoredClubs = decoded.clubs.map((club) => ({
-        ...club,
-        sponsors: Array.isArray(club.sponsors) ? club.sponsors : [],
-        shopGarmentIds: Array.isArray(club.shopGarmentIds) ? club.shopGarmentIds : [],
-        shopPlacements: club.shopPlacements && typeof club.shopPlacements === 'object'
-          ? club.shopPlacements
-          : {},
-        shopVariantIds: club.shopVariantIds && typeof club.shopVariantIds === 'object'
-          ? club.shopVariantIds
-          : {},
-      }));
-      const restoredGarments = decoded.garments.map((garment) => {
-        const base = defaultPlacement();
-        const source = garment.placement || {};
-        const mergedPlacement = {
-          ...base,
-          ...source,
-          garment: { ...base.garment, ...(source.garment || {}) },
-          badge: { ...base.badge, ...(source.badge || {}) },
-          sponsors: Array.isArray(source.sponsors) ? source.sponsors : [],
-        };
-        mergedPlacement.badge.warp = normalizeWarp(mergedPlacement.badge.warp);
-
-        return {
-          ...garment,
-          variants: Array.isArray(garment.variants) ? garment.variants : [],
-          placement: mergedPlacement,
-        };
-      });
-      const restoredPresets = decoded.layoutPresets;
-      const restoredGarmentColours = Array.isArray(decoded.garmentColours)
-        ? decoded.garmentColours
-        : [];
+      const {
+        restoredClubs,
+        restoredGarments,
+        restoredPresets,
+        restoredGarmentColours,
+      } = normalizeRestoredBackupStores(decoded);
 
       await writeRecordCollections({
         clubs: restoredClubs,
@@ -2888,17 +2842,9 @@ function App() {
       setGarments(restoredGarments);
       setLayoutPresets(restoredPresets);
       setKnownGarmentColours(restoredGarmentColours);
-      const restoredUnrecognisedColours = restoredGarments.flatMap((garment) =>
-        (garment.variants || []).flatMap((variant) =>
-          getUnrecognisedGarmentColourWords(variant.name, restoredGarmentColours).map(({ word, index }) => ({
-            garmentId: garment.id,
-            variantId: variant.id,
-            variantName: variant.name,
-            unknownWord: word,
-            wordIndex: index,
-            previewColor: variant.previewColor,
-          }))
-        )
+      const restoredUnrecognisedColours = getRestoredUnrecognisedColourQueue(
+        restoredGarments,
+        restoredGarmentColours
       );
       setUnrecognisedColourQueue(restoredUnrecognisedColours);
       setWorkflowPage(1);
@@ -2911,19 +2857,7 @@ function App() {
       setPlacementTarget('badge');
       setWarpEditMode(false);
 
-      placementHistoryRef.current = {
-        garmentId: `${restoredClubs[0]?.id || ''}:${firstGarment?.id || ''}`,
-        past: [],
-        future: [],
-        snapshot: firstGarment
-          ? clonePlacementSnapshot(
-              restoredClubs[0]?.shopPlacements?.[firstGarment.id] || firstGarment.placement
-            )
-          : null,
-        activeGroupKey: null,
-        lastGroupKey: null,
-        lastChangedAt: 0,
-      };
+      placementHistoryRef.current = createRestoredPlacementHistory(restoredClubs, restoredGarments);
       setHistoryStatus({ canUndo: false, canRedo: false });
       setStatus('Backup restored successfully');
     } catch (error) {
