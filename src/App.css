@@ -10039,6 +10039,28 @@ small,
   cursor: not-allowed;
 }
 
+.workflow-unknown-colour-bulk-delete {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #644a43;
+  border-radius: 2px;
+  background: #17110f;
+  color: #e0b8ad;
+  font: 700 9px/1 Poppins, sans-serif;
+  cursor: pointer;
+}
+
+.workflow-unknown-colour-bulk-delete:hover:not(:disabled) {
+  border-color: #a36e60;
+  background: #211613;
+  color: #f2d0c7;
+}
+
+.workflow-unknown-colour-bulk-delete:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
 .workflow-garment-detail .workflow-colour-swatch.is-unknown {
   display: grid;
   place-items: center;
