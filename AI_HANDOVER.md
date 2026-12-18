@@ -128,3 +128,23 @@ After restoration of the `library:add-image` Electron handler (commit `954ad5e49
 - `npm run build`: passed; Vite 8.4.1, 25 modules transformed, completed in 340 ms.
 
 These are user-run local results. No Electron runtime or visual test has been reported. The cleanup is now verified for lint and Vite build. Stage 2 App.jsx extraction remains pending explicit user approval.
+
+### App.jsx refactor — Stage 2, first pure-helper extraction (2026-12-18)
+
+User explicitly authorised moving to Stage 2. Re-checked Issue #9 (open, unassigned), current `main`, `AI_HANDOVER.md`, package scripts and the current `App.jsx` before editing.
+
+Extracted two cohesive groups of pure functions without changing their implementations or call sites:
+
+- `src/utils/garmentColours.js`: standard/neon colour maps, colour-map and swatch helpers, unrecognised-colour detection, input hex normalisation, and colour-word replacement.
+- `src/utils/warp.js`: default warp creation, warp validation and legacy warp normalisation.
+
+Updated `src/App.jsx` to import these functions. The old inline definitions are removed; all existing call sites remain. The modules are pure and do not import React, browser APIs, persistence, or app state.
+
+Commits:
+- `c6bf641a0ad2edcef7a175d5b50bf03e7260d128` — create garment-colour utility module.
+- `eda8cc605aa8adefa662ce66192e44c7290a495c` — create warp utility module.
+- `f4f61b777d1df5623a2245c4f839580e8c986d12` — import extracted helpers in App.jsx.
+
+App.jsx reduced from 6,765 to 6,623 lines (142 lines net reduction including the new imports). Re-fetched all three files from `main` and verified the expected exports/imports are present and the old inline definitions are absent. This was a source-level verification only; no lint, build, runtime or visual test has been run in this environment. Ask the user to run `npm run lint` and `npm run build` before proceeding with the next extraction group. No CSS, JSX markup, UI, persistence, data shape, Electron or mobile changes were made.
+
+Stage 2 is in progress; do not treat the whole refactor issue as complete. The next pure-helper group should be selected only after this chunk passes local lint/build.
