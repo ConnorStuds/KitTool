@@ -5,6 +5,7 @@ import {
 } from '../../services/imageLibrary/desktopBridge.js';
 import {
   deleteGarmentsAndSaveClubs,
+  deleteRecord,
   saveRecord,
   writeGarmentColourBatch,
 } from '../../services/persistence/indexedDb.js';
