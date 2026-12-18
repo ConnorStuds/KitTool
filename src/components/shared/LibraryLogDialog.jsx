@@ -1,6 +1,7 @@
 export default function LibraryLogDialog({ libraryLogOpen, setLibraryLogOpen, libraryLog, verifyDesktopLibrary, projectActionBusy }) {
   return (
-    {libraryLogOpen && (
+    <>
+      {libraryLogOpen && (
             <div className="library-log-backdrop" onMouseDown={(event) => {
               if (event.target === event.currentTarget) setLibraryLogOpen(false);
             }}>
@@ -26,5 +27,6 @@ export default function LibraryLogDialog({ libraryLogOpen, setLibraryLogOpen, li
               </section>
             </div>
           )}
+    </>
   );
 }
