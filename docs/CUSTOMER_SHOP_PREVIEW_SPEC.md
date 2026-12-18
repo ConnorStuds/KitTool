@@ -174,7 +174,7 @@ Current production references:
 
 - No separate customer approval panel or approval action; design walkthrough and approval happen in the designer.
 - No live checkout, payments, basket, order submission or fulfilment.
-- No new image generation for production. The mock's two original sample PNG crests are design placeholders only.
+- No new image generation for production. The mock reuses the three existing club-background PNGs; it contains no temporary sample club crest images.
 - No admin pricing editor in this task.
 - No design-status filtering in this task.
 - No changes to Page 1–3 design behaviour beyond replacing Page 3's bottom export area with the Page 4 action.
