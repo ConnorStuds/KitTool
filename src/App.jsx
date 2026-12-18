@@ -1773,8 +1773,6 @@ function App() {
   const {
     currentTargetPlacement,
     updateTargetPlacement,
-    updateTargetPosition,
-    updateTargetWarp,
     enableLayerWarp,
     disableLayerWarp,
     resetLayerWarp,
