@@ -127,10 +127,11 @@ Design references used during the earlier workshop exploration:
 - Vite is used for the renderer.
 - Electron main process owns portable-library filesystem access.
 - IndexedDB database name: `ClubKitStudio`.
-- IndexedDB database version: `3`.
-- Existing object stores include `clubs`, `garments`, and `layoutPresets`.
+- IndexedDB database version: `4` (confirmed in `src/App.jsx` as `DB_VERSION = 4`).
+- Existing object stores created by the current upgrade routine: `clubs`, `garments`, `layoutPresets`, and `garmentColours`; each uses `id` as its key path.
+- The current `onupgradeneeded` routine creates any of these stores that are missing. It does not currently define indexes or perform record-shape migrations in that routine.
 
-Avoid changing the IndexedDB database name, version, object-store names, or persisted data shapes casually. Inspect migrations, backup/restore, and all relevant references before changing persistence. Keep Electron context isolation and the narrow preload bridge; do not enable renderer Node integration or expose unrestricted filesystem access.
+Avoid changing the IndexedDB database name, version, object-store names, key paths, indexes, or persisted data shapes casually. Inspect the current upgrade routine, all database call sites, and backup/restore compatibility before changing persistence. If a schema change is required, plan an explicit versioned migration and test it against existing user data. Keep Electron context isolation and the narrow preload bridge; do not enable renderer Node integration or expose unrestricted filesystem access.
 
 The user's actual background artwork is in `src/assets/`:
 - `Background-Element-Bot.png`
