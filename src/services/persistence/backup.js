@@ -188,3 +188,12 @@ export function createRestoredPlacementHistory(restoredClubs, restoredGarments) 
     lastChangedAt: 0,
   };
 }
+
+export async function createWorkspaceBackupPayload(stores, createdAt = new Date().toISOString()) {
+  return {
+    format: 'club-kit-studio-backup',
+    version: 1,
+    createdAt,
+    stores: await encodeBackupValue(stores),
+  };
+}
