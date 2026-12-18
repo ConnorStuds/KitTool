@@ -164,3 +164,18 @@ Inspected `src/App.jsx` and `src/utils/garmentColours.js` on `main`. `getGarment
 - No runtime/visual test has been run.
 
 Stage 2 remains in progress. Wait for the user's updated local checks before choosing the next extraction group.
+
+
+## Standing backup workflow update — 2026-12-18
+
+The user requested a project backup whenever an issue is signed off and marked complete. Added a standing rule to `AI_CONTEXT.md` Section 2:
+
+- After explicit user sign-off, create a new, uniquely named GitHub backup branch from the exact final `origin/main` commit, after all issue changes are pushed and before closing the issue.
+- This is standing authorisation for that post-completion backup; no need to ask again for each issue.
+- Never overwrite or move an existing backup branch. Verify the branch points to the intended final commit, then report it and close the issue.
+- The backup branch protects committed repository files only. It does not include uncommitted/untracked/ignored local files, IndexedDB/local app data, or the separate `D:\\KitStudioLib` image library.
+- Any pre-task or other backup outside this post-sign-off process still requires specific user approval.
+
+Policy commit: `67a1ffe63e6c3efa2ebcab7fb8649da072054f33`.
+
+No backup branch was created now: Issue #9 is still in progress and has not been signed off. The new rule applies to future issue completions and to Issue #9 when it is eventually approved for closure.
