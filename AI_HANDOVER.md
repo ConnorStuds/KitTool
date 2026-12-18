@@ -655,6 +655,7 @@ Commits:
 - `f0b05b42a48f8c4a9b373bdb262069d4989c154e` — mock banner artwork refinement.
 - `190d835943d823bdcd7ec7fe732cb0a60a57d93f` — Page 4 specification clarification.
 - `452e59d324d2f776a751a904f52412112e5d377b` — AI context update.
+- `53efbf31037c2e01476735fdca018776c93d3f24` — remove the obsolete mock-crest note from the specification.
 - Issue #13 updated in place: https://github.com/ConnorStuds/KitTool/issues/13
 
 Validation: the seven targeted CSS blocks were replaced exactly once; both mock variants retain all six references to the three existing PNGs; inline mock JavaScript passed a syntax parse. No assets were modified or generated. No production app components were changed. No browser screenshot/visual regression was run, and no app lint/build was run because this change is confined to the standalone HTML design mock and documentation.
