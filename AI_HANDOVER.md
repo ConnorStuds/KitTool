@@ -6,11 +6,12 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Complete
+**Status:** Stage 1 investigation complete; awaiting user review before any implementation.
 
 ## Active task
 
-- **None.** Issue #4 is complete and closed. No active implementation task is currently assigned to this chat.
+- **Issue #9 — App.jsx refactor:** Stage 1 source/dependency investigation completed on 2026-12-18. Findings and proposed module map are recorded in the Issue #9 discussion. No application code or styling was changed. Awaiting the user's review and explicit approval before beginning any refactor implementation. Issue #9 remains open and unassigned.
+- Issue #4 is complete and closed.
 
 ## Recently completed / handed back
 
