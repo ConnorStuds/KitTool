@@ -88,3 +88,33 @@ This is the intended technique, not a replacement for the exact current selector
 ```
 
 The actual production implementation in `src/App.css` remains the source of truth for colours, gradients, keyframes, stacking and selector details.
+
+## Luminous bevel direction — left/right panel rule
+
+The directional highlight must follow the panel's position in its layout:
+
+- **Left-side panels:** highlight begins at the upper-left. Use the 145deg highlight wash, radial glow positioned at `0% 0%`, and 155deg base gradient.
+- **Right-side panels:** mirror the treatment so the highlight begins at the upper-right. Use the 215deg highlight wash, radial glow positioned at `100% 0%`, and 205deg base gradient.
+- Keep the same colours, opacity, spread, border and shadow strength on both sides. Mirror direction only; do not make the right panel brighter or otherwise visually different.
+
+### Production CSS example
+
+```css
+/* Left panel */
+.panel-left {
+  background:
+    linear-gradient(145deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 0% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(155deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
+
+/* Right panel — mirror the highlight to the upper-right */
+.panel-right {
+  background:
+    linear-gradient(215deg, rgba(203, 231, 145, .095) 0%, rgba(129, 160, 83, .025) 25%, transparent 48%),
+    radial-gradient(ellipse 90% 72% at 100% 0%, rgba(89, 127, 54, .24), transparent 72%),
+    linear-gradient(205deg, #111a10 0%, #0b120b 56%, #070b07 100%);
+}
+```
+
+The Page 2 right-hand `.workflow-garment-detail` panel now follows this mirrored rule, matching the Page 1 New Club panel. The correction is in `src/App.css` and commit `fc01699ee1e415d9cd37f578d482330ae0571720`.
