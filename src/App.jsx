@@ -81,7 +81,9 @@ function createDefaultKitColour(name = 'Home') {
 
 const MAX_HISTORY_STEPS = 80;
 
-async function drawClubBackreviewRef = useRef(null);
+
+function App() {
+  const previewRef = useRef(null);
   const clubBrandPreviewRef = useRef(null);
   const canvasStageRef = useRef(null);
   const dragRef = useRef(null);
