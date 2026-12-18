@@ -32,9 +32,9 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** User approved a focused performance and empty-garment cleanup follow-up to Issue #8. The follow-up is implemented on `main`.
-- **Implemented follow-up:** Bulk image-library deletion uses one Electron IPC call and one manifest read/write; project asset references are calculated once; successful garment/club changes are persisted in one IndexedDB transaction; React state is updated once; per-item failures remain queued; garments with no remaining variants are deleted with related club shop selections; active garment/variant falls back safely.
+- **Current status / next step:** User-approved performance and empty-garment follow-up for Issue #8 is implemented on `main`.
+- **Implementation commits:** `82399707042b6711c4856891cc3375889ee3e131` (bulk deletion and empty-garment cleanup), followed by `ab7edb0eeb637edbeb47d4ee9469d7a0d5b16bd0` (avoid duplicate failure reporting when the bulk IPC call fails).
+- **Implemented:** One Electron bulk IPC call and one manifest read/write per batch; one project reference calculation; one IndexedDB transaction for successful garment/club changes; one React state update pass; per-item retryable failures; deletion of garment records with no variants after successful processing; club shop-selection cleanup; active garment/variant fallback.
 - **Safety:** Shared/referenced files remain protected; exact asset IDs/paths, path containment and symlink checks are retained; garments are not deleted if any queued colour for them failed. No schema changes or unrelated refactors.
-- **Previous implementation commit:** `b521db9109566f51f35c4013f4ed358a70e02ecb`.
-- **Verification:** Pending for this follow-up. Run available static/build checks and report exactly what ran; do not claim runtime testing unless performed.
+- **Verification:** JavaScript syntax parsing passed for `electron/main.cjs` and `electron/preload.cjs`. No GitHub Actions push workflow ran for the latest commit. `npm run lint` and `npm run build` were not run because this environment does not provide a local checkout/build runtime; no JSX build or runtime test is claimed.
 
