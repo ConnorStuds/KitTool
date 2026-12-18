@@ -312,21 +312,7 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
     if (manifest.assets.some((item) =>
       item?.id !== assetId && item?.relativePath === relativePath
     )) {
-      const nextManifest = {
-        ...manifest,
-        updatedAt: new Date().toISOString(),
-        assets: manifest.assets.filter((item) => item?.id !== assetId),
-      };
-      const manifestPath = path.join(rootPath, 'manifest.json');
-      const temporaryPath = path.join(rootPath, '.manifest-' + randomUUID() + '.tmp');
-      try {
-        await fs.writeFile(temporaryPath, JSON.stringify(nextManifest, null, 2), { flag: 'wx' });
-        await fs.rename(temporaryPath, manifestPath);
-      } catch (error) {
-        await fs.rm(temporaryPath, { force: true }).catch(() => {});
-        throw error;
-      }
-      return { status: 'retained', assetId, reason: 'shared-library-entry', assetCount: nextManifest.assets.length };
+      return { status: 'retained', assetId, reason: 'shared-library-entry', assetCount: manifest.assets.length };
     }
 
     const realRoot = await fs.realpath(rootPath);
