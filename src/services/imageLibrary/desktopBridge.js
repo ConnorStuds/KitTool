@@ -33,3 +33,15 @@ export function chooseLibraryFolder() {
 export function verifyLibrary() {
   return desktopBridge.verifyLibrary();
 }
+
+export async function addImageFile(file, category, libraryInfo) {
+  if (!isDesktopApp() || !libraryInfo) return null;
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return addImageAsset({
+    filename: file.name,
+    mimeType: file.type || 'application/octet-stream',
+    category,
+    bytes,
+  });
+}
