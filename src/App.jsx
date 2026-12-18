@@ -1288,7 +1288,6 @@ function App() {
   const [garmentSearch, setGarmentSearch] = useState('');
   const [exportSize, setExportSize] = useState(1200);
   const [batchFormat, setBatchFormat] = useState('webp');
-  const [batchVariantIds, setBatchVariantIds] = useState([]);
   const [layoutPresets, setLayoutPresets] = useState([]);
   const [layoutPresetName, setLayoutPresetName] = useState('');
 
@@ -1530,19 +1529,6 @@ function App() {
     setHistoryStatus({ canUndo: false, canRedo: false });
   }, [activeHistoryKey, activeClub, garments]);
 
-  const extraBatchVariants = (activeGarment?.variants || []).filter(
-    (variant) =>
-      variant.id !== activeVariantId &&
-      batchVariantIds.includes(variant.id)
-  );
-  const batchExportCount = activeVariant
-    ? 1 + extraBatchVariants.length
-    : 0;
-
-  useEffect(() => {
-    setBatchVariantIds([]);
-  }, [activeGarmentId]);
-
   useEffect(() => {
     const nextUrls = {};
     const createdUrls = [];
@@ -1633,13 +1619,6 @@ function App() {
     generateMissingThumbnails();
     return () => { cancelled = true; };
   }, [activeGarmentLibrary]);
-
-  useEffect(() => {
-    if (!activeVariantId) return;
-    setBatchVariantIds((current) =>
-      current.filter((id) => id !== activeVariantId)
-    );
-  }, [activeVariantId]);
 
   const filteredClubs = clubs.filter((club) =>
     club.name?.toLowerCase().includes(clubSearch.trim().toLowerCase())
@@ -1789,7 +1768,6 @@ function App() {
     if (!selectedGarments.length) {
       setActiveGarmentId('');
       setActiveVariantId('');
-      setBatchVariantIds([]);
       setPreviewReady(false);
       setWorkflowPage(3);
       setStatus('Select a garment colour on Page 2 to populate the preview');
@@ -1807,7 +1785,6 @@ function App() {
       canRestoreSelection ? returningSelection.variantId : ''
     );
     returningReviewSelectionRef.current = null;
-    setBatchVariantIds([]);
     setWorkflowPage(3);
   }
 
@@ -2716,7 +2693,6 @@ function App() {
     setGarmentListEditOpen(false);
     setEditingVariantId('');
     setEditingVariantName('');
-    setBatchVariantIds([]);
 
     if (deletedActiveGarment) {
       const clubAfterDeletion = updatedClubs.find((club) => club.id === activeClubId);
@@ -2794,7 +2770,6 @@ function App() {
 
     // Update the visible list immediately; IndexedDB writes happen after the UI responds.
     updateGarment(updatedGarment);
-    setBatchVariantIds((current) => current.filter((id) => id !== variantId));
     if (activeVariantId === variantId) {
       setActiveVariantId(remainingVariants[0]?.id || '');
     }
@@ -3243,7 +3218,6 @@ function App() {
             const nextClubs = workingClubs.map((club) => updatedClubs.find((item) => item.id === club.id) || club);
             setGarments(nextGarments);
             setClubs(nextClubs);
-            setBatchVariantIds((current) => current.filter((id) => !removedVariantIds.has(id)));
             setUnrecognisedColourQueue((current) => current.filter((item) => !removedVariantIds.has(item.variantId)));
             if (Number.isFinite(libraryResult.assetCount)) {
               setDesktopLibraryInfo((current) => current ? { ...current, assetCount: libraryResult.assetCount } : current);
@@ -4361,41 +4335,6 @@ function App() {
     }
   }
 
-  async function exportImage(format) {
-    if (!activeClub || !activeGarment || !activeVariant) {
-      setStatus('Choose a club, garment and garment image first');
-      return;
-    }
-
-    setWorking(true);
-    setStatus('Preparing your product image...');
-
-    try {
-      const blob = await createProductExportBlob(
-        activeClub,
-        activeGarment,
-        activeVariant,
-        exportSize,
-        format
-      );
-      const filename = buildProductFilename(
-        activeClub,
-        activeGarment,
-        activeVariant,
-        exportSize,
-        format
-      );
-
-      downloadBlob(blob, filename);
-      setStatus(`${format.toUpperCase()} exported successfully`);
-    } catch (error) {
-      console.error(error);
-      setStatus('Export failed');
-    } finally {
-      setWorking(false);
-    }
-  }
-
   async function exportClubShopZip() {
     if (!activeClub) {
       setStatus('Choose a club before exporting its shop');
@@ -4478,75 +4417,6 @@ function App() {
     } finally {
       setWorking(false);
       endProjectAction();
-    }
-  }
-
-  async function exportSelectedZip() {
-    if (!activeClub || !activeGarment || !activeVariant) {
-      setStatus('Choose a club, garment and colour first');
-      return;
-    }
-
-    const variantsToExport = [activeVariant, ...extraBatchVariants];
-    if (variantsToExport.length < 2) {
-      setStatus('Tick at least one extra colour to create a ZIP');
-      return;
-    }
-
-    setWorking(true);
-    setStatus(`Preparing ${variantsToExport.length} product images...`);
-
-    try {
-      const files = [];
-      const usedFilenames = new Set();
-
-      for (let index = 0; index < variantsToExport.length; index += 1) {
-        const variant = variantsToExport[index];
-        setStatus(
-          `Preparing ${variant.name} (${index + 1}/${variantsToExport.length})...`
-        );
-
-        const blob = await createProductExportBlob(
-          activeClub,
-          activeGarment,
-          variant,
-          exportSize,
-          batchFormat
-        );
-
-        const baseFilename = buildProductFilename(
-          activeClub,
-          activeGarment,
-          variant,
-          exportSize,
-          batchFormat
-        );
-        let filename = baseFilename;
-        let suffix = 2;
-
-        while (usedFilenames.has(filename)) {
-          const extensionIndex = baseFilename.lastIndexOf('.');
-          filename =
-            `${baseFilename.slice(0, extensionIndex)}-${suffix}${baseFilename.slice(extensionIndex)}`;
-          suffix += 1;
-        }
-
-        usedFilenames.add(filename);
-        files.push({ name: filename, blob });
-      }
-
-      setStatus('Building ZIP archive...');
-      const zipBlob = await createZipBlob(files);
-      const zipFilename = `${cleanName(activeClub.name)}-${cleanName(activeGarment.name)}-images.zip`;
-
-      downloadBlob(zipBlob, zipFilename);
-      setBatchVariantIds([]);
-      setStatus(`Exported ${files.length} images to ${zipFilename}`);
-    } catch (error) {
-      console.error(error);
-      setStatus('ZIP export failed — your colour selections have been kept');
-    } finally {
-      setWorking(false);
     }
   }
 
