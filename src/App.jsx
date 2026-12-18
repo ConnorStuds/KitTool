@@ -47,6 +47,12 @@ import { downloadBlob } from './services/exports/download.js';
 import { getRangeProgress } from './utils/range.js';
 import { makeId } from './utils/ids.js';
 import { createDefaultKitColour } from './features/clubs/kitColours.js';
+import {
+  getActiveGarmentWithPlacement,
+  getActiveShopGarments,
+  getSelectedVariantsForGarment,
+  getShopVariantSwatches,
+} from './features/garments/selectors.js';
 import { MAX_HISTORY_STEPS } from './utils/history.js';
 import { decodeBackupValue, encodeBackupValue } from './services/persistence/backup.js';
 import {
@@ -275,11 +281,7 @@ function App() {
   const activeShopVariantIds = activeClub?.shopVariantIds || {};
   const activeShopGarmentIds = activeClub?.shopGarmentIds || [];
   const activeShopGarments = useMemo(
-    () => activeShopGarmentIds
-      .map((id) => garments.find((garment) => garment.id === id))
-      .filter((garment) => garment && (activeShopVariantIds[garment.id] || []).some(
-        (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
-      )),
+    () => getActiveShopGarments(activeShopGarmentIds, activeShopVariantIds, garments),
     [activeShopGarmentIds, activeShopVariantIds, garments]
   );
   const filteredShopGarments = activeShopGarments;
@@ -289,21 +291,17 @@ function App() {
   const selectedVariantIdsForActiveGarment = activeGarmentLibrary
     ? (activeShopVariantIds[activeGarmentLibrary.id] || [])
     : [];
-  const selectedVariantsForActiveGarment = activeGarmentLibrary
-    ? (activeGarmentLibrary.variants || []).filter((variant) =>
-        selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
-      )
-    : [];
+  const selectedVariantsForActiveGarment = getSelectedVariantsForGarment(
+    activeGarmentLibrary,
+    selectedVariantIdsForActiveGarment
+  );
   // Resolve name-based swatches only when the selected variant collection changes.
   const shopVariantSwatches = useMemo(
-    () => new Map((activeGarmentLibrary?.variants || [])
-      .filter((variant) =>
-        selectedVariantIdsForActiveGarment.includes(variant.id) && !!variant.image
-      )
-      .map((variant) => [
-        variant.id,
-        getVariantColourSwatch(variant, knownGarmentColours),
-      ])),
+    () => getShopVariantSwatches(
+      activeGarmentLibrary,
+      selectedVariantIdsForActiveGarment,
+      knownGarmentColours
+    ),
     [activeGarmentLibrary?.variants, selectedVariantIdsForActiveGarment, knownGarmentColours]
   );
   const [garmentPreviewUrls, setGarmentPreviewUrls] = useState({});
@@ -317,14 +315,10 @@ function App() {
     setEditingVariantId('');
     setEditingVariantName('');
   }, [activeGarmentId]);
-  const activeGarment = useMemo(() => {
-    if (!activeGarmentLibrary) return undefined;
-    const shopPlacement = activeClub?.shopPlacements?.[activeGarmentLibrary.id];
-    return {
-      ...activeGarmentLibrary,
-      placement: shopPlacement || activeGarmentLibrary.placement || defaultPlacement(),
-    };
-  }, [activeGarmentLibrary, activeClub]);
+  const activeGarment = useMemo(
+    () => getActiveGarmentWithPlacement(activeGarmentLibrary, activeClub),
+    [activeGarmentLibrary, activeClub]
+  );
   const shopExportCount = activeShopGarments.reduce(
     (total, garment) => total + (activeShopVariantIds[garment.id] || []).filter(
       (variantId) => garment.variants?.some((variant) => variant.id === variantId && !!variant.image)
