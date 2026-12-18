@@ -1,6 +1,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  addImageAsset,
+  canDeleteImageAssets,
+  chooseLibraryFolder,
+  deleteImageAssets,
+  getCurrentLibrary,
+  isDesktopApp,
+  verifyLibrary,
+  writeCatalogue,
+} from './services/imageLibrary/desktopBridge.js';
+import {
   deleteGarmentsAndSaveClubs,
   deleteRecord,
   getAllRecords,
@@ -928,10 +938,10 @@ function App() {
   ]);
 
   useEffect(() => {
-    if (!window.clubKitDesktop?.isDesktop) return undefined;
+    if (!isDesktopApp()) return undefined;
     let cancelled = false;
 
-    window.clubKitDesktop.getCurrentLibrary()
+    getCurrentLibrary()
       .then((libraryInfo) => {
         if (!cancelled && libraryInfo) setDesktopLibraryInfo(libraryInfo);
       })
@@ -1612,7 +1622,7 @@ function App() {
   useEffect(() => {
     if (
       !workspaceLoaded ||
-      !window.clubKitDesktop?.isDesktop ||
+      !isDesktopApp() ||
       !desktopLibraryInfo ||
       isRestoring ||
       restoreInProgressRef.current
@@ -1635,7 +1645,7 @@ function App() {
             createdAt: variant.createdAt,
           })),
         }));
-        const result = await window.clubKitDesktop.writeCatalogue(indexGarments);
+        const result = await writeCatalogue(indexGarments);
         const hasUnresolvedReferences = result.unresolvedCount > 0;
         setCatalogueHasIssues(hasUnresolvedReferences);
         const unresolvedEntries = (result.unresolvedReferences || []).map((item) => ({
@@ -2038,7 +2048,7 @@ function App() {
       let backgroundLibraryAsset = null;
 
       // Reuse the library reference if the generated background has not changed.
-      if (window.clubKitDesktop?.isDesktop && desktopLibraryInfo) {
+      if (isDesktopApp() && desktopLibraryInfo) {
         if (
           existingClub?.background === generatedBackground
           && existingClub?.backgroundLibraryAssetId
@@ -2681,7 +2691,7 @@ function App() {
         } else if (!variant.libraryAssetId) {
           failedGarmentIds.add(garment.id);
           report.push({ variantId: variant.id, line: `FAILED — ${label}: no exact library asset ID is recorded; no file was guessed or deleted, and it remains queued.` });
-        } else if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo || typeof window.clubKitDesktop.deleteImageAssets !== 'function') {
+        } else if (!isDesktopApp() || !desktopLibraryInfo || !canDeleteImageAssets()) {
           failedGarmentIds.add(garment.id);
           report.push({ variantId: variant.id, line: `FAILED — ${label}: desktop image library is unavailable; it remains queued.` });
         } else {
@@ -2710,7 +2720,7 @@ function App() {
           ]),
         ].filter((value) => typeof value === 'string' && value);
         try {
-          libraryResult = await window.clubKitDesktop.deleteImageAssets(
+          libraryResult = await deleteImageAssets(
             [...new Set(candidates.map((item) => item.assetId))].map((assetId) => ({
               assetId,
               referencedAssetIds: [...new Set(referencedAssetIds)],
@@ -3632,9 +3642,9 @@ function App() {
   }
 
   async function addImageToDesktopLibrary(file, category) {
-    if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) return null;
+    if (!isDesktopApp() || !desktopLibraryInfo) return null;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    return window.clubKitDesktop.addImageAsset({
+    return addImageAsset({
       filename: file.name,
       mimeType: file.type || 'application/octet-stream',
       category,
@@ -3642,13 +3652,13 @@ function App() {
     });
   }
   async function chooseDesktopLibraryFolder() {
-    if (!window.clubKitDesktop?.isDesktop) {
+    if (!isDesktopApp()) {
       setStatus('Image library folders are available in the desktop app');
       return;
     }
 
     try {
-      const result = await window.clubKitDesktop.chooseLibraryFolder();
+      const result = await chooseLibraryFolder();
       if (result?.cancelled) return;
       setDesktopLibraryInfo(result);
       setStatus(`Image library ready — ${result.assetCount} assets`);
@@ -3659,7 +3669,7 @@ function App() {
   }
 
   async function verifyDesktopLibrary({ quiet = false } = {}) {
-    if (!window.clubKitDesktop?.isDesktop || !desktopLibraryInfo) {
+    if (!isDesktopApp() || !desktopLibraryInfo) {
       if (!quiet) setStatus('Choose an image library folder before checking it');
       return;
     }
@@ -3669,7 +3679,7 @@ function App() {
     setLibraryHealth('working');
     if (!quiet) setStatus('Checking image library files...');
     try {
-      const report = await window.clubKitDesktop.verifyLibrary();
+      const report = await verifyLibrary();
       const counts = report.counts || {};
       const valid = (counts.valid || 0) + (counts['valid-duplicate-content'] || 0);
       const duplicateContent = counts['valid-duplicate-content'] || 0;
@@ -4045,7 +4055,7 @@ function App() {
         </div>
 
         <div className="topbar-right">
-          {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
+          {isDesktopApp() && desktopLibraryInfo && (
             <div className="library-health-wrap">
               <button
                 type="button"
@@ -4098,7 +4108,7 @@ function App() {
                 <span className="project-action-icon">✓</span>
                 <span>Save</span>
               </button>
-              {window.clubKitDesktop?.isDesktop && (
+              {isDesktopApp() && (
                 <button
                   type="button"
                   className="project-action-button"
@@ -4113,7 +4123,7 @@ function App() {
                   <span>{desktopLibraryInfo ? 'Change image library' : 'Choose image library'}</span>
                 </button>
               )}
-              {window.clubKitDesktop?.isDesktop && desktopLibraryInfo && (
+              {isDesktopApp() && desktopLibraryInfo && (
                 <button
                   type="button"
                   className="project-action-button"
