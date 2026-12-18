@@ -3,7 +3,7 @@ document_type: project_context
 project: ClubKitStudio
 repository: ConnorStuds/KitTool
 default_branch: main
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 audience: AI assistants working on this repository in future chats
 ---
 
@@ -23,6 +23,28 @@ Confirmed project concepts include:
 - A portable desktop image library managed by Electron's main process.
 
 Treat this as a concise handover, not a substitute for inspecting the current source. Verify exact behaviour and call sites before making code changes.
+
+
+### Current source architecture after Issue #9 App.jsx refactor (2026-12-18)
+
+`src/App.jsx` remains the composition root and owner of shared React state, derived cross-feature selections, application-level project-action busy tracking, shared update callbacks, screen selection and the existing workspace save/restore/library-verification flows. It passes focused `data`, `actions` and `refs` objects to feature hooks and screen components. It is approximately 1,023 lines after the final extraction batch; do not treat line count alone as a reason for further fragmentation.
+
+Feature boundaries:
+- `src/features/clubs/ClubSetupScreen.jsx` and `useClubSetupWorkflow.js`: club setup screen composition and club draft/upload/save workflow.
+- `src/features/clubs/ClubSelectionScreen.jsx`: club selection UI. Club deletion remains in App.jsx because it coordinates selected-club fallback and post-delete library verification.
+- `src/features/clubs/useShopWorkflow.js`: shop variant selection, garment selection for shop/review, and Page 1→2→3 workflow transitions. App.jsx still owns the selected club/garment state and the `returningReviewSelectionRef`.
+- `src/features/clubs/useSponsorManagement.js`: sponsor image ingestion and sponsor placement add/remove orchestration. It uses the existing desktop image-library bridge and App-owned `updateClub` / `updateGarment` callbacks.
+- `src/features/garments/...`: garment selection UI, selectors, and `useGarmentManagement.js` for garment/variant/colour-queue mutations. App.jsx owns the React state and passes explicit dependencies.
+- `src/features/editor/...`: editor workspace UI, pure placement operations and `useEditorInteractions.js` for placement, warp, pointer and history interactions. App.jsx owns editor state/refs and supplies update callbacks.
+- `src/features/review-export/EditorWorkspaceScreen.jsx` is not the path; the screen remains `src/features/editor/EditorWorkspaceScreen.jsx`. `src/features/review-export/useClubShopExport.js` owns the existing club-shop image composition, filename de-duplication, ZIP creation, download and progress/status orchestration.
+- `src/features/admin/StyleGuideScreen.jsx` remains the isolated Styling Workshop screen.
+- `src/components/layout/` and `src/components/shared/` contain the extracted app header, workflow navigation and library log dialog.
+- `src/hooks/useStudioLifecycle.js` and `useWorkspaceWorkflows.js` own the extracted lifecycle and workspace effects.
+- `src/services/` owns IndexedDB, backup, desktop image-library bridge wrappers, canvas image processing, composition, ZIP and download boundaries. `src/utils/` contains pure colour, geometry, placement, filename, checksum and ID helpers.
+
+Import direction: App.jsx composes feature hooks/screens and lower-level hooks/services/utils. Feature hooks depend on services/utils and receive state/actions/refs from App.jsx; they must not import App.jsx or screen components. Screens receive data/actions/refs and must not import App.jsx. Keep persistence and Electron filesystem ownership in their existing service/preload/main-process boundaries.
+
+State ownership rule: keep shared React state and cross-feature coordination in App.jsx; keep cohesive event workflows in focused feature hooks; keep screen components presentational and prop-driven; keep pure calculations in utils. Do not create a replacement catch-all hook or move persisted record shapes/schema as part of future refactors.
 
 ## 2. Source of truth, backup, and collaboration workflow
 
