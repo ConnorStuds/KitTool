@@ -4,7 +4,7 @@ import { createDefaultKitColour } from './kitColours.js';
 export default function ClubSetupScreen({ data, actions, refs }) {
   const { clubDraft, clubDraftSaving } = data;
   const { cancelClubSetup, saveClubSetup, updateClubDraft, uploadClubDraftImage, removeClubDraftImage, addClubDraftSponsors, updateClubDraftSponsor, removeClubDraftSponsor, updateClubDraftKit, removeClubDraftKit, addClubDraftKit } = actions;
-  const { clubBrandPreviewRef } = refs; {
+  const { clubBrandPreviewRef } = refs;
   return (
     <main className="club-setup-stage">
               <div className="club-setup-header">
