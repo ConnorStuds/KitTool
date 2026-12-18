@@ -17,8 +17,8 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Approved scope:** Implement the behaviour and acceptance checks in Issue #8. Preserve existing per-item actions, project persistence, linked club shop cleanup, portable-library integrity and Electron/preload security boundaries.
 - **Explicit exclusions:** No IndexedDB schema/version or persisted-shape changes; no unrelated refactors, styling changes, upload/recognition changes or changes to unrelated deletion behaviour. Do not delete shared assets, thumbnails, manifests, library folders or unrelated files.
 - **Branch:** `main`
-- **Starting commit:** To be recorded after source inspection.
-- **Files expected to change:** To be determined from current implementation; keep changes narrowly scoped.
+- **Starting commit:** `d50df7eb106ce4a31e9da5372a05192cc47c723f` (after the approved coordination switch).
+- **Files changed:** `src/App.jsx`, `src/App.css`, `electron/main.cjs`, and `electron/preload.cjs`.
 - **Files owned by this task:** Files required for Issue #8 implementation and its focused tests, if supported by the existing test setup.
 - **Acceptance checks:** Follow Issue #8's full acceptance checklist. Run available project checks and report exact results; do not claim runtime testing unless performed.
 
@@ -32,11 +32,11 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** Coordination switch approved. Inspect current queue creation/restoration paths, variant ownership and asset-reference model before implementing bulk deletion.
-- **Files actually changed:** `AI_HANDOVER.md` (coordination record only; this update).
-- **Latest commit SHA:** Pending this handover update.
-- **Checks performed and results:** Read `AI_CONTEXT.md`, this handover, the Issue #8 specification, portable catalogue specification, Electron main/preload interfaces and package scripts. No app source changes or tests performed yet.
-- **Outstanding work:** Implement and verify Issue #8.
+- **Current status / next step:** Bulk-delete implementation is committed to `main`. Complete static/runtime verification and report the exact results before treating Issue #8 as finished.
+- **Files actually changed:** `src/App.jsx`, `src/App.css`, `electron/main.cjs`, `electron/preload.cjs`, and `AI_HANDOVER.md`.
+- **Latest commit SHA:** `45e4f8e41ae473ede341676d31d904d566f0f823`.
+- **Checks performed and results:** Inspected both queue creation/restoration paths, variant asset metadata, all loaded garment/club references, IndexedDB collection persistence, catalogue refresh, and Electron/preload boundaries. Compared changes against the coordination-switch starting commit: only the four scoped implementation files changed. No GitHub Actions push workflow was configured for the latest commit. `npm run lint` and `npm run build` were not run: the local clone attempt failed because this environment could not resolve `github.com`; package.json has no test script. No runtime test performed.
+- **Outstanding work:** Run lint/build in a network-enabled/local checkout, then test single-item, multi-item, cross-garment, shared-asset and partial-failure scenarios with a disposable library.
 
 ## Rules
 
