@@ -33,9 +33,7 @@ import {
 } from './hooks/useStudioLifecycle.js';
 import {
   addImageFile,
-  canDeleteImageAssets,
   chooseLibraryFolder,
-  deleteImageAssets,
   isDesktopApp,
   verifyLibrary,
 } from './services/imageLibrary/desktopBridge.js';
