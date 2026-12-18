@@ -14,7 +14,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - **Task owner / chat:** ChatGPT — this conversation
 - **Authorisation from user:** User explicitly requested creation of this task and asked ChatGPT to take ownership. Authorisation is for review, coordination and sign-off only; no implementation changes are authorised by this task.
 - **Objective:** Review the current desktop layout on Pages 1 and 2 and obtain the user's sign-off, including items that may already be correct.
-- **Approved scope:** Page 1 heading and current same-row Continue action placement, Club Library/New Club proportions and panels, club cards, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; review the visible LAYOUT DEBUG toolbar (shows OFF by default), Page 1 / Page 2 data-layout-debug markers and magenta outline rules; resolve the AI_CONTEXT mismatch describing Continue in a separate row when current JSX/CSS place it in the heading row.
+- **Approved scope:** Page 1 heading and current same-row Continue action placement, Club Library/New Club proportions and panels, club cards, approved top-bar placement; Page 2 heading/action slot, garment library/detail containment and scrolling, garment/colour rows, image wells and colour swatches; compare live styling with approved Monolith references; review the visible LAYOUT DEBUG toolbar (shows OFF by default), Page 1 / Page 2 data-layout-debug markers and magenta outline rules. **User confirmed on 2026-12-18 that Page 1 Continue stays alongside the heading in the same header row.**
 - **Explicit exclusions:** No CSS/JSX/layout/behaviour/copy/spelling/design changes; no unrelated work or workshop redesign; do not touch mobile CSS; do not create or alter backup branches. Any corrections must be separately scoped and authorised by the user.
 - **Branch:** `main`
 - **Starting commit:** `4cca63e712174812ab27af19ab8c4a0ca68b89af`
@@ -26,11 +26,11 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 ## Latest progress
 
 - **Last updated:** 2026-12-18
-- **Current status / next step:** Initial read-only source review completed and findings logged on Issue #4. Present the Page 1 / Page 2 sign-off points and obtain the user's decisions.
+- **Current status / next step:** Initial read-only source review completed. User confirmed the Page 1 Continue action should remain alongside the heading in the same header row; this resolves the old AI_CONTEXT mismatch in favour of the current implementation. Next, obtain the user's decision on the layout-debug toolbar/instrumentation and final visual sign-off for Pages 1 and 2.
 - **Files actually changed:** `AI_HANDOVER.md` (task coordination record only).
-- **Latest commit SHA:** `9a6f558ad33aba5ed5a0fd995f4170495545479e` (latest handover revision before this progress update).
-- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx`, `src/App.css` and relevant `AI_CONTEXT.md` sections; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified a Page 1 header-arrangement mismatch between older AI_CONTEXT notes and current JSX/CSS; verified Page 2's reserved 190×58px action slot, -10px action shift, four-column colour grid and 70% × 13px swatches. Findings logged in Issue #4. Source-only inspection; no build/browser/runtime test.
-- **Outstanding work:** Confirm the intended Page 1 heading/Continue arrangement; confirm whether the visible LAYOUT DEBUG toolbar and markers should remain after review; obtain final visual sign-off for Pages 1 and 2.
+- **Latest commit SHA:** Pending this handover update.
+- **Checks performed and results:** Checked `main` at starting commit `4cca63e712174812ab27af19ab8c4a0ca68b89af`; searched open GitHub issues and found no existing layout task; inspected current `src/App.jsx`, `src/App.css` and relevant `AI_CONTEXT.md` sections; confirmed the visible LAYOUT DEBUG toolbar (overlay OFF by default), Page 1 / Page 2 markers and magenta outline rules are present; identified and then resolved the Page 1 header-arrangement question through explicit user confirmation; verified Page 2's reserved 190×58px action slot, -10px action shift, four-column colour grid and 70% × 13px swatches. Findings and confirmation are recorded in Issue #4. Source-only inspection; no build/browser/runtime test.
+- **Outstanding work:** Confirm whether the visible LAYOUT DEBUG toolbar and markers should remain after review; obtain final visual sign-off for Pages 1 and 2.
 
 ## Handover / completion
 
