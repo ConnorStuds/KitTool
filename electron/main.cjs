@@ -287,10 +287,10 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
 
     const manifest = await readExistingLibraryManifest(rootPath);
     const assetIndex = manifest.assets.findIndex((asset) => asset?.id === assetId);
-    if (assetIndex < 0) return { status: 'already-deleted', assetId };
+    if (assetIndex < 0) return { status: 'already-deleted', assetId, assetCount: manifest.assets.length };
 
     if (referencedAssetIds.includes(assetId)) {
-      return { status: 'retained', assetId, reason: 'referenced' };
+      return { status: 'retained', assetId, reason: 'referenced', assetCount: manifest.assets.length };
     }
 
     const asset = manifest.assets[assetIndex];
@@ -325,7 +325,7 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
         await fs.rm(temporaryPath, { force: true }).catch(() => {});
         throw error;
       }
-      return { status: 'retained', assetId, reason: 'shared-library-entry' };
+      return { status: 'retained', assetId, reason: 'shared-library-entry', assetCount: nextManifest.assets.length };
     }
 
     const realRoot = await fs.realpath(rootPath);
@@ -379,6 +379,7 @@ async function deleteImageAssetFromLibrary(rootPath, assetId, referencedAssetIds
       status: fileWasPresent ? 'deleted' : 'already-missing',
       assetId,
       relativePath,
+      assetCount: nextManifest.assets.length,
     };
   });
 }
