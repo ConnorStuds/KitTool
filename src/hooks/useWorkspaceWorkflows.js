@@ -5,6 +5,7 @@ import { makeComposition, CANVAS_SIZE } from '../services/composition/clubCompos
 import { getUnrecognisedGarmentColourWords } from '../utils/garmentColours.js';
 import { defaultPlacement } from '../utils/placement.js';
 import { normalizeWarp } from '../utils/warp.js';
+import { APP_PAGE } from '../utils/appPages.js';
 
 export function useWorkspaceInitialLoad({
   setClubs,
@@ -334,7 +335,7 @@ export function useCanvasPreviewComposition({
     const requestId = ++previewRequestRef.current;
 
     async function drawPreview() {
-      if (workflowPage !== 3 && workflowPage !== 10) {
+      if (workflowPage !== APP_PAGE.REVIEW_EXPORT) {
         setPreviewReady(false);
         return;
       }

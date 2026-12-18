@@ -1,6 +1,7 @@
 import { CANVAS_SIZE } from '../../services/composition/clubComposition.js';
 import { getGarmentColourSwatch } from '../../utils/garmentColours.js';
 import { getRangeProgress } from '../../utils/range.js';
+import { APP_PAGE } from '../../utils/appPages.js';
 
 export default function EditorWorkspaceScreen({ data, actions, refs }) {
   const { leftOpen, clubs, clubsSectionOpen, clubSearch, filteredClubs, activeClubId, activeShopGarments, garmentsSectionOpen, garmentName, garmentSearch, filteredShopGarments, activeGarmentId, activeGarment, selectedVariantsForActiveGarment, activeVariantId, shopVariantSwatches, knownGarmentColours, previewZoom, historyStatus, showWarpHandles, warpOutline, warpCanvasPoints, previewReady, workflowPage, batchFormat, working, exportSize, activeClub, shopExportCount, rightOpen, sponsorLogosAccordionOpen, positionSizeAccordionOpen, layoutPresetName, layoutPresets, placementTarget, target, targetLabel, activeLayerWarp, activeLayerImageSource, warpEditMode } = data;
@@ -380,9 +381,9 @@ export default function EditorWorkspaceScreen({ data, actions, refs }) {
                     )}
     
                     {!previewReady && (
-                      <div className={`canvas-empty ${workflowPage === 3 ? 'canvas-empty-shop' : ''}`}>
+                      <div className={`canvas-empty ${workflowPage === APP_PAGE.REVIEW_EXPORT ? 'canvas-empty-shop' : ''}`}>
                         <div className="empty-symbol">◈</div>
-                        {workflowPage === 3 ? (
+                        {workflowPage === APP_PAGE.REVIEW_EXPORT ? (
                           activeShopGarments.length ? (
                             <>
                               <h3>Loading garment preview</h3>
