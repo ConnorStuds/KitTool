@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   useActiveProjectAutosave,
   useAutomaticLibraryVerification,
@@ -29,14 +29,11 @@ import {
   deleteImageAssets,
   isDesktopApp,
   verifyLibrary,
-  writeCatalogue,
 } from './services/imageLibrary/desktopBridge.js';
 import { summarizeLibraryVerification } from './services/imageLibrary/verification.js';
 import {
   deleteGarmentsAndSaveClubs,
   deleteRecord,
-  getAllRecords,
-  getPendingDatabaseWriteCount,
   saveRecord,
   writeGarmentColourBatch,
   writeRecordCollections,
@@ -61,7 +58,7 @@ import {
 } from './utils/placement.js';
 import { buildProductFilename, cleanName } from './utils/filenames.js';
 import { createZipBlob } from './services/exports/zip.js';
-import { CANVAS_SIZE, createProductExportBlob, drawClubSetupBrandPreview, makeComposition } from './services/composition/clubComposition.js';
+import { CANVAS_SIZE, createProductExportBlob, drawClubSetupBrandPreview } from './services/composition/clubComposition.js';
 import { downloadBlob } from './services/exports/download.js';
 import { getRangeProgress } from './utils/range.js';
 import { makeId } from './utils/ids.js';
