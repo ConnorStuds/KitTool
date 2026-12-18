@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 2 (screen/shared UI extraction) is now user-verified: the user reports `npm run lint` passed cleanly and `npm run build` passed with Vite 8.4.1 (55 modules transformed, 601 ms). No runtime/Electron/visual test was reported. Stage 4 batch 3 is being prepared: extract the editor interaction and layout-preset controller from `src/App.jsx` into a focused editor feature hook, preserving behaviour and keeping App.jsx as composition/orchestration. Current branch: `main`; starting commit: `c4d5e9300b6f3d17aaca67646f3f45d909bb5030`.
+**Status:** Stage 4 batch 2 (screen/shared UI extraction) passed user-run lint and Vite production build checks. Stage 4 batch 3 (editor interaction controller extraction) is implemented on `main` and awaits the user's combined `npm run lint` and `npm run build` verification. No runtime/Electron/visual test has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,18 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — Stage 4 batch 3: editor interaction controller extraction.** Owner: this ChatGPT session, authorised by the user's request to pick up Issue #9 after the clean Stage 4 batch 2 lint/build run. Objective: move the cohesive editor placement, pointer/warp interaction, undo/redo, zoom and layout-preset handlers from `src/App.jsx` into a focused feature hook (proposed `src/features/editor/useEditorInteractions.js`). Expected application source changes: `src/App.jsx` and the new hook file; no CSS, UI markup, mobile styling, persistence schema, stored record shapes, Electron interfaces or unrelated workflows. Preserve existing handler semantics, call order, history grouping, refs and callback dependencies. Current branch: `main`; starting commit: `c4d5e9300b6f3d17aaca67646f3f45d909bb5030`. Stop for user lint/build verification after this batch; do not begin another extraction until the user approves it. Issue #9 remains open and unassigned in GitHub.
+- **Issue #9 — Stage 4 batch 3: editor interaction controller extraction.** Implemented by this ChatGPT session following the user's instruction to pick up Issue #9 after batch 2 verification. Added `src/features/editor/useEditorInteractions.js` and wired it into `src/App.jsx`. The hook now owns target placement updates, warp enable/disable/reset and point editing, pointer drag/warp interactions, undo/redo, preview zoom, layout preset save/apply/delete and placement reset. App.jsx retains state declarations and passes scoped data/actions/refs; the existing keyboard-shortcut hook remains in App.jsx and receives the same undo/redo callbacks.
+
+  Commits:
+  - `6d752eada6239343e5999740e350029fb828acab` — record batch ownership and prior user verification.
+  - `6ae5c78ccd93bd20bf7f7b044274c19507afb4f5` — add editor interaction hook.
+  - `8683aa6c97baf52abff292a729dd7758dc710304` — pass existing warp edit state into the hook.
+  - `48617db5d19bdfe17d9cbcb2c48732241db84cae` — wire App.jsx to the hook.
+  - `12b92e48856c2ee428266bf9aa3d160489ba0672` and `5bfcb1f773637b75a5566be39ded0aaf3e728628` — keep controller-internal helpers private.
+
+  Source-level checks: App.jsx is 1,934 lines (638 fewer than the 2,572-line pre-batch file); the new hook is 476 lines. Confirmed the former inline editor handler block is absent, the hook is imported and called, all returned handlers are wired to their existing screen call sites, and the old editor-only helper imports were removed from App.jsx. Compare from the batch starting commit `c4d5e9300b6f3d17aaca67646f3f45d909bb5030` to current `main` shows only `src/App.jsx`, `src/features/editor/useEditorInteractions.js`, and this handover changed. No JSX markup, CSS, mobile styling, persisted data shape, IndexedDB schema, Electron interface, or unrelated feature workflow was intentionally changed.
+
+  **Verification outstanding:** no lint/build/runtime/visual tests have been run for this batch. The user must run `npm run lint` and `npm run build` together before any further extraction. Issue #9 remains open and unassigned in GitHub.
 
 - Issue #4 is complete and closed.
 
