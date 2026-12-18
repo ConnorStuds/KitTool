@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 4 batch 4 (club setup workflow) is verified by the user's clean lint and successful Vite production build. Stage 4 batch 5 (garment/variant/colour management extraction) is implemented on `main`; the user's first lint run found four missing hook dependencies, now wired in a follow-up repair. User rerun of lint/build is pending. No runtime/Electron/visual regression pass has been reported.
+**Status:** Stage 4 batches 4 and 5 are user-verified by clean lint and successful Vite production builds. Final Issue #9 batch is now authorised: inspect and extract the remaining self-contained shop navigation/selection, sponsor management and club-shop export orchestration, then complete dependency/import-direction review and architecture handover. No runtime/Electron/visual regression pass has been reported.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -63,6 +63,16 @@ Commits: `4a64e29b19e547d70163d21906f6aa3bea1b0283` (hook dependency/import repa
 **Verification pending:** please rerun `npm run lint` and `npm run build`. Do not mark batch 5 verified or begin another extraction until both are clean.
 
 **Verification pending:** this session cannot run the user's local npm scripts. Please run `npm run lint` and `npm run build` together. No runtime/Electron/visual regression test has been performed.
+
+### Issue #9 — final consolidation batch (active)
+
+**Owner:** ChatGPT implementation session, with user-authorised work on `main`.
+**Starting commit:** `5057c387c5d335034e93f54e06d3e9c287eb8b1c`.
+**Objective:** Finish the remaining self-contained shop navigation/selection, sponsor management and club-shop ZIP export boundaries in one final refactor batch; review imports/dependency direction and document the resulting architecture.
+**Approved scope:** Focused feature hooks/modules and App.jsx wiring; update `AI_CONTEXT.md` only if the architecture map materially changes; update this handover and Issue #9 progress.
+**Expected files:** `src/App.jsx`, new focused modules under `src/features/clubs` / `src/features/review-export` as justified, `AI_HANDOVER.md`, and possibly `AI_CONTEXT.md`.
+**Exclusions:** No JSX screen markup, CSS/mobile styling, UI redesign, persisted schema/record shape, Electron/preload boundary, dependency changes, features, or webapp work.
+**Verification:** Source-level wiring/import review here; user must run lint/build locally. No runtime/Electron/visual tests will be claimed.
 
 ### Remaining Issue #9 work
 
