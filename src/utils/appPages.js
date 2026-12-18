@@ -9,6 +9,6 @@ export const APP_PAGE = Object.freeze({
   CLUB_SETUP: 10,
   STYLE_GUIDE: 11,
 
-  // Reserved for the planned customer-facing shop preview (display label: Page 4).
-  CUSTOMER_SHOP_PREVIEW: 12,
+  // Customer-facing preview route; deliberately excluded from the 1–3 workflow bar.
+  CUSTOMER_SHOP_PREVIEW: 4,
 });

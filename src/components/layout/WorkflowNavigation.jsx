@@ -3,7 +3,7 @@ import { APP_PAGE } from '../../utils/appPages.js';
 export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, returningReviewSelectionRef, activeClubId, activeGarmentId, activeVariantId, setWorkflowPage, activeClub, continueToGarments, continueToReview }) {
   return (
     <nav
-            className={`workflow-steps ${workflowPage >= APP_PAGE.INTERNAL_PAGE_START ? 'internal-page-nav-hidden' : ''}`}
+            className={`workflow-steps ${workflowPage < APP_PAGE.CLUB_SELECTION || workflowPage > APP_PAGE.REVIEW_EXPORT ? 'internal-page-nav-hidden' : ''}`}
             aria-label="Club shop workflow"
           >
             {workflowPage > APP_PAGE.CLUB_SELECTION && workflowPage <= APP_PAGE.REVIEW_EXPORT && (

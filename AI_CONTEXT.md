@@ -40,7 +40,7 @@ Feature boundaries:
 - `src/features/admin/StyleGuideScreen.jsx` remains the isolated Styling Workshop screen.
 - `src/components/layout/` and `src/components/shared/` contain the extracted app header, workflow navigation and library log dialog.
 - `src/components/shared/AppDialog.jsx` and `src/hooks/useAppDialogs.js` provide queued, app-owned confirmation and acknowledgement dialogs in place of native `window.confirm()` / `window.alert()` calls. App.jsx owns the dialog queue and makes the underlying app inert while a dialog is active; the dialog manages keyboard handling and focus.
-- `src/utils/appPages.js` is the single source of truth for screen identifiers. Customer workflow steps remain IDs 1–3; internal destinations use IDs 10 and above. Club Setup is 10, the Styling Workshop is 11, and ID 12 is reserved for the planned customer shop preview (display label: Page 4). Internal destinations remain outside the 1–2–3 workflow navigation.
+- `src/utils/appPages.js` is the single source of truth for screen identifiers. Customer workflow steps remain IDs 1–3; internal destinations use IDs 10 and above. Club Setup is 10, the Styling Workshop is 11, and the planned customer shop preview uses ID 4 (casually referred to as Page 4). The preview remains outside the visible 1–2–3 workflow navigation.
 - `src/hooks/useStudioLifecycle.js` and `useWorkspaceWorkflows.js` own the extracted lifecycle and workspace effects.
 - `src/services/` owns IndexedDB, backup, desktop image-library bridge wrappers, canvas image processing, composition, ZIP and download boundaries. `src/utils/` contains pure colour, geometry, placement, filename, checksum and ID helpers.
 

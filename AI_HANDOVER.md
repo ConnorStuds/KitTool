@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Issue #12 is completed and signed off. The internal page-ID migration requested during Issue #13 planning is implemented on `main`; customer workflow IDs 1–3 remain unchanged, Club Setup is 10, the Styling Workshop is 11, and ID 12 is reserved for the planned customer shop preview (display label Page 4). The visible workflow navigation remains limited to 1–2–3. User-run lint/build and desktop navigation verification are outstanding for the page-ID migration.
+**Status:** Issue #12 is completed and signed off. The internal page-ID migration requested during Issue #13 planning is implemented on `main`; customer workflow IDs 1–3 remain unchanged, Club Setup is 10, the Styling Workshop is 11, and the planned customer shop preview uses ID 4 (casual display reference: Page 4). The visible workflow navigation remains limited to 1–2–3. User-run lint/build and desktop navigation verification are outstanding for the page-ID migration.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -23,7 +23,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 - **Status:** Implemented on `main`; awaiting user-run lint/build and desktop navigation verification.
 - **Purpose:** Reserve page identifiers 1–3 exclusively for the visible customer workflow and move internal destinations into the 10+ range.
-- **Page map:** Page 1 Club Selection = 1; Page 2 Garment Selection = 2; Page 3 Review & Export = 3; Club Setup = 10; Styling Workshop = 11; planned Customer Shop Preview (display label Page 4) = reserved ID 12.
+- **Page map:** Page 1 Club Selection = 1; Page 2 Garment Selection = 2; Page 3 Review & Export = 3; Club Setup = 10; Styling Workshop = 11; planned Customer Shop Preview = ID 4 (casual display reference: Page 4).
 - **Implementation:** Added `src/utils/appPages.js` as the central page-ID registry. Updated page transitions, conditional screen rendering, page-scoped effects, editor preview conditions, and the Style Guide CSS scope. Removed the stale page-10 canvas-preview condition so the new Club Setup ID does not accidentally trigger editor composition. Workflow navigation is explicitly limited to IDs 1–3; Back routes to the previous workflow destination rather than subtracting from an arbitrary internal ID.
 - **Files changed:** `src/utils/appPages.js`, `src/App.jsx`, `src/components/layout/WorkflowNavigation.jsx`, `src/components/layout/StudioHeader.jsx`, `src/features/admin/StyleGuideScreen.jsx`, `src/features/editor/EditorWorkspaceScreen.jsx`, `src/features/clubs/useClubSetupWorkflow.js`, `src/features/clubs/useShopWorkflow.js`, `src/hooks/useStudioLifecycle.js`, `src/hooks/useWorkspaceWorkflows.js`, `src/App.css`, `AI_CONTEXT.md`, and this handover.
 - **Commits:** `f5e9bdaf52dabbdb01cb3037d16cbf9c8e52ebbe` (page registry, App routing, workflow navigation, CSS); `bfee73396acebe81e9b60d94899bb2c020cb506d` (internal destinations and workflow transitions); `38441deb38d0eb67336c877ad92fb8a70cd07835` (editor preview scope cleanup); `c771033079be738ebe67abeb760364ec6602742e` (project notes and Issue #13 update); `7ecce10a03e8e1640951a938b23dea7bfead3b91` (workflow navigation accessibility comparisons).
