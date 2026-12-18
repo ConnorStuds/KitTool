@@ -454,3 +454,17 @@ Source-level checks completed:
 - Compare from Stage 4 batch 1 hook commit `02d59c371cb86be8b7d5b8a8009275ba346f6f42` to current `main` reports only `App.jsx`, the eight new component files and this handover.
 
 No lint/build/runtime/visual tests have been run for this UI extraction batch. Request `npm run lint` and `npm run build` before further refactoring. User remains the final visual approver; do not change approved CSS or screen appearance.
+### Stage 4 batch 2 — lint findings and dependency repair (2026-12-18)
+
+The user ran lint/build after the screen/UI extraction. Build passed (Vite 8.4.1, 55 modules, 427 ms), but lint reported 29 errors and 3 warnings. Investigation traced the errors to two missing props from the extraction:
+- `WorkflowNavigation` still referenced the original derived `workflowPreviewStep` variable. Restored the value through an explicit prop (`workflowPreviewStep={workflowPage}`).
+- `EditorWorkspaceScreen` used `target` in the inspector JSX, but `target` was not included in its `data` props. Passed the existing `currentTargetPlacement()` result through the `data` object and destructured it in the screen.
+
+Also removed unused `garments` and `placement` destructuring from `EditorWorkspaceScreen`. Passing `target` to the screen makes the existing App-level `target` declaration used again. No JSX, CSS, styling or business logic was changed; these are dependency wiring/unused-binding corrections only.
+
+Commits:
+- `e210f6ca842f1be119a713324664896070f67a77` — pass screen dependencies from App.
+- `7cf6b90c65f852dbdcc5a518f79ff65dda2e6722` — restore workflow preview step prop.
+- `30225e98318f1e2f3c9ee6116140205c40f5dc58` — pass editor target placement.
+
+Source checks confirm both missing props are now supplied and consumed, editor `target` references are in scope, and unused `garments`/`placement` bindings were removed. The original lint output is not yet superseded: no lint/build has been run after these corrections. Ask the user to rerun both commands before proceeding.
