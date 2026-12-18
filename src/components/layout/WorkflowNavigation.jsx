@@ -1,4 +1,4 @@
-export default function WorkflowNavigation({ workflowPage, returningReviewSelectionRef, activeClubId, activeGarmentId, activeVariantId, setWorkflowPage, activeClub, continueToGarments, continueToReview }) {
+export default function WorkflowNavigation({ workflowPage, workflowPreviewStep, returningReviewSelectionRef, activeClubId, activeGarmentId, activeVariantId, setWorkflowPage, activeClub, continueToGarments, continueToReview }) {
   return (
     <nav
             className={`workflow-steps ${workflowPage >= 4 ? 'club-setup-nav-hidden' : ''}`}
