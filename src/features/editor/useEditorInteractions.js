@@ -452,8 +452,6 @@ export function useEditorInteractions({ data, actions, refs }) {
   return {
     currentTargetPlacement,
     updateTargetPlacement,
-    updateTargetPosition,
-    updateTargetWarp,
     enableLayerWarp,
     disableLayerWarp,
     resetLayerWarp,
