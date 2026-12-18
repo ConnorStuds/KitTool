@@ -446,6 +446,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       variants: [...(activeGarment.variants || []), ...variants],
     };
 
+    operation.update('Saving garment colours…');
     try {
       await saveRecord('garments', {
         ...updatedGarment,
