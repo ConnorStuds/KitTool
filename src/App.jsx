@@ -52,7 +52,6 @@ import {
   NEON_GARMENT_COLOUR_HEX,
   getGarmentColourSwatch,
   getUnrecognisedGarmentColourWords,
-  getVariantColourSwatch,
   replaceGarmentColourWord,
 } from './utils/garmentColours.js';
 import {
@@ -69,7 +68,6 @@ import { buildProductFilename, cleanName } from './utils/filenames.js';
 import { createZipBlob } from './services/exports/zip.js';
 import { CANVAS_SIZE, createProductExportBlob, drawClubSetupBrandPreview } from './services/composition/clubComposition.js';
 import { downloadBlob } from './services/exports/download.js';
-import { getRangeProgress } from './utils/range.js';
 import { makeId } from './utils/ids.js';
 import { createDefaultKitColour } from './features/clubs/kitColours.js';
 import {
