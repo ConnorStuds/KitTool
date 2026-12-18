@@ -6,7 +6,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 ## Current status
 
-**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress; the first IndexedDB helper module has been extracted and is awaiting user-run lint/build verification.
+**Status:** Stage 2 pure-helper extraction is complete and all four chunks passed user-run lint/build checks. Stage 3 persistence-boundary extraction is in progress. The IndexedDB module passed user-run lint/build checks; the renderer desktop image-library bridge wrapper is now extracted and awaits local verification.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
@@ -19,7 +19,7 @@ The user ran these commands in their local Windows checkout with KitTool closed:
 
 ## Active task
 
-- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js; this first Stage 3 chunk is awaiting user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
+- **Issue #9 — App.jsx refactor:** Stage 1 investigation and Stage 2 pure-helper extraction are complete. All four pure-helper chunks passed user-run lint and Vite production build checks. Stage 3 is in progress: IndexedDB persistence helpers have been moved into src/services/persistence/indexedDb.js and passed user-run lint/build. Renderer-side desktop image-library calls have now been moved behind src/services/imageLibrary/desktopBridge.js; this second Stage 3 chunk awaits user-run lint/build verification. Issue #9 remains open and unassigned. Do not begin another extraction until the user explicitly approves it.
 - Issue #4 is complete and closed.
 
 ## Recently completed / handed back
@@ -160,4 +160,17 @@ Commits:
 
 App.jsx reduced from 6,534 to 6,347 lines (187 lines net). Re-fetched both files from `main`; confirmed App.jsx imports all seven exports, all existing persistence call sites remain, the old inline IndexedDB implementation and pending-write variable are absent, and the new module retains DB version 4 and the four original object stores.
 
-This is source-level verification only. No lint, build, runtime, or visual test has been run for this Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
+**User-run verification (2026-12-18):** `npm run lint` passed with no diagnostics. `npm run build` passed with Vite 8.4.1; 31 modules transformed; completed in 359 ms. These verify lint and the Vite production build only; no Electron runtime, application runtime, or visual test has been reported.
+### Stage 3 second persistence/external-boundary extraction — desktop image-library bridge (2026-12-18)
+
+Added `src/services/imageLibrary/desktopBridge.js` as the renderer-side wrapper around the existing `window.clubKitDesktop` preload API. It exports `isDesktopApp`, `canDeleteImageAssets`, `getCurrentLibrary`, `writeCatalogue`, `deleteImageAssets`, `addImageAsset`, `chooseLibraryFolder`, and `verifyLibrary`.
+
+Updated App.jsx to use those exports for desktop detection, current-library loading, catalogue writes, bulk asset deletion, asset addition, folder selection, and library verification. Direct `window.clubKitDesktop` access is now absent from App.jsx. The Electron preload contract in `electron/preload.cjs` was inspected and left unchanged.
+
+No Electron main/preload code, IPC channel, filesystem ownership, catalogue format, image asset structure, persistence schema, JSX markup, CSS, UI, or mobile styling was changed. App.jsx is 6,357 lines after the wrapper imports/call-site changes.
+
+Commits:
+- `c5132fd788a6c32023c0d71144d4b64efda8bb97` — add renderer desktop bridge service.
+- `2de05789fe3111bec378f6e7b82edbb7959b3413` — route App.jsx calls through the service.
+
+Source-level verification: re-fetched App.jsx, service module, and preload from `main`; confirmed all eight service exports are imported/used, no direct `window.clubKitDesktop` reference remains in App.jsx, and the preload API is unchanged. No lint/build/runtime/visual test has yet been run for this second Stage 3 chunk. Ask the user to run `npm run lint` and `npm run build` before another extraction.
