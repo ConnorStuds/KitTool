@@ -417,3 +417,57 @@ The temporary diagnostic magenta review outlines have been removed after the ref
 - The rules are scoped away from the Styling Workshop pages.
 - This is visual-only instrumentation: it uses CSS `outline` / `outline-offset` only. No margins, padding, dimensions, display, positioning, grid/flex settings, DOM, state, or application data are changed.
 - To remove the diagnostics, delete the single marked temporary block at the end of `src/App.css`; also remove this documentation section. Do not remove unrelated Page 1 layout rules.
+
+
+---
+
+## Multi-chat collaboration and task coordination
+
+These rules apply whenever more than one ChatGPT conversation or assistant is involved in ClubKit Studio.
+
+### User authority and scope
+
+- The user is the decision-maker. A discussion, suggestion, issue, plan, or handover is not permission to implement it.
+- Make only the changes the user explicitly requests. Do not add features, redesigns, refactors, spelling/style changes, or other improvements without approval.
+- Preserve the user's wording and established spellings in UI text and project documentation. Correct obvious typos in newly authored documentation, but never silently rewrite user-facing product wording.
+- If the request or intended behaviour is unclear in a way that affects implementation, stop and ask one focused question.
+- Before editing, inspect the latest `main` and the relevant files. Check this context document, the relevant specification, and `AI_HANDOVER.md` when it contains an active task.
+
+### One implementation owner at a time
+
+- Use a controlled collaboration model by default: multiple chats may research, inspect, review, or propose ideas, but only one chat/assistant should implement changes at a time.
+- Before implementation, record the active task in `AI_HANDOVER.md`, including its owner/chat, objective, approved scope, files expected to change, current branch and starting commit.
+- The implementation owner must check the handover before editing. If another task is marked active, do not edit overlapping files or take over the task; coordinate with the user first.
+- A second chat may independently review or test, but must not edit files owned by the active implementation task unless the user explicitly approves a handover or shared edit.
+- When work is paused or completed, update the handover with the actual result. Do not leave a task marked active after it has finished.
+
+### Task definition and GitHub Issues
+
+- GitHub Issues is the shared task list and ownership record. Do not create a second task board in a Markdown file.
+- Use one issue for each distinct implementation task or tracked investigation. Keep unrelated requests separate.
+- Before starting implementation, make sure the issue states:
+  - the problem or requested outcome;
+  - the exact approved scope and explicit exclusions;
+  - relevant screens, behaviours, or files where known;
+  - acceptance checks / how completion will be verified;
+  - dependencies or known risks;
+  - the person or assistant taking ownership, where GitHub assignment is available.
+- Use issue comments for progress, decisions, review findings, and handover links. Keep the issue open while work remains; close it only when the agreed acceptance checks are complete or the user decides not to proceed.
+- Search existing open issues before creating a new one. Do not create duplicate issues, labels, milestones, or projects without a clear need and user approval where the change would alter repository organisation.
+- A GitHub Issue records and coordinates approved work; it does not itself authorise implementation. The user's explicit instruction is still required.
+- For a small one-off request, an issue is optional if creating one would add more overhead than value. The handover must still be used when multiple chats could overlap.
+
+### Branch and local workflow protection
+
+- `main` remains the active development and test branch under the current workflow. Do not introduce feature branches, pull-request requirements, branch protection, or a different merge process unless the user explicitly approves a workflow change.
+- Preserve the existing development updater and GitHub Desktop workflow. Do not modify updater/sync scripts as part of ordinary feature work.
+- Follow the explicit-permission backup rule in Section 2. Never create or alter a backup branch without approval for that specific backup action.
+- Never force-push, reset, overwrite local work, or alter backup branches. If the remote state or working tree is uncertain, stop and explain.
+- Keep commits focused and descriptive. Report the exact commit SHA, changed files, checks actually run, and anything the user needs to do locally.
+
+### Completion and handover
+
+- Update `AI_HANDOVER.md` with the final status, commit SHA, files changed, tests/checks performed and results, outstanding work, and any follow-up issue.
+- Clear the active-task status when the task is complete or formally handed back.
+- Do not claim that code was run, built, or tested unless it actually was.
+- When another chat takes over, it must independently inspect the latest repository state rather than relying only on the previous chat's summary.
