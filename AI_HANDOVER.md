@@ -21,9 +21,10 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - `42e18aa834851fcd6607fe74b7dff639da0ff6be` — Page 3 Preview & Submit action.
 - `2ba881d76cc20b8573f137a8e719495f78339851` — entry/shell styling.
 - `7f60cbab9c548a4c43208d201befdd72d5bf9f93`, `31fe69e1fe3fe0d22e5126118bbc586836c145da`, `9d6b34d8fb401b4417fe0c47198ed5de734b5e2f`, `d35828563f3cce155e25b0343bd8851a18e51740`, `8acf45a9770d6902b72fef9e28c5ea9080bd02fe` — modal tier/focus/scroll refinements and export-prop cleanup.
+- `aa5c3afdb07bdfc8641b82947982bc4b6fb3dfbd` — align final storefront styling with the approved Version A mock.
 - `d872cbf6ffabbf4534ba62523979b1508ec82dbe`, `b6129ebc4bd70c1ce91e9d890179d26b408b153c`, `cc3afe9d918e943a86725068b890dfa404c69693` — handover, project-context and spec updates.
 
-**Scope/acceptance review:** Compared with the previously inspected baseline `63d03bcc9e39cc06db231b210699619b16f7f5db`, GitHub reports 14 commits ahead and 0 behind, with nine changed files. The change set is limited to Page 4, Page 3's entry point, the temporary pricing adapter, and the three project-status documents.
+**Scope/acceptance review:** Compared with the previously inspected baseline `63d03bcc9e39cc06db231b210699619b16f7f5db`, the reviewed change set contains nine files. It is limited to Page 4, Page 3's entry point, the temporary pricing adapter, and the three project-status documents.
 
 ## Stage 1 local baseline checks (2026-12-18)
 
