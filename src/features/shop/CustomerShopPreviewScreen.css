@@ -566,6 +566,7 @@
   .customer-shop-header-meta { display: none; }
   .customer-shop-banner { min-height: 194px; padding: 24px 22px; }
   .customer-shop-banner-copy { max-width: 72%; }
+  .customer-shop-banner h1 { font-size: 42px; }
   .customer-shop-banner-art { right: -18px; height: 148%; }
   .customer-shop-content { padding: 30px 20px 38px; }
   .customer-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
@@ -582,6 +583,8 @@
   .customer-shop-wordmark { font-size: 27px; }
   .customer-shop-banner { min-height: 194px; }
   .customer-shop-banner-copy { max-width: 78%; }
+  .customer-shop-banner h1 { font-size: 42px; }
+  .customer-shop-banner p { font-size: 18px; }
   .customer-shop-banner-art { right: -44px; height: 142%; }
   .customer-shop-intro { align-items: flex-start; flex-direction: column; gap: 16px; }
   .customer-shop-tier-wrap { align-items: flex-start; }
