@@ -3,6 +3,7 @@ import {
   makeComposition,
 } from '../../services/composition/clubComposition.js';
 import { defaultPlacement } from '../../utils/placement.js';
+import { APP_PAGE } from '../../utils/appPages.js';
 import {
   getClubShopPriceSummary,
   formatShopPrice,
@@ -169,7 +170,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
       document.body.style.overflow = previousOverflow;
       returnFocusRef.current?.focus?.();
     };
-  }, [modalProduct?.garment.id, modalVariant?.id]);
+  }, [modalProduct?.garment.id]);
 
   useEffect(() => {
     if (modalProduct && modalVariant) {
@@ -202,7 +203,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
         <button
           type="button"
           className="customer-shop-back"
-          onClick={() => setWorkflowPage(3)}
+          onClick={() => setWorkflowPage(APP_PAGE.REVIEW_EXPORT)}
         >
           <span aria-hidden="true">←</span> Back to editing
         </button>
@@ -373,6 +374,13 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
                 </div>
               )}
 
+              <div className="customer-shop-modal-tier" role="group" aria-label="Shop age category">
+                <span>SHOP RANGE</span>
+                <div>
+                  <button type="button" aria-pressed={tier === 'senior'} onClick={() => setTier('senior')}>Senior</button>
+                  <button type="button" aria-pressed={tier === 'junior'} onClick={() => setTier('junior')}>Junior</button>
+                </div>
+              </div>
               <div className="customer-shop-price-heading">
                 <span>{tier === 'senior' ? 'Senior price' : 'Junior price'}</span>
                 <strong>{formatShopPrice(modalPrice.totalPence, modalPrice.currency)}</strong>
