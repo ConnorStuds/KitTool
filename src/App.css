@@ -10446,3 +10446,40 @@ small,
     width: 100%;
   }
 }
+
+
+/* Page 3 — replace ZIP controls with the customer shop preview entry point. */
+.preview-submit-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.preview-submit-copy > span {
+  color: #aeb9a4;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.preview-submit-panel .preview-export-button {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .preview-submit-panel {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .preview-submit-panel .preview-export-button {
+    width: 100%;
+  }
+}
+
+/* Page 4 owns its own storefront header and scrollable white shop surface. */
+.studio-shell.page-customer-shop-preview .studio-app-content {
+  overflow: hidden;
+  background: #fff;
+}
+.studio-shell.page-customer-shop-preview .customer-shop-screen {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
