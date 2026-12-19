@@ -502,3 +502,8 @@ These rules apply whenever more than one ChatGPT conversation or assistant is in
 - Clear the active-task status when the task is complete or formally handed back.
 - Do not claim that code was run, built, or tested unless it actually was.
 - When another chat takes over, it must independently inspect the latest repository state rather than relying only on the previous chat's summary.
+
+
+### Page 4 final banner refinement (2026-12-19)
+
+The latest Page 4-only follow-up darkens the presentation-only banner base to a near-black OKLCH derivative, scales down the ambient glow/trail textures to show more swirls, enlarges the existing three-PNG composite by 20% while retaining tint/order/position, removes the “Selected for your club” eyebrow, adds top breathing room before “Explore the collection”, and sets its supporting body copy to Poppins weight 500 (TYPE-06). The original club primary colour remains unchanged and continues to drive the glow. Page 1/2 styling and motion are untouched.
