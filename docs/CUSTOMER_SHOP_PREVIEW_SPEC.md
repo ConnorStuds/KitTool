@@ -47,7 +47,7 @@ Two visual directions are included in the current HTML mock. They are alternativ
 - The customer-facing header uses a simple **MACRON** wordmark placeholder. Do not display the club name or a club badge beside it; this space is reserved for the site's own brand identity.
 - The club name belongs in the banner as **“Made for [Club Name]”**, followed by one small subtitle such as **“Your club collection, ready to explore.”**
 - Each club has exactly **two team colours** in this design: primary and secondary. Do not add a third team-colour swatch. Neutral white/off-white page surfaces are layout backgrounds, not team colours.
-- The banner background must use the club's **first / primary team colour**. The second team colour is used for restrained accents and supporting details.
+- The banner's static base must use a much darker, presentation-only derived shade of the club's **first / primary team colour**. Keep the original stored colour unchanged and use that original primary as the source for the banner's animated colour treatment. The second team colour is used for restrained accents and supporting details.
 - The mock's top comparison bar contains exactly two live-updating team-colour swatches beside the Version A/B controls. Switching example club updates both swatches. This is for design review only and is not part of the customer-facing shop.
 
 ### Version A — Riverside Athletic
@@ -64,7 +64,7 @@ Two visual directions are included in the current HTML mock. They are alternativ
 
 Both versions follow these rules:
 - Keep the banner compact and subordinate to the storefront content, but allow enough height for the three-part club artwork to read clearly.
-- Use all three existing club-background PNGs as a clearly visible three-part brand motif on the right side of the primary-colour banner. It should read as club identity artwork rather than a barely visible texture, sit behind/alongside the banner copy without reducing legibility, and remain present at a quieter strength on mobile.
+- Render the three existing club-background PNGs as one overlapping composite on the right side of the banner, matching `drawClubBackgroundTemplate` exactly: bottom/primary, middle/secondary, top/primary, all tinted by `tintTemplateLayer` and drawn into identical 1200 × 1200 bounds. Enlarge the square composite so it overhangs the banner's top and bottom and is clipped by the banner. Preserve exact tint values/strength on mobile; adjust scale/position only to keep the copy legible.
 - Keep the main shop background white and the product layout modern and unboxed: no borders/cards around individual garments.
 - Product catalogue contains garments only.
 - Target four products across on desktop. Adapt to three/two columns at narrower widths; mobile is secondary but should remain usable.
@@ -198,9 +198,9 @@ Both mock variants demonstrate the Senior/Junior switch, product overview modal,
 
 
 
-## Page 4 style refinement plan — planning only (2026-12-19)
+## Page 4 style refinements — implemented on `main` (2026-12-19)
 
-The following refinements were requested after the first desktop verification. They are planning notes only and must not be implemented until the user explicitly says **GO**.
+The user approved and authorised this styling batch. The implementation is committed to `main`; final visual sign-off follows the user's local review. Changes are isolated to the Page 4 component and stylesheet; `src/App.css` (which contains the Page 1/2 backgrounds and animation rules) was not changed.
 
 ### Banner motif: colour, stacking and scale
 
@@ -217,13 +217,13 @@ The three PNGs must match the Club Setup background designer exactly, not appear
 
 - Continue sampling the active club's first kit primary colour as the original source colour.
 - The banner's static base should be a much darker derived shade of that source. This must be a presentation-only derived value; do not change the stored kit colour.
-- Suggested starting method: convert the sampled primary to OKLCH and lower its lightness while preserving hue (and as much chroma as remains in gamut). Test an initial reduction of about 0.15 in the OKLCH lightness channel, then adjust by eye and verify contrast with white text. This is a recommendation to prototype, not a final locked value.
+- Implemented method: convert the sampled primary to OKLCH and lower its lightness by 0.15 while preserving hue. Reduce chroma only as needed to keep the result within sRGB. The value is derived for presentation only; the stored club colour is not changed.
 - Add the same layered ambient movement used on Page 1 and Page 2, but tint its glow/wave colours from the original undarkened primary colour. The darkened derivative is only the static banner base.
-- The active Page 1/Page 2 background treatment is the shared `chosen-background-wave` (16-second cycle) and `chosen-background-trail` (23-second cycle), with `prefers-reduced-motion` support. Reuse the movement and timing. Its current CSS colour stops are fixed green/olive RGBA values rather than club-colour-driven, so Page 4 must derive the translucent animation colours from the original active-club primary instead of copying those fixed greens.
+- Page 4 reproduces the active Page 1/Page 2 movement/timing using its own namespaced `customer-shop-banner-wave` (16-second cycle) and `customer-shop-banner-trail` (23-second cycle). Its two translucent animation layers sample the original undarkened active-club primary instead of using the fixed green/olive colours in the existing Page 1/2 rules. Page 1/2 keyframes and selectors remain untouched. Reduced-motion preferences disable both Page 4 banner animations.
   
 ### Typography scaling
 
 - All text inside the banner: 200% of its current font size (a 100% increase), preserving hierarchy between heading, supporting text and small label.
 - All other Page 4 text outside the banner: 150% of its current font size (a 50% increase). This includes the site header, catalogue headings and product text, tier controls, modal, price breakdown, export controls and footer.
-- Recheck line heights, spacing, wrapping and responsive behaviour after increasing the sizes. These changes apply to Page 4 only.
+- Banner text is doubled (200% of previous sizes); all other Page 4 text is 150% of previous sizes. Line-height, responsive banner heights, controls, modal dimensions and wrapping were adjusted where needed. These changes apply to Page 4 only.
 
