@@ -240,3 +240,16 @@ The user requested a final visual tightening pass after reviewing the committed 
 - Increase the supporting sentence beneath the collection heading by one Poppins weight step (400 to 500), in keeping with TYPE-06 body copy.
 
 These are Page 4-only presentation changes. Do not alter the stored club palette or Page 1/2 animation rules.
+
+
+## Page 4 banner animation visibility follow-up — 2026-12-19
+
+After reviewing the near-black banner, the user reported that the animated treatment was still difficult to see. The previous treatment consisted of two sets of soft radial-gradient ellipses, with both layers blurred enough that their forms largely disappeared against the dark base. The updated treatment keeps the same two-layer CSS-only approach and original club-primary RGB source, but makes the geometry legible:
+
+- The ambient layer now uses larger overlapping colour fields with stronger opacity and less blur, so the moving colour is visible as broad flowing areas rather than a barely perceptible haze.
+- The trail layer now uses three large elliptical ring contours with clearer edges, stronger primary-colour opacity and only a small blur. The overlapping arcs should read as flowing ribbons/swirl contours.
+- Both layers move their background positions and drift slightly in opposite directions. The original 16-second and 23-second cycles remain unchanged.
+- Both layers remain clipped by the banner's overflow boundary; the existing reduced-motion rule still disables them.
+- The three-PNG artwork stack is moved down by 10px without changing its scale, tint, layer order or horizontal position.
+
+This is a Page 4-only CSS adjustment. It does not change the club's stored colours, the Page 1/2 animation rules, or the PNG artwork assets. Local visual review is still required to tune the balance against the actual club colours and banner dimensions.
