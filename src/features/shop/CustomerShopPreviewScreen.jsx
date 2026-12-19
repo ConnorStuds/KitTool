@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   makeComposition,
 } from '../../services/composition/clubComposition.js';
@@ -95,7 +95,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
     '--shop-accent': secondaryColour,
   };
 
-  async function ensureArtwork(garment, variant) {
+  const ensureArtwork = useCallback(async (garment, variant) => {
     if (!activeClub || !garment || !variant) return;
     const key = `${garment.id}:${variant.id}`;
     const cached = imageCacheRef.current.get(key);
@@ -121,15 +121,13 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
       imagePromisesRef.current.delete(key);
       setLoadingImages((current) => ({ ...current, [key]: false }));
     }
-  }
+  }, [activeClub]);
 
   useEffect(() => {
     products.forEach(({ garment, variants }) => {
       ensureArtwork(garment, variants[0]);
     });
-    // The selected club and its selected garment collection define this preview.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeClub?.id, products]);
+  }, [ensureArtwork, products]);
 
   useEffect(() => {
     if (!modalProduct || !modalVariant) return undefined;
@@ -176,8 +174,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
     if (modalProduct && modalVariant) {
       ensureArtwork(modalProduct.garment, modalVariant);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modalProduct?.garment.id, modalVariant?.id]);
+  }, [ensureArtwork, modalProduct?.garment.id, modalVariant?.id]);
 
   function openProduct(event, product) {
     returnFocusRef.current = event.currentTarget;
