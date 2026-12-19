@@ -596,3 +596,6 @@
   background: var(--shop-primary);
   color: #fff;
 }
+
+
+.customer-shop-screen.is-modal-open { overflow: hidden; }
