@@ -10,6 +10,7 @@ import ClubSelectionScreen from './features/clubs/ClubSelectionScreen.jsx';
 import StyleGuideScreen from './features/admin/StyleGuideScreen.jsx';
 import GarmentSelectionScreen from './features/garments/GarmentSelectionScreen.jsx';
 import EditorWorkspaceScreen from './features/editor/EditorWorkspaceScreen.jsx';
+import CustomerShopPreviewScreen from './features/shop/CustomerShopPreviewScreen.jsx';
 
 import {
   useActiveProjectAutosave,
@@ -951,6 +952,11 @@ function App() {
     }
   }
 
+  function openCustomerShopPreview() {
+    if (!activeClub) return;
+    setWorkflowPage(APP_PAGE.CUSTOMER_SHOP_PREVIEW);
+  }
+
   const target = currentTargetPlacement();
 
   const targetLabel =
@@ -983,9 +989,9 @@ function App() {
     : '';
 
   return (
-    <div className={`studio-shell ${workflowPage === APP_PAGE.REVIEW_EXPORT ? 'page-review' : ''} ${workflowPage === APP_PAGE.STYLE_GUIDE ? 'page-style-guide page-style-guide-11' : ''}`}>
+    <div className={`studio-shell ${workflowPage === APP_PAGE.REVIEW_EXPORT ? 'page-review' : ''} ${workflowPage === APP_PAGE.CUSTOMER_SHOP_PREVIEW ? 'page-customer-shop-preview' : ''} ${workflowPage === APP_PAGE.STYLE_GUIDE ? 'page-style-guide page-style-guide-11' : ''}`}>
       <div className="studio-app-content" inert={blockingOperations.length > 0 || Boolean(activeDialog)}>
-      <StudioHeader
+      {workflowPage !== APP_PAGE.CUSTOMER_SHOP_PREVIEW && <StudioHeader
         desktopLibraryInfo={desktopLibraryInfo}
         libraryHealth={libraryHealth}
         verifyDesktopLibrary={verifyDesktopLibrary}
@@ -999,17 +1005,17 @@ function App() {
         backupFileInputRef={backupFileInputRef}
         setWorkflowPage={setWorkflowPage}
         importWorkspaceBackup={importWorkspaceBackup}
-      />
+      />}
 
-      <LibraryLogDialog
+      {workflowPage !== APP_PAGE.CUSTOMER_SHOP_PREVIEW && <LibraryLogDialog
         libraryLogOpen={libraryLogOpen}
         setLibraryLogOpen={setLibraryLogOpen}
         libraryLog={libraryLog}
         verifyDesktopLibrary={verifyDesktopLibrary}
         projectActionBusy={projectActionBusy}
-      />
+      />}
 
-      <WorkflowNavigation
+      {workflowPage !== APP_PAGE.CUSTOMER_SHOP_PREVIEW && <WorkflowNavigation
         workflowPage={workflowPage}
         workflowPreviewStep={workflowPage}
         returningReviewSelectionRef={returningReviewSelectionRef}
@@ -1020,7 +1026,7 @@ function App() {
         activeClub={activeClub}
         continueToGarments={continueToGarments}
         continueToReview={continueToReview}
-      />
+      />}
 
       {workflowPage === APP_PAGE.CLUB_SETUP ? (
         <ClubSetupScreen
@@ -1041,10 +1047,15 @@ function App() {
         actions={{ continueToReview, setGarmentName, createGarment, setGarmentSearch, openGarmentForShop, setGarmentListEditOpen, setSelectedGarmentIdsForDeletion, deleteSelectedGarments, addGarmentVariants, toggleShopVariant, setVariantListEditOpen, setEditingVariantId, setEditingVariantName, renameGarmentVariant, cancelRenameVariant, beginRenameVariant, removeGarmentVariant, setManualColourName, setManualColourHex, deleteUnrecognisedGarmentColour, addManualGarmentColour, deleteAllUnrecognisedGarmentColours }}
         refs={{ fileInputRef }}
       />
+      ) : workflowPage === APP_PAGE.CUSTOMER_SHOP_PREVIEW ? (
+        <CustomerShopPreviewScreen
+          data={{ activeClub, activeShopGarments, working, batchFormat, exportSize }}
+          actions={{ setWorkflowPage, setBatchFormat, setExportSize, exportClubShopZip }}
+        />
       ) : (
       <EditorWorkspaceScreen
         data={{ leftOpen, clubs, clubsSectionOpen, clubSearch, filteredClubs, activeClubId, activeShopGarments, garmentsSectionOpen, garmentName, garmentSearch, filteredShopGarments, activeGarmentId, activeGarment, selectedVariantsForActiveGarment, activeVariantId, shopVariantSwatches, knownGarmentColours, previewZoom, historyStatus, showWarpHandles, warpOutline, warpCanvasPoints, previewReady, workflowPage, batchFormat, working, exportSize, activeClub, shopExportCount, rightOpen, sponsorLogosAccordionOpen, positionSizeAccordionOpen, layoutPresetName, layoutPresets, placementTarget, target, targetLabel, activeLayerWarp, activeLayerImageSource, warpEditMode }}
-        actions={{ setLeftOpen, openClubSetup, setClubSearch, setActiveClubId, removeClub, setClubsSectionOpen, setGarmentName, createGarment, setGarmentSearch, openGarmentForReview, removeGarment, addGarmentVariants, setActiveVariantId, setGarmentsSectionOpen, changePreviewZoom, resetPreviewZoom, undoPlacement, redoPlacement, resetPlacement, handlePointerDown, handlePointerMove, handlePointerUp, handleWarpPointerMove, handleWarpPointerUp, handleWarpPointerDown, setBatchFormat, setExportSize, exportClubShopZip, setRightOpen, addSponsor, removeSponsor, setSponsorLogosAccordionOpen, setLayoutPresetName, saveLayoutPreset, applySavedLayoutPreset, deleteLayoutPreset, selectTarget, updateTargetPlacement, disableLayerWarp, enableLayerWarp, setWarpEditMode, resetLayerWarp, setPositionSizeAccordionOpen }}
+        actions={{ setLeftOpen, openClubSetup, setClubSearch, setActiveClubId, removeClub, setClubsSectionOpen, setGarmentName, createGarment, setGarmentSearch, openGarmentForReview, removeGarment, addGarmentVariants, setActiveVariantId, setGarmentsSectionOpen, changePreviewZoom, resetPreviewZoom, undoPlacement, redoPlacement, resetPlacement, handlePointerDown, handlePointerMove, handlePointerUp, handleWarpPointerMove, handleWarpPointerUp, handleWarpPointerDown, setBatchFormat, setExportSize, exportClubShopZip, setRightOpen, addSponsor, removeSponsor, setSponsorLogosAccordionOpen, setLayoutPresetName, saveLayoutPreset, applySavedLayoutPreset, deleteLayoutPreset, selectTarget, updateTargetPlacement, disableLayerWarp, enableLayerWarp, setWarpEditMode, resetLayerWarp, setPositionSizeAccordionOpen, openCustomerShopPreview }}
         refs={{ fileInputRef, canvasStageRef, previewRef }}
       />
       )}
