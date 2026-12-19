@@ -88,36 +88,38 @@
 
 .customer-shop-banner::before {
   inset: 0;
-  clip-path: inset(0);
   background:
-    radial-gradient(ellipse 58% 35% at 72% 78%, rgba(var(--shop-primary-rgb), .25) 0%, transparent 57%),
-    radial-gradient(ellipse 52% 32% at 25% 27%, rgba(var(--shop-primary-rgb), .2) 0%, transparent 59%),
-    radial-gradient(ellipse 38% 42% at 82% 12%, rgba(var(--shop-primary-rgb), .3) 0%, transparent 74%);
-  background-size: 125% 125%;
+    radial-gradient(ellipse 58% 92% at 8% 112%, rgba(var(--shop-primary-rgb), .42) 0%, rgba(var(--shop-primary-rgb), .16) 38%, transparent 70%),
+    radial-gradient(ellipse 54% 88% at 88% -18%, rgba(var(--shop-primary-rgb), .38) 0%, rgba(var(--shop-primary-rgb), .13) 42%, transparent 72%),
+    radial-gradient(ellipse 42% 74% at 54% 118%, rgba(var(--shop-primary-rgb), .3) 0%, transparent 68%);
+  background-size: 155% 155%;
   background-position: 0% 0%;
-  filter: blur(16px);
+  filter: blur(9px);
+  opacity: .95;
   animation: customer-shop-banner-wave 16s ease-in-out infinite;
 }
 
 .customer-shop-banner::after {
   inset: 0;
   background:
-    radial-gradient(ellipse 64% 32% at 62% 76%, transparent 48%, rgba(var(--shop-primary-rgb), .18) 49.5%, transparent 52%),
-    radial-gradient(ellipse 56% 29% at 28% 30%, transparent 48%, rgba(var(--shop-primary-rgb), .15) 50%, transparent 53%);
-  background-size: 118% 118%;
+    radial-gradient(ellipse 76% 138% at 6% 118%, transparent 48%, rgba(var(--shop-primary-rgb), .62) 49.2%, rgba(var(--shop-primary-rgb), .22) 50.2%, transparent 53%),
+    radial-gradient(ellipse 68% 126% at 94% -22%, transparent 47%, rgba(var(--shop-primary-rgb), .52) 48.5%, rgba(var(--shop-primary-rgb), .18) 50%, transparent 53%),
+    radial-gradient(ellipse 48% 104% at 52% 126%, transparent 47%, rgba(var(--shop-primary-rgb), .34) 49%, transparent 52%);
+  background-size: 165% 165%;
   background-position: 100% 100%;
-  filter: blur(8px);
+  filter: blur(2px);
+  opacity: .82;
   animation: customer-shop-banner-trail 23s ease-in-out infinite;
 }
 
 @keyframes customer-shop-banner-wave {
-  0%, 100% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
+  0%, 100% { background-position: 0% 0%; transform: translate3d(-2%, -1%, 0); }
+  50% { background-position: 100% 100%; transform: translate3d(2%, 1%, 0); }
 }
 
 @keyframes customer-shop-banner-trail {
-  0%, 100% { background-position: 100% 100%; opacity: .34; }
-  50% { background-position: 0% 0%; opacity: .58; }
+  0%, 100% { background-position: 100% 100%; opacity: .62; transform: translate3d(2%, 0, 0); }
+  50% { background-position: 0% 0%; opacity: .95; transform: translate3d(-2%, 0, 0); }
 }
 
 .customer-shop-banner-copy { position: relative; z-index: 2; max-width: 60%; }
@@ -154,7 +156,7 @@
 .customer-shop-banner-art {
   position: absolute;
   z-index: 1;
-  top: 50%;
+  top: calc(50% + 10px);
   right: clamp(4px, 3vw, 44px);
   width: clamp(312px, 36vw, 408px);
   height: auto;
