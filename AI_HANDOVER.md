@@ -683,3 +683,23 @@ Commits:
 Validation: the seven targeted CSS blocks were replaced exactly once; both mock variants retain all six references to the three existing PNGs; inline mock JavaScript passed a syntax parse. No assets were modified or generated. No production app components were changed. No browser screenshot/visual regression was run, and no app lint/build was run because this change is confined to the standalone HTML design mock and documentation.
 
 **Next step:** user reviews the revised mock. Do not begin production Page 4 implementation until the user explicitly approves the design direction.
+
+
+### Issue #13 — Page 4 final banner and collection-intro refinement (2026-12-19)
+
+The user requested a further Page 4 visual pass after the initial production styling batch. Implemented on `main`:
+
+- Static banner base now derives a near-black presentation shade from the original primary kit colour (OKLCH lightness reduction increased from 0.15 to 0.23); the source kit colour remains unchanged and continues to tint the ambient glow.
+- Banner wave/trail textures are scaled down to reveal more swirls. Their existing 16s/23s cycles and reduced-motion behaviour remain; both pseudo-elements are contained within the banner.
+- Existing three-PNG composite is 20% larger at desktop and mobile sizes, retaining its existing tint, order, alignment and overflow clipping.
+- Removed the “Selected for your club” eyebrow. Added breathing room above “Explore the collection”.
+- Collection supporting copy moves from Poppins 400 to 500, the next weight step consistent with TYPE-06 body copy.
+
+Files changed in this refinement:
+- `src/features/shop/CustomerShopPreviewScreen.jsx`
+- `src/features/shop/CustomerShopPreviewScreen.css`
+- `docs/CUSTOMER_SHOP_PREVIEW_SPEC.md`
+- `AI_CONTEXT.md`
+- `AI_HANDOVER.md`
+
+Source-level validation only; no local desktop runtime, lint, build or visual screenshot has been run in this connected workflow. The user must review the local app and run `npm run lint` and `npm run build`. Issue #13 remains open pending those checks and visual sign-off. No backup branch is created without the user's explicit permission.
