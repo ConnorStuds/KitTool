@@ -1,6 +1,6 @@
 # Page 4 — Customer-facing Club Shop Preview
 
-**Status:** Design scope agreed; standalone HTML mock created for review. This document is the source of truth for future implementation chats. The production app has not been changed for Page 4.
+**Status:** Version A — Riverside Athletic — was approved on 2026-12-19. The first production implementation is on `main`; local lint/build, desktop interaction verification and user sign-off remain outstanding. This document remains the source of truth for the implementation.
 
 ## Purpose
 
