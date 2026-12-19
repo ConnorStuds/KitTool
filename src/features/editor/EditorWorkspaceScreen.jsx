@@ -5,7 +5,7 @@ import { APP_PAGE } from '../../utils/appPages.js';
 
 export default function EditorWorkspaceScreen({ data, actions, refs }) {
   const { leftOpen, clubs, clubsSectionOpen, clubSearch, filteredClubs, activeClubId, activeShopGarments, garmentsSectionOpen, garmentName, garmentSearch, filteredShopGarments, activeGarmentId, activeGarment, selectedVariantsForActiveGarment, activeVariantId, shopVariantSwatches, knownGarmentColours, previewZoom, historyStatus, showWarpHandles, warpOutline, warpCanvasPoints, previewReady, workflowPage, batchFormat, working, exportSize, activeClub, shopExportCount, rightOpen, sponsorLogosAccordionOpen, positionSizeAccordionOpen, layoutPresetName, layoutPresets, placementTarget, target, targetLabel, activeLayerWarp, activeLayerImageSource, warpEditMode } = data;
-  const { setLeftOpen, openClubSetup, setClubSearch, setActiveClubId, removeClub, setClubsSectionOpen, setGarmentName, createGarment, setGarmentSearch, openGarmentForReview, removeGarment, addGarmentVariants, setActiveVariantId, setGarmentsSectionOpen, changePreviewZoom, resetPreviewZoom, undoPlacement, redoPlacement, resetPlacement, handlePointerDown, handlePointerMove, handlePointerUp, handleWarpPointerMove, handleWarpPointerUp, handleWarpPointerDown, setBatchFormat, setExportSize, exportClubShopZip, setRightOpen, addSponsor, removeSponsor, setSponsorLogosAccordionOpen, setLayoutPresetName, saveLayoutPreset, applySavedLayoutPreset, deleteLayoutPreset, selectTarget, updateTargetPlacement, disableLayerWarp, enableLayerWarp, setWarpEditMode, resetLayerWarp, setPositionSizeAccordionOpen } = actions;
+  const { setLeftOpen, openClubSetup, setClubSearch, setActiveClubId, removeClub, setClubsSectionOpen, setGarmentName, createGarment, setGarmentSearch, openGarmentForReview, removeGarment, addGarmentVariants, setActiveVariantId, setGarmentsSectionOpen, changePreviewZoom, resetPreviewZoom, undoPlacement, redoPlacement, resetPlacement, handlePointerDown, handlePointerMove, handlePointerUp, handleWarpPointerMove, handleWarpPointerUp, handleWarpPointerDown, setBatchFormat, setExportSize, exportClubShopZip, openCustomerShopPreview, setRightOpen, addSponsor, removeSponsor, setSponsorLogosAccordionOpen, setLayoutPresetName, saveLayoutPreset, applySavedLayoutPreset, deleteLayoutPreset, selectTarget, updateTargetPlacement, disableLayerWarp, enableLayerWarp, setWarpEditMode, resetLayerWarp, setPositionSizeAccordionOpen } = actions;
   const { fileInputRef, canvasStageRef, previewRef } = refs;
   return (
     <main className="studio-main">
@@ -412,46 +412,19 @@ export default function EditorWorkspaceScreen({ data, actions, refs }) {
                 
               </div>
     
-              <div className="preview-export-panel">
-                <strong className="preview-export-title">Export</strong>
-                <div className="preview-export-controls">
-                  <label className="batch-format-control">
-                    <span>FORMAT</span>
-                    <select
-                      value={batchFormat}
-                      onChange={(event) => setBatchFormat(event.target.value)}
-                      aria-label="Export format"
-                      disabled={working}
-                    >
-                      <option value="webp">WebP</option>
-                      <option value="png">PNG</option>
-                    </select>
-                  </label>
-                  <label className="export-size-control">
-                    <span>SIZE</span>
-                    <select
-                      value={exportSize}
-                      onChange={(event) => setExportSize(Number(event.target.value))}
-                      aria-label="Export resolution"
-                      disabled={working}
-                    >
-                      <option value="1200">1200 × 1200</option>
-                      <option value="1000">1000 × 1000</option>
-                      <option value="800">800 × 800</option>
-                      <option value="700">700 × 700</option>
-                      <option value="600">600 × 600</option>
-                      <option value="500">500 × 500</option>
-                    </select>
-                  </label>
-                  <button
-                    className="export-button export-primary preview-export-button"
-                    disabled={working || !activeClub || shopExportCount < 1}
-                    onClick={exportClubShopZip}
-                    title="Export all selected shop images as a ZIP"
-                  >
-                    {working ? 'Preparing…' : 'Export'}
-                  </button>
+              <div className="preview-export-panel preview-submit-panel">
+                <div className="preview-submit-copy">
+                  <strong className="preview-export-title">Your club shop is ready to preview</strong>
+                  <span>Explore the selected garments in a customer-facing shop layout.</span>
                 </div>
+                <button
+                  type="button"
+                  className="export-button export-primary preview-export-button"
+                  disabled={working || !activeClub || shopExportCount < 1}
+                  onClick={openCustomerShopPreview}
+                >
+                  Preview &amp; Submit <span aria-hidden="true">→</span>
+                </button>
               </div>
             </section>
     
