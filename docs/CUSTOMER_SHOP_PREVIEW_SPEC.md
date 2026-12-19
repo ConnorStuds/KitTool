@@ -107,6 +107,8 @@ Current agreed demonstration values:
 
 A fully decorated example is therefore £22.50 Senior and £17.50 Junior. Only the base garment price changes between tiers. Component charges appear only when that design uses the component.
 
+**Current implementation boundary:** The present designer/composition model supports the club badge and positioned sponsor artwork, but does not yet represent initials or shirt numbers as design components. Page 4 currently itemises only the components it can verify from the existing design data. The agreed initials/number values remain part of the future pricing contract; do not add charges for them until those design components are modelled and rendered.
+
 Future sources:
 - The base garment price should come from the main garment listing/catalogue on Page 2.
 - Badge, sponsor, initials and number prices will eventually be editable through the Admin menu.
