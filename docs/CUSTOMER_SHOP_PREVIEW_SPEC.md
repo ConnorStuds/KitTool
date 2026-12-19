@@ -1,6 +1,6 @@
 # Page 4 — Customer-facing Club Shop Preview
 
-**Status:** Version A — Riverside Athletic — was approved on 2026-12-19. The first production implementation is on `main`; local lint/build, desktop interaction verification and user sign-off remain outstanding. This document remains the source of truth for the implementation.
+**Status:** Version A — Riverside Athletic — was approved on 2026-12-19. The first production implementation and the approved Page 4 style refinement batch are on `main`. The user has signed off the local page-ID/routing test. Final Page 4 visual review and a fresh lint run after the React hooks dependency fix remain outstanding. The user previously reported a successful Vite build. This document remains the source of truth for the implementation.
 
 ## Purpose
 
@@ -51,13 +51,13 @@ Two visual directions are included in the current HTML mock. They are alternativ
 - The mock's top comparison bar contains exactly two live-updating team-colour swatches beside the Version A/B controls. Switching example club updates both swatches. This is for design review only and is not part of the customer-facing shop.
 
 ### Version A — Riverside Athletic
-- Compact, solid forest-green banner using the first / primary team colour.
+- Compact forest-green banner using a darker OKLCH-derived shade of the first / primary team colour as its static base; the animated colour treatment samples the original primary.
 - Lime is the second / accent team colour.
 - A simple “Made for Riverside Athletic” heading with the shared small subtitle.
 - MACRON wordmark placeholder in the shop header.
 
 ### Version B — Northshore Rovers
-- Compact, solid navy banner using the first / primary team colour.
+- Compact navy banner using a darker derived shade of the first / primary team colour as its static base; the animated colour treatment samples the original primary.
 - Coral is the second / accent team colour.
 - A simple “Made for Northshore Rovers” heading with the shared small subtitle.
 - MACRON wordmark placeholder in the light editorial-style shop header.
