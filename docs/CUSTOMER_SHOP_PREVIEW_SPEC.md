@@ -196,3 +196,34 @@ The Page 3 approval/entry screen is deliberately not shown in the mock. The cust
 
 Both mock variants demonstrate the Senior/Junior switch, product overview modal, footer export settings and responsive garment grid. The mock uses the real existing club-background PNGs; it contains no sample club badge/crest images. The sample products and CSS garment shapes are illustrative, and the mock export button does not create files.
 
+
+
+## Page 4 style refinement plan — planning only (2026-12-19)
+
+The following refinements were requested after the first desktop verification. They are planning notes only and must not be implemented until the user explicitly says **GO**.
+
+### Banner motif: colour, stacking and scale
+
+The three PNGs must match the Club Setup background designer exactly, not appear as three adjacent images. The existing source of truth is `drawClubBackgroundTemplate` in `src/services/composition/clubComposition.js`:
+
+- Bottom layer: `Background-Element-Bot.png`, tinted with the first kit's primary colour.
+- Middle layer: `Background-Element-Mid.png`, tinted with the first kit's secondary colour.
+- Top layer: `Background-Element-Top.png`, tinted with the first kit's primary colour.
+- Draw order is bottom → middle → top. All three source images use identical 1200 × 1200 destination bounds, so their transparent artwork overlaps as a single stacked composition.
+- Use the same `tintTemplateLayer` behaviour from `src/services/images/canvas.js` so colour values match the Club Setup designer; do not approximate the tint with CSS opacity or a generic filter.
+- In Page 4's banner, scale the complete stack larger than the banner height and centre it vertically so both its top and bottom overhang the bar and are clipped by the banner's existing overflow boundary. Keep the stack on the right, clear of the copy, and visible at narrower widths.
+
+### Banner base colour and ambient animation
+
+- Continue sampling the active club's first kit primary colour as the original source colour.
+- The banner's static base should be a much darker derived shade of that source. This must be a presentation-only derived value; do not change the stored kit colour.
+- Suggested starting method: convert the sampled primary to OKLCH and lower its lightness while preserving hue (and as much chroma as remains in gamut). Test an initial reduction of about 0.15 in the OKLCH lightness channel, then adjust by eye and verify contrast with white text. This is a recommendation to prototype, not a final locked value.
+- Add the same layered ambient movement used on Page 1 and Page 2, but tint its glow/wave colours from the original undarkened primary colour. The darkened derivative is only the static banner base.
+- The active Page 1/Page 2 background treatment is the shared `chosen-background-wave` (16-second cycle) and `chosen-background-trail` (23-second cycle), with `prefers-reduced-motion` support. Reuse the movement and timing. Its current CSS colour stops are fixed green/olive RGBA values rather than club-colour-driven, so Page 4 must derive the translucent animation colours from the original active-club primary instead of copying those fixed greens.
+  
+### Typography scaling
+
+- All text inside the banner: 200% of its current font size (a 100% increase), preserving hierarchy between heading, supporting text and small label.
+- All other Page 4 text outside the banner: 150% of its current font size (a 50% increase). This includes the site header, catalogue headings and product text, tier controls, modal, price breakdown, export controls and footer.
+- Recheck line heights, spacing, wrapping and responsive behaviour after increasing the sizes. These changes apply to Page 4 only.
+
