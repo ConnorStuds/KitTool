@@ -559,3 +559,40 @@
   .customer-shop-artwork-loading span { animation: none; }
   .customer-shop-product-image > img { transition: none; }
 }
+
+
+.customer-shop-modal-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 14px;
+}
+.customer-shop-modal-tier > span {
+  color: #8b9387;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+.customer-shop-modal-tier > div {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 30px;
+  background: #f0f2ed;
+}
+.customer-shop-modal-tier button {
+  min-width: 67px;
+  min-height: 27px;
+  border: 0;
+  border-radius: 30px;
+  background: transparent;
+  color: #687064;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.customer-shop-modal-tier button[aria-pressed="true"] {
+  background: var(--shop-primary);
+  color: #fff;
+}
