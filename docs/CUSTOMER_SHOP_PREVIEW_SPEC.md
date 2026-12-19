@@ -227,3 +227,16 @@ The three PNGs must match the Club Setup background designer exactly, not appear
 - All other Page 4 text outside the banner: 150% of its current font size (a 50% increase). This includes the site header, catalogue headings and product text, tier controls, modal, price breakdown, export controls and footer.
 - Banner text is doubled (200% of previous sizes); all other Page 4 text is 150% of previous sizes. Line-height, responsive banner heights, controls, modal dimensions and wrapping were adjusted where needed. These changes apply to Page 4 only.
 
+
+
+## Page 4 refinement follow-up — banner and collection intro (2026-12-19)
+
+The user requested a final visual tightening pass after reviewing the committed banner and storefront:
+
+- Darken the static banner base so it reads almost black, retaining a restrained trace of the active primary hue. This remains a presentation-only OKLCH derivative; the original kit colour continues to drive the glow.
+- Reduce the scale of the animated glow/trail textures so more of their swirls are visible within the banner. Keep the 16-second / 23-second timing, reduced-motion support, and contained pseudo-element bounds.
+- Enlarge the existing three-layer PNG composite by 20% without changing its tint, layer order, or right-side alignment. The banner clips the larger square more noticeably at its top and bottom.
+- Remove the “Selected for your club” eyebrow above “Explore the collection”, retaining a clear top margin before the heading.
+- Increase the supporting sentence beneath the collection heading by one Poppins weight step (400 to 500), in keeping with TYPE-06 body copy.
+
+These are Page 4-only presentation changes. Do not alter the stored club palette or Page 1/2 animation rules.
