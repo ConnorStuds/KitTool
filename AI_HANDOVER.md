@@ -703,3 +703,17 @@ Files changed in this refinement:
 - `AI_HANDOVER.md`
 
 Source-level validation only; no local desktop runtime, lint, build or visual screenshot has been run in this connected workflow. The user must review the local app and run `npm run lint` and `npm run build`. Issue #13 remains open pending those checks and visual sign-off. No backup branch is created without the user's explicit permission.
+
+
+### Issue #13 — banner animation visibility and artwork position follow-up (2026-12-19)
+
+Following the user's review, made a further Page 4-only CSS refinement:
+- Diagnosed the animation as two layers of radial-gradient ellipses: a blurred ambient glow and blurred elliptical outline trails. The combination was too soft and low-contrast on the near-black banner.
+- Reworked the ambient layer into stronger, overlapping moving colour fields with reduced blur.
+- Reworked the trail layer into three larger elliptical ring contours with clearer edges and stronger visibility, retaining the original club-primary colour source.
+- Added a small opposing drift to the two layers while preserving their 16-second and 23-second cycles, banner clipping and reduced-motion behaviour.
+- Moved the existing three-PNG artwork stack down by 10px. Scale, tint, layer order and horizontal position are unchanged.
+
+Commit: `43d98e01df64dc621b881294acec34124d516711` — make Page 4 banner animation more visible and lower artwork.
+
+The CSS and specification have been updated. No local browser/runtime screenshot, lint or build was available in this connected workflow; the user still needs to inspect the result locally. If the ribbons now read too strongly or the motion feels too busy, tune the two layers' opacity/blur before changing the cycle timing.
