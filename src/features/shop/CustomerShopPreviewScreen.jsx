@@ -166,7 +166,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
   ) || modalProduct?.variants[0] || null;
 
   const primaryColour = activeClub?.kitColours?.[0]?.primary || '#263b30';
-  const secondaryColour = activeClub?.kitColours?.[0]?.secondary || '#b5cc46';
+  const secondaryColour = activeClub?.kitColours?.[0]?.secondary || '#ffffff';
   const shopStyle = {
     '--shop-primary': primaryColour,
     '--shop-primary-rgb': getRgbCssValue(primaryColour),
