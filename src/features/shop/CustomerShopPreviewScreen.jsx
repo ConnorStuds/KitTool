@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CANVAS_SIZE,
+  drawClubBackgroundTemplate,
   makeComposition,
 } from '../../services/composition/clubComposition.js';
 import { defaultPlacement } from '../../utils/placement.js';
@@ -8,11 +10,85 @@ import {
   getClubShopPriceSummary,
   formatShopPrice,
 } from '../../services/pricing/clubShopPricing.js';
-import backgroundTop from '../../assets/Background-Element-Top.png';
-import backgroundMid from '../../assets/Background-Element-Mid.png';
-import backgroundBottom from '../../assets/Background-Element-Bot.png';
 import './CustomerShopPreviewScreen.css';
 
+function parseHexColour(colour) {
+  const value = String(colour || '').trim();
+  const shortHex = value.match(/^#([\da-f]{3})$/i);
+  const fullHex = value.match(/^#([\da-f]{6})$/i);
+  const hex = shortHex
+    ? shortHex[1].split('').map((channel) => channel + channel).join('')
+    : fullHex?.[1];
+  if (!hex) return [38, 59, 48];
+  return [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+}
+
+function toLinearSrgb(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function fromLinearSrgb(channel) {
+  const value = Math.min(1, Math.max(0, channel));
+  return value <= 0.0031308 ? value * 12.92 : 1.055 * (value ** (1 / 2.4)) - 0.055;
+}
+
+function toOklch(rgb) {
+  const r = toLinearSrgb(rgb[0]);
+  const g = toLinearSrgb(rgb[1]);
+  const b = toLinearSrgb(rgb[2]);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const axisB = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { lightness, chroma: Math.hypot(a, axisB), hue: Math.atan2(axisB, a) };
+}
+
+function oklchToLinearSrgb(lightness, chroma, hue) {
+  const a = chroma * Math.cos(hue);
+  const b = chroma * Math.sin(hue);
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+function toHexColour(linearRgb) {
+  return '#' + linearRgb.map((channel) => {
+    const value = Math.round(fromLinearSrgb(channel) * 255);
+    return value.toString(16).padStart(2, '0');
+  }).join('');
+}
+
+function deriveDarkBannerColour(colour) {
+  const source = toOklch(parseHexColour(colour));
+  const darkerLightness = Math.max(0.06, source.lightness - 0.15);
+  let low = 0;
+  let high = source.chroma;
+  let best = oklchToLinearSrgb(darkerLightness, 0, source.hue);
+  // Preserve hue and reduce chroma only as much as needed to stay in sRGB.
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const candidateChroma = (low + high) / 2;
+    const candidate = oklchToLinearSrgb(darkerLightness, candidateChroma, source.hue);
+    if (candidate.every((channel) => channel >= 0 && channel <= 1)) {
+      low = candidateChroma;
+      best = candidate;
+    } else {
+      high = candidateChroma;
+    }
+  }
+  return toHexColour(best);
+}
+
+function getRgbCssValue(colour) {
+  return parseHexColour(colour).join(', ');
+}
 function getSelectedVariants(club, garment) {
   const selectedIds = club?.shopVariantIds?.[garment.id] || [];
   return (garment.variants || []).filter(
@@ -70,6 +146,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
   const [imageSources, setImageSources] = useState({});
   const [loadingImages, setLoadingImages] = useState({});
   const [exportOptionsOpen, setExportOptionsOpen] = useState(false);
+  const [bannerArtwork, setBannerArtwork] = useState('');
   const imageCacheRef = useRef(new Map());
   const imagePromisesRef = useRef(new Map());
   const returnFocusRef = useRef(null);
@@ -92,9 +169,40 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
   const secondaryColour = activeClub?.kitColours?.[0]?.secondary || '#b5cc46';
   const shopStyle = {
     '--shop-primary': primaryColour,
+    '--shop-primary-rgb': getRgbCssValue(primaryColour),
+    '--shop-banner-base': deriveDarkBannerColour(primaryColour),
     '--shop-accent': secondaryColour,
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeClub) {
+      setBannerArtwork('');
+      return undefined;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = CANVAS_SIZE;
+    canvas.height = CANVAS_SIZE;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      setBannerArtwork('');
+      return undefined;
+    }
+
+    drawClubBackgroundTemplate(context, activeClub)
+      .then(() => {
+        if (!cancelled) setBannerArtwork(canvas.toDataURL('image/png'));
+      })
+      .catch((error) => {
+        console.warn('Could not prepare the club shop banner artwork:', error);
+        if (!cancelled) setBannerArtwork('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeClub]);
   const ensureArtwork = useCallback(async (garment, variant) => {
     if (!activeClub || !garment || !variant) return;
     const key = `${garment.id}:${variant.id}`;
@@ -218,9 +326,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
           <p>Your club collection, ready to explore.</p>
         </div>
         <div className="customer-shop-banner-art" aria-hidden="true">
-          <img className="banner-shape-top" src={backgroundTop} alt="" />
-          <img className="banner-shape-mid" src={backgroundMid} alt="" />
-          <img className="banner-shape-bottom" src={backgroundBottom} alt="" />
+          {bannerArtwork && <img src={bannerArtwork} alt="" />}
         </div>
       </section>
 
