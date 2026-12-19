@@ -14,6 +14,17 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 **Verification:** No local Windows app, `npm run lint`, or `npm run build` has been run by the assistant. There are no GitHub Actions runs/status checks reported for the latest feature commits. The user needs to pull the latest `main`, run lint/build, and exercise Page 3 → Page 4 → Page 3 plus the product modal and ZIP export. Do not close Issue #13 or create its post-completion backup until the user has reviewed and signed off the implementation.
 
+**Implementation commits on `main` (most recent last):**
+- `365939fd780508ae83fc946d273d0bb83ca1ed3e` — central temporary pricing summary.
+- `97920fef40d13a0141cb96e596c83322647b3f82` and `baea6221b8484bf21fbc69a6813369a91ac1517b` — Page 4 screen styling and component.
+- `e251e866aa4c70106759adb10fec89d7bd6cb2ca` — app route and screen integration.
+- `42e18aa834851fcd6607fe74b7dff639da0ff6be` — Page 3 Preview & Submit action.
+- `2ba881d76cc20b8573f137a8e719495f78339851` — entry/shell styling.
+- `7f60cbab9c548a4c43208d201befdd72d5bf9f93`, `31fe69e1fe3fe0d22e5126118bbc586836c145da`, `9d6b34d8fb401b4417fe0c47198ed5de734b5e2f`, `d35828563f3cce155e25b0343bd8851a18e51740`, `8acf45a9770d6902b72fef9e28c5ea9080bd02fe` — modal tier/focus/scroll refinements and export-prop cleanup.
+- `d872cbf6ffabbf4534ba62523979b1508ec82dbe`, `b6129ebc4bd70c1ce91e9d890179d26b408b153c`, `cc3afe9d918e943a86725068b890dfa404c69693` — handover, project-context and spec updates.
+
+**Scope/acceptance review:** Compared with the previously inspected baseline `63d03bcc9e39cc06db231b210699619b16f7f5db`, GitHub reports 14 commits ahead and 0 behind, with nine changed files. The change set is limited to Page 4, Page 3's entry point, the temporary pricing adapter, and the three project-status documents.
+
 ## Stage 1 local baseline checks (2026-12-18)
 
 The user ran these commands in their local Windows checkout with KitTool closed:
