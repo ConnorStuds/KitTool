@@ -155,8 +155,8 @@
   z-index: 1;
   top: 50%;
   right: clamp(4px, 3vw, 44px);
-  width: auto;
-  height: 154%;
+  width: clamp(260px, 30vw, 340px);
+  height: auto;
   aspect-ratio: 1 / 1;
   transform: translateY(-50%);
   pointer-events: none;
@@ -459,8 +459,8 @@
   z-index: 2;
   top: 12px;
   right: 12px;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 50%;
   background: rgba(255,255,255,.93);
@@ -567,7 +567,7 @@
   .customer-shop-banner { min-height: 194px; padding: 24px 22px; }
   .customer-shop-banner-copy { max-width: 72%; }
   .customer-shop-banner h1 { font-size: 42px; }
-  .customer-shop-banner-art { right: -18px; height: 148%; }
+  .customer-shop-banner-art { right: -18px; width: 270px; }
   .customer-shop-content { padding: 30px 20px 38px; }
   .customer-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
   .customer-shop-product-name { font-size: 16.5px; }
@@ -585,7 +585,7 @@
   .customer-shop-banner-copy { max-width: 78%; }
   .customer-shop-banner h1 { font-size: 42px; }
   .customer-shop-banner p { font-size: 18px; }
-  .customer-shop-banner-art { right: -44px; height: 142%; }
+  .customer-shop-banner-art { right: -44px; width: 260px; }
   .customer-shop-intro { align-items: flex-start; flex-direction: column; gap: 16px; }
   .customer-shop-tier-wrap { align-items: flex-start; }
   .customer-shop-tier-switch button { min-width: 74px; }
