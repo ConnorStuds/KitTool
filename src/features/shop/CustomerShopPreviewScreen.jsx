@@ -198,8 +198,8 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
     : '';
 
   return (
-    <div className="customer-shop-screen" style={shopStyle}>
-      <header className="customer-shop-header">
+    <div className={`customer-shop-screen${modalProduct ? ' is-modal-open' : ''}`} style={shopStyle}>
+      <header className="customer-shop-header" inert={Boolean(modalProduct)}>
         <button
           type="button"
           className="customer-shop-back"
@@ -214,7 +214,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
         </div>
       </header>
 
-      <section className="customer-shop-banner" aria-label={`${activeClub?.name || 'Club'} shop collection`}>
+      <section className="customer-shop-banner" inert={Boolean(modalProduct)} aria-label={`${activeClub?.name || 'Club'} shop collection`}>
         <div className="customer-shop-banner-copy">
           <span className="customer-shop-banner-eyebrow">YOUR CLUB COLLECTION</span>
           <h1>Made for {activeClub?.name || 'your club'}</h1>
@@ -284,7 +284,7 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
         )}
       </main>
 
-      <footer className="customer-shop-footer">
+      <footer className="customer-shop-footer" inert={Boolean(modalProduct)}>
         <div className="customer-shop-footer-row">
           <p>{activeClub?.name || 'Club'} · ClubKit Studio shop preview</p>
           <button
