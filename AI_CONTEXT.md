@@ -507,3 +507,17 @@ These rules apply whenever more than one ChatGPT conversation or assistant is in
 ### Page 4 final banner refinement (2026-12-19)
 
 The latest Page 4-only follow-up darkens the presentation-only banner base to a near-black OKLCH derivative, scales down the ambient glow/trail textures to show more swirls, enlarges the existing three-PNG composite by 20% while retaining tint/order/position, removes the “Selected for your club” eyebrow, adds top breathing room before “Explore the collection”, and sets its supporting body copy to Poppins weight 500 (TYPE-06). The original club primary colour remains unchanged and continues to drive the glow. Page 1/2 styling and motion are untouched.
+
+
+### Issue #13 — banner animation visibility and artwork position follow-up (2026-12-19)
+
+Following the user's review, made a further Page 4-only CSS refinement:
+- Diagnosed the animation as two layers of radial-gradient ellipses: a blurred ambient glow and blurred elliptical outline trails. The combination was too soft and low-contrast on the near-black banner.
+- Reworked the ambient layer into stronger, overlapping moving colour fields with reduced blur.
+- Reworked the trail layer into three larger elliptical ring contours with clearer edges and stronger visibility, retaining the original club-primary colour source.
+- Added a small opposing drift to the two layers while preserving their 16-second and 23-second cycles, banner clipping and reduced-motion behaviour.
+- Moved the existing three-PNG artwork stack down by 10px. Scale, tint, layer order and horizontal position are unchanged.
+
+Commit: `43d98e01df64dc621b881294acec34124d516711` — make Page 4 banner animation more visible and lower artwork.
+
+The CSS and specification have been updated. No local browser/runtime screenshot, lint or build was available in this connected workflow; the user still needs to inspect the result locally. If the ribbons now read too strongly or the motion feels too busy, tune the two layers' opacity/blur before changing the cycle timing.
