@@ -91,24 +91,30 @@
   background:
     radial-gradient(ellipse 58% 92% at 8% 112%, rgba(var(--shop-primary-rgb), .42) 0%, rgba(var(--shop-primary-rgb), .16) 38%, transparent 70%),
     radial-gradient(ellipse 54% 88% at 88% -18%, rgba(var(--shop-primary-rgb), .38) 0%, rgba(var(--shop-primary-rgb), .13) 42%, transparent 72%),
-    radial-gradient(ellipse 42% 74% at 54% 118%, rgba(var(--shop-primary-rgb), .3) 0%, transparent 68%);
-  background-size: 155% 155%;
+    radial-gradient(ellipse 42% 74% at 54% 118%, rgba(var(--shop-primary-rgb), .3) 0%, transparent 68%),
+    radial-gradient(ellipse 34% 66% at 34% -12%, rgba(var(--shop-primary-rgb), .25) 0%, transparent 70%),
+    radial-gradient(ellipse 38% 72% at 76% 116%, rgba(var(--shop-primary-rgb), .28) 0%, transparent 72%),
+    radial-gradient(ellipse 28% 58% at 50% 4%, rgba(var(--shop-primary-rgb), .2) 0%, transparent 72%);
+  background-size: 175% 175%;
   background-position: 0% 0%;
-  filter: blur(9px);
-  opacity: .95;
+  filter: blur(8px);
+  opacity: .98;
   animation: customer-shop-banner-wave 16s ease-in-out infinite;
 }
 
 .customer-shop-banner::after {
   inset: 0;
   background:
-    radial-gradient(ellipse 76% 138% at 6% 118%, transparent 48%, rgba(var(--shop-primary-rgb), .62) 49.2%, rgba(var(--shop-primary-rgb), .22) 50.2%, transparent 53%),
-    radial-gradient(ellipse 68% 126% at 94% -22%, transparent 47%, rgba(var(--shop-primary-rgb), .52) 48.5%, rgba(var(--shop-primary-rgb), .18) 50%, transparent 53%),
-    radial-gradient(ellipse 48% 104% at 52% 126%, transparent 47%, rgba(var(--shop-primary-rgb), .34) 49%, transparent 52%);
-  background-size: 165% 165%;
+    radial-gradient(ellipse 76% 138% at 6% 118%, transparent 47%, rgba(var(--shop-primary-rgb), .62) 48%, rgba(var(--shop-primary-rgb), .24) 49%, transparent 51%),
+    radial-gradient(ellipse 68% 126% at 94% -22%, transparent 46%, rgba(var(--shop-primary-rgb), .56) 47.5%, rgba(var(--shop-primary-rgb), .2) 49%, transparent 51.5%),
+    radial-gradient(ellipse 48% 104% at 52% 126%, transparent 46%, rgba(var(--shop-primary-rgb), .42) 47.5%, rgba(var(--shop-primary-rgb), .16) 49%, transparent 51.5%),
+    radial-gradient(ellipse 88% 156% at 42% 132%, transparent 47%, rgba(var(--shop-primary-rgb), .4) 48.2%, rgba(var(--shop-primary-rgb), .14) 49.2%, transparent 51.5%),
+    radial-gradient(ellipse 58% 116% at 70% -28%, transparent 46%, rgba(var(--shop-primary-rgb), .38) 47.5%, rgba(var(--shop-primary-rgb), .13) 49%, transparent 51.5%),
+    radial-gradient(ellipse 38% 92% at 22% 84%, transparent 45%, rgba(var(--shop-primary-rgb), .32) 47%, rgba(var(--shop-primary-rgb), .12) 48.5%, transparent 51%);
+  background-size: 185% 185%;
   background-position: 100% 100%;
-  filter: blur(2px);
-  opacity: .82;
+  filter: blur(1.5px);
+  opacity: .88;
   animation: customer-shop-banner-trail 23s ease-in-out infinite;
 }
 
@@ -156,9 +162,9 @@
 .customer-shop-banner-art {
   position: absolute;
   z-index: 1;
-  top: calc(50% + 10px);
+  top: calc(50% + 15px);
   right: clamp(4px, 3vw, 44px);
-  width: clamp(312px, 36vw, 408px);
+  width: clamp(328px, 37.8vw, 428px);
   height: auto;
   aspect-ratio: 1 / 1;
   transform: translateY(-50%);
@@ -572,7 +578,7 @@
   .customer-shop-banner { min-height: 194px; padding: 24px 22px; }
   .customer-shop-banner-copy { max-width: 72%; }
   .customer-shop-banner h1 { font-size: 42px; }
-  .customer-shop-banner-art { right: -18px; width: 324px; }
+  .customer-shop-banner-art { right: -18px; width: 340px; }
   .customer-shop-content { padding: 30px 20px 38px; }
   .customer-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
   .customer-shop-product-name { font-size: 16.5px; }
@@ -590,7 +596,7 @@
   .customer-shop-banner-copy { max-width: 78%; }
   .customer-shop-banner h1 { font-size: 42px; }
   .customer-shop-banner p { font-size: 18px; }
-  .customer-shop-banner-art { right: -44px; width: 312px; }
+  .customer-shop-banner-art { right: -44px; width: 328px; }
   .customer-shop-intro { align-items: flex-start; flex-direction: column; gap: 16px; }
   .customer-shop-tier-wrap { align-items: flex-start; }
   .customer-shop-tier-switch button { min-width: 74px; }
