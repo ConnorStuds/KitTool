@@ -717,3 +717,17 @@ Following the user's review, made a further Page 4-only CSS refinement:
 Commit: `43d98e01df64dc621b881294acec34124d516711` — make Page 4 banner animation more visible and lower artwork.
 
 The CSS and specification have been updated. No local browser/runtime screenshot, lint or build was available in this connected workflow; the user still needs to inspect the result locally. If the ribbons now read too strongly or the motion feels too busy, tune the two layers' opacity/blur before changing the cycle timing.
+
+
+### Issue #13 — denser banner swirls and artwork scale follow-up (2026-12-19)
+
+The user asked to retain the prior animation as a fallback and try a denser version, while enlarging the PNG composition by 5% and moving it down another 5px.
+
+- Artwork stack: desktop width increased by 5% (from 312/36vw/408px to approximately 328/37.8vw/428px); tablet and mobile widths increased from 324px/312px to 340px/328px. Vertical centre offset is now +15px (previously +10px), i.e. another 5px down. Horizontal alignment, tint, layer order and clipping are unchanged.
+- Animation: kept the same two-layer ambient-field + elliptical-ring approach, but increased density from three ambient fields / three contours to six ambient fields / six contours. The extra contours overlap at varied scales and positions to create a fuller swirl/ribbon pattern. Reduced the ring blur slightly further for definition.
+- The existing 16s/23s cycles, primary-colour source, banner clipping and reduced-motion handling are unchanged.
+- The previous, less-dense animation remains recoverable in the preceding commit `43d98e01df64dc621b881294acec34124d516711`; this new iteration is committed separately for easy comparison/revert.
+
+Latest CSS commit: `c2ca918b39fafd869684eb6738f701a2ac4c536d`.
+
+No local screenshot, lint or build was run from the connected workflow; visual review is still required.
