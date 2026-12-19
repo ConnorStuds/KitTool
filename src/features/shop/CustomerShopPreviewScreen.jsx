@@ -68,7 +68,7 @@ function toHexColour(linearRgb) {
 
 function deriveDarkBannerColour(colour) {
   const source = toOklch(parseHexColour(colour));
-  const darkerLightness = Math.max(0.06, source.lightness - 0.15);
+  const darkerLightness = Math.max(0.06, source.lightness - 0.23);
   let low = 0;
   let high = source.chroma;
   let best = oklchToLinearSrgb(darkerLightness, 0, source.hue);
@@ -333,7 +333,6 @@ export default function CustomerShopPreviewScreen({ data, actions }) {
       <main className="customer-shop-content" inert={Boolean(modalProduct)}>
         <div className="customer-shop-intro">
           <div>
-            <span className="customer-shop-eyebrow">SELECTED FOR YOUR CLUB</span>
             <h2>Explore the collection</h2>
             <p>Choose a garment to see its details and price breakdown.</p>
           </div>
