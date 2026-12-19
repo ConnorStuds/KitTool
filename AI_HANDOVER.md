@@ -12,7 +12,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 
 **Pricing limitation:** The current designer model contains club badge and positioned sponsor artwork, but it does not currently represent initials or shirt numbers as design components. The temporary pricing adapter therefore includes only the existing components used in the composition. Senior/Junior base prices are £14.00 / £9.00; badge and sponsor values use the agreed temporary amounts. The adapter is the central replacement point for future catalogue/Admin pricing. Do not claim the full £22.50 / £17.50 fully-decorated example is represented until initials/number design data exists.
 
-**Verification:** No local Windows app, `npm run lint`, or `npm run build` has been run by the assistant. There are no GitHub Actions runs/status checks reported for the latest feature commits. The user needs to pull the latest `main`, run lint/build, and exercise Page 3 → Page 4 → Page 3 plus the product modal and ZIP export. Do not close Issue #13 or create its post-completion backup until the user has reviewed and signed off the implementation.
+**Verification:** The user ran `npm run build` successfully (Vite 8.4.1, 69 modules, 278 ms). Their first `npm run lint` reported two `Definition for rule 'react-hooks/exhaustive-deps' was not found` errors, both caused by invalid inline disable comments in `CustomerShopPreviewScreen.jsx`. Commit `892358a4fd1febf7617a28e67c6a18813c1c6f14` removes those directives and wraps `ensureArtwork` in `useCallback`, with the effect dependency arrays updated to include it. The file was fetched after commit and confirmed to contain no references to the unavailable rule. The assistant cannot run the user's Windows checkout; a fresh user-run `npm run lint` is still required to confirm the fix. Build passed before this lint-only refinement; rerun build only if desired, then exercise Page 3 → Page 4 → Page 3, modal interactions and ZIP export. No GitHub Actions runs/status checks were found. Do not close Issue #13 or create its post-completion backup until the user has reviewed and signed off the implementation.
 
 **Implementation commits on `main` (most recent last):**
 - `365939fd780508ae83fc946d273d0bb83ca1ed3e` — central temporary pricing summary.
@@ -24,6 +24,7 @@ The shared task list is GitHub Issues. See the multi-chat collaboration rules in
 - `d872cbf6ffabbf4534ba62523979b1508ec82dbe`, `b6129ebc4bd70c1ce91e9d890179d26b408b153c`, `cc3afe9d918e943a86725068b890dfa404c69693` — initial handover, project-context and spec updates.
 - `aa5c3afdb07bdfc8641b82947982bc4b6fb3dfbd` — align final storefront styling with the approved Version A mock.
 - `d77b50264a27be87bd30061d5366f060de8c810a` — document the unsupported initials/number pricing boundary in the spec.
+- `892358a4fd1febf7617a28e67c6a18813c1c6f14` — fix the two lint errors caused by unavailable React Hooks ESLint disable directives and explicitly wire effect dependencies.
 
 **Scope/acceptance review:** Compared with the previously inspected baseline `63d03bcc9e39cc06db231b210699619b16f7f5db`, the reviewed change set contains nine files. It is limited to Page 4, Page 3's entry point, the temporary pricing adapter, and the three project-status documents.
 
