@@ -535,3 +535,13 @@ The user asked to retain the prior animation as a fallback and try a denser vers
 Latest CSS commit: `c2ca918b39fafd869684eb6738f701a2ac4c536d`.
 
 No local screenshot, lint or build was run from the connected workflow; visual review is still required.
+
+
+### Admin Catalogue direction update (2026-12-21)
+
+- The user will first build up a good garment image library. Admin Catalogue/menu work is deliberately deferred until that library is in good shape.
+- Keep image assets independent of website SKUs and prices, using stable internal image IDs. Add website SKUs later as external references on garment styles/listings.
+- The user's main catalogue requirement is easy annual updates to garment-style base prices. One base price is shared across all colours in the initial design; no per-colour pricing or SKU.
+- Plan for direct price editing and an optional SKU-matched spreadsheet update with a preview, exception reporting and explicit user approval before changes.
+- Page 4 / Customer Shop Preview should ultimately read the latest base price from the catalogue, so annual price changes flow into future previews without editing each club separately.
+- `docs/ADMIN_CATALOGUE_PLAN.md` is the detailed planning source. This is planning only: do not start Admin Catalogue implementation until the user explicitly says they are ready, after the image library has been built out.
