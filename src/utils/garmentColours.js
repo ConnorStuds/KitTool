@@ -53,7 +53,6 @@ export function getGarmentColourSwatch(name, customColours = []) {
   const words = getWords(name);
   const customMatches = getCustomColourMatches(customColours);
   const colours = [];
-  let wordIndex = 0;
   let cursor = 0;
 
   while (cursor < words.length && colours.length < 2) {
@@ -61,7 +60,6 @@ export function getGarmentColourSwatch(name, customColours = []) {
     if (custom) {
       colours.push(custom.hex);
       const matchedWords = custom.words;
-      wordIndex += matchedWords.filter((word) => word !== 'neon').length;
       cursor += matchedWords.length;
       continue;
     }
@@ -71,7 +69,6 @@ export function getGarmentColourSwatch(name, customColours = []) {
       const next = words[cursor + 1];
       if (next && NEON_GARMENT_COLOUR_HEX[next]) {
         colours.push(NEON_GARMENT_COLOUR_HEX[next]);
-        wordIndex += 1;
         cursor += 2;
       } else {
         cursor += 1;
@@ -81,7 +78,6 @@ export function getGarmentColourSwatch(name, customColours = []) {
 
     const hex = GARMENT_COLOUR_HEX[word];
     colours.push(hex || null);
-    wordIndex += 1;
     cursor += 1;
   }
 
