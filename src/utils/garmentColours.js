@@ -80,12 +80,12 @@ export function getGarmentColourSwatch(name, customColours = []) {
     }
 
     const hex = GARMENT_COLOUR_HEX[word];
-    if (hex) colours.push(hex);
+    colours.push(hex || null);
     wordIndex += 1;
     cursor += 1;
   }
 
-  if (!colours.length || (colours.length > 1 && !colours[1])) return null;
+  if (!colours.length || !colours[0] || (colours.length > 1 && !colours[1])) return null;
   const first = colours[0];
   const second = colours[1] || first;
   return { first, second };
