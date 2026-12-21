@@ -392,7 +392,7 @@ export default function GarmentSelectionScreen({ data, actions, refs }) {
                         type="text"
                         value={manualColourName}
                         onChange={(event) => setManualColourName(event.target.value)}
-                        placeholder="Correct name (one word)"
+                        placeholder="e.g. Bottle Green or Neon Coral"
                         autoComplete="off"
                       />
                     </label>
@@ -418,9 +418,9 @@ export default function GarmentSelectionScreen({ data, actions, refs }) {
                         type="button"
                         className="workflow-unknown-colour-add"
                         onClick={addManualGarmentColour}
-                        disabled={bulkDeleteInProgress || !/^[a-z]+$/i.test(manualColourName.trim())}
+                        disabled={bulkDeleteInProgress || !/^(?!neon$)[a-z]+(?:[ -][a-z]+)*$/i.test(manualColourName.trim())}
                       >
-                        Add to known colours
+                        Save colour &amp; continue
                       </button>
                     </div>
                     <button
