@@ -4,7 +4,13 @@ Status: agreed direction / planning only. No admin catalogue implementation has 
 
 ## Product purpose
 
-The admin catalogue is a product-information catalogue for ClubKit Studio. It is not an e-commerce shop and does not manage stock or orders. The initial goal is straightforward listing management, with data structured sensibly for a possible future website-hosted webapp.
+The admin catalogue/menu is a product-information catalogue for ClubKit Studio. It is not an e-commerce shop and does not manage stock or orders. Its main practical purpose is to make the garment range easy to maintain, especially the base prices that are reviewed and updated each year. Data should be structured sensibly for a possible future website-hosted webapp.
+
+## Delivery order and dependency
+
+The agreed approach is to build up a useful, well-organised garment image library first. The Admin Catalogue/menu work comes afterwards, once there is a good library of garment images to catalogue. Do not make the image library dependent on website SKUs or pricing, and do not delay image-library organisation while waiting for SKU information.
+
+When the catalogue is introduced, it should reference the existing library assets using stable internal IDs. Website SKUs are external matching references added to garment styles later; they must not be used as image IDs or as the identity of a library asset. The catalogue and image library should remain cleanly separated so that SKU or price changes do not break image links.
 
 ## Core data model
 
@@ -68,17 +74,26 @@ Requirements:
 - Prefer storing money as integer pence internally (for example £34.99 = 3499) to avoid floating-point rounding errors.
 - The SKU is intended to match an existing product in the website team's product database. ClubKit is not creating a separate website listing.
 
-### Future annual price update process
+### Annual base-price update process
 
-The likely workflow is manual and occasional (perhaps annually), not automatic synchronisation:
-1. User supplies a current SKU/price spreadsheet from the website team.
-2. Match spreadsheet SKUs against ClubKit listing SKUs.
-3. Prepare a preview/report showing matched rows, changed prices, unmatched ClubKit listings, unknown spreadsheet SKUs, and duplicate/ambiguous SKUs.
-4. Do not change unmatched or ambiguous listings.
-5. Let the user review and approve proposed price changes before applying them.
-6. Keep a record of previous price and update date if practical.
+The user's intended routine is to update the base price of garment styles as the range is reviewed each year. This is an occasional annual maintenance task, not live or automatic website synchronisation.
 
-Do not build automatic website sync or e-commerce functionality unless the user changes this direction.
+The planned workflow should support both:
+- Editing a garment style's base price directly in the Admin Catalogue/menu.
+- Importing the website team's current SKU/price spreadsheet, matching rows by SKU, and preparing a review before applying changes.
+
+For spreadsheet updates:
+1. Match spreadsheet SKUs against the SKU stored on each ClubKit garment style/listing.
+2. Prepare a preview showing matched rows, proposed price changes, unchanged prices, ClubKit styles missing from the spreadsheet, unknown spreadsheet SKUs, and duplicate/ambiguous SKUs.
+3. Never change unmatched or ambiguous styles automatically.
+4. Let the user review and approve the proposed changes before applying them.
+5. Keep a record of the previous base price and update date if practical.
+
+The base price belongs to the garment style/listing and is shared across its colour variations; colours do not get separate prices or SKUs in the initial design. Store money as integer pence internally.
+
+Page 4 / Customer Shop Preview should read the current base price from the catalogue as its single source of truth. Once a garment's base price is updated, future previews should use the new price automatically, without the user editing each club separately. Existing temporary pricing defaults should be replaced by catalogue values when this integration is implemented.
+
+Do not build automatic website sync, checkout, or e-commerce functionality unless the user changes this direction.
 
 ## Deletion and reference safety
 
@@ -119,14 +134,17 @@ Descriptions, tags, richer metadata, and more advanced organisation can be added
 
 ## Suggested implementation sequence
 
-Build and verify in small increments:
-1. Admin catalogue layout and listing browse / add / edit / delete.
-2. Colour management, image upload, and default image selection.
-3. Dynamic sport and garment-type management and multi-category assignments.
-4. SKU uniqueness checks and shared GBP pricing.
-5. Reference-aware deletion safeguards and final regression checks.
+The agreed high-level order is:
+1. Build and organise a useful garment image library first. Keep library assets identified by stable internal IDs, independently of any website SKU.
+2. Once the image library is in good shape, begin the Admin Catalogue/menu in small, reviewable increments.
+3. Catalogue garment styles and link them to existing library images; support listing browse / add / edit / delete and the agreed colour-image/default-image workflow.
+4. Add sport and garment-type management and multi-category assignments.
+5. Add one external website SKU per garment style/listing, with uniqueness checks, and one shared GBP base price across all colours.
+6. Add easy annual price maintenance: direct base-price editing plus an optional SKU-matched spreadsheet import with preview, exception reporting and explicit approval.
+7. Connect Page 4 to the catalogue's current base prices so future previews automatically reflect annual price updates.
+8. Add reference-aware deletion safeguards and complete regression checks.
 
-The order can be adjusted after inspecting the existing code and data structures. Before implementation, inspect the current IndexedDB garment records, portable catalogue writer, manifest relationships, and all places that reference garment/image IDs. Avoid casually changing IndexedDB version or existing persisted shapes; plan and test any migration.
+The detailed order can be adjusted after inspecting the existing code and data structures. Before catalogue implementation, inspect the current IndexedDB garment records, portable catalogue writer, manifest relationships, and all places that reference garment/image IDs. Before changing any persistence shape, plan and test the migration carefully. Avoid casually changing the IndexedDB version or existing persisted shapes.
 
 ## User workflow and scope control
 
