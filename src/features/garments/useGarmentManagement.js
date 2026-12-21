@@ -768,11 +768,14 @@ export function useGarmentManagement({ data, actions, refs }) {
       )),
     };
 
+    const operation = beginOperation('Saving verified colour…');
     beginProjectAction();
     try {
       if (newCustomColour) {
+        operation.update('Saving new colour…');
         await saveRecord('garmentColours', newCustomColour);
       }
+      operation.update('Updating garment…');
       await saveRecord('garments', {
         ...updatedGarment,
         placement: targetGarment.placement || defaultPlacement(),
@@ -802,6 +805,7 @@ export function useGarmentManagement({ data, actions, refs }) {
       setStatus('Could not save the known colour');
     } finally {
       endProjectAction();
+      operation.finish();
     }
   }
 
