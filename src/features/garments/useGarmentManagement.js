@@ -737,10 +737,25 @@ export function useGarmentManagement({ data, actions, refs }) {
     const nextKnownColours = newCustomColour
       ? [...knownGarmentColours, newCustomColour]
       : knownGarmentColours;
+    const originalColourWords = (targetVariant.name.match(/[a-z]+/gi) || [])
+      .filter((word) => word.toLowerCase() !== 'neon');
+    const replacementColourWords = (displayName.match(/[a-z]+/gi) || [])
+      .filter((word) => word.toLowerCase() !== 'neon');
+    let consumedFollowingWordCount = 0;
+    while (
+      replacementColourWords[consumedFollowingWordCount + 1] &&
+      originalColourWords[pending.wordIndex + consumedFollowingWordCount + 1] &&
+      replacementColourWords[consumedFollowingWordCount + 1].toLowerCase() ===
+        originalColourWords[pending.wordIndex + consumedFollowingWordCount + 1].toLowerCase()
+    ) {
+      consumedFollowingWordCount += 1;
+    }
+    const replacedWordCount = consumedFollowingWordCount + 1;
     const correctedName = replaceGarmentColourWord(
       targetVariant.name,
       pending.wordIndex,
-      displayName
+      displayName,
+      replacedWordCount
     );
     const swatchColors = getGarmentColourSwatch(correctedName, nextKnownColours);
 
@@ -764,20 +779,23 @@ export function useGarmentManagement({ data, actions, refs }) {
       });
       if (newCustomColour) setKnownGarmentColours(nextKnownColours);
       updateGarment(updatedGarment);
-      const addedColourWordCount = (displayName.match(/[a-z]+/gi) || [])
-        .filter((word) => word.toLowerCase() !== 'neon').length;
-      const wordIndexShift = addedColourWordCount - 1;
-      setUnrecognisedColourQueue((current) => current.slice(1).map((item) => (
-        item.variantId === pending.variantId
-          ? {
-              ...item,
-              variantName: correctedName,
-              wordIndex: item.wordIndex > pending.wordIndex
-                ? item.wordIndex + wordIndexShift
-                : item.wordIndex,
-            }
-          : item
-      )));
+      const addedColourWordCount = replacementColourWords.length;
+      const lastReplacedWordIndex = pending.wordIndex + consumedFollowingWordCount;
+      const wordIndexShift = addedColourWordCount - replacedWordCount;
+      setUnrecognisedColourQueue((current) => current.slice(1).flatMap((item) => {
+        if (item.variantId !== pending.variantId) return [item];
+        if (
+          item.wordIndex > pending.wordIndex &&
+          item.wordIndex <= lastReplacedWordIndex
+        ) return [];
+        return [{
+          ...item,
+          variantName: correctedName,
+          wordIndex: item.wordIndex > lastReplacedWordIndex
+            ? item.wordIndex + wordIndexShift
+            : item.wordIndex,
+        }];
+      }));
       setStatus(`Known colour saved: ${displayName}`);
     } catch (error) {
       console.error(error);
