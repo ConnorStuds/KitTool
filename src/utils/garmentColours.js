@@ -145,11 +145,12 @@ export function getColourInputHex(value, fallback = '#808080') {
     .join('')}`;
 }
 
-export function replaceGarmentColourWord(name, colourWordIndex, replacement) {
+export function replaceGarmentColourWord(name, colourWordIndex, replacement, wordCount = 1) {
   const source = String(name || '');
   const words = [...source.matchAll(/[a-z]+/gi)];
   const colourWords = words.filter((match) => match[0].toLowerCase() !== 'neon');
   const target = colourWords[colourWordIndex];
+  const finalTarget = colourWords[colourWordIndex + Math.max(1, wordCount) - 1] || target;
   if (!target) return source;
 
   let start = target.index;
@@ -169,5 +170,5 @@ export function replaceGarmentColourWord(name, colourWordIndex, replacement) {
     if (neonPrefix) start = neonPrefix.index;
   }
 
-  return `${source.slice(0, start)}${String(replacement || '').trim()}${source.slice(target.index + target[0].length)}`;
+  return `${source.slice(0, start)}${String(replacement || '').trim()}${source.slice(finalTarget.index + finalTarget[0].length)}`;
 }
