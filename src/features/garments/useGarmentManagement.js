@@ -702,8 +702,8 @@ export function useGarmentManagement({ data, actions, refs }) {
     const enteredName = String(manualColourName || '').trim();
     const colourKey = enteredName.toLowerCase();
     if (!pending) return;
-    if (!/^[a-z]+$/i.test(enteredName)) {
-      setStatus('Enter a single-word colour name using letters only');
+    if (!/^(?!neon$)[a-z]+(?:[ -][a-z]+)*$/i.test(enteredName)) {
+      setStatus('Enter a colour name using letters, spaces or hyphens');
       return;
     }
     if (!/^#[0-9a-f]{6}$/i.test(manualColourHex)) {
@@ -718,7 +718,9 @@ export function useGarmentManagement({ data, actions, refs }) {
       return;
     }
 
-    const displayName = enteredName.charAt(0).toUpperCase() + enteredName.slice(1).toLowerCase();
+    const displayName = enteredName
+      .toLowerCase()
+      .replace(/(^|[ -])[a-z]/g, (letter) => letter.toUpperCase());
     const standardHex = GARMENT_COLOUR_HEX[colourKey]
       || (NEON_GARMENT_COLOUR_HEX[colourKey] || null);
     const existingCustom = knownGarmentColours.find(
@@ -762,7 +764,20 @@ export function useGarmentManagement({ data, actions, refs }) {
       });
       if (newCustomColour) setKnownGarmentColours(nextKnownColours);
       updateGarment(updatedGarment);
-      setUnrecognisedColourQueue((current) => current.slice(1));
+      const addedColourWordCount = (displayName.match(/[a-z]+/gi) || [])
+        .filter((word) => word.toLowerCase() !== 'neon').length;
+      const wordIndexShift = addedColourWordCount - 1;
+      setUnrecognisedColourQueue((current) => current.slice(1).map((item) => (
+        item.variantId === pending.variantId
+          ? {
+              ...item,
+              variantName: correctedName,
+              wordIndex: item.wordIndex > pending.wordIndex
+                ? item.wordIndex + wordIndexShift
+                : item.wordIndex,
+            }
+          : item
+      )));
       setStatus(`Known colour saved: ${displayName}`);
     } catch (error) {
       console.error(error);
