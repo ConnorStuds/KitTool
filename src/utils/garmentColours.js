@@ -17,6 +17,26 @@ export const NEON_GARMENT_COLOUR_HEX = {
   cyan: '#00ffff', magenta: '#ff00ff',
 };
 
+function getWords(value) {
+  return String(value || '').toLowerCase().match(/[a-z]+/g) || [];
+}
+
+function getCustomColourMatches(customColours = []) {
+  return customColours
+    .map((colour) => ({
+      words: getWords(colour?.name),
+      hex: String(colour?.hex || '').trim().toLowerCase(),
+    }))
+    .filter((colour) => colour.words.length && /^#[0-9a-f]{6}$/.test(colour.hex))
+    .sort((a, b) => b.words.length - a.words.length);
+}
+
+function findCustomColourAt(words, start, customMatches) {
+  return customMatches.find((colour) =>
+    colour.words.every((word, offset) => words[start + offset] === word)
+  ) || null;
+}
+
 export function getGarmentColourMap(customColours = []) {
   const colourMap = { ...GARMENT_COLOUR_HEX };
   customColours.forEach((colour) => {
@@ -30,29 +50,86 @@ export function getGarmentColourMap(customColours = []) {
 }
 
 export function getGarmentColourSwatch(name, customColours = []) {
-  const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
-  const neon = words[0] === 'neon';
-  const colourWords = words.filter((word) => word !== 'neon');
-  const firstWord = colourWords[0];
-  const secondWord = colourWords[1];
-  const colourMap = getGarmentColourMap(customColours);
-  const first = (neon && NEON_GARMENT_COLOUR_HEX[firstWord])
-    || colourMap[firstWord];
-  const second = secondWord ? colourMap[secondWord] : first;
-  if (!first || !second) return null;
+  const words = getWords(name);
+  const customMatches = getCustomColourMatches(customColours);
+  const colours = [];
+  let wordIndex = 0;
+  let cursor = 0;
+
+  while (cursor < words.length && colours.length < 2) {
+    const custom = findCustomColourAt(words, cursor, customMatches);
+    if (custom) {
+      colours.push(custom.hex);
+      const matchedWords = custom.words;
+      wordIndex += matchedWords.filter((word) => word !== 'neon').length;
+      cursor += matchedWords.length;
+      continue;
+    }
+
+    const word = words[cursor];
+    if (word === 'neon') {
+      const next = words[cursor + 1];
+      if (next && NEON_GARMENT_COLOUR_HEX[next]) {
+        colours.push(NEON_GARMENT_COLOUR_HEX[next]);
+        wordIndex += 1;
+        cursor += 2;
+      } else {
+        cursor += 1;
+      }
+      continue;
+    }
+
+    const hex = GARMENT_COLOUR_HEX[word];
+    if (hex) colours.push(hex);
+    wordIndex += 1;
+    cursor += 1;
+  }
+
+  if (!colours.length || (colours.length > 1 && !colours[1])) return null;
+  const first = colours[0];
+  const second = colours[1] || first;
   return { first, second };
 }
 
 export function getUnrecognisedGarmentColourWords(name, customColours = []) {
-  const words = String(name || '').toLowerCase().match(/[a-z]+/g) || [];
-  const neon = words[0] === 'neon';
-  const colourWords = words.filter((word) => word !== 'neon').slice(0, 2);
-  const colourMap = getGarmentColourMap(customColours);
-  return colourWords.flatMap((word, index) => {
-    const recognised = (neon && index === 0 && NEON_GARMENT_COLOUR_HEX[word])
-      || colourMap[word];
-    return recognised ? [] : [{ word, index }];
-  });
+  const words = getWords(name);
+  const customMatches = getCustomColourMatches(customColours);
+  const unrecognised = [];
+  let wordIndex = 0;
+  let colourTermCount = 0;
+  let cursor = 0;
+
+  while (cursor < words.length && colourTermCount < 2) {
+    const custom = findCustomColourAt(words, cursor, customMatches);
+    if (custom) {
+      wordIndex += custom.words.filter((word) => word !== 'neon').length;
+      cursor += custom.words.length;
+      colourTermCount += 1;
+      continue;
+    }
+
+    const word = words[cursor];
+    if (word === 'neon') {
+      const next = words[cursor + 1];
+      if (next && NEON_GARMENT_COLOUR_HEX[next]) {
+        wordIndex += 1;
+        cursor += 2;
+        colourTermCount += 1;
+      } else {
+        cursor += 1;
+      }
+      continue;
+    }
+
+    if (!GARMENT_COLOUR_HEX[word]) {
+      unrecognised.push({ word, index: wordIndex });
+    }
+    wordIndex += 1;
+    cursor += 1;
+    colourTermCount += 1;
+  }
+
+  return unrecognised;
 }
 
 export function getVariantColourSwatch(variant, customColours = []) {
@@ -73,11 +150,28 @@ export function getColourInputHex(value, fallback = '#808080') {
 }
 
 export function replaceGarmentColourWord(name, colourWordIndex, replacement) {
-  let currentIndex = 0;
-  return String(name || '').replace(/[a-z]+/gi, (word) => {
-    if (word.toLowerCase() === 'neon') return word;
-    const matchedIndex = currentIndex;
-    currentIndex += 1;
-    return matchedIndex === colourWordIndex ? replacement : word;
-  });
+  const source = String(name || '');
+  const words = [...source.matchAll(/[a-z]+/gi)];
+  const colourWords = words.filter((match) => match[0].toLowerCase() !== 'neon');
+  const target = colourWords[colourWordIndex];
+  if (!target) return source;
+
+  let start = target.index;
+  if (
+    /^neon\s+/i.test(String(replacement || '').trim()) &&
+    words.some((match) =>
+      match[0].toLowerCase() === 'neon' &&
+      match.index + match[0].length <= target.index &&
+      source.slice(match.index + match[0].length, target.index).trim() === ''
+    )
+  ) {
+    const neonPrefix = words.find((match) =>
+      match[0].toLowerCase() === 'neon' &&
+      match.index + match[0].length <= target.index &&
+      source.slice(match.index + match[0].length, target.index).trim() === ''
+    );
+    if (neonPrefix) start = neonPrefix.index;
+  }
+
+  return `${source.slice(0, start)}${String(replacement || '').trim()}${source.slice(target.index + target[0].length)}`;
 }
