@@ -99,6 +99,7 @@ async function getSelectedLibraryPath() {
 }
 
 let libraryWriteQueue = Promise.resolve();
+let pendingMasterBackupPackage = null;
 
 function queueLibraryWrite(operation) {
   const next = libraryWriteQueue.then(operation, operation);
@@ -721,10 +722,27 @@ ipcMain.handle('library:export-package', async (event) => {
 ipcMain.handle('master-backup:save', async (event, packageData) => {
   assertTrustedRenderer(event);
   if (!packageData || typeof packageData.projectJson !== 'string') throw new Error('Invalid master backup data.');
-  const supplied = validateLibraryPackage(packageData.manifest, packageData.assets);
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before creating a master backup.');
+  const report = await verifyLibraryIntegrity(rootPath);
+  const invalid = report.results.filter((item) => !['valid', 'valid-duplicate-content'].includes(item.status));
+  if (invalid.length) throw new Error(`The image library has ${invalid.length} issue(s). Run Verify image library and fix them before creating a master backup.`);
+  const manifest = await readExistingLibraryManifest(rootPath);
+  const realRoot = await fs.realpath(rootPath);
+  const assetFiles = [];
+  for (const asset of manifest.assets) {
+    const absolutePath = path.resolve(realRoot, ...asset.relativePath.split('/'));
+    const realPath = await fs.realpath(absolutePath);
+    const relative = path.relative(realRoot, realPath);
+    if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
+      throw new Error('An image-library asset resolves outside the selected library.');
+    }
+    assetFiles.push({ relativePath: asset.relativePath, bytes: await fs.readFile(realPath) });
+  }
+  const supplied = validateLibraryPackage(manifest, assetFiles);
   const entries = [
     { name: 'backup.json', bytes: Buffer.from(packageData.projectJson, 'utf8') },
-    { name: 'library/manifest.json', bytes: Buffer.from(JSON.stringify(packageData.manifest), 'utf8') },
+    { name: 'library/manifest.json', bytes: Buffer.from(JSON.stringify(manifest), 'utf8') },
     ...[...supplied.entries()].map(([relativePath, bytes]) => ({ name: `library/${relativePath}`, bytes })),
   ];
   const archive = createStoredZip(entries);
@@ -754,6 +772,7 @@ ipcMain.handle('master-backup:open', async (event) => {
     filters: [{ name: 'ClubKit Studio Master Backup', extensions: ['clubkitbackup'] }],
   });
   if (result.canceled || !result.filePaths[0]) return { cancelled: true };
+  pendingMasterBackupPackage = null;
   const archive = readStoredZip(await fs.readFile(result.filePaths[0]));
   const project = archive.get('backup.json');
   const manifestBytes = archive.get('library/manifest.json');
@@ -766,17 +785,20 @@ ipcMain.handle('master-backup:open', async (event) => {
     assets.push({ relativePath: name.slice('library/'.length), bytes: new Uint8Array(bytes) });
   }
   validateLibraryPackage(manifest, assets);
-  return { cancelled: false, projectJson: project.toString('utf8'), manifest, assets };
+  pendingMasterBackupPackage = { manifest, assets };
+  return { cancelled: false, projectJson: project.toString('utf8'), assetCount: assets.length };
 });
 
-ipcMain.handle('library:restore-package', async (event, packageData) => {
+ipcMain.handle('library:restore-package', async (event) => {
   assertTrustedRenderer(event);
   const rootPath = await getSelectedLibraryPath();
   if (!rootPath) throw new Error('Choose a new, empty image library folder before restoring the master backup.');
   return queueLibraryWrite(async () => {
     const current = await readExistingLibraryManifest(rootPath);
     if (current.assets.length) throw new Error('The selected image library already contains assets. Choose a new, empty folder to protect existing images.');
-    const supplied = validateLibraryPackage(packageData?.manifest, packageData?.assets);
+    const packageData = pendingMasterBackupPackage;
+    if (!packageData) throw new Error('Open a master backup before restoring its image library.');
+    const supplied = validateLibraryPackage(packageData.manifest, packageData.assets);
     const rootStats = await fs.readdir(rootPath);
     const allowed = new Set(['manifest.json', 'Images', 'Thumbnails']);
     if (rootStats.some((name) => !allowed.has(name))) throw new Error('The selected image library folder is not empty. Choose a new, empty folder.');
@@ -791,6 +813,7 @@ ipcMain.handle('library:restore-package', async (event, packageData) => {
     const temporaryManifest = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
     await fs.writeFile(temporaryManifest, JSON.stringify(packageData.manifest, null, 2), { flag: 'wx' });
     await fs.rename(temporaryManifest, path.join(rootPath, 'manifest.json'));
+    pendingMasterBackupPackage = null;
     return { rootPath, libraryId: packageData.manifest.libraryId, assetCount: packageData.manifest.assets.length, formatVersion: packageData.manifest.formatVersion };
   });
 });
