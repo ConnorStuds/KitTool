@@ -45,3 +45,19 @@ export async function addImageFile(file, category, libraryInfo) {
     bytes,
   });
 }
+
+export function exportLibraryPackage() {
+  return desktopBridge.exportLibraryPackage();
+}
+
+export function restoreLibraryPackage(packageData) {
+  return desktopBridge.restoreLibraryPackage(packageData);
+}
+
+export function saveMasterBackup(packageData) {
+  return desktopBridge.saveMasterBackup(packageData);
+}
+
+export function openMasterBackup() {
+  return desktopBridge.openMasterBackup();
+}
