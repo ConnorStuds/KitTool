@@ -9,4 +9,8 @@ contextBridge.exposeInMainWorld('clubKitDesktop', Object.freeze({
   deleteImageAsset: (request) => ipcRenderer.invoke('library:delete-image', request),
   deleteImageAssets: (requests) => ipcRenderer.invoke('library:delete-images', requests),
   writeCatalogue: (garments) => ipcRenderer.invoke('library:write-catalogue', garments),
+  exportLibraryPackage: () => ipcRenderer.invoke('library:export-package'),
+  restoreLibraryPackage: (packageData) => ipcRenderer.invoke('library:restore-package', packageData),
+  saveMasterBackup: (packageData) => ipcRenderer.invoke('master-backup:save', packageData),
+  openMasterBackup: () => ipcRenderer.invoke('master-backup:open'),
 }));
