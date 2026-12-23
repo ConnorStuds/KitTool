@@ -977,13 +977,8 @@ function App() {
         return;
       }
 
-      operation = beginOperation('Restoring master backup…');
-      setIsRestoring(true);
-      restoreInProgressRef.current = true;
-      operation.update('Restoring portable image library…');
-      const restoredLibrary = await restoreLibraryPackage(libraryChoice.rootPath);
-
-      operation.update('Preparing clubs, shops and garments…');
+      operation = beginOperation('Preparing master backup…');
+      operation.update('Checking saved club and garment data…');
       const decoded = await decodeBackupValue(parsed.stores);
       const {
         restoredClubs,
@@ -991,6 +986,20 @@ function App() {
         restoredPresets,
         restoredGarmentColours,
       } = normalizeRestoredBackupStores(decoded);
+      operation.finish();
+      operation = null;
+
+      const libraryChoice = await chooseRestoreLibraryFolder();
+      if (!libraryChoice || libraryChoice.cancelled) {
+        setStatus('Master restore cancelled — current project kept');
+        return;
+      }
+
+      operation = beginOperation('Restoring master backup…');
+      setIsRestoring(true);
+      restoreInProgressRef.current = true;
+      operation.update('Restoring portable image library…');
+      const restoredLibrary = await restoreLibraryPackage(libraryChoice.rootPath);
 
       operation.update('Saving restored project data…');
       await writeRecordCollections({
