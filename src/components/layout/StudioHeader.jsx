@@ -1,7 +1,7 @@
 import { isDesktopApp } from '../../services/imageLibrary/desktopBridge.js';
 import { APP_PAGE } from '../../utils/appPages.js';
 
-export default function StudioHeader({ desktopLibraryInfo, libraryHealth, verifyDesktopLibrary, projectActionBusy, setLibraryLogOpen, libraryLog, saveWorkspace, isRestoring, chooseDesktopLibraryFolder, backupWorkspace, backupFileInputRef, setWorkflowPage, importWorkspaceBackup }) {
+export default function StudioHeader({ desktopLibraryInfo, libraryHealth, verifyDesktopLibrary, projectActionBusy, setLibraryLogOpen, libraryLog, saveWorkspace, isRestoring, chooseDesktopLibraryFolder, backupWorkspace, createMasterBackup, restoreMasterBackup, backupFileInputRef, setWorkflowPage, importWorkspaceBackup }) {
   return (
     <header className="topbar">
             <div className="brand">
@@ -93,6 +93,36 @@ export default function StudioHeader({ desktopLibraryInfo, libraryHealth, verify
                       <span className="project-action-icon">✓</span>
                       <span>Verify image library</span>
                     </button>
+                  )}
+                  {isDesktopApp() && (
+                    <>
+                      <button
+                        type="button"
+                        className="project-action-button project-save-button"
+                        onClick={(event) => {
+                          event.currentTarget.closest('details')?.removeAttribute('open');
+                          createMasterBackup();
+                        }}
+                        disabled={projectActionBusy || isRestoring}
+                        title="Pack all clubs, shop setups, garments and portable library images into one transfer file"
+                      >
+                        <span className="project-action-icon">⇩</span>
+                        <span>Create Master Backup</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="project-action-button"
+                        onClick={(event) => {
+                          event.currentTarget.closest('details')?.removeAttribute('open');
+                          restoreMasterBackup();
+                        }}
+                        disabled={projectActionBusy || isRestoring}
+                        title="Restore a complete ClubKit setup from a master backup file"
+                      >
+                        <span className="project-action-icon">⇧</span>
+                        <span>Restore Master Backup</span>
+                      </button>
+                    </>
                   )}
                   <button
                     type="button"

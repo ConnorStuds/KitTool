@@ -99,6 +99,7 @@ async function getSelectedLibraryPath() {
 }
 
 let libraryWriteQueue = Promise.resolve();
+let pendingMasterBackupPackage = null;
 
 function queueLibraryWrite(operation) {
   const next = libraryWriteQueue.then(operation, operation);
@@ -539,6 +540,320 @@ async function verifyLibraryIntegrity(rootPath) {
     };
   });
 }
+
+
+const MASTER_ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
+  let crc = value;
+  for (let bit = 0; bit < 8; bit += 1) {
+    crc = (crc & 1) ? (0xedb88320 ^ (crc >>> 1)) : (crc >>> 1);
+  }
+  return crc >>> 0;
+});
+
+function zipCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (let index = 0; index < bytes.length; index += 1) {
+    crc = MASTER_ZIP_CRC_TABLE[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function createStoredZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name, 'utf8');
+    const data = Buffer.from(entry.bytes);
+    if (!name.length || name.length > 0xffff || data.length > 0xffffffff || offset > 0xffffffff) {
+      throw new Error('A master backup entry is too large for the archive format.');
+    }
+    const crc = zipCrc32(data);
+    const local = Buffer.alloc(30 + name.length);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(0, 8);
+    local.writeUInt16LE(dosTime, 10);
+    local.writeUInt16LE(dosDate, 12);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    local.writeUInt16LE(0, 28);
+    name.copy(local, 30);
+    localParts.push(local, data);
+
+    const central = Buffer.alloc(46 + name.length);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x0800, 8);
+    central.writeUInt16LE(0, 10);
+    central.writeUInt16LE(dosTime, 12);
+    central.writeUInt16LE(dosDate, 14);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt16LE(0, 30);
+    central.writeUInt16LE(0, 32);
+    central.writeUInt16LE(0, 34);
+    central.writeUInt16LE(0, 36);
+    central.writeUInt32LE(0, 38);
+    central.writeUInt32LE(offset, 42);
+    name.copy(central, 46);
+    centralParts.push(central);
+    offset += local.length + data.length;
+  }
+
+  const centralDirectory = Buffer.concat(centralParts);
+  if (offset > 0xffffffff || centralDirectory.length > 0xffffffff || entries.length > 0xffff) {
+    throw new Error('The master backup is too large for the supported archive format.');
+  }
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralDirectory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  end.writeUInt16LE(0, 20);
+  return Buffer.concat([...localParts, centralDirectory, end]);
+}
+
+function readStoredZip(buffer) {
+  const bytes = Buffer.from(buffer);
+  const minimum = Math.max(0, bytes.length - 0xffff - 22);
+  let endOffset = -1;
+  for (let offset = bytes.length - 22; offset >= minimum; offset -= 1) {
+    if (bytes.readUInt32LE(offset) === 0x06054b50) { endOffset = offset; break; }
+  }
+  if (endOffset < 0) throw new Error('This is not a valid ClubKit master backup archive.');
+  const entryCount = bytes.readUInt16LE(endOffset + 10);
+  const directorySize = bytes.readUInt32LE(endOffset + 12);
+  const directoryOffset = bytes.readUInt32LE(endOffset + 16);
+  if (directoryOffset + directorySize > endOffset) throw new Error('The master backup archive directory is damaged.');
+
+  const files = new Map();
+  let cursor = directoryOffset;
+  for (let index = 0; index < entryCount; index += 1) {
+    if (bytes.readUInt32LE(cursor) !== 0x02014b50) throw new Error('The master backup archive directory is invalid.');
+    const method = bytes.readUInt16LE(cursor + 10);
+    const crc = bytes.readUInt32LE(cursor + 16);
+    const compressedSize = bytes.readUInt32LE(cursor + 20);
+    const size = bytes.readUInt32LE(cursor + 24);
+    const nameLength = bytes.readUInt16LE(cursor + 28);
+    const extraLength = bytes.readUInt16LE(cursor + 30);
+    const commentLength = bytes.readUInt16LE(cursor + 32);
+    const localOffset = bytes.readUInt32LE(cursor + 42);
+    const name = bytes.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
+    cursor += 46 + nameLength + extraLength + commentLength;
+    if (!name || name.startsWith('/') || name.includes('\\') || name.split('/').some((part) => part === '..' || part === '.')) {
+      throw new Error('The master backup contains an unsafe file path.');
+    }
+    if (method !== 0 || compressedSize !== size) throw new Error('This master backup uses an unsupported compression method.');
+    if (bytes.readUInt32LE(localOffset) !== 0x04034b50) throw new Error('The master backup contains a damaged file entry.');
+    const localNameLength = bytes.readUInt16LE(localOffset + 26);
+    const localExtraLength = bytes.readUInt16LE(localOffset + 28);
+    const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+    const data = bytes.subarray(dataOffset, dataOffset + size);
+    if (data.length !== size || zipCrc32(data) !== crc) throw new Error(`The master backup file "${name}" failed its integrity check.`);
+    if (files.has(name)) throw new Error('The master backup contains duplicate file paths.');
+    files.set(name, Buffer.from(data));
+  }
+  return files;
+}
+
+function validateLibraryPackage(manifest, assets) {
+  if (manifest?.format !== LIBRARY_FORMAT || manifest?.formatVersion !== LIBRARY_VERSION
+    || typeof manifest.libraryId !== 'string' || !Array.isArray(manifest.assets) || !Array.isArray(assets)) {
+    throw new Error('The master backup does not contain a supported image library.');
+  }
+  const supplied = new Map(assets.map((asset) => [asset.relativePath, Buffer.from(asset.bytes || [])]));
+  if (supplied.size !== assets.length || supplied.size !== manifest.assets.length) {
+    throw new Error('The master backup image list does not match its library manifest.');
+  }
+  for (const asset of manifest.assets) {
+    const relativePath = asset?.relativePath;
+    if (typeof relativePath !== 'string' || !relativePath.startsWith('Images/')
+      || path.posix.isAbsolute(relativePath) || relativePath.includes('\\')
+      || relativePath.split('/').some((part) => !part || part === '.' || part === '..')) {
+      throw new Error('The master backup contains an unsafe image path.');
+    }
+    const data = supplied.get(relativePath);
+    if (!data || data.length !== asset.sizeBytes
+      || createHash('sha256').update(data).digest('hex') !== asset.sha256) {
+      throw new Error(`The backed-up image "${asset.originalFilename || relativePath}" failed its integrity check.`);
+    }
+  }
+  return supplied;
+}
+
+
+
+ipcMain.handle('master-backup:save', async (event, packageData) => {
+  assertTrustedRenderer(event);
+  if (!packageData || typeof packageData.projectJson !== 'string') throw new Error('Invalid master backup data.');
+  const rootPath = await getSelectedLibraryPath();
+  if (!rootPath) throw new Error('Choose an image library folder before creating a master backup.');
+  const report = await verifyLibraryIntegrity(rootPath);
+  const invalid = report.results.filter((item) => !['valid', 'valid-duplicate-content'].includes(item.status));
+  if (invalid.length) throw new Error(`The image library has ${invalid.length} issue(s). Run Verify image library and fix them before creating a master backup.`);
+  const manifest = await readExistingLibraryManifest(rootPath);
+  const realRoot = await fs.realpath(rootPath);
+  const assetFiles = [];
+  for (const asset of manifest.assets) {
+    const absolutePath = path.resolve(realRoot, ...asset.relativePath.split('/'));
+    const realPath = await fs.realpath(absolutePath);
+    const relative = path.relative(realRoot, realPath);
+    if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
+      throw new Error('An image-library asset resolves outside the selected library.');
+    }
+    assetFiles.push({ relativePath: asset.relativePath, bytes: await fs.readFile(realPath) });
+  }
+  const supplied = validateLibraryPackage(manifest, assetFiles);
+  const entries = [
+    { name: 'backup.json', bytes: Buffer.from(packageData.projectJson, 'utf8') },
+    { name: 'library/manifest.json', bytes: Buffer.from(JSON.stringify(manifest), 'utf8') },
+    ...[...supplied.entries()].map(([relativePath, bytes]) => ({ name: `library/${relativePath}`, bytes })),
+  ];
+  const archive = createStoredZip(entries);
+  const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Save ClubKit Studio master backup',
+    defaultPath: `club-kit-studio-master-backup-${new Date().toISOString().slice(0, 10)}.clubkitbackup`,
+    filters: [{ name: 'ClubKit Studio Master Backup', extensions: ['clubkitbackup'] }],
+  });
+  if (result.canceled || !result.filePath) return { cancelled: true };
+  const temporaryPath = result.filePath + '.' + randomUUID() + '.tmp';
+  try {
+    await fs.writeFile(temporaryPath, archive, { flag: 'wx' });
+    await fs.rename(temporaryPath, result.filePath);
+  } catch (error) {
+    await fs.rm(temporaryPath, { force: true }).catch(() => {});
+    throw error;
+  }
+  return { cancelled: false, filePath: result.filePath, assetCount: supplied.size, sizeBytes: archive.length };
+});
+
+ipcMain.handle('master-backup:open', async (event) => {
+  assertTrustedRenderer(event);
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Choose a ClubKit Studio master backup',
+    buttonLabel: 'Open master backup',
+    properties: ['openFile'],
+    filters: [{ name: 'ClubKit Studio Master Backup', extensions: ['clubkitbackup'] }],
+  });
+  if (result.canceled || !result.filePaths[0]) return { cancelled: true };
+  pendingMasterBackupPackage = null;
+  const archive = readStoredZip(await fs.readFile(result.filePaths[0]));
+  const project = archive.get('backup.json');
+  const manifestBytes = archive.get('library/manifest.json');
+  if (!project || !manifestBytes) throw new Error('This file is missing required master backup data.');
+  let manifest;
+  try { manifest = JSON.parse(manifestBytes.toString('utf8')); } catch { throw new Error('The master backup image manifest is invalid.'); }
+  const assets = [];
+  for (const [name, bytes] of archive.entries()) {
+    if (!name.startsWith('library/Images/')) continue;
+    assets.push({ relativePath: name.slice('library/'.length), bytes: new Uint8Array(bytes) });
+  }
+  validateLibraryPackage(manifest, assets);
+  pendingMasterBackupPackage = { manifest, assets };
+  return { cancelled: false, projectJson: project.toString('utf8'), assetCount: assets.length };
+});
+
+async function assertRestoreDirectoryHasNoFiles(directoryPath) {
+  let entries;
+  try {
+    entries = await fs.readdir(directoryPath, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.isSymbolicLink() || !entry.isDirectory()) {
+      throw new Error('The selected image library folder must be empty. Choose a new folder to protect existing files.');
+    }
+    await assertRestoreDirectoryHasNoFiles(path.join(directoryPath, entry.name));
+  }
+}
+
+ipcMain.handle('library:choose-restore-folder', async (event) => {
+  assertTrustedRenderer(event);
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Choose a new, empty folder for the restored image library',
+    buttonLabel: 'Use this restore folder',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (result.canceled || !result.filePaths[0]) return { cancelled: true };
+  const rootPath = path.resolve(result.filePaths[0]);
+  await fs.mkdir(rootPath, { recursive: true });
+  return { cancelled: false, rootPath };
+});
+
+ipcMain.handle('library:restore-package', async (event, destinationPath) => {
+  assertTrustedRenderer(event);
+  if (typeof destinationPath !== 'string' || !destinationPath.trim()) {
+    throw new Error('Choose a destination folder for the restored image library.');
+  }
+  const rootPath = path.resolve(destinationPath);
+  return queueLibraryWrite(async () => {
+    const current = await readOrCreateLibraryManifest(rootPath);
+    if (current.assets.length) throw new Error('The selected image library already contains assets. Choose a new, empty folder to protect existing images.');
+    const packageData = pendingMasterBackupPackage;
+    if (!packageData) throw new Error('Open a master backup before restoring its image library.');
+    const supplied = validateLibraryPackage(packageData.manifest, packageData.assets);
+    const rootStats = await fs.readdir(rootPath);
+    const allowed = new Set(['manifest.json', 'Images', 'Thumbnails']);
+    if (rootStats.some((name) => !allowed.has(name))) throw new Error('The selected image library folder is not empty. Choose a new, empty folder.');
+    for (const directoryName of ['Images', 'Thumbnails']) {
+      try {
+        const stats = await fs.lstat(path.join(rootPath, directoryName));
+        if (stats.isSymbolicLink() || !stats.isDirectory()) throw new Error('The selected image library folder contains an unsafe directory entry.');
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      await assertRestoreDirectoryHasNoFiles(path.join(rootPath, directoryName));
+    }
+
+    const createdFiles = [];
+    let temporaryManifest = null;
+    try {
+      for (const relativeDirectory of LIBRARY_DIRECTORIES) await fs.mkdir(path.join(rootPath, relativeDirectory), { recursive: true });
+      for (const [relativePath, bytes] of supplied) {
+        const destination = path.resolve(rootPath, ...relativePath.split('/'));
+        const relative = path.relative(rootPath, destination);
+        if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
+          throw new Error('An image path is outside the selected library.');
+        }
+        await fs.mkdir(path.dirname(destination), { recursive: true });
+        await fs.writeFile(destination, bytes, { flag: 'wx' });
+        createdFiles.push(destination);
+      }
+      temporaryManifest = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
+      await fs.writeFile(temporaryManifest, JSON.stringify(packageData.manifest, null, 2), { flag: 'wx' });
+      await fs.rename(temporaryManifest, path.join(rootPath, 'manifest.json'));
+      await saveSelectedLibraryPath(rootPath);
+    } catch (error) {
+      for (const filePath of createdFiles.reverse()) await fs.rm(filePath, { force: true }).catch(() => {});
+      if (temporaryManifest) await fs.rm(temporaryManifest, { force: true }).catch(() => {});
+      const rollbackManifest = path.join(rootPath, `.manifest-rollback-${randomUUID()}.tmp`);
+      await fs.writeFile(rollbackManifest, JSON.stringify(current, null, 2), { flag: 'wx' }).catch(() => {});
+      await fs.rename(rollbackManifest, path.join(rootPath, 'manifest.json')).catch(async () => {
+        await fs.rm(rollbackManifest, { force: true }).catch(() => {});
+      });
+      throw error;
+    }
+
+    pendingMasterBackupPackage = null;
+    return { rootPath, libraryId: packageData.manifest.libraryId, assetCount: packageData.manifest.assets.length, formatVersion: packageData.manifest.formatVersion };
+  });
+});
 
 ipcMain.handle('library:verify', async (event) => {
   assertTrustedRenderer(event);
