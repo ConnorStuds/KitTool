@@ -833,8 +833,15 @@ ipcMain.handle('library:restore-package', async (event, destinationPath) => {
     const rootStats = await fs.readdir(rootPath);
     const allowed = new Set(['manifest.json', 'Images', 'Thumbnails']);
     if (rootStats.some((name) => !allowed.has(name))) throw new Error('The selected image library folder is not empty. Choose a new, empty folder.');
-    await assertRestoreDirectoryHasNoFiles(path.join(rootPath, 'Images'));
-    await assertRestoreDirectoryHasNoFiles(path.join(rootPath, 'Thumbnails'));
+    for (const directoryName of ['Images', 'Thumbnails']) {
+      try {
+        const stats = await fs.lstat(path.join(rootPath, directoryName));
+        if (stats.isSymbolicLink() || !stats.isDirectory()) throw new Error('The selected image library folder contains an unsafe directory entry.');
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      await assertRestoreDirectoryHasNoFiles(path.join(rootPath, directoryName));
+    }
 
     const createdFiles = [];
     let temporaryManifest = null;
