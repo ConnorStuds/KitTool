@@ -839,6 +839,11 @@ ipcMain.handle('library:restore-package', async (event, destinationPath) => {
     } catch (error) {
       for (const filePath of createdFiles.reverse()) await fs.rm(filePath, { force: true }).catch(() => {});
       if (temporaryManifest) await fs.rm(temporaryManifest, { force: true }).catch(() => {});
+      const rollbackManifest = path.join(rootPath, `.manifest-rollback-${randomUUID()}.tmp`);
+      await fs.writeFile(rollbackManifest, JSON.stringify(current, null, 2), { flag: 'wx' }).catch(() => {});
+      await fs.rename(rollbackManifest, path.join(rootPath, 'manifest.json')).catch(async () => {
+        await fs.rm(rollbackManifest, { force: true }).catch(() => {});
+      });
       throw error;
     }
 
