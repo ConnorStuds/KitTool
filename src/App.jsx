@@ -36,7 +36,6 @@ import {
 } from './hooks/useStudioLifecycle.js';
 import {
   chooseLibraryFolder,
-  exportLibraryPackage,
   isDesktopApp,
   openMasterBackup,
   restoreLibraryPackage,
@@ -899,9 +898,7 @@ function App() {
         autosaveVersionRef.current += 1;
         autosavePendingRef.current = false;
       }
-      operation.update('Checking portable image library…');
-      const libraryPackage = await exportLibraryPackage();
-      operation.update('Packing clubs, shops, garments and images…');
+      operation.update('Checking portable image library and packing all images…');
       const payload = await createWorkspaceBackupPayload({
         clubs,
         garments,
@@ -917,8 +914,6 @@ function App() {
       operation.update('Saving master backup file…');
       const result = await saveMasterBackup({
         projectJson: JSON.stringify(masterProject),
-        manifest: libraryPackage.manifest,
-        assets: libraryPackage.assets,
       });
       if (result?.cancelled) {
         setStatus('Master backup cancelled');
@@ -976,7 +971,7 @@ function App() {
       }
 
       const libraryChoice = await chooseLibraryFolder();
-      if (libraryChoice?.cancelled) {
+      if (!libraryChoice || libraryChoice.cancelled) {
         setStatus('Master restore cancelled — current project kept');
         return;
       }
@@ -985,10 +980,7 @@ function App() {
       setIsRestoring(true);
       restoreInProgressRef.current = true;
       operation.update('Restoring portable image library…');
-      const restoredLibrary = await restoreLibraryPackage({
-        manifest: selected.manifest,
-        assets: selected.assets,
-      });
+      const restoredLibrary = await restoreLibraryPackage();
 
       operation.update('Preparing clubs, shops and garments…');
       const decoded = await decodeBackupValue(parsed.stores);
