@@ -789,6 +789,22 @@ ipcMain.handle('master-backup:open', async (event) => {
   return { cancelled: false, projectJson: project.toString('utf8'), assetCount: assets.length };
 });
 
+async function assertRestoreDirectoryHasNoFiles(directoryPath) {
+  let entries;
+  try {
+    entries = await fs.readdir(directoryPath, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.isSymbolicLink() || !entry.isDirectory()) {
+      throw new Error('The selected image library folder must be empty. Choose a new folder to protect existing files.');
+    }
+    await assertRestoreDirectoryHasNoFiles(path.join(directoryPath, entry.name));
+  }
+}
+
 ipcMain.handle('library:choose-restore-folder', async (event) => {
   assertTrustedRenderer(event);
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
@@ -817,6 +833,8 @@ ipcMain.handle('library:restore-package', async (event, destinationPath) => {
     const rootStats = await fs.readdir(rootPath);
     const allowed = new Set(['manifest.json', 'Images', 'Thumbnails']);
     if (rootStats.some((name) => !allowed.has(name))) throw new Error('The selected image library folder is not empty. Choose a new, empty folder.');
+    await assertRestoreDirectoryHasNoFiles(path.join(rootPath, 'Images'));
+    await assertRestoreDirectoryHasNoFiles(path.join(rootPath, 'Thumbnails'));
 
     const createdFiles = [];
     let temporaryManifest = null;
