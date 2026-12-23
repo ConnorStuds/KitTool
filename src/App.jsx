@@ -941,7 +941,6 @@ function App() {
     }
     beginProjectAction();
     let operation = null;
-    let restoreStarted = false;
     setStatus('Opening master backup...');
     try {
       operation = beginOperation('Reading master backup…');
