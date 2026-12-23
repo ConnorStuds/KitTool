@@ -789,12 +789,27 @@ ipcMain.handle('master-backup:open', async (event) => {
   return { cancelled: false, projectJson: project.toString('utf8'), assetCount: assets.length };
 });
 
-ipcMain.handle('library:restore-package', async (event) => {
+ipcMain.handle('library:choose-restore-folder', async (event) => {
   assertTrustedRenderer(event);
-  const rootPath = await getSelectedLibraryPath();
-  if (!rootPath) throw new Error('Choose a new, empty image library folder before restoring the master backup.');
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Choose a new, empty folder for the restored image library',
+    buttonLabel: 'Use this restore folder',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (result.canceled || !result.filePaths[0]) return { cancelled: true };
+  const rootPath = path.resolve(result.filePaths[0]);
+  await fs.mkdir(rootPath, { recursive: true });
+  return { cancelled: false, rootPath };
+});
+
+ipcMain.handle('library:restore-package', async (event, destinationPath) => {
+  assertTrustedRenderer(event);
+  if (typeof destinationPath !== 'string' || !destinationPath.trim()) {
+    throw new Error('Choose a destination folder for the restored image library.');
+  }
+  const rootPath = path.resolve(destinationPath);
   return queueLibraryWrite(async () => {
-    const current = await readExistingLibraryManifest(rootPath);
+    const current = await readOrCreateLibraryManifest(rootPath);
     if (current.assets.length) throw new Error('The selected image library already contains assets. Choose a new, empty folder to protect existing images.');
     const packageData = pendingMasterBackupPackage;
     if (!packageData) throw new Error('Open a master backup before restoring its image library.');
@@ -802,17 +817,31 @@ ipcMain.handle('library:restore-package', async (event) => {
     const rootStats = await fs.readdir(rootPath);
     const allowed = new Set(['manifest.json', 'Images', 'Thumbnails']);
     if (rootStats.some((name) => !allowed.has(name))) throw new Error('The selected image library folder is not empty. Choose a new, empty folder.');
-    for (const relativeDirectory of LIBRARY_DIRECTORIES) await fs.mkdir(path.join(rootPath, relativeDirectory), { recursive: true });
-    for (const [relativePath, bytes] of supplied) {
-      const destination = path.resolve(rootPath, ...relativePath.split('/'));
-      const relative = path.relative(rootPath, destination);
-      if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) throw new Error('An image path is outside the selected library.');
-      await fs.mkdir(path.dirname(destination), { recursive: true });
-      await fs.writeFile(destination, bytes, { flag: 'wx' });
+
+    const createdFiles = [];
+    let temporaryManifest = null;
+    try {
+      for (const relativeDirectory of LIBRARY_DIRECTORIES) await fs.mkdir(path.join(rootPath, relativeDirectory), { recursive: true });
+      for (const [relativePath, bytes] of supplied) {
+        const destination = path.resolve(rootPath, ...relativePath.split('/'));
+        const relative = path.relative(rootPath, destination);
+        if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
+          throw new Error('An image path is outside the selected library.');
+        }
+        await fs.mkdir(path.dirname(destination), { recursive: true });
+        await fs.writeFile(destination, bytes, { flag: 'wx' });
+        createdFiles.push(destination);
+      }
+      temporaryManifest = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
+      await fs.writeFile(temporaryManifest, JSON.stringify(packageData.manifest, null, 2), { flag: 'wx' });
+      await fs.rename(temporaryManifest, path.join(rootPath, 'manifest.json'));
+      await saveSelectedLibraryPath(rootPath);
+    } catch (error) {
+      for (const filePath of createdFiles.reverse()) await fs.rm(filePath, { force: true }).catch(() => {});
+      if (temporaryManifest) await fs.rm(temporaryManifest, { force: true }).catch(() => {});
+      throw error;
     }
-    const temporaryManifest = path.join(rootPath, `.manifest-${randomUUID()}.tmp`);
-    await fs.writeFile(temporaryManifest, JSON.stringify(packageData.manifest, null, 2), { flag: 'wx' });
-    await fs.rename(temporaryManifest, path.join(rootPath, 'manifest.json'));
+
     pendingMasterBackupPackage = null;
     return { rootPath, libraryId: packageData.manifest.libraryId, assetCount: packageData.manifest.assets.length, formatVersion: packageData.manifest.formatVersion };
   });
