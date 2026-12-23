@@ -36,6 +36,7 @@ import {
 } from './hooks/useStudioLifecycle.js';
 import {
   chooseLibraryFolder,
+  chooseRestoreLibraryFolder,
   isDesktopApp,
   openMasterBackup,
   restoreLibraryPackage,
@@ -970,7 +971,7 @@ function App() {
         return;
       }
 
-      const libraryChoice = await chooseLibraryFolder();
+      const libraryChoice = await chooseRestoreLibraryFolder();
       if (!libraryChoice || libraryChoice.cancelled) {
         setStatus('Master restore cancelled — current project kept');
         return;
@@ -980,7 +981,7 @@ function App() {
       setIsRestoring(true);
       restoreInProgressRef.current = true;
       operation.update('Restoring portable image library…');
-      const restoredLibrary = await restoreLibraryPackage();
+      const restoredLibrary = await restoreLibraryPackage(libraryChoice.rootPath);
 
       operation.update('Preparing clubs, shops and garments…');
       const decoded = await decodeBackupValue(parsed.stores);
