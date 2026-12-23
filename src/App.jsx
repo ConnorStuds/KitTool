@@ -971,12 +971,6 @@ function App() {
         return;
       }
 
-      const libraryChoice = await chooseRestoreLibraryFolder();
-      if (!libraryChoice || libraryChoice.cancelled) {
-        setStatus('Master restore cancelled — current project kept');
-        return;
-      }
-
       operation = beginOperation('Preparing master backup…');
       operation.update('Checking saved club and garment data…');
       const decoded = await decodeBackupValue(parsed.stores);
