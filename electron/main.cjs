@@ -675,7 +675,7 @@ function validateLibraryPackage(manifest, assets) {
     || typeof manifest.libraryId !== 'string' || !Array.isArray(manifest.assets) || !Array.isArray(assets)) {
     throw new Error('The master backup does not contain a supported image library.');
   }
-  const supplied = new Map(assets.map((asset) => [asset.relativePath, Buffer.from(asset.bytes || [])]));
+  const supplied = new Map(assets.map((asset) => [asset.relativePath, Buffer.isBuffer(asset.bytes) ? asset.bytes : Buffer.from(asset.bytes || [])]));
   if (supplied.size !== assets.length || supplied.size !== manifest.assets.length) {
     throw new Error('The master backup image list does not match its library manifest.');
   }
@@ -760,7 +760,7 @@ ipcMain.handle('master-backup:open', async (event) => {
   const assets = [];
   for (const [name, bytes] of archive.entries()) {
     if (!name.startsWith('library/Images/')) continue;
-    assets.push({ relativePath: name.slice('library/'.length), bytes: new Uint8Array(bytes) });
+    assets.push({ relativePath: name.slice('library/'.length), bytes });
   }
   validateLibraryPackage(manifest, assets);
   pendingMasterBackupPackage = { manifest, assets };
