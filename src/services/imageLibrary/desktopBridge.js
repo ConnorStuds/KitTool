@@ -46,10 +46,6 @@ export async function addImageFile(file, category, libraryInfo) {
   });
 }
 
-export function exportLibraryPackage() {
-  return desktopBridge.exportLibraryPackage();
-}
-
 export function restoreLibraryPackage(packageData) {
   return desktopBridge.restoreLibraryPackage(packageData);
 }
