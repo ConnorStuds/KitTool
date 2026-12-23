@@ -36,8 +36,13 @@ import {
 } from './hooks/useStudioLifecycle.js';
 import {
   chooseLibraryFolder,
+  exportLibraryPackage,
   isDesktopApp,
+  openMasterBackup,
+  restoreLibraryPackage,
+  saveMasterBackup,
   verifyLibrary,
+  writeCatalogue,
 } from './services/imageLibrary/desktopBridge.js';
 import { summarizeLibraryVerification } from './services/imageLibrary/verification.js';
 import {
@@ -872,6 +877,173 @@ function App() {
     }
   }
 
+
+  async function createMasterBackup() {
+    if (!isDesktopApp()) {
+      setStatus('Master backups are available in the ClubKit desktop app');
+      return;
+    }
+    beginProjectAction();
+    let operation = null;
+    setStatus('Preparing master backup...');
+    const backupVersion = autosaveVersionRef.current;
+    try {
+      operation = beginOperation('Preparing master backup…');
+      await writeRecordCollections({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
+      if (backupVersion === autosaveVersionRef.current) {
+        autosaveVersionRef.current += 1;
+        autosavePendingRef.current = false;
+      }
+      operation.update('Checking portable image library…');
+      const libraryPackage = await exportLibraryPackage();
+      operation.update('Packing clubs, shops, garments and images…');
+      const payload = await createWorkspaceBackupPayload({
+        clubs,
+        garments,
+        layoutPresets,
+        garmentColours: knownGarmentColours,
+      });
+      const masterProject = {
+        format: 'club-kit-studio-master-backup',
+        version: 1,
+        createdAt: payload.createdAt,
+        stores: payload.stores,
+      };
+      operation.update('Saving master backup file…');
+      const result = await saveMasterBackup({
+        projectJson: JSON.stringify(masterProject),
+        manifest: libraryPackage.manifest,
+        assets: libraryPackage.assets,
+      });
+      if (result?.cancelled) {
+        setStatus('Master backup cancelled');
+      } else {
+        setStatus(`Master backup saved — ${clubs.length} clubs, ${garments.length} garments, ${result.assetCount} library images`);
+      }
+    } catch (error) {
+      console.error('Master backup failed:', error);
+      setStatus(error.message || 'Master backup failed — your current project is unchanged');
+    } finally {
+      endProjectAction();
+      operation?.finish();
+    }
+  }
+
+  async function restoreMasterBackup() {
+    if (!isDesktopApp()) {
+      setStatus('Master backups are available in the ClubKit desktop app');
+      return;
+    }
+    beginProjectAction();
+    let operation = null;
+    let restoreStarted = false;
+    setStatus('Opening master backup...');
+    try {
+      operation = beginOperation('Reading master backup…');
+      const selected = await openMasterBackup();
+      if (selected?.cancelled) {
+        setStatus('Master restore cancelled — current project kept');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(selected.projectJson);
+      } catch {
+        throw new Error('The master backup project data is not valid.');
+      }
+      if (parsed?.format !== 'club-kit-studio-master-backup' || parsed?.version !== 1) {
+        throw new Error('This is not a supported ClubKit Studio master backup.');
+      }
+      validateBackupPayload({
+        format: 'club-kit-studio-backup',
+        version: parsed.version,
+        stores: parsed.stores,
+      });
+      operation.finish();
+      operation = null;
+
+      const shouldReplace = await confirmAction(
+        'Restore this master backup? This replaces the clubs, shop setups, garments, saved layouts and colour swatches on this PC. The image library will be restored into a new, empty folder so existing library images are protected.',
+        { title: 'Restore master backup', confirmLabel: 'Restore everything' }
+      );
+      if (!shouldReplace) {
+        setStatus('Master restore cancelled — current project kept');
+        return;
+      }
+
+      const libraryChoice = await chooseLibraryFolder();
+      if (libraryChoice?.cancelled) {
+        setStatus('Master restore cancelled — current project kept');
+        return;
+      }
+
+      operation = beginOperation('Restoring master backup…');
+      setIsRestoring(true);
+      restoreInProgressRef.current = true;
+      operation.update('Restoring portable image library…');
+      const restoredLibrary = await restoreLibraryPackage({
+        manifest: selected.manifest,
+        assets: selected.assets,
+      });
+
+      operation.update('Preparing clubs, shops and garments…');
+      const decoded = await decodeBackupValue(parsed.stores);
+      const {
+        restoredClubs,
+        restoredGarments,
+        restoredPresets,
+        restoredGarmentColours,
+      } = normalizeRestoredBackupStores(decoded);
+
+      operation.update('Saving restored project data…');
+      await writeRecordCollections({
+        clubs: restoredClubs,
+        garments: restoredGarments,
+        layoutPresets: restoredPresets,
+        garmentColours: restoredGarmentColours,
+      }, true);
+      await writeCatalogue(restoredGarments);
+      autosaveVersionRef.current += 1;
+      autosavePendingRef.current = false;
+
+      setDesktopLibraryInfo(restoredLibrary);
+      setClubs(restoredClubs);
+      setGarments(restoredGarments);
+      setLayoutPresets(restoredPresets);
+      setKnownGarmentColours(restoredGarmentColours);
+      const restoredUnrecognisedColours = getRestoredUnrecognisedColourQueue(
+        restoredGarments,
+        restoredGarmentColours
+      );
+      setUnrecognisedColourQueue(restoredUnrecognisedColours);
+      setWorkflowPage(APP_PAGE.CLUB_SELECTION);
+
+      const firstClub = restoredClubs[0];
+      const firstGarment = restoredGarments[0];
+      setActiveClubId(firstClub?.id || '');
+      setActiveGarmentId(restoredUnrecognisedColours[0]?.garmentId || firstGarment?.id || '');
+      setActiveVariantId(restoredUnrecognisedColours[0]?.variantId || firstGarment?.variants?.[0]?.id || '');
+      setPlacementTarget('badge');
+      setWarpEditMode(false);
+      placementHistoryRef.current = createRestoredPlacementHistory(restoredClubs, restoredGarments);
+      setHistoryStatus({ canUndo: false, canRedo: false });
+      setStatus('Master backup restored successfully');
+    } catch (error) {
+      console.error('Master restore failed:', error);
+      setStatus(error.message || 'Could not restore master backup');
+    } finally {
+      restoreInProgressRef.current = false;
+      setIsRestoring(false);
+      endProjectAction();
+      operation?.finish();
+    }
+  }
+
   async function importWorkspaceBackup(file) {
     if (!file) return;
 
@@ -1002,6 +1174,8 @@ function App() {
         isRestoring={isRestoring}
         chooseDesktopLibraryFolder={chooseDesktopLibraryFolder}
         backupWorkspace={backupWorkspace}
+        createMasterBackup={createMasterBackup}
+        restoreMasterBackup={restoreMasterBackup}
         backupFileInputRef={backupFileInputRef}
         setWorkflowPage={setWorkflowPage}
         importWorkspaceBackup={importWorkspaceBackup}
