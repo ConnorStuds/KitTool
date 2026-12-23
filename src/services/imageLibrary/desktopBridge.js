@@ -61,3 +61,7 @@ export function saveMasterBackup(packageData) {
 export function openMasterBackup() {
   return desktopBridge.openMasterBackup();
 }
+
+export function chooseRestoreLibraryFolder() {
+  return desktopBridge.chooseRestoreLibraryFolder();
+}
