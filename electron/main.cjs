@@ -697,28 +697,6 @@ function validateLibraryPackage(manifest, assets) {
 
 
 
-ipcMain.handle('library:export-package', async (event) => {
-  assertTrustedRenderer(event);
-  const rootPath = await getSelectedLibraryPath();
-  if (!rootPath) throw new Error('Choose an image library folder before creating a master backup.');
-  const report = await verifyLibraryIntegrity(rootPath);
-  const invalid = report.results.filter((item) => !['valid', 'valid-duplicate-content'].includes(item.status));
-  if (invalid.length) throw new Error(`The image library has ${invalid.length} issue(s). Run Verify image library and fix them before creating a master backup.`);
-  const manifest = await readExistingLibraryManifest(rootPath);
-  const realRoot = await fs.realpath(rootPath);
-  const assets = [];
-  for (const asset of manifest.assets) {
-    const absolutePath = path.resolve(realRoot, ...asset.relativePath.split('/'));
-    const realPath = await fs.realpath(absolutePath);
-    const relative = path.relative(realRoot, realPath);
-    if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
-      throw new Error('An image-library asset resolves outside the selected library.');
-    }
-    assets.push({ relativePath: asset.relativePath, bytes: new Uint8Array(await fs.readFile(realPath)) });
-  }
-  return { manifest, assets };
-});
-
 ipcMain.handle('master-backup:save', async (event, packageData) => {
   assertTrustedRenderer(event);
   if (!packageData || typeof packageData.projectJson !== 'string') throw new Error('Invalid master backup data.');
